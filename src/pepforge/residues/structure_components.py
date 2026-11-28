@@ -8,6 +8,7 @@ chargement : chaque groupe terminal renvoie à une extrémité connue de
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -139,21 +140,35 @@ def load_peptide_bond_criterion(
         raise ReferenceDataError(
             f"{GEOMETRY_FILE} : « peptide_bond.reference_sigma » doit être positif, lu {sigma}"
         )
+    criterion = PeptideBondCriterion(
+        threshold, source, reference, str(data["reference_source"]), reference_sigma=sigma
+    )
+    check_peptide_bond_criterion(criterion, covalent or load_covalent_criteria())
+    return criterion
+
+
+def check_peptide_bond_criterion(
+    criterion: PeptideBondCriterion, covalent: CovalentCriteria
+) -> None:
+    """Vérifie `référence < seuil ≤ covalent.max_distance("C", "N")`, sinon `ReferenceDataError`.
+
+    Appelée au chargement du critère et par l'extraction avec l'objet `covalent`
+    qu'elle utilisera ensuite : la borne vérifiée est exactement celle de l'étape C
+    appliquée à la même structure, même quand l'appelant fournit ses propres critères.
+    """
+    threshold, reference = criterion.max_c_n_distance, criterion.reference_length
     if not threshold > reference:
         raise ReferenceDataError(
             f"Seuil C–N de {threshold} Å inférieur ou égal à la longueur de référence "
             f"{reference} Å : aucune liaison réelle ne serait reconnue"
         )
-    bound = (covalent or load_covalent_criteria()).max_distance("C", "N")
+    bound = covalent.max_distance("C", "N")
     if not threshold <= bound:
         raise ReferenceDataError(
             f"Seuil C–N de {threshold} Å supérieur à la borne covalente C–N de {bound} Å "
-            f"({COVALENT_FILE}) : une liaison du module 3 serait hors de la fenêtre covalente "
-            "de l'étape C"
+            f"({COVALENT_FILE}, tolérance {covalent.tolerance} Å) : une liaison du module 3 "
+            "serait hors de la fenêtre covalente de l'étape C"
         )
-    return PeptideBondCriterion(
-        threshold, source, reference, str(data["reference_source"]), reference_sigma=sigma
-    )
 
 
 COVALENT_FILE = "covalent_geometry.yaml"
@@ -331,6 +346,9 @@ class PeptideGeometryCriteria:
     imide_residues: frozenset[str]
     """Résidus dont l'azote de squelette est un amide tertiaire (cis X–Pro ≠ cis non-Pro)."""
 
+    imide_parents: dict[str, str]
+    """Résidu imide → acide aminé standard imide dont il dérive (`HYP` → `PRO`, `PRO` → `PRO`)."""
+
     imide_residues_source: str
 
     def reference(self, class_name: str, measure: str) -> GeometryReference | None:
@@ -356,6 +374,7 @@ class PeptideGeometryCriteria:
             },
             "residue_classes": dict(self.residue_classes),
             "imide_residues": sorted(self.imide_residues),
+            "imide_parents": dict(sorted(self.imide_parents.items())),
         }
 
 
@@ -443,6 +462,83 @@ def _class_references(name: str, raw: dict[str, Any]) -> dict[str, GeometryRefer
     return refs
 
 
+COMPONENT_CODE = re.compile(r"[A-Z0-9]{1,3}")
+"""Code de composant chimique wwPDB tel qu'il s'écrit dans un fichier PDB (1 à 3 caractères)."""
+
+
+def _imide_parents(
+    data: dict[str, Any],
+    library: ResidueLibrary,
+    classes: dict[str, dict[str, GeometryReference]],
+    residue_classes: dict[str, str],
+) -> dict[str, str]:
+    """Lit `imide_residues` et vérifie sa cohérence avec les classes de résidus.
+
+    Chaque entrée est `{code, parent}`. Refusés : liste absente ou vide, entrée
+    mal formée, code non conforme (majuscules et chiffres, 1 à 3 caractères ;
+    jamais corrigé en silence), code en double, parent qui n'est pas un acide
+    aminé standard imide (lui-même déclaré avec `parent` égal à son code), code
+    standard dont le parent n'est pas lui-même, classe d'un standard imide sans
+    référence C–N–CA trans et cis, et résidu de classe proline non déclaré imide.
+    """
+    where = "peptide_geometry.imide_residues"
+    entries = data.get("imide_residues")
+    if not isinstance(entries, list) or not entries:
+        raise ReferenceDataError(f"{GEOMETRY_FILE} : « {where} » absent ou vide")
+    parents: dict[str, str] = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {"code", "parent"}:
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : entrée de « {where} » mal formée {entry!r} "
+                "(attendu {code: ..., parent: ...})"
+            )
+        code, parent = entry["code"], entry["parent"]
+        for value in (code, parent):
+            if not isinstance(value, str) or not COMPONENT_CODE.fullmatch(value):
+                raise ReferenceDataError(
+                    f"{GEOMETRY_FILE} : code {value!r} non conforme dans « {where} » "
+                    "(majuscules et chiffres, 1 à 3 caractères)"
+                )
+        if code in parents:
+            raise ReferenceDataError(f"{GEOMETRY_FILE} : {code} déclaré deux fois dans « {where} »")
+        parents[code] = parent
+    for code, parent in parents.items():
+        if parent not in library.residues:
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : parent inconnu {parent} pour {code} dans « {where} » : "
+                "le parent doit être un acide aminé standard"
+            )
+        if parents.get(parent) != parent:
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : le parent {parent} de {code} n'est pas lui-même déclaré "
+                f"imide (attendu {{code: {parent}, parent: {parent}}}) dans « {where} »"
+            )
+        if code in library.residues and parent != code:
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : l'acide aminé standard {code} ne peut pas dériver de {parent}"
+            )
+    for code in (c for c, p in parents.items() if c == p):
+        class_name = residue_classes.get(code)
+        if class_name is None:
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : l'imide standard {code} n'a pas de classe dans "
+                "« peptide_geometry.residue_classes »"
+            )
+        refs = classes[class_name]
+        if not all(f"c_n_ca{suffix}" in refs for suffix in OMEGA_DEPENDENT_SUFFIXES):
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : la classe {class_name} de l'imide {code} doit donner C–N–CA "
+                "séparément pour trans et cis"
+            )
+    for code, class_name in residue_classes.items():
+        if class_name == "proline" and code not in parents:
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : {code} a la classe proline mais n'est pas déclaré "
+                f"dans « {where} »"
+            )
+    return parents
+
+
 def load_peptide_geometry(library: ResidueLibrary | None = None) -> PeptideGeometryCriteria:
     """Charge et vérifie la section `peptide_geometry` de `structure_geometry.yaml`.
 
@@ -496,9 +592,7 @@ def load_peptide_geometry(library: ResidueLibrary | None = None) -> PeptideGeome
             )
         residue_classes[code] = str(class_name)
 
-    imides = data.get("imide_residues")
-    if not isinstance(imides, list) or not imides:
-        raise ReferenceDataError(f"{GEOMETRY_FILE} : « {where}.imide_residues » absent ou vide")
+    imide_parents = _imide_parents(data, library, classes, residue_classes)
 
     return PeptideGeometryCriteria(
         outlier_sigma=outlier_sigma,
@@ -508,6 +602,7 @@ def load_peptide_geometry(library: ResidueLibrary | None = None) -> PeptideGeome
         classes=classes,
         residue_classes=residue_classes,
         residue_classes_source=_g_text(data, "residue_classes_source", where),
-        imide_residues=frozenset(str(code).upper() for code in imides),
+        imide_residues=frozenset(imide_parents),
+        imide_parents=imide_parents,
         imide_residues_source=_g_text(data, "imide_residues_source", where),
     )

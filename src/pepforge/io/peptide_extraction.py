@@ -68,6 +68,7 @@ from pepforge.residues.structure_components import (
     CovalentCriteria,
     PeptideBondCriterion,
     StructureComponents,
+    check_peptide_bond_criterion,
     load_covalent_criteria,
     load_peptide_bond_criterion,
     load_structure_components,
@@ -1219,6 +1220,22 @@ def _analyze(
     return _Analysis(backbone, report, connectivity.decided_disulfides)
 
 
+def _criteria(
+    criterion: PeptideBondCriterion | None, covalent: CovalentCriteria | None
+) -> tuple[PeptideBondCriterion, CovalentCriteria]:
+    """Critères C–N et covalents cohérents : `covalent` d'abord, puis le seuil validé contre lui.
+
+    Le même objet `covalent` sert à valider le seuil C–N et à l'extraction qui
+    suit ; un critère C–N fourni par l'appelant est lui aussi vérifié contre lui.
+    """
+    covalent = covalent or load_covalent_criteria()
+    if criterion is None:
+        criterion = load_peptide_bond_criterion(covalent=covalent)
+    else:
+        check_peptide_bond_criterion(criterion, covalent)
+    return criterion, covalent
+
+
 def analyze_chain(
     structure: Structure,
     chain_id: str,
@@ -1237,8 +1254,7 @@ def analyze_chain(
         decisions or ExtractionDecisions(),
         library,
         components or load_structure_components(library),
-        criterion or load_peptide_bond_criterion(),
-        covalent or load_covalent_criteria(),
+        *_criteria(criterion, covalent),
     ).report
 
 
@@ -1383,8 +1399,7 @@ def extract_peptides(
     decisions = decisions or ExtractionDecisions()
     library = library or load_default_library()
     components = components or load_structure_components(library)
-    criterion = criterion or load_peptide_bond_criterion()
-    covalent = covalent or load_covalent_criteria()
+    criterion, covalent = _criteria(criterion, covalent)
     analysis = _analyze(structure, chain_id, decisions, library, components, criterion, covalent)
     crossing = _crossing_disulfides(structure, analysis)
     if crossing:
@@ -1511,8 +1526,7 @@ def extract_chains(
         )
     library = library or load_default_library()
     components = components or load_structure_components(library)
-    criterion = criterion or load_peptide_bond_criterion()
-    covalent = covalent or load_covalent_criteria()
+    criterion, covalent = _criteria(criterion, covalent)
     return {
         chain: extract_peptides(
             structure,

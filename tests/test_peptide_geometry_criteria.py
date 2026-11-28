@@ -106,6 +106,15 @@ def test_no_reference_for_hydroxyproline_nor_for_c_n_cd() -> None:
     assert criteria.reference("hydroxyproline", "c_n") is None
 
 
+def test_imides_are_declared_with_their_standard_parent() -> None:
+    """PRO est son propre parent ; HYP, composant non standard, dérive de PRO sans classe."""
+    criteria = load_peptide_geometry()
+    assert criteria.imide_parents == {"PRO": "PRO", "HYP": "PRO"}
+    assert criteria.imide_residues == frozenset({"PRO", "HYP"})
+    assert criteria.describe()["imide_parents"] == {"PRO": "PRO", "HYP": "PRO"}
+    assert {c for c, p in criteria.imide_parents.items() if c == p} <= set(criteria.residue_classes)
+
+
 def test_residue_classes_and_conventions() -> None:
     criteria = load_peptide_geometry()
     assert criteria.residue_classes == {"GLY": "glycine", "PRO": "proline"}
@@ -191,6 +200,11 @@ def _set(path: tuple[str, ...], value: object) -> Any:
     return edit
 
 
+def _imides(*entries: tuple[object, object]) -> Any:
+    """Remplace `imide_residues` par les entrées `(code, parent)` données."""
+    return _set(("imide_residues",), [{"code": c, "parent": p} for c, p in entries])
+
+
 INVALID = {
     "section absente": (lambda d: d.pop("peptide_geometry"), "peptide_geometry"),
     "seuil sans source": (_drop(("outlier_source",)), "outlier_source"),
@@ -220,6 +234,43 @@ INVALID = {
     "Hyp classé comme Pro": (_set(("residue_classes", "HYP"), "proline"), "non standard"),
     "classe inconnue": (_set(("residue_classes", "GLY"), "glycyl"), "inconnue"),
     "imides absents": (_drop(("imide_residues",)), "imide_residues"),
+    "imides vides": (_set(("imide_residues",), []), "absent ou vide"),
+    "imides en table": (_set(("imide_residues",), {"PRO": "PRO"}), "absent ou vide"),
+    "imide en texte seul": (_set(("imide_residues",), ["PRO"]), "mal formée"),
+    "imide sans parent": (_set(("imide_residues",), [{"code": "PRO"}]), "mal formée"),
+    "imide à clé en trop": (
+        _set(("imide_residues",), [{"code": "PRO", "parent": "PRO", "ring": 5}]),
+        "mal formée",
+    ),
+    "imide en minuscules": (_imides(("pro", "PRO"), ("HYP", "PRO")), "'pro' non conforme"),
+    "imide trop long": (_imides(("PRO", "PRO"), ("HYPX", "PRO")), "'HYPX' non conforme"),
+    "imide vide": (_imides(("PRO", "PRO"), ("", "PRO")), "'' non conforme"),
+    "imide à espace": (_imides(("PRO", "PRO"), (" HYP", "PRO")), "non conforme"),
+    "imide numérique": (_imides(("PRO", "PRO"), (5, "PRO")), "5 non conforme"),
+    "parent minuscule": (_imides(("PRO", "PRO"), ("HYP", "pro")), "'pro' non conforme"),
+    "imide en double": (_imides(("PRO", "PRO"), ("HYP", "PRO"), ("HYP", "PRO")), "deux fois"),
+    "parent inconnu": (_imides(("PRO", "PRO"), ("HYP", "XYZ")), "parent inconnu XYZ"),
+    "parent non standard": (_imides(("PRO", "PRO"), ("HYP", "HYP")), "parent inconnu HYP"),
+    "parent non déclaré": (
+        _imides(
+            ("HYP", "PRO"),
+        ),
+        "parent PRO de HYP n'est pas",
+    ),
+    "parent non imide": (_imides(("PRO", "PRO"), ("HYP", "ALA")), "parent ALA de HYP"),
+    "standard dérivé": (_imides(("PRO", "PRO"), ("GLY", "PRO")), "standard GLY ne peut"),
+    "imide standard sans classe": (
+        _imides(("PRO", "PRO"), ("ALA", "ALA"), ("HYP", "PRO")),
+        "ALA n'a pas de classe",
+    ),
+    "imide sans trans/cis": (
+        _imides(("PRO", "PRO"), ("GLY", "GLY"), ("HYP", "PRO")),
+        "glycine de l'imide GLY",
+    ),
+    "classe proline non déclarée imide": (
+        _set(("residue_classes", "GLY"), "proline"),
+        "GLY a la classe proline",
+    ),
     "imides sans source": (_drop(("imide_residues_source",)), "imide_residues_source"),
     "classes de résidus sans source": (
         _drop(("residue_classes_source",)),

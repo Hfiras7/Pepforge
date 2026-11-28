@@ -119,7 +119,12 @@ peptide_geometry:
     évaluables », et les valeurs de la proline ne sont jamais transposées à
     l'hydroxyproline (arbitrage A0, point 3).
 
-  imide_residues: [PRO, HYP]
+  imide_residues:
+    # code : composant de la wwPDB ; parent : acide aminé standard imide dont il
+    # dérive (lui-même pour PRO). Un composant non standard sans parent déclaré
+    # ici n'est jamais traité comme un imide.
+    - {code: PRO, parent: PRO}
+    - {code: HYP, parent: PRO}
   imide_residues_source: >-
     Résidus dont l'azote de squelette est celui d'un cycle pyrrolidine (amide
     tertiaire) : une liaison cis X–Pro ou X–Hyp n'est pas un « cis non-Pro ».
