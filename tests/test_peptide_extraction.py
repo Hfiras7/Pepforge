@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from ideal_backbone import backbone_positions
 from pepforge.core.peptide import C_TERMINUS_DEFAULTED, N_TERMINUS_DEFAULTED, LinkKind
 from pepforge.core.structure import (
     Atom,
@@ -91,18 +92,14 @@ def _build(
             x += float(options.get("gap", BOND))  # type: ignore[arg-type]
         names = tuple(options.get("atoms", BACKBONE))  # type: ignore[call-overload]
         names += tuple(options.get("extra", ()))  # type: ignore[call-overload]
-        # O à 1,23 Å de C, angle O=C–N de 123° : O(i)–N(i+1) = 2,25 Å, comme dans une
-        # vraie liaison peptidique (avant l'étape C, O était à 1,79 Å du N suivant, ce
-        # que la détection des contacts covalents signale à juste titre).
-        positions = {
-            "N": (x, 0.0),
-            "CA": (x + 1.0, 0.5),
-            "C": (x + 2.0, 0.0),
-            "O": (x + 1.33, 1.03),
-        }
+        # Jonctions trans idéales (étape A3, Q-A3-1) : angles de jonction et ω lus dans
+        # structure_geometry.yaml (tests/ideal_backbone.py), positions sur x inchangées.
+        # O(i)–N(i+1) reste à 2,25 Å, comme dans une vraie liaison peptidique.
+        next_name = specs[k + 1][1] if k + 1 < len(specs) else None
+        positions = backbone_positions(name, next_name, x, 1 if k % 2 == 0 else -1)
         for offset, atom in enumerate(names):
             serial += 1
-            px, py = positions.get(atom, (x + 1.0, 2.0 + offset))
+            px, py, pz = positions.get(atom, (x + 1.0, 2.0 + offset, 0.0))
             atoms.append(
                 Atom(
                     serial,
@@ -113,7 +110,7 @@ def _build(
                     chain,
                     px,
                     py,
-                    0.0,
+                    pz,
                     insertion_code=str(options.get("icode", "")),
                 )
             )
