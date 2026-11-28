@@ -68,7 +68,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from module03_structures import BASE, FILES
 
-from pepforge.exceptions import ExtractionRefusedError, PepForgeError, StructureError
+from pepforge.exceptions import (
+    ExtractionRefusedError,
+    PepForgeError,
+    ReferenceDataError,
+    StructureError,
+)
 from pepforge.io import (
     BondEvidence,
     BondStatus,
@@ -81,7 +86,10 @@ from pepforge.io import (
 from pepforge.io.peptide_extraction import STRUCTURE_SET_ASIDE
 from pepforge.io.retrieval import download_file
 from pepforge.report.journal import Journal
-from pepforge.residues.structure_components import load_covalent_criteria
+from pepforge.residues.structure_components import (
+    load_covalent_criteria,
+    load_peptide_bond_criterion,
+)
 
 RESULTS = Path(__file__).parent / "results"
 MODULE03 = RESULTS / "module03_structures.yaml"
@@ -467,6 +475,11 @@ def sensitivity(workdir: Path, reference: dict[str, dict[str, Any]]) -> dict[str
     """10. Nombre de liaisons possibles par chaîne selon la tolérance (0,30 à 0,80 Å)."""
     results: dict[str, Any] = {"file": "sensibilité à la tolérance", "checks": [], "table": {}}
     base = load_covalent_criteria()
+    threshold = load_peptide_bond_criterion().max_c_n_distance
+    incompatible = {
+        t for t in SENSITIVITY if replace(base, tolerance=t).max_distance("C", "N") < threshold
+    }
+    results["incompatible_tolerances"] = sorted(incompatible)
     for name in FILES:
         chains = [
             c
@@ -477,20 +490,40 @@ def sensitivity(workdir: Path, reference: dict[str, dict[str, Any]]) -> dict[str
             continue
         structure = _read(workdir / name)
         for chain in chains:
-            counts = []
+            counts: list[list[str]] = []
+            table: dict[str, Any] = {}
             for tolerance in SENSITIVITY:
-                report = analyze_chain(
-                    structure, chain, covalent=replace(base, tolerance=tolerance)
+                covalent = replace(base, tolerance=tolerance)
+                if tolerance in incompatible:
+                    # Depuis l'étape A1, l'extraction refuse cette configuration : la
+                    # borne covalente C–N tombe sous le seuil C–N (décision de Firas du
+                    # 28/11/2026 : 0,45 Å conservée, 0,30 Å non validée). Le refus est
+                    # vérifié et inscrit, jamais contourné.
+                    try:
+                        analyze_chain(structure, chain, covalent=covalent)
+                    except ReferenceDataError as error:
+                        refused = "supérieur à la borne covalente C–N" in str(error)
+                    else:
+                        refused = False
+                    _check(
+                        results,
+                        f"{name} {chain} : tolérance {tolerance:.2f} Å refusée par "
+                        "ReferenceDataError (borne C–N sous le seuil C–N)",
+                        refused,
+                        f"borne {covalent.max_distance('C', 'N'):.2f} Å < seuil {threshold} Å",
+                    )
+                    table[f"{tolerance:.2f}"] = "refusée"
+                    continue
+                report = analyze_chain(structure, chain, covalent=covalent)
+                labels = sorted(
+                    b.label() for b in report.bonds if b.evidence is BondEvidence.GEOMETRIC
                 )
-                counts.append(
-                    sorted(b.label() for b in report.bonds if b.evidence is BondEvidence.GEOMETRIC)
-                )
+                counts.append(labels)
+                table[f"{tolerance:.2f}"] = len(labels)
             key = f"{name} {chain}"
-            results["table"][key] = {
-                f"{t:.2f}": len(c) for t, c in zip(SENSITIVITY, counts, strict=True)
-            }
+            results["table"][key] = table
             monotone = all(set(a) <= set(b) for a, b in pairwise(counts))
-            at_ref = set(counts[SENSITIVITY.index(0.45)])
+            at_ref = set(counts[[t for t in SENSITIVITY if t not in incompatible].index(0.45)])
             expected = {
                 label
                 for label in EXPECTED_CONTACTS.get(name, set())

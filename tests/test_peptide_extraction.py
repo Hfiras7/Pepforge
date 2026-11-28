@@ -28,6 +28,7 @@ from pepforge.core.structure import (
 from pepforge.exceptions import (
     ConfigurationError,
     ExtractionRefusedError,
+    ReferenceDataError,
     StructureError,
     UnsupportedFeatureError,
 )
@@ -41,6 +42,7 @@ from pepforge.io import (
     analyze_chain,
     extract_chains,
     extract_peptides,
+    peptide_extraction,
     read_structure,
     structure_to_peptide,
 )
@@ -53,13 +55,16 @@ from pepforge.io.peptide_extraction import (
     JunctionCategory,
 )
 from pepforge.report.journal import Journal
-from pepforge.residues import assign_protonation, theoretical_net_charge
-from pepforge.residues.structure_components import load_peptide_bond_criterion
+from pepforge.residues import assign_protonation, structure_components, theoretical_net_charge
+from pepforge.residues.structure_components import (
+    load_covalent_criteria,
+    load_peptide_bond_criterion,
+)
 
 DATA = Path(__file__).parent / "data" / "structures"
 REFERENCE = DATA / "reference"
 BOND = 1.33
-"""Distance C–N des chaînes construites à la main (proche de 1,329 Å, Engh et Huber 1991)."""
+"""Distance C–N des chaînes construites à la main (proche de la référence d'Engh et Huber)."""
 
 BACKBONE = ("N", "CA", "C", "O")
 
@@ -223,12 +228,80 @@ def test_discordant_alternate_conformations_make_continuity_unmeasurable() -> No
 
 
 def test_threshold_can_be_imposed_and_the_distance_is_still_reported() -> None:
-    structure = Structure(atoms=_build((1, "ALA"), (2, "GLY", {"gap": 2.0})))
+    # Seuil imposé ramené sous la borne covalente C–N de l'étape C (1,92 Å) depuis
+    # l'étape A1 : l'ancienne paire (écart 2,0 Å, seuil 2,5 Å) est désormais refusée
+    # au chargement du critère.
+    structure = Structure(atoms=_build((1, "ALA"), (2, "GLY", {"gap": 1.85})))
     _refused(structure)
-    criterion = load_peptide_bond_criterion(2.5)
+    criterion = load_peptide_bond_criterion(1.9)
     result = extract_peptides(structure, "A", journal=Journal(), criterion=criterion)
-    assert result.report.junctions[0].distance == pytest.approx(2.0)
+    assert result.report.junctions[0].distance == pytest.approx(1.85)
     assert "imposée" in result.report.criterion["source"]
+    assert result.report.criterion["reference_length"] == 1.336
+    assert result.report.criterion["reference_sigma"] == 0.023
+
+
+# --- Cohérence du seuil C–N avec les critères covalents fournis (A1) ----------------------
+
+_EXTRACTORS = {
+    "analyze_chain": lambda s, **kw: analyze_chain(s, "A", **kw),
+    "extract_peptides": lambda s, **kw: extract_peptides(s, "A", journal=Journal(), **kw),
+    "extract_chains": lambda s, **kw: extract_chains(s, ["A"], journal=Journal(), **kw),
+}
+
+
+def _report(result: object) -> ExtractionReport:
+    if isinstance(result, ExtractionReport):
+        return result
+    if isinstance(result, dict):
+        return _report(result["A"])
+    report: ExtractionReport = result.report  # type: ignore[attr-defined]
+    return report
+
+
+@pytest.mark.parametrize("path", sorted(_EXTRACTORS))
+def test_c_n_threshold_is_validated_against_the_supplied_covalent_criteria(path: str) -> None:
+    """Borne 0,76 + 0,71 + 0,30 = 1,77 Å : le seuil par défaut (1,8 Å) est refusé.
+
+    Le refus ne peut venir que de l'objet fourni : avec les critères du fichier
+    (borne 1,92 Å), le même seuil est accepté.
+    """
+    structure = Structure(atoms=_build((1, "ALA"), (2, "GLY")))
+    narrow = replace(load_covalent_criteria(), tolerance=0.30)
+    with pytest.raises(ReferenceDataError, match=r"borne covalente C–N de 1\.77.*tolérance 0\.3 Å"):
+        _EXTRACTORS[path](structure, covalent=narrow)
+    with pytest.raises(ReferenceDataError, match="borne covalente"):
+        _EXTRACTORS[path](structure, covalent=narrow, criterion=load_peptide_bond_criterion())
+    assert _report(_EXTRACTORS[path](structure)).junctions[0].distance == pytest.approx(BOND)
+
+
+@pytest.mark.parametrize("path", sorted(_EXTRACTORS))
+def test_the_validated_covalent_object_is_the_one_used_by_the_extraction(
+    monkeypatch: pytest.MonkeyPatch, path: str
+) -> None:
+    """Un seuil de 2,0 Å n'est valide qu'avec une tolérance élargie (0,60 → borne 2,07 Å).
+
+    Le fichier n'est jamais relu quand l'objet est fourni, le rapport décrit cet
+    objet-là, et le même critère est refusé contre les critères du fichier.
+    """
+    structure = Structure(atoms=_build((1, "ALA"), (2, "GLY", {"gap": 1.95})))
+    wide = replace(load_covalent_criteria(), tolerance=0.60)
+    criterion = load_peptide_bond_criterion(2.0, covalent=wide)
+    with pytest.raises(ReferenceDataError, match=r"borne covalente C–N de 1\.92"):
+        _EXTRACTORS[path](structure, criterion=criterion)
+
+    def forbidden() -> None:
+        raise AssertionError("critères covalents relus alors qu'un objet était fourni")
+
+    monkeypatch.setattr(peptide_extraction, "load_covalent_criteria", forbidden)
+    monkeypatch.setattr(structure_components, "load_covalent_criteria", forbidden)
+    report = _report(_EXTRACTORS[path](structure, covalent=wide, criterion=criterion))
+    assert report.junctions[0].distance == pytest.approx(1.95)
+    assert report.junctions[0].category is JunctionCategory.CONTINUOUS
+    assert report.covalent_criteria == wide.describe()
+    assert report.criterion["max_c_n_distance"] == 2.0
+    # Sans critère fourni : seuil du fichier (1,8 Å), validé contre `wide` sans relecture.
+    _refused(structure, covalent=wide)
 
 
 # --- Résidus non observés et atomes absents ----------------------------------------------

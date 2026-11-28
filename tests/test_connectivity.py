@@ -40,7 +40,11 @@ from pepforge.io.connectivity import assess_declared, find_contacts
 from pepforge.io.peptide_extraction import STRUCTURE_SET_ASIDE, ComponentCategory
 from pepforge.io.structure_formats import CONECT_UNRESOLVED
 from pepforge.report.journal import Journal
-from pepforge.residues.structure_components import CovalentCriteria, load_covalent_criteria
+from pepforge.residues.structure_components import (
+    CovalentCriteria,
+    load_covalent_criteria,
+    load_peptide_bond_criterion,
+)
 
 CRITERIA = load_covalent_criteria()
 STEP = 3.33
@@ -815,15 +819,53 @@ def test_contact_exactly_at_the_reference_limit_depends_only_on_the_tolerance(
     assert bool(contacts) is (tolerance >= 0.45 - 1e-9)
 
 
+def _accepted_by_extraction(tolerance: float) -> bool:
+    """Garde de l'étape A1 : seuil C–N d'extraction ≤ borne covalente C–N à cette tolérance.
+
+    Rayons et seuil sont lus des fichiers de données, jamais recopiés.
+    """
+    bound = replace(CRITERIA, tolerance=tolerance).max_distance("C", "N")
+    return load_peptide_bond_criterion().max_c_n_distance <= bound
+
+
+def test_only_0_30_is_incompatible_with_the_extraction_threshold() -> None:
+    """0,76 + 0,71 + 0,30 = 1,77 Å < 1,80 Å : seule 0,30 Å de la plage étudiée est refusée.
+
+    L'incompatibilité est une propriété de la configuration, pas du détecteur ;
+    elle est vérifiée explicitement, pour qu'aucun changement de plage ou de
+    données ne la fasse disparaître sans faire échouer ce test.
+    """
+    assert [t for t in SENSITIVITY if not _accepted_by_extraction(t)] == [0.30]
+    assert CRITERIA.tolerance == 0.45
+    assert _accepted_by_extraction(CRITERIA.tolerance)
+
+
+@pytest.mark.parametrize("tolerance", SENSITIVITY)
+def test_the_detector_catches_a_chelator_at_a_normal_bond_length_whatever_the_tolerance(
+    tolerance: float,
+) -> None:
+    """Détecteur seul (`find_contacts`) : un contact N–C à 1,45 Å est vu sur toute la plage,
+    y compris à 0,30 Å, où la configuration complète est refusée par l'extraction."""
+    contacts = _pair(1.45, "N", "C", criteria=replace(CRITERIA, tolerance=tolerance))
+    assert [c.certainty for c in contacts] == [Certainty.POSSIBLE]
+
+
 @pytest.mark.parametrize("tolerance", SENSITIVITY)
 def test_a_chelator_at_a_normal_bond_length_is_caught_whatever_the_tolerance(
     tolerance: float,
 ) -> None:
-    """Le chélateur d'essai, à 1,45 Å de NZ, reste possibly_bound sur toute la plage étudiée."""
+    """Extraction complète : le chélateur d'essai, à 1,45 Å de NZ, reste possibly_bound pour
+    toute tolérance compatible avec le seuil C–N ; sinon la configuration est refusée par
+    `ReferenceDataError`, jamais acceptée ni corrigée en silence (décision de Firas du
+    28/11/2026 : tolérance de référence 0,45 Å conservée, 0,30 Å non validée)."""
     atoms = _chain(side=LYS_NZ) + _het("DOT", 101, BELOW_NZ, (0, -1, 0))
-    report = analyze_chain(
-        Structure(atoms=tuple(atoms)), "A", covalent=replace(CRITERIA, tolerance=tolerance)
-    )
+    structure = Structure(atoms=tuple(atoms))
+    covalent = replace(CRITERIA, tolerance=tolerance)
+    if not _accepted_by_extraction(tolerance):
+        with pytest.raises(ReferenceDataError, match="supérieur à la borne covalente C–N"):
+            analyze_chain(structure, "A", covalent=covalent)
+        return
+    report = analyze_chain(structure, "A", covalent=covalent)
     assert _component(report, "A:DOT101").category is ComponentCategory.POSSIBLY_BOUND  # type: ignore[attr-defined]
     assert not report.accepted
 
