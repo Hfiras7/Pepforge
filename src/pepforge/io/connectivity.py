@@ -219,9 +219,18 @@ def is_heavy(atom: Atom) -> bool:
     return _element(atom) not in HYDROGEN_ELEMENTS
 
 
-def _compatible(a: Atom, b: Atom) -> bool:
+def altlocs_compatible(a: Atom, b: Atom) -> bool:
     """Deux atomes peuvent coexister : même conformation, ou l'un des deux sans conformation."""
     return not a.alt_loc or not b.alt_loc or a.alt_loc == b.alt_loc
+
+
+_compatible = altlocs_compatible
+"""Ancien nom privé, gardé pour la compatibilité ascendante : c'est le même objet."""
+
+
+def occupancy_is_evidence(atom: Atom) -> bool:
+    """Un atome peut servir de preuve : occupation absente ou strictement positive."""
+    return atom.occupancy is None or atom.occupancy > 0
 
 
 def _distance(a: Atom, b: Atom) -> float:
@@ -311,9 +320,7 @@ def assess_declared(
     pairs = [
         (a, b)
         for a, b in product(first_atoms, second_atoms)
-        if _compatible(a, b)
-        and (a.occupancy is None or a.occupancy > 0)
-        and (b.occupancy is None or b.occupancy > 0)
+        if _compatible(a, b) and occupancy_is_evidence(a) and occupancy_is_evidence(b)
     ]
     if not pairs:
         return result(
