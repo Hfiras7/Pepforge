@@ -216,6 +216,26 @@ flowchart LR
 
 ---
 
+## Étape A — Validation géométrique des liaisons peptidiques C–N
+
+**Statut : EN COURS.** Complément du module 3, après l'étape C (ordre C, A, B fixé par Firas le 27 novembre 2026). Audit et proposition remis le 28 novembre 2026 ; étude documentaire A0 et arbitrage scientifique final approuvés par Firas le 28 novembre 2026 (16 h 31 UTC), qui a autorisé **A1 seulement**. Branche `claude/etape-a-geometrie-cn`. L'étape B n'est pas commencée.
+
+**Objectif** : classer la géométrie locale de chaque jonction C(i)–N(i+1) d'une structure importée (normale, atypique, non évaluable, conformations divergentes, recouvrement, extrémité), sans jamais prendre une géométrie normale pour une preuve de liaison ni une géométrie anormale pour une preuve d'absence.
+
+**Décisions de l'arbitrage A0** : référence trans-Pro étroite (119,3 ± 1,5°) ; C–N–CA non évalué pour un X–Pro tordu, la jonction restant bloquée par son ω ; ω évalué pour Hyp quand le squelette α le permet, un cis-Hyp étant « cis imide, longueurs et angles non évaluables » ; bornes inclusives de ω (cis |ω| ≤ 30°, trans |ω| ≥ 150°) ; atypique si l'écart est strictement supérieur à 4σ ; `not_assessable` ne bloque pas seul, n'est jamais converti en normal et reste visible ; NH2, NME et ACE reconnus comme `terminal_cap` sans jugement en σ ; distance C–N strictement inférieure à `CovalentCriteria.min_distance` classée `overlap` avant tout calcul de σ ; C–N–CD exclu de A1 ; référence C–N 1,329 → 1,336 Å (σ 0,023), régression déclarée.
+
+**Sous-étapes** : A0 (sources, terminée), **A1 (données et chargeur, en PR)**, A2 (`io/junction_geometry.py`), A3 (intégration à l'extraction, `Junction.geometry`, `accept_geometry`, CLI), A4 (défauts injectés, CI), A5 (validation sur structures réelles et bilan). Chacune attend l'autorisation de Firas.
+
+**Critères d'acceptation de A1**
+
+- [x] Section `peptide_geometry` de `structure_geometry.yaml`, une source par valeur, valeurs identiques au Tableau 18.3.2.3 d'Engh et Huber 2001.
+- [x] `load_peptide_geometry` refuse toute valeur ou source manquante, toute convention non décidée et toute classe pour un composant non standard.
+- [x] Garde `référence < max_c_n_distance ≤ CovalentCriteria.max_distance("C", "N")`, bornes exactes testées.
+- [x] Référence 1,336 Å (σ 0,023) : configuration, tests, rapport d'extraction, `ARCHITECTURE.md` et bilan du module 3 mis à jour ; validations du module 3 et de l'étape C régénérées et comparées.
+- [ ] Revue de Firas avant fusion.
+
+---
+
 ## Étape 4 — Contrôles de structure
 
 **Objectif** : disposer de tous les contrôles de la section « Structure » de la checklist 04, applicables à n'importe quelle `Structure`.

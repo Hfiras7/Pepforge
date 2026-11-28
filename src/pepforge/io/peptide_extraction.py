@@ -1200,6 +1200,7 @@ def _analyze(
             "max_c_n_distance": criterion.max_c_n_distance,
             "source": criterion.source,
             "reference_length": criterion.reference_length,
+            "reference_sigma": criterion.reference_sigma,
             "reference_source": criterion.reference_source,
         },
         decisions=decisions.to_dict(),

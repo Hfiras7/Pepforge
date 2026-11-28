@@ -165,10 +165,17 @@ def test_peptide_bond_criterion_is_sourced_and_can_be_imposed() -> None:
     criterion = load_peptide_bond_criterion()
     assert criterion.max_c_n_distance == 1.8
     assert "PPBuilder" in criterion.source
-    assert criterion.reference_length == 1.329
-    assert "Engh" in criterion.reference_source
-    imposed = load_peptide_bond_criterion(2.2)
-    assert imposed.max_c_n_distance == 2.2
+    # Régression déclarée de l'étape A1 (arbitrage A0 de Firas, 28/11/2026) :
+    # 1,329 Å (Engh et Huber 1991) remplacé par 1,336 Å, σ 0,023 Å (Engh et Huber 2001).
+    assert criterion.reference_length == 1.336
+    assert criterion.reference_sigma == 0.023
+    assert "Engh" in criterion.reference_source and "18.3.2.3" in criterion.reference_source
+    # Valeur imposée ramenée sous la borne covalente C–N de l'étape C (1,92 Å) :
+    # l'ancienne valeur de ce test (2,2 Å) est désormais refusée.
+    imposed = load_peptide_bond_criterion(1.9)
+    assert imposed.max_c_n_distance == 1.9
     assert "imposée" in imposed.source and "1.8" in imposed.source
     with pytest.raises(ReferenceDataError, match="inférieur ou égal"):
         load_peptide_bond_criterion(1.3)
+    with pytest.raises(ReferenceDataError, match="borne covalente"):
+        load_peptide_bond_criterion(2.2)

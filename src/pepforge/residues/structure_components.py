@@ -100,21 +100,32 @@ class PeptideBondCriterion:
     source: str
     reference_length: float
     reference_source: str
+    reference_sigma: float
+    """Écart type de `reference_length`, en Å (même source)."""
 
     def describe(self) -> str:
         return f"C–N ≤ {self.max_c_n_distance} Å"
 
 
-def load_peptide_bond_criterion(max_c_n_distance: float | None = None) -> PeptideBondCriterion:
+def load_peptide_bond_criterion(
+    max_c_n_distance: float | None = None, *, covalent: CovalentCriteria | None = None
+) -> PeptideBondCriterion:
     """Charge le seuil de `structure_geometry.yaml` ; une autre valeur peut être imposée.
 
     Une valeur imposée remplace celle du fichier et sa source devient « valeur
     imposée par l'utilisateur » : elle est recopiée telle quelle dans le rapport.
+
+    Le seuil doit vérifier `référence < seuil ≤ borne covalente C–N`, la borne
+    étant `CovalentCriteria.max_distance("C", "N")` de l'étape C (calculée, jamais
+    recopiée) ; sinon `ReferenceDataError`. Au-delà de cette borne, la zone
+    « distance ambiguë » de l'étape A disparaîtrait et une liaison du module 3
+    serait hors de la fenêtre covalente de l'étape C.
     """
     data = read_data_file(GEOMETRY_FILE).get("peptide_bond")
     if not isinstance(data, dict):
         raise ReferenceDataError(f"{GEOMETRY_FILE} : section « peptide_bond » absente")
-    for key in ("max_c_n_distance", "source", "reference_length", "reference_source"):
+    keys = ("max_c_n_distance", "source", "reference_length", "reference_sigma", "reference_source")
+    for key in keys:
         if data.get(key) in (None, ""):
             raise ReferenceDataError(f"{GEOMETRY_FILE} : « peptide_bond.{key} » absent")
     threshold = float(data["max_c_n_distance"])
@@ -123,12 +134,26 @@ def load_peptide_bond_criterion(max_c_n_distance: float | None = None) -> Peptid
         threshold = float(max_c_n_distance)
         source = f"valeur imposée par l'utilisateur (fichier : {data['max_c_n_distance']} Å)"
     reference = float(data["reference_length"])
+    sigma = float(data["reference_sigma"])
+    if not sigma > 0:
+        raise ReferenceDataError(
+            f"{GEOMETRY_FILE} : « peptide_bond.reference_sigma » doit être positif, lu {sigma}"
+        )
     if not threshold > reference:
         raise ReferenceDataError(
             f"Seuil C–N de {threshold} Å inférieur ou égal à la longueur de référence "
             f"{reference} Å : aucune liaison réelle ne serait reconnue"
         )
-    return PeptideBondCriterion(threshold, source, reference, str(data["reference_source"]))
+    bound = (covalent or load_covalent_criteria()).max_distance("C", "N")
+    if not threshold <= bound:
+        raise ReferenceDataError(
+            f"Seuil C–N de {threshold} Å supérieur à la borne covalente C–N de {bound} Å "
+            f"({COVALENT_FILE}) : une liaison du module 3 serait hors de la fenêtre covalente "
+            "de l'étape C"
+        )
+    return PeptideBondCriterion(
+        threshold, source, reference, str(data["reference_source"]), reference_sigma=sigma
+    )
 
 
 COVALENT_FILE = "covalent_geometry.yaml"
@@ -249,3 +274,240 @@ def load_covalent_criteria() -> CovalentCriteria:
             f"liaison possible ({smallest} Å) : aucune liaison ne serait reconnue"
         )
     return criteria
+
+
+# --- Étape A : références de la géométrie locale d'une jonction C(i)–N(i+1) ----------
+
+LENGTH_MEASURES = ("c_n",)
+"""Longueurs d'une jonction, en Å."""
+
+ANGLE_MEASURES = ("ca_c_n", "o_c_n", "c_n_ca")
+"""Angles d'une jonction, en degrés : CA(i)–C(i)–N(i+1), O(i)–C(i)–N(i+1), C(i)–N(i+1)–CA(i+1)."""
+
+OMEGA_DEPENDENT_SUFFIXES = ("_trans", "_cis")
+"""Une mesure peut être donnée séparément pour trans et cis (C–N–CA de la proline)."""
+
+
+@dataclass(frozen=True)
+class GeometryReference:
+    """Valeur de référence d'une mesure, avec son écart type et sa source."""
+
+    value: float
+    sigma: float
+    source: str
+
+
+@dataclass(frozen=True)
+class OmegaBounds:
+    """Classes de ω : cis si |ω| ≤ `cis_max_abs`, trans si |ω| ≥ `trans_min_abs`, sinon tordu."""
+
+    cis_max_abs: float
+    trans_min_abs: float
+    source: str
+
+
+@dataclass(frozen=True)
+class PeptideGeometryCriteria:
+    """Références et seuils de la géométrie d'une jonction peptidique (étape A, section A1).
+
+    Ces données ne classent rien par elles-mêmes : elles disent seulement contre
+    quelle valeur, avec quel écart type et quelle source, une mesure sera
+    comparée. Une mesure sans référence est « non évaluable », jamais normale.
+    """
+
+    outlier_sigma: float
+    """Une mesure est atypique si |écart| / σ est strictement supérieur à ce nombre."""
+
+    outlier_source: str
+    omega: OmegaBounds
+    class_residue_source: str
+    classes: dict[str, dict[str, GeometryReference]]
+    """Classe (`general`, `glycine`, `proline`) → mesure → référence."""
+
+    residue_classes: dict[str, str]
+    """Composant (`GLY`, `PRO`) → classe ; les autres standards ont la classe `general`."""
+
+    residue_classes_source: str
+    imide_residues: frozenset[str]
+    """Résidus dont l'azote de squelette est un amide tertiaire (cis X–Pro ≠ cis non-Pro)."""
+
+    imide_residues_source: str
+
+    def reference(self, class_name: str, measure: str) -> GeometryReference | None:
+        """Référence d'une mesure pour une classe, ou `None` si aucune n'est publiée."""
+        return self.classes.get(class_name, {}).get(measure)
+
+    def describe(self) -> dict[str, object]:
+        """Valeurs et sources, telles qu'elles seront recopiées dans le rapport."""
+        return {
+            "outlier_sigma": self.outlier_sigma,
+            "outlier_rule": "strictly_greater",
+            "outlier_source": self.outlier_source,
+            "omega": {
+                "cis_max_abs": self.omega.cis_max_abs,
+                "trans_min_abs": self.omega.trans_min_abs,
+                "bounds": "inclusive",
+                "source": self.omega.source,
+            },
+            "class_residue": "following",
+            "classes": {
+                name: {m: [r.value, r.sigma] for m, r in refs.items()}
+                for name, refs in self.classes.items()
+            },
+            "residue_classes": dict(self.residue_classes),
+            "imide_residues": sorted(self.imide_residues),
+        }
+
+
+def _g_section(data: dict[str, Any], key: str, where: str) -> dict[str, Any]:
+    section = data.get(key)
+    if not isinstance(section, dict):
+        raise ReferenceDataError(f"{GEOMETRY_FILE} : section « {where}{key} » absente")
+    return section
+
+
+def _g_text(section: dict[str, Any], key: str, where: str) -> str:
+    value = section.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise ReferenceDataError(f"{GEOMETRY_FILE} : « {where}.{key} » absent ou vide")
+    return value
+
+
+def _g_number(value: object, where: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise ReferenceDataError(f"{GEOMETRY_FILE} : « {where} » doit être un nombre, lu {value!r}")
+    return float(value)
+
+
+def _g_choice(section: dict[str, Any], key: str, allowed: str, where: str) -> None:
+    """Une seule convention est prise en charge : une autre valeur est refusée, pas interprétée."""
+    if section.get(key) != allowed:
+        raise ReferenceDataError(
+            f"{GEOMETRY_FILE} : « {where}.{key} » doit valoir {allowed!r}, lu {section.get(key)!r}"
+        )
+
+
+def _measure_kind(measure: str) -> str:
+    base = measure
+    for suffix in OMEGA_DEPENDENT_SUFFIXES:
+        if measure.endswith(suffix):
+            base = measure[: -len(suffix)]
+    if base in LENGTH_MEASURES:
+        return "length"
+    if base in ANGLE_MEASURES:
+        return "angle"
+    raise ReferenceDataError(
+        f"{GEOMETRY_FILE} : mesure inconnue {measure!r} (attendues : "
+        f"{', '.join(LENGTH_MEASURES + ANGLE_MEASURES)}, éventuellement suffixées "
+        f"{' ou '.join(OMEGA_DEPENDENT_SUFFIXES)})"
+    )
+
+
+def _reference(raw: object, where: str, kind: str, source: str) -> GeometryReference:
+    if not isinstance(raw, list) or len(raw) != 2:
+        raise ReferenceDataError(f"{GEOMETRY_FILE} : « {where} » doit être [valeur, écart type]")
+    value = _g_number(raw[0], f"{where}[0]")
+    sigma = _g_number(raw[1], f"{where}[1]")
+    if not sigma > 0:
+        raise ReferenceDataError(
+            f"{GEOMETRY_FILE} : écart type de « {where} » non positif ({sigma})"
+        )
+    if kind == "length" and not value > 0:
+        raise ReferenceDataError(f"{GEOMETRY_FILE} : longueur « {where} » non positive ({value})")
+    if kind == "angle" and not 0 < value < 180:
+        raise ReferenceDataError(
+            f"{GEOMETRY_FILE} : angle « {where} » hors de ]0°, 180°[ ({value})"
+        )
+    return GeometryReference(value, sigma, source)
+
+
+def _class_references(name: str, raw: dict[str, Any]) -> dict[str, GeometryReference]:
+    where = f"peptide_geometry.classes.{name}"
+    source = _g_text(raw, "source", where)
+    refs = {
+        measure: _reference(value, f"{where}.{measure}", _measure_kind(measure), source)
+        for measure, value in raw.items()
+        if measure != "source"
+    }
+    for base in LENGTH_MEASURES + ANGLE_MEASURES:
+        split = [base + suffix in refs for suffix in OMEGA_DEPENDENT_SUFFIXES]
+        if base in refs and any(split):
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : « {where} » donne {base} à la fois groupé et séparé cis/trans"
+            )
+        if base not in refs and not all(split):
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : « {where} » sans référence complète pour {base} "
+                "(valeur unique, ou valeurs trans et cis)"
+            )
+    return refs
+
+
+def load_peptide_geometry(library: ResidueLibrary | None = None) -> PeptideGeometryCriteria:
+    """Charge et vérifie la section `peptide_geometry` de `structure_geometry.yaml`.
+
+    Chaque valeur doit avoir sa source ; une valeur manquante, un écart type non
+    positif, des bornes de ω incohérentes, une classe incomplète, une mesure
+    inconnue (par exemple C–N–CD, exclu de A1) ou une classe attribuée à un
+    composant non standard lèvent `ReferenceDataError`.
+    """
+    library = library or load_default_library()
+    data = _g_section(read_data_file(GEOMETRY_FILE), "peptide_geometry", "")
+    where = "peptide_geometry"
+    outlier_sigma = _g_number(data.get("outlier_sigma"), f"{where}.outlier_sigma")
+    if not outlier_sigma > 0:
+        raise ReferenceDataError(f"{GEOMETRY_FILE} : « {where}.outlier_sigma » non positif")
+    _g_choice(data, "outlier_rule", "strictly_greater", where)
+    _g_choice(data, "class_residue", "following", where)
+
+    raw_omega = _g_section(data, "omega", f"{where}.")
+    _g_choice(raw_omega, "bounds", "inclusive", f"{where}.omega")
+    cis_max = _g_number(raw_omega.get("cis_max_abs"), f"{where}.omega.cis_max_abs")
+    trans_min = _g_number(raw_omega.get("trans_min_abs"), f"{where}.omega.trans_min_abs")
+    if not 0 < cis_max < trans_min <= 180:
+        raise ReferenceDataError(
+            f"{GEOMETRY_FILE} : bornes de ω incohérentes (cis ≤ {cis_max}°, trans ≥ {trans_min}°) ;"
+            " attendu 0 < cis_max_abs < trans_min_abs ≤ 180"
+        )
+    omega = OmegaBounds(cis_max, trans_min, _g_text(raw_omega, "source", f"{where}.omega"))
+
+    raw_classes = _g_section(data, "classes", f"{where}.")
+    classes = {
+        str(name): _class_references(
+            str(name), _g_section(raw_classes, str(name), f"{where}.classes.")
+        )
+        for name in raw_classes
+    }
+    if "general" not in classes:
+        raise ReferenceDataError(f"{GEOMETRY_FILE} : classe « general » absente")
+
+    raw_residue_classes = _g_section(data, "residue_classes", f"{where}.")
+    residue_classes: dict[str, str] = {}
+    for component, class_name in raw_residue_classes.items():
+        code = str(component).upper()
+        if code not in library.residues:
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : classe attribuée au composant non standard {code} ; "
+                "aucune référence publiée ne le couvre (non évaluable)"
+            )
+        if class_name not in classes:
+            raise ReferenceDataError(
+                f"{GEOMETRY_FILE} : {code} renvoie à la classe inconnue {class_name!r}"
+            )
+        residue_classes[code] = str(class_name)
+
+    imides = data.get("imide_residues")
+    if not isinstance(imides, list) or not imides:
+        raise ReferenceDataError(f"{GEOMETRY_FILE} : « {where}.imide_residues » absent ou vide")
+
+    return PeptideGeometryCriteria(
+        outlier_sigma=outlier_sigma,
+        outlier_source=_g_text(data, "outlier_source", where),
+        omega=omega,
+        class_residue_source=_g_text(data, "class_residue_source", where),
+        classes=classes,
+        residue_classes=residue_classes,
+        residue_classes_source=_g_text(data, "residue_classes_source", where),
+        imide_residues=frozenset(str(code).upper() for code in imides),
+        imide_residues_source=_g_text(data, "imide_residues_source", where),
+    )

@@ -1,4 +1,4 @@
-# Critères géométriques utilisés à la lecture d'une structure (étape 3).
+# Critères géométriques utilisés à la lecture d'une structure (étape 3, références de jonction : étape A1).
 #
 # Aucun paramètre de champ de force. Ces valeurs servent à classer ce que la
 # structure montre (liaison présente ou non), jamais à la corriger. Chaque
@@ -18,13 +18,113 @@ peptide_bond:
     bioinformatics », Bioinformatics 25(11), 1422-1423 (2009),
     DOI 10.1093/bioinformatics/btp163 ; Hamelryck T., Manderick B.,
     Bioinformatics 19(17), 2308-2310 (2003), DOI 10.1093/bioinformatics/btg299.
-  reference_length: 1.329
+  reference_length: 1.336
+  reference_sigma: 0.023
   reference_source: >-
-    Longueur de la liaison peptidique C–N, 1,329 Å (écart type 0,014 Å) :
-    Engh R. A., Huber R., « Accurate bond and angle parameters for X-ray
-    protein structure refinement », Acta Crystallographica A47, 392-400 (1991),
-    DOI 10.1107/S0108767391001071.
+    Longueur de la liaison peptidique C–N, 1,336 Å (écart type 0,023 Å),
+    colonne « Peptide » (1 165 fragments de la Cambridge Structural Database)
+    du Tableau 18.3.2.3 « Bond lengths (Å) and angles (°) of peptide backbone
+    fragments » : Engh R. A., Huber R., « Structure quality and target
+    parameters », International Tables for Crystallography Vol. F, ch. 18.3
+    (éd. 2006, p. 382-392 ; tableau p. 384). Remplace la valeur de 1991
+    (1,329 Å, écart type 0,014 Å ; Acta Crystallographica A47, 392-400,
+    DOI 10.1107/S0108767391001071), sur décision de Firas du 28/11/2026
+    (arbitrage final de l'étape A0), traitée comme régression déclarée.
   validated: >-
     Seuil de 1,8 Å validé par Firas le 27/11/2026, comme valeur par défaut
     modifiable. Sur les structures de validation du module 3, les liaisons
     mesurent 1,32 à 1,35 Å et les ruptures 14,1 Å ou plus.
+
+peptide_geometry:
+  # Références de la géométrie locale d'une jonction C(i)–N(i+1) (étape A).
+  # Elles servent à classer une mesure (normale, atypique, non évaluable),
+  # jamais à corriger une structure, ni à prouver ou réfuter une liaison.
+  # Les seuils de distance ne sont pas répétés ici : ils restent dans
+  # « peptide_bond » (seuil de 1,8 Å) et dans covalent_geometry.yaml
+  # (recouvrement et borne covalente).
+  outlier_sigma: 4.0
+  outlier_rule: strictly_greater
+  outlier_source: >-
+    Une mesure est atypique quand son écart à la référence est strictement
+    supérieur à 4 écarts types. Seuil et comparaison stricte de MolProbity :
+    mmtbx/validation/restraints.py du dépôt cctbx_project (sigma_cutoff=4.0,
+    test « outlier.score > sigma_cutoff »), lu le 28/11/2026 ; Williams C. J.
+    et al., « MolProbity: More and better reference data for improved
+    all-atom structure validation », Protein Science 27(1), 293-315 (2018),
+    DOI 10.1002/pro.3330. Décision de Firas du 28/11/2026 (arbitrage A0,
+    points 1 et 5). Un dépassement ne prouve pas à lui seul une liaison
+    incorrecte.
+
+  omega:
+    # ω = dièdre CA(i)–C(i)–N(i+1)–CA(i+1), ramené dans ]−180°, 180°].
+    cis_max_abs: 30.0
+    trans_min_abs: 150.0
+    bounds: inclusive
+    source: >-
+      cis si |ω| ≤ 30°, trans si |ω| ≥ 150°, tordu entre les deux : décision
+      de Firas du 28/11/2026 (correction A, confirmée à l'arbitrage A0,
+      point 4). Convention voisine de MolProbity (mmtbx/validation/
+      omegalyze.py, fonction find_omega_type, lue le 28/11/2026), qui exclut
+      les bornes : |ω| = 30° ou 150° exactement y est « twisted ».
+
+  class_residue: following
+  class_residue_source: >-
+    La classe (glycine, proline) est celle du résidu i+1, qui porte l'azote :
+    Engh et Huber 2001 décrivent la glycine par des fragments
+    « C—CO—NH—CH2—C » (ch. 18.3, section 18.3.2.3) ; les liens PTRANS et
+    PCIS des bibliothèques de restreintes de Phenix (geostd) et de CCP4 placent
+    la proline en position 2. Une glycine en position i reçoit la classe
+    générale : aucune référence distincte n'a été lue pour ce cas.
+
+  classes:
+    # [valeur, écart type] ; longueurs en Å, angles en degrés.
+    general:
+      c_n: [1.336, 0.023]
+      ca_c_n: [117.2, 2.2]
+      o_c_n: [122.7, 1.6]
+      c_n_ca: [121.7, 2.5]
+      source: >-
+        Engh et Huber 2001, Tableau 18.3.2.3, colonne « Peptide »
+        (1 165 fragments), International Tables for Crystallography Vol. F,
+        ch. 18.3 (éd. 2006, p. 384).
+    glycine:
+      c_n: [1.326, 0.018]
+      ca_c_n: [116.2, 2.0]
+      o_c_n: [123.2, 1.7]
+      c_n_ca: [122.3, 2.1]
+      source: >-
+        Engh et Huber 2001, Tableau 18.3.2.3, colonne « Glycine »
+        (83 fragments), même référence.
+    proline:
+      c_n: [1.338, 0.019]
+      ca_c_n: [117.1, 2.8]
+      o_c_n: [121.1, 1.9]
+      c_n_ca_trans: [119.3, 1.5]
+      c_n_ca_cis: [127.0, 2.4]
+      source: >-
+        Engh et Huber 2001, Tableau 18.3.2.3, colonne « Proline »
+        (297 fragments), même référence ; C–N–CA y est donné séparément pour
+        trans (119,3 ; 1,5) et cis (127,0 ; 2,4). La valeur groupée (122,0 ;
+        4,2) n'est pas retenue : décision de Firas du 28/11/2026 (arbitrage
+        A0, point 1). Pour une jonction X–Pro tordue, aucune des deux ne
+        s'applique : C–N–CA n'est pas évalué (point 2). C–N–CD est exclu tant
+        que sa référence primaire n'est pas vérifiée (point 9).
+  residue_classes:
+    GLY: glycine
+    PRO: proline
+  residue_classes_source: >-
+    Codes des composants chimiques de la wwPDB. Seuls les vingt acides aminés
+    standards ont une classe ; tout autre composant (HYP, MSE, N-méthylés,
+    aza-β³) n'a aucune référence : ses longueurs et angles sont « non
+    évaluables », et les valeurs de la proline ne sont jamais transposées à
+    l'hydroxyproline (arbitrage A0, point 3).
+
+  imide_residues: [PRO, HYP]
+  imide_residues_source: >-
+    Résidus dont l'azote de squelette est celui d'un cycle pyrrolidine (amide
+    tertiaire) : une liaison cis X–Pro ou X–Hyp n'est pas un « cis non-Pro ».
+    HYP (4-hydroxyproline) a la proline pour parent dans le dictionnaire des
+    composants chimiques de la wwPDB. Décision de Firas du 28/11/2026
+    (arbitrage A0, point 3) : un cis-Hyp est classé « cis imide, longueurs et
+    angles non évaluables », jamais accepté automatiquement. MolProbity, lui,
+    ne traite comme proline que le nom PRO.

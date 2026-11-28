@@ -59,7 +59,7 @@ from pepforge.residues.structure_components import load_peptide_bond_criterion
 DATA = Path(__file__).parent / "data" / "structures"
 REFERENCE = DATA / "reference"
 BOND = 1.33
-"""Distance C–N des chaînes construites à la main (proche de 1,329 Å, Engh et Huber 1991)."""
+"""Distance C–N des chaînes construites à la main (proche de la référence d'Engh et Huber)."""
 
 BACKBONE = ("N", "CA", "C", "O")
 
@@ -223,12 +223,17 @@ def test_discordant_alternate_conformations_make_continuity_unmeasurable() -> No
 
 
 def test_threshold_can_be_imposed_and_the_distance_is_still_reported() -> None:
-    structure = Structure(atoms=_build((1, "ALA"), (2, "GLY", {"gap": 2.0})))
+    # Seuil imposé ramené sous la borne covalente C–N de l'étape C (1,92 Å) depuis
+    # l'étape A1 : l'ancienne paire (écart 2,0 Å, seuil 2,5 Å) est désormais refusée
+    # au chargement du critère.
+    structure = Structure(atoms=_build((1, "ALA"), (2, "GLY", {"gap": 1.85})))
     _refused(structure)
-    criterion = load_peptide_bond_criterion(2.5)
+    criterion = load_peptide_bond_criterion(1.9)
     result = extract_peptides(structure, "A", journal=Journal(), criterion=criterion)
-    assert result.report.junctions[0].distance == pytest.approx(2.0)
+    assert result.report.junctions[0].distance == pytest.approx(1.85)
     assert "imposée" in result.report.criterion["source"]
+    assert result.report.criterion["reference_length"] == 1.336
+    assert result.report.criterion["reference_sigma"] == 0.023
 
 
 # --- Résidus non observés et atomes absents ----------------------------------------------
