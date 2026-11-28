@@ -2,9 +2,9 @@
 
 > Étape 3 de [PLAN-CONSTRUCTION.md](../PLAN-CONSTRUCTION.md). Bilan établi le 27 novembre 2026, selon le modèle de la méthode de travail imposée. Livré sur une branche et une PR dédiées, partie de la branche par défaut (modules 1 et 2 fusionnés).
 
-**Statut final : TERMINÉ ET VALIDÉ** (28 novembre 2026). Validation technique acceptée par Firas à l'audit final du 27 novembre ; fusion de la PR #3 autorisée par Firas le 28 novembre (11 h 07 UTC) et faite le même jour (commit `3e98201` de la branche par défaut). Historique des revues, conservé :
+**Statut final : TERMINÉ ET VALIDÉ** (28 novembre 2026). Validation technique acceptée par Firas à l'audit final du 27 novembre ; fusion de la PR #3 autorisée par Firas le 28 novembre (11 h 07 UTC) et faite le même jour (commit `3e98201` de la branche par défaut). Ce statut est le seul en vigueur ; le paragraphe suivant est un historique, conservé tel qu'il était avant la validation finale :
 
-> Statut précédent : TERMINÉ MAIS NON VALIDÉ. Revue de Firas du 27 novembre 2026 : gemmi **validé**, structures de validation en **validation provisoire**, extraction d'un peptide **à corriger**. La correction est livrée (section 9) : rapport d'extraction par jonction, trois défauts corrigés, tests sur 4ZHL, 6WQA et 7DDO. L'extrémité non chimique décidée par Firas est livrée (section 9.6). Le module reste non validé tant que Firas n'a pas donné sa validation finale, requise avant la fusion de la PR #3.
+> **Historique, statut du 27 novembre 2026, remplacé** : TERMINÉ MAIS NON VALIDÉ. Revue de Firas du 27 novembre 2026 : gemmi **validé**, structures de validation en **validation provisoire**, extraction d'un peptide **à corriger**. La correction est livrée (section 9) : rapport d'extraction par jonction, trois défauts corrigés, tests sur 4ZHL, 6WQA et 7DDO. L'extrémité non chimique décidée par Firas est livrée (section 9.6). Le module restait non validé tant que Firas n'avait pas donné sa validation finale, requise avant la fusion de la PR #3 ; elle a été donnée à l'audit final du 27 novembre (section 9.7), puis la PR #3 a été fusionnée le 28 novembre.
 
 ---
 
@@ -213,6 +213,8 @@ Sur la même entrée, le PDB et le mmCIF ne portent pas tout à fait la même ch
 12. **Formats binaires non pris en charge** (BinaryCIF, MMTF) : refusés avec un message clair.
 
 ## 8. Ce qu'il faut pour valider
+
+*Historique : liste établie le 27 novembre 2026, avant la revue de Firas. Ces points ont été examinés à la revue du 27 novembre et à l'audit final, dont les conclusions font foi (sections 9 et 9.7) ; seul le point 5, les structures de la thèse, reste ouvert (section 9.7, limite 5). Le statut en vigueur est celui de l'en-tête du bilan.*
 
 1. **Confirmer la bibliothèque** sur la carte de décision (gemmi + contrôles stricts recommandé).
 2. **Relire les structures de validation choisies** (section 6.2) et les résultats (section 6.3).
