@@ -232,7 +232,9 @@ flowchart LR
 - [x] `load_peptide_geometry` refuse toute valeur ou source manquante, toute convention non décidée et toute classe pour un composant non standard.
 - [x] Garde `référence < max_c_n_distance ≤ CovalentCriteria.max_distance("C", "N")`, bornes exactes testées.
 - [x] Référence 1,336 Å (σ 0,023) : configuration, tests, rapport d'extraction, `ARCHITECTURE.md` et bilan du module 3 mis à jour ; validations du module 3 et de l'étape C régénérées et comparées.
-- [ ] Revue de Firas avant fusion.
+- [x] Revue de Firas du 28/11/2026 (16 h 53 UTC) : `CovalentCriteria` chargé d'abord et seul objet de validation du seuil, y compris pour un critère fourni ; cohérence de `imide_residues` (liste `{code, parent}`) vérifiée au chargement ; 1,329 Å présenté comme historique.
+- [x] Tolérance (décision de Firas, 17 h 04 UTC) : 0,45 Å conservée, 0,30 Å non validée. À 0,30 Å, la borne C–N (1,77 Å) est sous le seuil de 1,80 Å : le test de sensibilité de l'étape C vérifie désormais ce refus par `ReferenceDataError` sur l'extraction, et le détecteur seul (`find_contacts`) reste testé sur toute la plage ; la validation de l'étape C inscrit le refus à 0,30 Å au lieu d'un décompte. Aucun paramètre de l'étape C modifié.
+- [ ] Revue finale de Firas avant fusion.
 
 ---
 

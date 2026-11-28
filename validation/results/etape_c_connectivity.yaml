@@ -305,7 +305,7 @@ files:
   checks:
   - check: lecture
     ok: true
-    detail: 'lecture refusée (/tmp/tmpogap9mos/2BEG.pdb : l''en-tête NUMMDL annonce 10 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
+    detail: 'lecture refusée (/tmp/tmp8ks2ix6k/2BEG.pdb : l''en-tête NUMMDL annonce 10 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
   chains: {}
 - file: 1AS5.cif
   checks:
@@ -347,7 +347,7 @@ files:
   checks:
   - check: lecture
     ok: true
-    detail: 'lecture refusée (/tmp/tmpogap9mos/2n0n_M1.pdb : l''en-tête NUMMDL annonce 20 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
+    detail: 'lecture refusée (/tmp/tmp8ks2ix6k/2n0n_M1.pdb : l''en-tête NUMMDL annonce 20 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
   chains: {}
 - file: 7DDO.pdb
   checks:
@@ -690,69 +690,129 @@ files:
     U:ARG36:NH2–U:GLU62:O: 2.17
 - file: sensibilité à la tolérance
   checks:
+  - check: '1A8O.pdb A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '1A8O.pdb A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '1A8O.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '1A8O.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '2XHE.pdb A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '2XHE.pdb A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 1}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 1}'
+  - check: '2XHE.pdb B : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '2XHE.pdb B : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '2XHE.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '2XHE.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 1}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 1}'
+  - check: '2XHE.cif B : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '2XHE.cif B : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '1LCD.pdb A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '1LCD.pdb A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '1LCD.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '1LCD.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '2BEG.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '2BEG.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '2BEG.cif B : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '2BEG.cif B : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '2BEG.cif C : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '2BEG.cif C : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '2BEG.cif D : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '2BEG.cif D : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '2BEG.cif E : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '2BEG.cif E : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '1AS5.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '1AS5.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '7DDO.pdb A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '7DDO.pdb A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '7DDO.pdb C : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '7DDO.pdb C : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '6WQA.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '6WQA.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 4, ''0.35'': 4, ''0.40'': 4, ''0.45'': 4, ''0.50'': 4, ''0.55'': 4, ''0.60'': 4, ''0.70'': 4, ''0.80'': 4}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 4, ''0.40'': 4, ''0.45'': 4, ''0.50'': 4, ''0.55'': 4, ''0.60'': 4, ''0.70'': 4, ''0.80'': 4}'
+  - check: '4ZHL.cif U : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '4ZHL.cif U : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 2, ''0.35'': 2, ''0.40'': 2, ''0.45'': 2, ''0.50'': 2, ''0.55'': 2, ''0.60'': 2, ''0.70'': 2, ''0.80'': 4}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 2, ''0.40'': 2, ''0.45'': 2, ''0.50'': 2, ''0.55'': 2, ''0.60'': 2, ''0.70'': 2, ''0.80'': 4}'
+  - check: '4ZHL.cif P : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '4ZHL.cif P : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+  - check: '4CUP.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
+    ok: true
+    detail: borne 1.77 Å < seuil 1.8 Å
   - check: '4CUP.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
-    detail: '{''0.30'': 0, ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
+    detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   table:
     1A8O.pdb A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -762,7 +822,7 @@ files:
       '0.70': 0
       '0.80': 0
     1A8O.cif A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -772,7 +832,7 @@ files:
       '0.70': 0
       '0.80': 0
     2XHE.pdb A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -782,7 +842,7 @@ files:
       '0.70': 0
       '0.80': 1
     2XHE.pdb B:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -792,7 +852,7 @@ files:
       '0.70': 0
       '0.80': 0
     2XHE.cif A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -802,7 +862,7 @@ files:
       '0.70': 0
       '0.80': 1
     2XHE.cif B:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -812,7 +872,7 @@ files:
       '0.70': 0
       '0.80': 0
     1LCD.pdb A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -822,7 +882,7 @@ files:
       '0.70': 0
       '0.80': 0
     1LCD.cif A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -832,7 +892,7 @@ files:
       '0.70': 0
       '0.80': 0
     2BEG.cif A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -842,7 +902,7 @@ files:
       '0.70': 0
       '0.80': 0
     2BEG.cif B:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -852,7 +912,7 @@ files:
       '0.70': 0
       '0.80': 0
     2BEG.cif C:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -862,7 +922,7 @@ files:
       '0.70': 0
       '0.80': 0
     2BEG.cif D:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -872,7 +932,7 @@ files:
       '0.70': 0
       '0.80': 0
     2BEG.cif E:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -882,7 +942,7 @@ files:
       '0.70': 0
       '0.80': 0
     1AS5.cif A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -892,7 +952,7 @@ files:
       '0.70': 0
       '0.80': 0
     7DDO.pdb A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -902,7 +962,7 @@ files:
       '0.70': 0
       '0.80': 0
     7DDO.pdb C:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -912,7 +972,7 @@ files:
       '0.70': 0
       '0.80': 0
     6WQA.cif A:
-      '0.30': 4
+      '0.30': refusée
       '0.35': 4
       '0.40': 4
       '0.45': 4
@@ -922,7 +982,7 @@ files:
       '0.70': 4
       '0.80': 4
     4ZHL.cif U:
-      '0.30': 2
+      '0.30': refusée
       '0.35': 2
       '0.40': 2
       '0.45': 2
@@ -932,7 +992,7 @@ files:
       '0.70': 2
       '0.80': 4
     4ZHL.cif P:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -942,7 +1002,7 @@ files:
       '0.70': 0
       '0.80': 0
     4CUP.cif A:
-      '0.30': 0
+      '0.30': refusée
       '0.35': 0
       '0.40': 0
       '0.45': 0
@@ -951,6 +1011,8 @@ files:
       '0.60': 0
       '0.70': 0
       '0.80': 0
+  incompatible_tolerances:
+  - 0.3
 - file: entrées originales de la PDB
   checks:
   - check: '4ZHL.cif.gz : empreinte SHA-256 du fichier reçu'
@@ -1049,6 +1111,6 @@ files:
       - A:OLC1226
       - A:OLC1227
 summary:
-  checks: 138
+  checks: 158
   failed: 0
   failures: []
