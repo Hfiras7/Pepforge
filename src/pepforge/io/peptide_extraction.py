@@ -111,6 +111,11 @@ STRUCTURE_SET_ASIDE = "structure_components_set_aside"
 """Clé de `Peptide.metadata` : composants laissés hors du peptide par une décision explicite
 de l'utilisateur (`A:DOT201=remove_covalent,B:LIG5=exclude_as_unbound`). Absente sinon."""
 
+STRUCTURE_GEOMETRY_ACCEPTED = "structure_geometry_accepted"
+"""Clé de `Peptide.metadata` : jonctions du segment à géométrie intrinsèquement bloquante,
+acceptées par une décision `accept_geometry` explicite de l'utilisateur, avec leur statut
+géométrique initial (`A:LYS457–A:PRO458=atypical/blocking/accept_geometry`). Absente sinon."""
+
 _FROM_STRUCTURE_DEFAULT = "absente de la structure : défaut de la bibliothèque"
 
 
@@ -1526,6 +1531,18 @@ def _peptide(
     ]
     if set_aside:
         metadata[STRUCTURE_SET_ASIDE] = ",".join(set_aside)
+    # Jonctions acceptées par accept_geometry, intérieures à ce segment : statut initial,
+    # caractère bloquant et décision (exigence E2). Seules les acceptations explicites.
+    labels = [rid.label() for rid, _ in part]
+    inner = set(pairwise(labels))
+    accepted = [
+        f"{j.label()}={j.geometry_status.value if j.geometry_status else 'unknown'}"
+        f"/{'blocking' if j.geometry_blocking else 'non_blocking'}/{Decision.ACCEPT_GEOMETRY.value}"
+        for j in analysis.report.geometry_accepted()
+        if (j.before, j.after) in inner
+    ]
+    if accepted:
+        metadata[STRUCTURE_GEOMETRY_ACCEPTED] = ",".join(accepted)
     if n_key is None and not n_open:
         metadata[N_TERMINUS_DEFAULTED] = _FROM_STRUCTURE_DEFAULT
     if c_key is None and not c_open:

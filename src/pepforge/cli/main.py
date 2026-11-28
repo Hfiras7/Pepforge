@@ -21,8 +21,11 @@ from pepforge.io.peptide_extraction import (
     BREAK_DECISIONS,
     COMPONENT_DECISIONS,
     CONTACT_DECISIONS,
+    GEOMETRY_DECISIONS,
+    STRUCTURE_GEOMETRY_ACCEPTED,
     STRUCTURE_SEGMENT,
     UNOBSERVED_TERMINUS_DECISIONS,
+    Decision,
     ExtractionDecisions,
     ExtractionReport,
     extract_peptides,
@@ -101,6 +104,7 @@ def _extraction_summary(report: ExtractionReport) -> dict[str, object]:
     """Rapport d'extraction lisible : une ligne par jonction et par composant (eaux comptées)."""
     data = report.to_dict()
     junctions = []
+    geometry: list[str] = []
     for junction in report.junctions:
         atoms = "; ".join(
             f"{m.c_atom}–{m.n_atom} {m.distance:.3f} Å" for m in junction.measurements
@@ -109,6 +113,23 @@ def _extraction_summary(report: ExtractionReport) -> dict[str, object]:
             f"{junction.before} → {junction.after} | {atoms or 'non mesurable'} | "
             f"{junction.category.value} | {junction.decision.value}"
         )
+        # Étape A3 (exigence E2) : section à part, pour que les lignes de continuité du
+        # module 3 restent identiques ; statut géométrique initial, caractère
+        # intrinsèquement bloquant et décision sur la géométrie, chacun dans sa colonne.
+        status = junction.geometry_status
+        blocking = "bloquante" if junction.geometry_blocking else "non bloquante"
+        decided = junction.geometry_decision.value if junction.geometry_decision else "—"
+        geometry.append(
+            f"{junction.label()} | "
+            + ("non évaluée" if status is None else f"{status.value} | {blocking} | {decided}")
+        )
+        if junction.geometry is not None:
+            geometry.extend(
+                f"    {f.kind.value}{f' [{f.conformation}]' if f.conformation else ''}"
+                f"{' (bloquante)' if f.blocking else ''} : {f.detail}"
+                for f in junction.geometry.findings
+                if f.blocking or f.kind.value in _SHOWN_NON_BLOCKING
+            )
     waters = [c for c in report.components if c.category.value == "water"]
     return {
         "chaîne": report.chain_id,
@@ -116,6 +137,13 @@ def _extraction_summary(report: ExtractionReport) -> dict[str, object]:
         "critère": data["criterion"],
         "décisions": data["decisions"],
         "jonctions_par_catégorie": data["junctions_by_category"],
+        "jonctions_par_géométrie": data["junctions_by_geometry"],
+        "géométrie_des_jonctions": geometry,
+        "géométries_acceptées": [
+            f"{j.label()} | {j.geometry_status.value if j.geometry_status else '—'} | "
+            f"bloquante | {Decision.ACCEPT_GEOMETRY.value}"
+            for j in report.geometry_accepted()
+        ],
         "jonctions": junctions,
         "composants": [
             f"{c.residue} | {c.category.value} | {c.decision.value} | {c.evidence}"
@@ -145,6 +173,14 @@ def _extraction_summary(report: ExtractionReport) -> dict[str, object]:
         "segments": data["segments"],
         "refus": list(report.refusals),
     }
+
+
+_SHOWN_NON_BLOCKING = frozenset(
+    {"measure_not_assessable", "cis_imide", "terminal_cap", "beyond_bond_window"}
+)
+"""Constatations non bloquantes affichées sous la jonction : jamais converties en normal,
+elles restent visibles (décision A0, point 4). Les données insuffisantes restent dans le
+rapport complet (`junctions[].geometry`)."""
 
 
 def _named(values: Sequence[str] | None, option: str) -> dict[str, str]:
@@ -187,6 +223,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
                 "unobserved_termini": args.unobserved_termini,
                 "components": _named(args.component, "--component"),
                 "contacts": _named(args.contact, "--contact"),
+                "junctions": _named(args.junction, "--junction"),
             },
             "décisions de la ligne de commande",
         )
@@ -207,6 +244,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
                 "extrémité_N": peptide.n_terminus.label,
                 "extrémité_C": peptide.c_terminus.label,
                 "ponts_disulfure": [list(link.positions) for link in peptide.links],
+                "géométries_acceptées": peptide.metadata.get(STRUCTURE_GEOMETRY_ACCEPTED),
                 "avertissements": _termini_warnings(peptide),
             }
             for peptide in result.peptides
@@ -284,6 +322,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="décision pour un contact covalent possible, par exemple "
         f"'A:CYS3–A:CYS10=disulfide' (décisions : {', '.join(d.value for d in CONTACT_DECISIONS)}) "
         "; répétable",
+    )
+    p_inspect.add_argument(
+        "--junction",
+        action="append",
+        metavar="PAIRE=DÉCISION",
+        help="décision pour une jonction à géométrie bloquante, par exemple "
+        f"'A:LYS457–A:PRO458=accept_geometry' (décisions : "
+        f"{', '.join(d.value for d in GEOMETRY_DECISIONS)}) ; répétable ; jamais possible "
+        "sur overlap ni ambiguous_distance",
     )
     p_inspect.add_argument(
         "--timeout", type=float, default=DownloadLimits.timeout_s, help="délai réseau (s)"

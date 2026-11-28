@@ -10,12 +10,16 @@ from __future__ import annotations
 import math
 from dataclasses import replace as dc_replace
 from itertools import pairwise
+from pathlib import Path
 
 import pytest
+import yaml
 
 from ideal_backbone import CONTEXT, N_TO_C, backbone_positions, reference
+from pepforge.cli.main import main
 from pepforge.core.structure import Atom, ResidueId, Structure
 from pepforge.exceptions import ConfigurationError, ExtractionRefusedError
+from pepforge.io import write_structure
 from pepforge.io.junction_geometry import (
     JunctionGeometryStatus,
     MeasureState,
@@ -23,6 +27,7 @@ from pepforge.io.junction_geometry import (
     blocks_by_default,
 )
 from pepforge.io.peptide_extraction import (
+    STRUCTURE_GEOMETRY_ACCEPTED,
     ChainDecisions,
     Decision,
     ExtractionDecisions,
@@ -486,3 +491,101 @@ def test_the_geometry_context_reuses_the_objects_given(monkeypatch: pytest.Monke
     report = analyze_chain(structure, "A", criterion=criterion, geometry=geometry)
     # Seuil fourni : 1,85 Å est candidate (pas ambiguous_distance), donc jugée en σ.
     assert report.junctions[0].geometry_status is S.ATYPICAL
+
+
+# --- A3.3 : métadonnée du peptide et ligne de commande ------------------------------------
+
+
+def test_metadata_lists_only_the_explicitly_accepted_junctions() -> None:
+    structure = _structure(_twisted())
+    result = extract_peptides(structure, "A", journal=Journal(), decisions=_accept(J12))
+    (peptide,) = result.peptides
+    assert (
+        peptide.metadata[STRUCTURE_GEOMETRY_ACCEPTED] == f"{J12}=atypical/blocking/accept_geometry"
+    )
+    normal = extract_peptides(_structure(_atoms(["ALA", "ALA"])), "A", journal=Journal())
+    assert STRUCTURE_GEOMETRY_ACCEPTED not in normal.peptides[0].metadata
+
+
+def test_metadata_follows_the_segment_of_the_accepted_junction() -> None:
+    """Après `split`, seule le segment qui contient la jonction acceptée la mentionne."""
+    atoms = _twisted(["ALA", "ALA", "ALA", "ALA"])
+    # Rupture entre 3 et 4 (2,5 Å) : la chaîne est reconstruite à partir du résidu 4.
+    atoms = [dc_replace(a, x=a.x + 1.2) if a.residue_number == 4 else a for a in atoms]
+    structure = _structure(atoms)
+    decisions = ExtractionDecisions(
+        breaks="split", junctions=dict.fromkeys((J12, "A:ALA2–A:ALA3"), "accept_geometry")
+    )
+    result = extract_peptides(structure, "A", journal=Journal(), decisions=decisions)
+    first, second = result.peptides
+    assert first.metadata[STRUCTURE_GEOMETRY_ACCEPTED] == (
+        f"{J12}=atypical/blocking/accept_geometry,A:ALA2–A:ALA3=atypical/blocking/accept_geometry"
+    )
+    assert STRUCTURE_GEOMETRY_ACCEPTED not in second.metadata
+
+
+def _pdb(tmp_path: Path, atoms: list[Atom]) -> Path:
+    path = tmp_path / "chaine.pdb"
+    write_structure(_structure(atoms), path, "pdb", journal=Journal())
+    return path
+
+
+def test_cli_refuses_a_blocking_junction_and_shows_its_geometry(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _pdb(tmp_path, _twisted())
+    assert main(["inspect", str(path), "--chain", "A"]) == 1
+    out = capsys.readouterr()
+    extraction = yaml.safe_load(out.out)["extraction"]
+    assert extraction["jonctions_par_géométrie"] == {"atypical": 1}
+    lines = extraction["géométrie_des_jonctions"]
+    assert lines[0] == f"{J12} | atypical | bloquante | reject"
+    assert lines[1].startswith("    omega_twisted (bloquante) : ω = -90.0° entre 30.0° et 150.0°")
+    assert any("décision accept_geometry possible" in r for r in extraction["refus"])
+    assert "Traceback" not in out.err
+
+
+def test_cli_junction_option_accepts_and_keeps_the_initial_status(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = _pdb(tmp_path, _twisted())
+    assert main(["inspect", str(path), "--chain", "A", "--junction", f"{J12}=accept_geometry"]) == 0
+    report = yaml.safe_load(capsys.readouterr().out)
+    extraction = report["extraction"]
+    assert extraction["décisions"]["junctions"] == {J12: "accept_geometry"}
+    assert extraction["géométrie_des_jonctions"][0] == (
+        f"{J12} | atypical | bloquante | accept_geometry"
+    )
+    assert extraction["géométries_acceptées"] == [f"{J12} | atypical | bloquante | accept_geometry"]
+    # La ligne de continuité du module 3 est inchangée.
+    assert extraction["jonctions"][0].endswith("| continuous | accept")
+    (peptide,) = report["peptides"]
+    assert peptide["géométries_acceptées"] == f"{J12}=atypical/blocking/accept_geometry"
+
+
+@pytest.mark.parametrize(
+    ("argv", "message"),
+    [
+        (
+            ["--junction", f"{J12}=accept_geometry", "--junction", f"{J12}=accept_geometry"],
+            "nommé deux fois",
+        ),
+        (["--junction", f"{J12}=accept"], "valeurs possibles accept_geometry"),
+        (["--junction", f"{J12}"], "forme attendue"),
+        (["--junction", "A:ALA1–A:ALA7=accept_geometry"], "n'est pas une jonction"),
+    ],
+)
+def test_cli_junction_option_errors_are_readable(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], argv: list[str], message: str
+) -> None:
+    path = _pdb(tmp_path, _twisted())
+    assert main(["inspect", str(path), "--chain", "A", *argv]) == 1
+    err = capsys.readouterr().err
+    assert message in err
+    assert "Traceback" not in err
+
+
+def test_cli_overlap_cannot_be_accepted(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    path = _pdb(tmp_path, _atoms(["ALA", "ALA"], gaps={1: 0.5}))
+    assert main(["inspect", str(path), "--chain", "A", "--junction", f"{J12}=accept_geometry"]) == 1
+    assert "overlap ne peut pas être levé" in capsys.readouterr().err
