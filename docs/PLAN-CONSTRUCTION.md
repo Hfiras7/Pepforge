@@ -218,13 +218,13 @@ flowchart LR
 
 ## Étape A — Validation géométrique des liaisons peptidiques C–N
 
-**Statut : EN COURS.** Complément du module 3, après l'étape C (ordre C, A, B fixé par Firas le 27 novembre 2026). Audit et proposition remis le 28 novembre 2026 ; étude documentaire A0 et arbitrage scientifique final approuvés par Firas le 28 novembre 2026 (16 h 31 UTC), qui a autorisé **A1 seulement**. A1 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #6, commit de fusion `5f06de8`). L'étape B n'est pas commencée.
+**Statut : EN COURS.** Complément du module 3, après l'étape C (ordre C, A, B fixé par Firas le 27 novembre 2026). Audit et proposition remis le 28 novembre 2026 ; étude documentaire A0 et arbitrage scientifique final approuvés par Firas le 28 novembre 2026 (16 h 31 UTC), qui a autorisé **A1 seulement**. A1 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #6, commit de fusion `5f06de8`). Proposition A2 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (19 h 05 UTC) ; A2 est en PR, non fusionnée. L'étape B n'est pas commencée.
 
 **Objectif** : classer la géométrie locale de chaque jonction C(i)–N(i+1) d'une structure importée (normale, atypique, non évaluable, conformations divergentes, recouvrement, extrémité), sans jamais prendre une géométrie normale pour une preuve de liaison ni une géométrie anormale pour une preuve d'absence.
 
 **Décisions de l'arbitrage A0** : référence trans-Pro étroite (119,3 ± 1,5°) ; C–N–CA non évalué pour un X–Pro tordu, la jonction restant bloquée par son ω ; ω évalué pour Hyp quand le squelette α le permet, un cis-Hyp étant « cis imide, longueurs et angles non évaluables » ; bornes inclusives de ω (cis |ω| ≤ 30°, trans |ω| ≥ 150°) ; atypique si l'écart est strictement supérieur à 4σ ; `not_assessable` ne bloque pas seul, n'est jamais converti en normal et reste visible ; NH2, NME et ACE reconnus comme `terminal_cap` sans jugement en σ ; distance C–N strictement inférieure à `CovalentCriteria.min_distance` classée `overlap` avant tout calcul de σ ; C–N–CD exclu de A1 ; référence C–N 1,329 → 1,336 Å (σ 0,023), régression déclarée.
 
-**Sous-étapes** : A0 (sources, terminée), **A1 (données et chargeur, fusionnée : PR #6, `5f06de8`)**, A2 (`io/junction_geometry.py`), A3 (intégration à l'extraction, `Junction.geometry`, `accept_geometry`, CLI), A4 (défauts injectés, CI), A5 (validation sur structures réelles et bilan). Chacune attend l'autorisation de Firas.
+**Sous-étapes** : A0 (sources, terminée), **A1 (données et chargeur, fusionnée : PR #6, `5f06de8`)**, **A2 (`io/junction_geometry.py`, en PR)**, A3 (intégration à l'extraction, `Junction.geometry`, `accept_geometry`, CLI), A4 (défauts injectés, CI), A5 (validation sur structures réelles et bilan). Chacune attend l'autorisation de Firas.
 
 **Critères d'acceptation de A1**
 
@@ -235,6 +235,18 @@ flowchart LR
 - [x] Revue de Firas du 28/11/2026 (16 h 53 UTC) : `CovalentCriteria` chargé d'abord et seul objet de validation du seuil, y compris pour un critère fourni ; cohérence de `imide_residues` (liste `{code, parent}`) vérifiée au chargement ; 1,329 Å présenté comme historique.
 - [x] Tolérance (décision de Firas, 17 h 04 UTC) : 0,45 Å conservée, 0,30 Å non validée. À 0,30 Å, la borne C–N (1,77 Å) est sous le seuil de 1,80 Å : le test de sensibilité de l'étape C vérifie désormais ce refus par `ReferenceDataError` sur l'extraction, et le détecteur seul (`find_contacts`) reste testé sur toute la plage ; la validation de l'étape C inscrit le refus à 0,30 Å au lieu d'un décompte. Aucun paramètre de l'étape C modifié.
 - [x] Revue finale de Firas avant fusion : fusion autorisée et faite le 28 novembre 2026 (PR #6, commit de fusion `5f06de8`).
+
+**Critères d'acceptation de A2** (proposition A2 approuvée par Firas le 28 novembre 2026, arbitrages de 18 h 36 et 18 h 58 UTC)
+
+- [x] `io/junction_geometry.py` : distance C–N, angles CA–C–N, O–C–N, C–N–CA et ω, calcul en `math` pur (sans numpy ni gemmi), accord avec gemmi à mieux que 1e-9 Å et 1e-6° sur toutes les jonctions des structures versionnées.
+- [x] Aucun résultat masqué : chaque conformation compatible, chaque valeur brute et chaque constatation (`Finding`) sont gardées ; le statut principal suit la table de décision où les anomalies mesurables passent avant les manques (O absent et C–N–CA > 4σ : `atypical`, bloquant).
+- [x] Aucune conformation choisie : statuts différents → `ambiguous_conformations`, bloquant (comparaison sur les statuts stricts, Q-B) ; occupation nulle jamais preuve.
+- [x] Squelette α reconnu par la bibliothèque seule (20 codes standards, ou parent standard déclaré dans `imide_residues`) ; tout autre code, N-méthylés et aza-β³ compris, `not_assessable` ; `cis_not_classified` défini, bloquant et distinct des états Pro et Hyp (Q-A, Q-C).
+- [x] Hors de la zone candidate (`overlap`, `ambiguous_distance`, `beyond_bond_window`), valeurs brutes gardées à l'état `unclassified`, sans classement (Q-D) ; fenêtres de distance et de ω vérifiées sans chevauchement (`ReferenceDataError`).
+- [x] `blocks_by_default` porte sur toutes les constatations ; rien ne l'applique à l'extraction avant A3 (interprétation I1).
+- [x] Étape C : `altlocs_compatible` public (`_compatible` gardé comme alias, même objet) et `occupancy_is_evidence`, utilisé par `assess_declared` à comportement identique (Q-E) ; validations du module 3 (136/136) et de l'étape C (158/158) identiques à `5f06de8`, chemins temporaires exclus.
+- [x] Aucune constante décimale dans le module (test AST) ; défauts injectés tous détectés.
+- [ ] Revue finale de Firas avant fusion.
 
 ---
 
