@@ -228,10 +228,22 @@ def test_threshold_can_be_imposed_and_the_distance_is_still_reported() -> None:
     # Seuil imposé ramené sous la borne covalente C–N de l'étape C (1,92 Å) depuis
     # l'étape A1 : l'ancienne paire (écart 2,0 Å, seuil 2,5 Å) est désormais refusée
     # au chargement du critère.
+    #
+    # Étape A3 (Q-A3-4) : un seuil imposé n'est pas une acceptation géométrique. La
+    # liaison de 1,85 Å (+29 σ) est candidate pour ce seuil, donc jugée atypical par A2 :
+    # sans décision, refus ; avec accept_geometry explicite, extraction.
     structure = Structure(atoms=_build((1, "ALA"), (2, "GLY", {"gap": 1.85})))
     _refused(structure)
     criterion = load_peptide_bond_criterion(1.9)
-    result = extract_peptides(structure, "A", journal=Journal(), criterion=criterion)
+    stretched = _refused(structure, criterion=criterion)
+    assert stretched.junctions[0].geometry_decision is Decision.REJECT
+    result = extract_peptides(
+        structure,
+        "A",
+        journal=Journal(),
+        criterion=criterion,
+        decisions=ExtractionDecisions(junctions={"A:ALA1–A:GLY2": "accept_geometry"}),
+    )
     assert result.report.junctions[0].distance == pytest.approx(1.85)
     assert "imposée" in result.report.criterion["source"]
     assert result.report.criterion["reference_length"] == 1.336
@@ -245,6 +257,14 @@ _EXTRACTORS = {
     "extract_peptides": lambda s, **kw: extract_peptides(s, "A", journal=Journal(), **kw),
     "extract_chains": lambda s, **kw: extract_chains(s, ["A"], journal=Journal(), **kw),
 }
+
+
+def _accepting(path: str, junction: str) -> dict[str, object]:
+    """Décision `accept_geometry` explicite sur `junction`, sous la forme de `path`."""
+    chosen = ExtractionDecisions(junctions={junction: "accept_geometry"})
+    if path == "extract_chains":
+        return {"decisions": ChainDecisions({"A": chosen})}
+    return {"decisions": chosen}
 
 
 def _report(result: object) -> ExtractionReport:
@@ -292,7 +312,16 @@ def test_the_validated_covalent_object_is_the_one_used_by_the_extraction(
 
     monkeypatch.setattr(peptide_extraction, "load_covalent_criteria", forbidden)
     monkeypatch.setattr(structure_components, "load_covalent_criteria", forbidden)
-    report = _report(_EXTRACTORS[path](structure, covalent=wide, criterion=criterion))
+    # Étape A3 (Q-A3-4) : la liaison de 1,95 Å, candidate pour ce seuil, est atypical ;
+    # le seuil n'est pas une acceptation géométrique, d'où la décision explicite.
+    report = _report(
+        _EXTRACTORS[path](
+            structure,
+            covalent=wide,
+            criterion=criterion,
+            **_accepting(path, "A:ALA1–A:GLY2"),
+        )
+    )
     assert report.junctions[0].distance == pytest.approx(1.95)
     assert report.junctions[0].category is JunctionCategory.CONTINUOUS
     assert report.covalent_criteria == wide.describe()

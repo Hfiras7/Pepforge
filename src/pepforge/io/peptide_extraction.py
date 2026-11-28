@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from enum import StrEnum
 from itertools import pairwise, product
 from types import MappingProxyType
@@ -59,7 +59,16 @@ from pepforge.io.connectivity import (
     assess_declared,
     find_contacts,
     involves_metal,
+    occupancy_is_evidence,
     residue_pair_label,
+)
+from pepforge.io.junction_geometry import (
+    FindingKind,
+    GeometryContext,
+    JunctionGeometry,
+    JunctionGeometryStatus,
+    assess_junction,
+    blocks_by_default,
 )
 from pepforge.io.structure_formats import CONECT_UNRESOLVED
 from pepforge.report.journal import Journal
@@ -67,10 +76,12 @@ from pepforge.residues.library import ResidueLibrary, load_default_library
 from pepforge.residues.structure_components import (
     CovalentCriteria,
     PeptideBondCriterion,
+    PeptideGeometryCriteria,
     StructureComponents,
     check_peptide_bond_criterion,
     load_covalent_criteria,
     load_peptide_bond_criterion,
+    load_peptide_geometry,
     load_structure_components,
 )
 
@@ -172,6 +183,12 @@ class Decision(StrEnum):
     en contact covalent possible, sans SSBOND, forment un pont disulfure ; il est
     ajouté au peptide comme une liaison déclarée, et la décision est rapportée."""
 
+    ACCEPT_GEOMETRY = "accept_geometry"
+    """Décision de l'utilisateur (étape A3) : une jonction dont la géométrie bloque par
+    défaut (`blocks_by_default`) est acceptée telle quelle. Le statut géométrique et
+    toutes les constatations restent inchangés et rapportés : une géométrie atypique
+    reste atypique. Jamais possible sur `overlap` ni `ambiguous_distance`."""
+
 
 class AttachmentSite(StrEnum):
     """Où un composant lié ou possiblement lié se rattache au peptide."""
@@ -199,6 +216,13 @@ BREAK_DECISIONS = (Decision.REJECT, Decision.SPLIT)
 UNOBSERVED_TERMINUS_DECISIONS = (Decision.REJECT, Decision.OBSERVED_SEGMENT)
 COMPONENT_DECISIONS = (Decision.EXCLUDE_AS_UNBOUND, Decision.REMOVE_COVALENT)
 CONTACT_DECISIONS = (Decision.NOT_BONDED, Decision.DISULFIDE)
+GEOMETRY_DECISIONS = (Decision.ACCEPT_GEOMETRY,)
+
+NON_OVERRIDABLE_FINDINGS = frozenset({FindingKind.OVERLAP, FindingKind.AMBIGUOUS_DISTANCE})
+"""Constatations qu'aucune décision ne lève (Q-A3-2, Q-A3-3, exigence E1 de Firas) : des
+atomes à moins de `min_distance` sont un défaut du fichier, et une distance C–N entre le
+seuil et la borne covalente n'est ni une liaison ni une rupture. Cherchées dans **chaque**
+constatation de **chaque** conformation, jamais dans le seul statut principal."""
 
 
 def _named_decisions(
@@ -240,6 +264,10 @@ class ExtractionDecisions:
     """Par paire de résidus en contact covalent possible (`A:CYS3–A:CYS10`) : `not_bonded`,
     ou `disulfide` pour deux cystéines de la chaîne en contact SG–SG."""
 
+    junctions: Mapping[str, Decision] = field(default_factory=dict)
+    """Par jonction à géométrie bloquante (`A:LYS457–A:PRO458`, étape A3) :
+    `accept_geometry`. Aucune décision globale : chaque jonction est nommée."""
+
     def __post_init__(self) -> None:
         for name, value, allowed in (
             ("breaks", self.breaks, BREAK_DECISIONS),
@@ -261,6 +289,9 @@ class ExtractionDecisions:
         object.__setattr__(
             self, "contacts", _named_decisions(self.contacts, CONTACT_DECISIONS, "contact")
         )
+        object.__setattr__(
+            self, "junctions", _named_decisions(self.junctions, GEOMETRY_DECISIONS, "jonction")
+        )
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
@@ -271,16 +302,24 @@ class ExtractionDecisions:
             data["components"] = {k: v.value for k, v in sorted(self.components.items())}
         if self.contacts:
             data["contacts"] = {k: v.value for k, v in sorted(self.contacts.items())}
+        if self.junctions:
+            data["junctions"] = {k: v.value for k, v in sorted(self.junctions.items())}
         return data
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any], where: str = "décisions") -> ExtractionDecisions:
         """Décisions lues d'une configuration ; une clé inconnue est refusée, jamais ignorée."""
-        unknown = set(data) - {"breaks", "unobserved_termini", "components", "contacts"}
+        unknown = set(data) - {
+            "breaks",
+            "unobserved_termini",
+            "components",
+            "contacts",
+            "junctions",
+        }
         if unknown:
             raise ConfigurationError(
-                f"{where} : catégorie(s) inconnue(s) {sorted(unknown)} ; "
-                "catégories possibles : breaks, unobserved_termini, components, contacts"
+                f"{where} : catégorie(s) inconnue(s) {sorted(unknown)} ; catégories "
+                "possibles : breaks, unobserved_termini, components, contacts, junctions"
             )
         try:
             values: dict[str, Any] = {
@@ -288,7 +327,7 @@ class ExtractionDecisions:
                 for key, value in data.items()
                 if key in ("breaks", "unobserved_termini")
             }
-            for key in ("components", "contacts"):
+            for key in ("components", "contacts", "junctions"):
                 if key in data:
                     values[key] = data[key]
             return cls(**values)
@@ -358,7 +397,30 @@ class Junction:
     declared_missing_between: tuple[str, ...]
     category: JunctionCategory
     decision: Decision
+    """Décision sur la **continuité** (module 3) : `accept`, `reject` ou `split`."""
+
     evidence: str
+    geometry: JunctionGeometry | None = None
+    """Géométrie locale de la jonction (étape A2), toujours remplie par l'extraction ;
+    `None` seulement pour une jonction construite à la main hors de l'extraction."""
+
+    geometry_blocking: bool = False
+    """Caractère intrinsèquement bloquant de la géométrie (`blocks_by_default`), conservé
+    tel quel après une décision `accept_geometry` (exigence E2)."""
+
+    geometry_decision: Decision | None = None
+    """Décision sur la **géométrie** (étape A3) : `None` si elle ne bloque pas, `reject` si
+    elle bloque sans décision ou ne peut pas être levée, `accept_geometry` si l'utilisateur
+    l'a explicitement acceptée."""
+
+    @property
+    def geometry_status(self) -> JunctionGeometryStatus | None:
+        """Statut géométrique initial de A2, qu'aucune décision ne modifie."""
+        return None if self.geometry is None else self.geometry.status
+
+    def label(self) -> str:
+        """Étiquette de la jonction pour les décisions : `A:LYS457–A:PRO458`."""
+        return f"{self.before}–{self.after}"
 
     @property
     def distance(self) -> float | None:
@@ -452,6 +514,19 @@ class ExtractionReport:
             counts[junction.category.value] = counts.get(junction.category.value, 0) + 1
         return dict(sorted(counts.items()))
 
+    def junctions_by_geometry(self) -> dict[str, int]:
+        """Nombre de jonctions par statut géométrique initial (étape A3)."""
+        counts: dict[str, int] = {}
+        for junction in self.junctions:
+            status = junction.geometry_status
+            if status is not None:
+                counts[status.value] = counts.get(status.value, 0) + 1
+        return dict(sorted(counts.items()))
+
+    def geometry_accepted(self) -> tuple[Junction, ...]:
+        """Jonctions à géométrie bloquante acceptées par `accept_geometry`."""
+        return tuple(j for j in self.junctions if j.geometry_decision is Decision.ACCEPT_GEOMETRY)
+
     def to_dict(self) -> dict[str, Any]:
         """Forme sérialisable (YAML, rapport). Les distances sont arrondies au millième d'Å."""
         data = asdict(self)
@@ -461,6 +536,14 @@ class ExtractionReport:
             raw["distance"] = None if junction.distance is None else round(junction.distance, 3)
             for measure in raw["measurements"]:
                 measure["distance"] = round(measure["distance"], 3)
+            # Exigence E2 : statut initial, caractère bloquant et décision, chacun à part.
+            raw["geometry"] = None if junction.geometry is None else junction.geometry.to_dict()
+            status = junction.geometry_status
+            raw["geometry_status"] = None if status is None else status.value
+            raw["geometry_blocking"] = junction.geometry_blocking
+            raw["geometry_decision"] = (
+                None if junction.geometry_decision is None else junction.geometry_decision.value
+            )
         for component, raw in zip(self.components, data["components"], strict=True):
             raw["category"] = component.category.value
             raw["decision"] = component.decision.value
@@ -471,6 +554,7 @@ class ExtractionReport:
             raw["decision"] = terminus.decision.value
         data["bonds"] = [bond.to_dict() for bond in self.bonds]
         data["junctions_by_category"] = self.junctions_by_category()
+        data["junctions_by_geometry"] = self.junctions_by_geometry()
         data["accepted"] = self.accepted
         return data
 
@@ -502,9 +586,13 @@ def _is_heavy(atom: Atom) -> bool:
 def _measure(
     before: tuple[ResidueId, list[Atom]], after: tuple[ResidueId, list[Atom]]
 ) -> tuple[Measurement, ...]:
-    """Toutes les distances C–N entre conformations compatibles (même indicateur, ou sans)."""
-    carbons = [a for a in before[1] if a.name == "C"]
-    nitrogens = [a for a in after[1] if a.name == "N"]
+    """Toutes les distances C–N entre conformations compatibles (même indicateur, ou sans).
+
+    Un atome d'occupation nulle n'est jamais une preuve de continuité (étape A3, Q-A3-5) :
+    il n'est pas mesuré, avec le prédicat commun `occupancy_is_evidence` de l'étape C.
+    """
+    carbons = [a for a in before[1] if a.name == "C" and occupancy_is_evidence(a)]
+    nitrogens = [a for a in after[1] if a.name == "N" and occupancy_is_evidence(a)]
     return tuple(
         Measurement(_atom_label(before[0], c), _atom_label(after[0], n), _distance(c, n))
         for c, n in product(carbons, nitrogens)
@@ -544,13 +632,26 @@ def _junction(
             for rid, atoms, name in ((b, before[1], "C"), (a, after[1], "N"))
             if not any(x.name == name for x in atoms)
         ]
+        unoccupied = [
+            f"{rid.label()}:{name}"
+            for rid, atoms, name in ((b, before[1], "C"), (a, after[1], "N"))
+            if any(x.name == name for x in atoms)
+            and not any(x.name == name and occupancy_is_evidence(x) for x in atoms)
+        ]
         category = JunctionCategory.CONTINUITY_UNMEASURABLE
-        evidence = (
-            f"atome absent : {', '.join(absent)}"
-            if absent
-            else "atomes C et N présents, mais dans des conformations alternatives différentes : "
-            "aucune paire mesurable"
-        )
+        if absent or unoccupied:
+            parts = [f"atome absent : {', '.join(absent)}"] if absent else []
+            if unoccupied:
+                parts.append(
+                    f"occupation nulle : {', '.join(unoccupied)} ; une occupation nulle "
+                    "n'est jamais une preuve de continuité"
+                )
+            evidence = " ; ".join(parts)
+        else:
+            evidence = (
+                "atomes C et N présents, mais dans des conformations alternatives différentes : "
+                "aucune paire mesurable"
+            )
     elif all(bonded):
         regular = step == 1 and not icode
         category = (
@@ -587,6 +688,88 @@ def _junction(
         decision=decision,
         evidence=evidence,
     )
+
+
+def _geometry_summary(geometry: JunctionGeometry) -> str:
+    """Constatations bloquantes d'une jonction, lisibles, pour un motif de refus."""
+    shown = [
+        f"{f.kind.value}{f' [{f.conformation}]' if f.conformation else ''} : {f.detail}"
+        for f in geometry.blocking_reasons
+    ]
+    return " ; ".join(shown[:4]) + (" ..." if len(shown) > 4 else "")
+
+
+def _assess_geometry(
+    backbone: list[tuple[ResidueId, list[Atom]]],
+    junctions: tuple[Junction, ...],
+    decisions: ExtractionDecisions,
+    context: GeometryContext,
+    chain_id: str,
+) -> tuple[tuple[Junction, ...], list[str]]:
+    """Géométrie de chaque jonction (A2), décision `accept_geometry` et refus (étape A3).
+
+    Le statut et les constatations de A2 ne sont jamais modifiés : la décision est
+    portée à côté (`geometry_decision`), et le caractère bloquant reste écrit
+    (`geometry_blocking`). Une décision nommée doit viser une jonction qui l'appelle
+    et qui peut être levée ; sinon `ConfigurationError`, jamais une décision ignorée.
+    """
+    assessed: list[Junction] = []
+    refusals: list[str] = []
+    problems: list[str] = []
+    by_label = {j.label(): j for j in junctions}
+    for label in sorted(decisions.junctions):
+        if label not in by_label:
+            problems.append(f"{label} n'est pas une jonction de la chaîne {chain_id}")
+    for (before, after), junction in zip(pairwise(backbone), junctions, strict=True):
+        geometry = assess_junction(before, after, context)
+        blocking = blocks_by_default(geometry)
+        label = junction.label()
+        chosen = decisions.junctions.get(label)
+        # Exigence E1 : chaque constatation de chaque conformation, pas le statut seul.
+        locked = [f for f in geometry.findings if f.kind in NON_OVERRIDABLE_FINDINGS]
+        geometry_decision: Decision | None = None
+        if not blocking:
+            if chosen is not None:
+                problems.append(
+                    f"{label} : géométrie {geometry.status.value}, non bloquante ; la décision "
+                    f"{chosen.value} est sans objet"
+                )
+        elif locked:
+            geometry_decision = Decision.REJECT
+            kinds = ", ".join(
+                dict.fromkeys(
+                    f"{f.kind.value}{f' [{f.conformation}]' if f.conformation else ''}"
+                    for f in locked
+                )
+            )
+            if chosen is not None:
+                problems.append(
+                    f"{label} : {kinds} ne peut pas être levé par {chosen.value} "
+                    "(défaut du fichier ou distance ni liée ni rompue)"
+                )
+            refusals.append(
+                f"jonction {label} : géométrie {geometry.status.value} "
+                f"({_geometry_summary(geometry)}) ; aucune décision ne lève ce cas"
+            )
+        elif chosen is Decision.ACCEPT_GEOMETRY:
+            geometry_decision = Decision.ACCEPT_GEOMETRY
+        else:
+            geometry_decision = Decision.REJECT
+            refusals.append(
+                f"jonction {label} : géométrie {geometry.status.value} "
+                f"({_geometry_summary(geometry)}) ; décision accept_geometry possible"
+            )
+        assessed.append(
+            replace(
+                junction,
+                geometry=geometry,
+                geometry_blocking=blocking,
+                geometry_decision=geometry_decision,
+            )
+        )
+    if problems:
+        raise ConfigurationError("Décisions sans objet : " + " ; ".join(problems))
+    return tuple(assessed), refusals
 
 
 def _residues_of_chain(structure: Structure, chain_id: str) -> dict[ResidueId, list[Atom]]:
@@ -880,6 +1063,7 @@ def _analyze(
     components: StructureComponents,
     criterion: PeptideBondCriterion,
     covalent: CovalentCriteria,
+    geometry: PeptideGeometryCriteria,
 ) -> _Analysis:
     residues = _residues_of_chain(structure, chain_id)
     if not residues:
@@ -929,6 +1113,18 @@ def _analyze(
     junctions = tuple(
         _junction(before, after, missing, criterion, decisions)
         for before, after in pairwise(backbone)
+    )
+    # Géométrie locale (étapes A2 et A3) : mêmes objets que ceux du module 3 et de l'étape C,
+    # pour que le seuil jugé soit exactement celui de la continuité.
+    context = GeometryContext(
+        geometry=geometry,
+        bond=criterion,
+        covalent=covalent,
+        components=components,
+        library=library,
+    )
+    junctions, geometry_refusals = _assess_geometry(
+        backbone, junctions, decisions, context, chain_id
     )
 
     # Résidus déclarés non observés : extrémités, ruptures, ou non placés.
@@ -1152,6 +1348,8 @@ def _analyze(
     # Contacts covalents possibles et liaisons déclarées contredites : après les motifs du
     # module 3, pour que l'ordre de ces derniers ne change pas.
     refusals.extend(connectivity.refusals)
+    # Géométrie des jonctions (étape A3) : après ceux du module 3 et de l'étape C.
+    refusals.extend(geometry_refusals)
 
     declared_atoms = tuple(
         m.label() for m in structure.declared_missing_atoms if m.residue.chain_id == chain_id
@@ -1245,8 +1443,13 @@ def analyze_chain(
     components: StructureComponents | None = None,
     criterion: PeptideBondCriterion | None = None,
     covalent: CovalentCriteria | None = None,
+    geometry: PeptideGeometryCriteria | None = None,
 ) -> ExtractionReport:
-    """Rapport d'extraction de la chaîne, sans extraire ni refuser (sauf chaîne absente)."""
+    """Rapport d'extraction de la chaîne, sans extraire ni refuser (sauf chaîne absente).
+
+    `geometry` : références de la géométrie des jonctions (étape A1) ; lues dans
+    `structure_geometry.yaml` si elles ne sont pas fournies.
+    """
     library = library or load_default_library()
     return _analyze(
         structure,
@@ -1255,6 +1458,7 @@ def analyze_chain(
         library,
         components or load_structure_components(library),
         *_criteria(criterion, covalent),
+        geometry or load_peptide_geometry(library),
     ).report
 
 
@@ -1390,6 +1594,7 @@ def extract_peptides(
     components: StructureComponents | None = None,
     criterion: PeptideBondCriterion | None = None,
     covalent: CovalentCriteria | None = None,
+    geometry: PeptideGeometryCriteria | None = None,
 ) -> ExtractionResult:
     """Peptide(s) de la chaîne `chain_id` selon `decisions`, ou `ExtractionRefusedError`.
 
@@ -1400,7 +1605,10 @@ def extract_peptides(
     library = library or load_default_library()
     components = components or load_structure_components(library)
     criterion, covalent = _criteria(criterion, covalent)
-    analysis = _analyze(structure, chain_id, decisions, library, components, criterion, covalent)
+    geometry = geometry or load_peptide_geometry(library)
+    analysis = _analyze(
+        structure, chain_id, decisions, library, components, criterion, covalent, geometry
+    )
     crossing = _crossing_disulfides(structure, analysis)
     if crossing:
         report = analysis.report
@@ -1457,6 +1665,16 @@ def _journal_fields(report: ExtractionReport) -> dict[str, Any]:
         "criterion": data["criterion"],
         "decisions": data["decisions"],
         "junctions": data["junctions"],
+        "junctions_by_geometry": data["junctions_by_geometry"],
+        "geometry_accepted": [
+            {
+                "junction": j.label(),
+                "geometry_status": None if j.geometry_status is None else j.geometry_status.value,
+                "geometry_blocking": j.geometry_blocking,
+                "geometry_decision": Decision.ACCEPT_GEOMETRY.value,
+            }
+            for j in report.geometry_accepted()
+        ],
         "components": [c for c in data["components"] if c["category"] != "water"],
         "waters": sum(1 for c in report.components if c.category is ComponentCategory.WATER),
         "unobserved_termini": data["unobserved_termini"],
@@ -1504,6 +1722,7 @@ def extract_chains(
     components: StructureComponents | None = None,
     criterion: PeptideBondCriterion | None = None,
     covalent: CovalentCriteria | None = None,
+    geometry: PeptideGeometryCriteria | None = None,
 ) -> dict[str, ExtractionResult]:
     """Extraction de plusieurs chaînes, chacune avec ses propres décisions.
 
@@ -1527,6 +1746,7 @@ def extract_chains(
     library = library or load_default_library()
     components = components or load_structure_components(library)
     criterion, covalent = _criteria(criterion, covalent)
+    geometry = geometry or load_peptide_geometry(library)
     return {
         chain: extract_peptides(
             structure,
@@ -1537,6 +1757,7 @@ def extract_chains(
             components=components,
             criterion=criterion,
             covalent=covalent,
+            geometry=geometry,
         )
         for chain in chains
     }
