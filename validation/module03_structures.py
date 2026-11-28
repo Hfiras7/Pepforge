@@ -106,6 +106,39 @@ EXPECTED_REFUSALS: dict[tuple[str, str], list[str]] = {
     ("4ZHL.cif", "P"): [],
     ("4CUP.cif", "A"): ["unobserved_C"],
 }
+# Étape A3 (28/11/2026) : géométrie des jonctions bloquante par défaut (A2), sans décision
+# accept_geometry. Chaînes déjà refusées pour une autre cause ; voir EXPECTED_GEOMETRY_BLOCKING.
+for _key in (("2XHE.pdb", "A"), ("2XHE.cif", "A"), ("1AS5.cif", "A")):
+    EXPECTED_REFUSALS[_key] = sorted([*EXPECTED_REFUSALS[_key], "junction_geometry"])
+
+# Jonctions à géométrie bloquante par défaut, établies avant le code de A3 (proposition A3,
+# section 3, mesurée sur ef3ac56 hors dépôt) et approuvées par Firas le 28/11/2026 :
+# 9 jonctions distinctes, 14 occurrences (2XHE A dans ses deux formats, 1AS5 A au modèle 1).
+# Toute autre chaîne : aucune. Valeurs : C–N–CA trans-Pro 119,3 ± 1,5° (Engh et Huber 2001).
+_XHE_A = [
+    "A:LYS457–A:PRO458",  # C–N–CA 126,04° (+4,49 σ, trans-Pro)
+    "A:MET468–A:PRO469",  # C–N–CA 126,61° (+4,87 σ, trans-Pro)
+    "A:LYS564–A:PRO565",  # C–N–CA 126,04° (+4,49 σ, trans-Pro)
+    "A:SER590–A:GLY591",  # ω 146,3° : tordu
+    "A:LYS616–A:ALA617",  # C–N 1,240 Å (−4,18 σ) ; CA d'ALA617 absent
+]
+EXPECTED_GEOMETRY_BLOCKING: dict[tuple[str, str], list[str]] = {
+    ("2XHE.pdb", "A"): _XHE_A,
+    ("2XHE.cif", "A"): _XHE_A,
+    ("1AS5.cif", "A"): [
+        "A:HYP2–A:HYP3",  # ω 133,9°
+        "A:CYS16–A:SER17",  # ω −108,7°
+        "A:SER17–A:SER18",  # ω 149,8°, 0,22° sous la borne trans
+        "A:CYS22–A:GLN23",  # ω 131,8°
+    ],
+}
+EXPECTED_GEOMETRY_DISTINCT = 9
+EXPECTED_GEOMETRY_OCCURRENCES = 14
+
+
+def geometry_blocking(report: ExtractionReport) -> list[str]:
+    """Jonctions dont la géométrie bloque par défaut, dans l'ordre de la chaîne."""
+    return [j.label() for j in report.junctions if j.geometry_blocking]
 
 
 def _refusal_causes(report: ExtractionReport) -> list[str]:
@@ -128,6 +161,9 @@ def _refusal_causes(report: ExtractionReport) -> list[str]:
     # En tête de motif seulement : un refus de contact possible dit « sans liaison déclarée ».
     if any(reason.startswith("liaison déclarée") for reason in report.refusals):
         causes.add("declared_link")
+    # Étape A3 : « jonction A:X–A:Y : géométrie … » (le module 3 écrit « jonction A:X → A:Y »).
+    if any(r.startswith("jonction ") and " : géométrie " in r for r in report.refusals):
+        causes.add("junction_geometry")
     return sorted(causes)
 
 
@@ -149,6 +185,8 @@ def _report_summary(report: ExtractionReport) -> dict[str, Any]:
         "unobserved_termini": {t.side: len(t.residues) for t in report.unobserved_termini},
         "declared_missing_atoms": len(report.declared_missing_atoms),
         "absent_backbone_atoms": list(report.absent_backbone_atoms),
+        "junctions_by_geometry": report.junctions_by_geometry(),
+        "geometry_blocking": geometry_blocking(report),
         "refusal_causes": _refusal_causes(report),
     }
 
@@ -428,6 +466,14 @@ def validate(name: str, workdir: Path) -> dict[str, Any]:
                     read == declared,
                     f"lue {read}, déclarée {declared}",
                 )
+        blocking = geometry_blocking(report)
+        expected_blocking = EXPECTED_GEOMETRY_BLOCKING.get((name, chain), [])
+        _check(
+            result,
+            f"chaîne {chain} : jonctions à géométrie bloquante attendues (étape A3)",
+            blocking == expected_blocking,
+            f"obtenues {blocking or 'aucune'}, attendues {expected_blocking or 'aucune'}",
+        )
         expected = EXPECTED_REFUSALS.get((name, chain))
         causes = _refusal_causes(report)
         _check(
@@ -465,6 +511,7 @@ def _cross_format(results: dict[str, dict[str, Any]], workdir: Path) -> list[dic
 
 
 def main(names: Iterable[str] = FILES) -> int:
+    names_list = list(names)
     report: dict[str, Any] = {
         "pepforge_reader": f"gemmi {GEMMI_VERSION}",
         "reference_reader": f"Biopython {Bio.__version__}",
@@ -474,11 +521,45 @@ def main(names: Iterable[str] = FILES) -> int:
     with TemporaryDirectory() as tmp:
         workdir = Path(tmp)
         results = {}
-        for name in names:
+        for name in names_list:
             print(f"… {name}", file=sys.stderr)
             results[name] = validate(name, workdir)
             report["files"].append(results[name])
         report["cross_format"] = _cross_format(results, workdir)
+    # Étape A3 : les neuf jonctions distinctes et leurs quatorze occurrences, sur l'ensemble.
+    occurrences = sorted(
+        (f["file"], chain, label)
+        for f in report["files"]
+        for chain, summary in (f.get("peptides") or {}).items()
+        if isinstance(summary, dict)
+        for label in summary.get("geometry_blocking", [])
+    )
+    expected_all = sorted(
+        (name, chain, label)
+        for (name, chain), labels in EXPECTED_GEOMETRY_BLOCKING.items()
+        if name in names_list
+        for label in labels
+    )
+    distinct = len({label for _, _, label in occurrences})
+    # Les décomptes globaux ne valent que si tous les fichiers concernés ont été validés.
+    complete = set(names_list) >= {name for name, _ in EXPECTED_GEOMETRY_BLOCKING}
+    counts_ok = not complete or (
+        distinct == EXPECTED_GEOMETRY_DISTINCT and len(occurrences) == EXPECTED_GEOMETRY_OCCURRENCES
+    )
+    report["files"].append(
+        {
+            "file": "géométrie des jonctions (étape A3)",
+            "checks": [
+                {
+                    "check": f"{EXPECTED_GEOMETRY_DISTINCT} jonctions distinctes, "
+                    f"{EXPECTED_GEOMETRY_OCCURRENCES} occurrences, exactement celles attendues",
+                    "ok": occurrences == expected_all and counts_ok,
+                    "detail": f"{distinct} distinctes, {len(occurrences)} occurrences : "
+                    + "; ".join(f"{n} {c} {lbl}" for n, c, lbl in occurrences),
+                }
+            ],
+        }
+    )
     failed = [
         (f["file"], c["check"]) for f in report["files"] for c in f.get("checks", []) if not c["ok"]
     ]

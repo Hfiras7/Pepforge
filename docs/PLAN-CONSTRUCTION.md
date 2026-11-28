@@ -218,13 +218,13 @@ flowchart LR
 
 ## Étape A — Validation géométrique des liaisons peptidiques C–N
 
-**Statut : EN COURS.** Complément du module 3, après l'étape C (ordre C, A, B fixé par Firas le 27 novembre 2026). Audit et proposition remis le 28 novembre 2026 ; étude documentaire A0 et arbitrage scientifique final approuvés par Firas le 28 novembre 2026 (16 h 31 UTC), qui a autorisé **A1 seulement**. A1 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #6, commit de fusion `5f06de8`). Proposition A2 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (19 h 05 UTC) ; A2 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #7, commit de fusion `ef3ac56`). L'étape B n'est pas commencée.
+**Statut : EN COURS.** Complément du module 3, après l'étape C (ordre C, A, B fixé par Firas le 27 novembre 2026). Audit et proposition remis le 28 novembre 2026 ; étude documentaire A0 et arbitrage scientifique final approuvés par Firas le 28 novembre 2026 (16 h 31 UTC), qui a autorisé **A1 seulement**. A1 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #6, commit de fusion `5f06de8`). Proposition A2 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (19 h 05 UTC) ; A2 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #7, commit de fusion `ef3ac56`). Proposition A3 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (23 h 08 et 23 h 33 UTC) ; A3 est en PR, non fusionnée. A4, A5 et l'étape B ne sont pas commencées.
 
 **Objectif** : classer la géométrie locale de chaque jonction C(i)–N(i+1) d'une structure importée (normale, atypique, non évaluable, conformations divergentes, recouvrement, extrémité), sans jamais prendre une géométrie normale pour une preuve de liaison ni une géométrie anormale pour une preuve d'absence.
 
 **Décisions de l'arbitrage A0** : référence trans-Pro étroite (119,3 ± 1,5°) ; C–N–CA non évalué pour un X–Pro tordu, la jonction restant bloquée par son ω ; ω évalué pour Hyp quand le squelette α le permet, un cis-Hyp étant « cis imide, longueurs et angles non évaluables » ; bornes inclusives de ω (cis |ω| ≤ 30°, trans |ω| ≥ 150°) ; atypique si l'écart est strictement supérieur à 4σ ; `not_assessable` ne bloque pas seul, n'est jamais converti en normal et reste visible ; NH2, NME et ACE reconnus comme `terminal_cap` sans jugement en σ ; distance C–N strictement inférieure à `CovalentCriteria.min_distance` classée `overlap` avant tout calcul de σ ; C–N–CD exclu de A1 ; référence C–N 1,329 → 1,336 Å (σ 0,023), régression déclarée.
 
-**Sous-étapes** : A0 (sources, terminée), **A1 (données et chargeur, fusionnée : PR #6, `5f06de8`)**, **A2 (`io/junction_geometry.py`, fusionnée : PR #7, `ef3ac56`)**, A3 (intégration à l'extraction, `Junction.geometry`, `accept_geometry`, CLI), A4 (défauts injectés, CI), A5 (validation sur structures réelles et bilan). Chacune attend l'autorisation de Firas.
+**Sous-étapes** : A0 (sources, terminée), **A1 (données et chargeur, fusionnée : PR #6, `5f06de8`)**, **A2 (`io/junction_geometry.py`, fusionnée : PR #7, `ef3ac56`)**, **A3 (intégration à l'extraction, `Junction.geometry`, `accept_geometry`, CLI, en PR)**, A4 (défauts injectés, CI), A5 (validation sur structures réelles et bilan). Chacune attend l'autorisation de Firas.
 
 **Critères d'acceptation de A1**
 
@@ -247,6 +247,18 @@ flowchart LR
 - [x] Étape C : `altlocs_compatible` public (`_compatible` gardé comme alias, même objet) et `occupancy_is_evidence`, utilisé par `assess_declared` à comportement identique (Q-E) ; validations du module 3 (136/136) et de l'étape C (158/158) identiques à `5f06de8`, chemins temporaires exclus.
 - [x] Aucune constante décimale dans le module (test AST) ; défauts injectés tous détectés.
 - [x] Revue finale de Firas avant fusion : fusion autorisée et faite le 28 novembre 2026 (PR #7, commit de fusion `ef3ac56`).
+
+**Critères d'acceptation de A3** (proposition A3 approuvée par Firas le 28 novembre 2026, arbitrages Q-A3-1 à Q-A3-7, exigences E1 et E2)
+
+- [x] Chaînes synthétiques des tests à jonctions trans idéales (`tests/ideal_backbone.py`), références lues dans `structure_geometry.yaml`, positions sur x inchangées ; aucune assertion existante modifiée (Q-A3-1).
+- [x] `Junction.geometry`, `geometry_blocking` et `geometry_decision` distincts ; statut initial jamais modifié, caractère bloquant conservé après acceptation, dans le rapport, le journal, `Peptide.metadata["structure_geometry_accepted"]` et la CLI (E2).
+- [x] `accept_geometry` nommée jonction par jonction, seulement pour les statuts levables ; jamais pour `overlap` ni `ambiguous_distance`, cherchés dans chaque constatation de chaque conformation (Q-A3-2, E1) ; `split` ne contourne pas `ambiguous_distance` (Q-A3-3) ; décision sans objet ou interdite refusée (`ConfigurationError`).
+- [x] Un seuil C–N imposé n'est pas une acceptation géométrique : les deux tests de seuil imposé reçoivent `accept_geometry` explicite, assertions inchangées (Q-A3-4).
+- [x] Occupation nulle jamais preuve de continuité : `_measure` utilise `occupancy_is_evidence`, étape C inchangée (Q-A3-5).
+- [x] Validations : cause `junction_geometry` reconnue ; les 9 jonctions distinctes et leurs occurrences vérifiées exactement (module 3 : 14 occurrences, 157/157 contrôles ; étape C : 126 occurrences sur 9 analyses, 339/339) ; résultats identiques à `424af1f` hors ajouts de A3 et chemins temporaires (Q-A3-6).
+- [x] Audit des niveaux hors périmètre (Q-A3-7) : `not_assessable` visible, non bloquant.
+- [x] 1 043 tests, `ruff`, `mypy --strict` ; défauts injectés détectés (une mutation équivalente signalée).
+- [ ] Revue finale de Firas avant fusion.
 
 ---
 

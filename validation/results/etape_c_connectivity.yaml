@@ -3,6 +3,9 @@ reference: module03_structures.yaml
 files:
 - file: 1A8O.pdb
   checks:
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'A : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''conect_unresolved'', ''modified_residue''] ; catégories changées : aucune'
@@ -38,6 +41,9 @@ files:
       - A:MSE215:C–A:THR216:N | 1.330 Å | declared LINK+CONECT | confirmed
 - file: 1A8O.cif
   checks:
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'A : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''modified_residue''] ; catégories changées : aucune'
@@ -72,9 +78,12 @@ files:
       - A:MSE215:C–A:THR216:N | 1.330 Å | declared struct_conn | confirmed
 - file: 2XHE.pdb
   checks:
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
   - check: 'A : résultat du module 3 conservé'
     ok: true
-    detail: 'motifs du module 3 [''break_declared'', ''unobserved_C''] ; catégories changées : aucune'
+    detail: 'motifs du module 3 [''break_declared'', ''junction_geometry'', ''unobserved_C''] ; catégories changées : aucune'
   - check: 'A : nouveaux refus expliqués'
     ok: true
     detail: trouvés [] ; attendus []
@@ -84,6 +93,9 @@ files:
   - check: 'A : ligands non liés et ions inchangés'
     ok: true
     detail: '0 composant(s) : aucun'
+  - check: 'B : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'B : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''break_declared'', ''unobserved_C'', ''unobserved_N''] ; catégories changées : aucune'
@@ -112,9 +124,12 @@ files:
       bonds: []
 - file: 2XHE.cif
   checks:
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
   - check: 'A : résultat du module 3 conservé'
     ok: true
-    detail: 'motifs du module 3 [''break_declared'', ''unobserved_C''] ; catégories changées : aucune'
+    detail: 'motifs du module 3 [''break_declared'', ''junction_geometry'', ''unobserved_C''] ; catégories changées : aucune'
   - check: 'A : nouveaux refus expliqués'
     ok: true
     detail: trouvés [] ; attendus []
@@ -124,6 +139,9 @@ files:
   - check: 'A : ligands non liés et ions inchangés'
     ok: true
     detail: '0 composant(s) : aucun'
+  - check: 'B : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'B : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''break_declared'', ''unobserved_C'', ''unobserved_N''] ; catégories changées : aucune'
@@ -158,6 +176,9 @@ files:
   - check: 'C : refus du module 3 conservé'
     ok: true
     detail: 'refusé (StructureError) : Chaîne C : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique, compos'
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'A : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [] ; catégories changées : aucune'
@@ -188,6 +209,9 @@ files:
   - check: 'C : refus du module 3 conservé'
     ok: true
     detail: 'refusé (StructureError) : Chaîne C : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique, compos'
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'A : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [] ; catégories changées : aucune'
@@ -212,6 +236,9 @@ files:
       - A:VAL24:CG1–C:NA12:NA | 3.235 Å | undetermined  | undetermined
 - file: 2BEG.cif
   checks:
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'A : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''unobserved_N''] ; catégories changées : aucune'
@@ -224,6 +251,9 @@ files:
   - check: 'A : ligands non liés et ions inchangés'
     ok: true
     detail: '0 composant(s) : aucun'
+  - check: 'B : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'B : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''unobserved_N''] ; catégories changées : aucune'
@@ -236,6 +266,9 @@ files:
   - check: 'B : ligands non liés et ions inchangés'
     ok: true
     detail: '0 composant(s) : aucun'
+  - check: 'C : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'C : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''unobserved_N''] ; catégories changées : aucune'
@@ -248,6 +281,9 @@ files:
   - check: 'C : ligands non liés et ions inchangés'
     ok: true
     detail: '0 composant(s) : aucun'
+  - check: 'D : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'D : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''unobserved_N''] ; catégories changées : aucune'
@@ -260,6 +296,9 @@ files:
   - check: 'D : ligands non liés et ions inchangés'
     ok: true
     detail: '0 composant(s) : aucun'
+  - check: 'E : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'E : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''unobserved_N''] ; catégories changées : aucune'
@@ -305,13 +344,16 @@ files:
   checks:
   - check: lecture
     ok: true
-    detail: 'lecture refusée (/tmp/tmp8ks2ix6k/2BEG.pdb : l''en-tête NUMMDL annonce 10 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
+    detail: 'lecture refusée (/tmp/tmpj3_4n1ee/2BEG.pdb : l''en-tête NUMMDL annonce 10 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
   chains: {}
 - file: 1AS5.cif
   checks:
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'], attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
   - check: 'A : résultat du module 3 conservé'
     ok: true
-    detail: 'motifs du module 3 [''modified_residue''] ; catégories changées : aucune'
+    detail: 'motifs du module 3 [''junction_geometry'', ''modified_residue''] ; catégories changées : aucune'
   - check: 'A : nouveaux refus expliqués'
     ok: true
     detail: trouvés [] ; attendus []
@@ -347,10 +389,13 @@ files:
   checks:
   - check: lecture
     ok: true
-    detail: 'lecture refusée (/tmp/tmp8ks2ix6k/2n0n_M1.pdb : l''en-tête NUMMDL annonce 20 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
+    detail: 'lecture refusée (/tmp/tmpj3_4n1ee/2n0n_M1.pdb : l''en-tête NUMMDL annonce 20 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
   chains: {}
 - file: 7DDO.pdb
   checks:
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'A : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''side_chain_modification''] ; catégories changées : aucune'
@@ -363,6 +408,9 @@ files:
   - check: 'A : ligands non liés et ions inchangés'
     ok: true
     detail: '1 composant(s) : [''A:ZN901'']'
+  - check: 'C : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'C : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''side_chain_modification'', ''unobserved_C'', ''unobserved_N''] ; catégories changées : aucune'
@@ -410,6 +458,9 @@ files:
       - C:ASN343:ND2–C:NAG601:C1 | 1.440 Å | declared LINK+CONECT | confirmed
 - file: 6WQA.cif
   checks:
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'A : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''break_undeclared'', ''possible_bond_undeclared''] ; catégories changées : aucune'
@@ -442,6 +493,9 @@ files:
       - A:CYS259:SG–A:CYS262:SG | 2.019 Å | geometric  | possible
 - file: 4ZHL.cif
   checks:
+  - check: 'U : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'U : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''possible_bond_undeclared''] ; catégories changées : aucune'
@@ -454,6 +508,9 @@ files:
   - check: 'U : ligands non liés et ions inchangés'
     ok: true
     detail: '0 composant(s) : aucun'
+  - check: 'P : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'P : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [] ; catégories changées : aucune'
@@ -490,6 +547,9 @@ files:
       - P:CYS1:SG–P:CYS10:SG | 2.053 Å | declared struct_conn | confirmed
 - file: 4CUP.cif
   checks:
+  - check: 'A : jonctions à géométrie bloquante attendues (analyse)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'A : résultat du module 3 conservé'
     ok: true
     detail: 'motifs du module 3 [''unobserved_C''] ; catégories changées : aucune'
@@ -693,120 +753,600 @@ files:
   - check: '1A8O.pdb A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '1A8O.pdb A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '1A8O.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '1A8O.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '2XHE.pdb A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
   - check: '2XHE.pdb A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 1}'
   - check: '2XHE.pdb B : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '2XHE.pdb B : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '2XHE.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
   - check: '2XHE.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 1}'
   - check: '2XHE.cif B : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '2XHE.cif B : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '1LCD.pdb A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '1LCD.pdb A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '1LCD.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '1LCD.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '2BEG.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '2BEG.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '2BEG.cif B : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'B : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '2BEG.cif B : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '2BEG.cif C : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '2BEG.cif C : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '2BEG.cif D : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'D : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'D : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'D : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'D : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'D : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'D : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'D : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'D : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '2BEG.cif D : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '2BEG.cif E : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'E : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'E : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'E : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'E : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'E : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'E : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'E : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'E : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '2BEG.cif E : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '1AS5.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'], attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'], attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'], attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'], attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'], attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'], attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'], attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'], attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
   - check: '1AS5.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '7DDO.pdb A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '7DDO.pdb A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '7DDO.pdb C : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'C : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '7DDO.pdb C : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '6WQA.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '6WQA.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 4, ''0.40'': 4, ''0.45'': 4, ''0.50'': 4, ''0.55'': 4, ''0.60'': 4, ''0.70'': 4, ''0.80'': 4}'
   - check: '4ZHL.cif U : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'U : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'U : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'U : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'U : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'U : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'U : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'U : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'U : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '4ZHL.cif U : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 2, ''0.40'': 2, ''0.45'': 2, ''0.50'': 2, ''0.55'': 2, ''0.60'': 2, ''0.70'': 2, ''0.80'': 4}'
   - check: '4ZHL.cif P : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'P : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'P : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'P : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'P : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'P : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'P : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'P : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'P : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '4ZHL.cif P : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
   - check: '4CUP.cif A : tolérance 0.30 Å refusée par ReferenceDataError (borne C–N sous le seuil C–N)'
     ok: true
     detail: borne 1.77 Å < seuil 1.8 Å
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.35 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.40 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.45 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.50 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.55 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.60 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.70 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
+  - check: 'A : jonctions à géométrie bloquante attendues (tolérance 0.80 Å)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: '4CUP.cif A : détection monotone, et égale à la table attendue à 0,45 Å'
     ok: true
     detail: '{''0.30'': ''refusée'', ''0.35'': 0, ''0.40'': 0, ''0.45'': 0, ''0.50'': 0, ''0.55'': 0, ''0.60'': 0, ''0.70'': 0, ''0.80'': 0}'
@@ -1110,7 +1650,12 @@ files:
       - A:OLA1225
       - A:OLC1226
       - A:OLC1227
+- file: géométrie des jonctions (étape A3)
+  checks:
+  - check: 9 jonctions distinctes, présentes dans chaque analyse
+    ok: true
+    detail: 9 distinctes, 126 occurrences sur 9 analyses (analyse, tolérance 0.35 Å, tolérance 0.40 Å, tolérance 0.45 Å, tolérance 0.50 Å, tolérance 0.55 Å, tolérance 0.60 Å, tolérance 0.70 Å, tolérance 0.80 Å) ; attendues 126
 summary:
-  checks: 158
+  checks: 339
   failed: 0
   failures: []
