@@ -957,6 +957,11 @@ def test_a_symlinked_parent_of_the_results_is_refused(tmp_path: Path, linked: st
         root.mkdir()
         _symlink(root / "validation", real / "validation")
     target = root / "validation" / "results" / "etape_a_mutations.yaml"
+    # Chaque couche est vérifiée seule : le contrôle du chemin, puis l'écriture
+    # (dont l'ouverture confinée refuserait aussi le lien).
+    with pytest.raises(em.PathRefusalError, match="lien symbolique") as refusal:
+        em.results_path(target, root)
+    assert refusal.value.cause is em.PathCause.SYMLINK
     with pytest.raises(em.PathRefusalError, match="lien symbolique") as refusal:
         em.write_results({"mutants": []}, target, root)
     assert refusal.value.cause is em.PathCause.SYMLINK
@@ -1444,3 +1449,21 @@ def test_verify_opened_refuses_a_directory(tmp_path: Path) -> None:
             em._verify_opened(fd, tmp_path, ["d"])
     finally:
         os.close(fd)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "validation/results/etape_a_mutations.txt",
+        "validation/results/etape_a_mutations",
+        "validation/Results/etape_a_mutations.yaml",
+        "validation/etape_a_mutations.yaml",
+        "ailleurs.yaml",
+    ],
+)
+def test_write_results_writes_nothing_that_results_path_refuses(tmp_path: Path, name: str) -> None:
+    root = tmp_path / "repo"
+    (root / "validation" / "results").mkdir(parents=True)
+    with pytest.raises(em.PathRefusalError):
+        em.write_results({"mutants": []}, root / name, root)
+    assert _tree_state(tmp_path) == {}

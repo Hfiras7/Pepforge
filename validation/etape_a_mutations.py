@@ -738,8 +738,7 @@ def apply_mutant(copy: Path, mutant: Mutant) -> None:
     file = (copy / mutant.file).resolve()
     if copy.resolve() / "src" not in file.parents:
         raise IsolationError(f"{mutant.id} : {file} hors de la copie {copy}")
-    if not lexical.is_file():
-        raise PathRefusalError(PathCause.ABSENT, f"{mutant.id} : fichier absent {mutant.file}")
+    # Un fichier absent est refusé à l'ouverture (`PathCause.ABSENT`).
     # Lecture et écriture par un seul descripteur, ouvert sans suivre de lien et
     # vérifié : un remplacement du fichier après le contrôle n'est jamais écrit.
     fd = open_confined(copy.resolve(), PurePosixPath(mutant.file).parts, os.O_RDWR, create=False)
