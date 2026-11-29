@@ -27,8 +27,9 @@ Garanties, chacune vérifiée par `tests/test_etape_a_mutations.py` :
   de pytest (`pytest.fail`, `pytest.raises` sans exception ou sans correspondance) ;
   `killed_elsewhere` si seul un autre test du sous-ensemble échoue ainsi ; `crashed`
   si les seuls échecs sont d'autres exceptions, ou des assertions dont la frame la
-  plus interne du traceback est dans `src/` de la copie (« arrêté par une garde du
-  code », libellé distinct d'un crash ordinaire, Q-A42-3 a) ; `invalid` pour une
+  plus interne appartenant à la copie est dans `src/` (« arrêté par une garde du
+  code », libellé distinct d'un crash ordinaire, Q-A42-3 a ; frames de pytest et
+  des dépendances ignorées) ; `invalid` pour une
   erreur d'import, de syntaxe ou de collecte, ou un YAML muté illisible (jamais un
   défaut détecté) ; `timeout` au-delà du délai ; `survived` sinon. `equivalent` et
   `not_evaluable` ne sont jamais exécutés et jamais comptés comme détectés.
@@ -199,6 +200,8 @@ class MutantResult:
     detail: str
     failing: tuple[str, ...] = ()
     seconds: float = 0.0
+    guarded: tuple[str, ...] = ()
+    """Tests arrêtés par une garde du code, quelle que soit l'issue (`killed` compris)."""
 
 
 # --- Chemins -------------------------------------------------------------------------
@@ -913,17 +916,27 @@ def _asserted(excinfo):
 
 
 def _raised_in_source(excinfo):
-    """La frame la plus interne du traceback est dans `src/` de la copie.
+    """Frame la plus interne qui appartient à la copie : `src/` (garde) ou `tests/` (test).
 
     Arbitrage Q-A42-3 a : une assertion levée par le code lui-même est une garde du
-    code, pas une détection par le test. Frame introuvable : jamais une détection.
+    code, pas une détection par le test. Les frames hors de la copie (pytest,
+    bibliothèque standard, dépendances tierces) sont ignorées : une assertion levée
+    par une dépendance appelée depuis `src/` est une garde du code ; un échec de
+    `pytest.raises` appelé par le test reste une détection. Aucune frame de la
+    copie, ou frame illisible : `None`, jamais une détection.
     """
-    source = Path(os.environ["ETAPE_A_COPY_ROOT"]).resolve() / "src"
+    root = Path(os.environ["ETAPE_A_COPY_ROOT"]).resolve()
+    source, tests = root / "src", root / "tests"
     try:
-        innermost = Path(str(excinfo.traceback[-1].path)).resolve()
-    except (IndexError, OSError, ValueError):
+        frames = [Path(str(entry.path)).resolve() for entry in excinfo.traceback]
+    except (OSError, ValueError):
         return None
-    return source in innermost.parents
+    for path in reversed(frames):
+        if source in path.parents:
+            return True
+        if tests in path.parents:
+            return False
+    return None
 
 
 def _classify(report, excinfo):
@@ -1471,7 +1484,8 @@ def run_mutant(
     }[outcome]
     if outcome is Outcome.CRASHED:
         detail = crash_detail(failing, guards)
-    return MutantResult(mutant.id, outcome, detail, failing, round(time.monotonic() - start, 2))
+    seconds = round(time.monotonic() - start, 2)
+    return MutantResult(mutant.id, outcome, detail, failing, seconds, tuple(sorted(guards)))
 
 
 def baseline(
@@ -1557,6 +1571,7 @@ def results_document(results: Sequence[MutantResult], root: Path, seconds: float
                 "outcome": r.outcome.value,
                 "detail": r.detail,
                 "failing": list(r.failing),
+                "guarded": list(r.guarded),
                 "seconds": r.seconds,
             }
             for r in results
@@ -1599,6 +1614,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{r.id:12s} {r.outcome.value:17s} {r.detail}")
         for nodeid in r.failing:  # identifiant complet, cas paramétré compris (Q-A42-6 a)
             print(f"{'':30s} {nodeid}")
+        for nodeid in r.guarded:
+            print(f"{'':30s} {nodeid} (arrêté par une garde du code)")
     print(f"{document['detected']}/{len(results)} défauts détectés par leur test désigné")
     return 0
 

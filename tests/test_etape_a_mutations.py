@@ -2157,8 +2157,8 @@ def _excinfo(path: Path | None, error: type[BaseException]) -> Any:
         ("copy/src/pepforge/guarded.py", AssertionError, (False, True)),  # garde du code
         ("copy/src/pepforge/sub/deep.py", AssertionError, (False, True)),
         ("copy/tests/test_guarded.py", AssertionError, (True, False)),  # assertion du test
-        ("site/_pytest/raises.py", AssertionError, (True, False)),  # match de raises
-        ("other/src/pepforge/guarded.py", AssertionError, (True, False)),  # src/ d'ailleurs
+        ("site/_pytest/raises.py", AssertionError, (False, False)),  # aucune frame de la copie
+        ("other/src/pepforge/guarded.py", AssertionError, (False, False)),  # src/ d'ailleurs
         ("copy/tests/test_guarded.py", ValueError, (False, False)),  # crash ordinaire
         ("copy/src/pepforge/guarded.py", ValueError, (False, False)),
         (None, AssertionError, (False, False)),  # frame introuvable : jamais détecté
@@ -2205,3 +2205,124 @@ def test_a_passing_or_setup_report_is_never_relevant(
         False,
         False,
     )
+
+
+@pytest.mark.parametrize(
+    ("frames", "expected"),
+    [
+        # Test, puis pytest (« DID NOT RAISE », `match` en échec) : détection.
+        (["copy/tests/test_x.py", "site/_pytest/raises.py"], (True, False)),
+        # Test, src/, puis dépendance tierce qui affirme : garde du code.
+        (["copy/tests/test_x.py", "copy/src/pepforge/x.py", "site/dep.py"], (False, True)),
+        # Test, helper de tests/ : détection.
+        (["copy/tests/test_x.py", "copy/tests/helpers.py"], (True, False)),
+        # Test qui appelle directement une dépendance qui affirme : détection par le test.
+        (["copy/tests/test_x.py", "site/dep.py"], (True, False)),
+        # src/ qui appelle un helper ailleurs dans src/ : garde.
+        (["copy/tests/test_x.py", "copy/src/a.py", "copy/src/b.py"], (False, True)),
+    ],
+)
+def test_frames_outside_the_copy_are_skipped(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    frames: list[str],
+    expected: tuple[bool, bool],
+) -> None:
+    """Revue de Firas du 29 novembre 2026 (18 h 01 UTC) : dépendance appelée depuis src/."""
+    namespace = _guard_namespace(monkeypatch, tmp_path / "copy")
+    excinfo = _excinfo(None, AssertionError)
+    excinfo.traceback = [SimpleNamespace(path=tmp_path / frame) for frame in frames]
+    report = SimpleNamespace(when="call", failed=True)
+    assert namespace["_classify"](report, excinfo) == expected
+
+
+GUARD_CASES_SOURCE = """\
+import fakedep
+
+
+def guarded(value):
+    assert value >= 0, "garde : valeur négative"
+    return value
+
+
+def via_dependency(value):
+    return fakedep.check(value)
+"""
+
+GUARD_CASES_TESTS = """\
+import pytest
+
+from helpers import assert_equal
+from pepforge.cases import guarded, via_dependency
+
+
+def test_raises_catches_the_guard():
+    with pytest.raises(AssertionError, match="garde"):
+        guarded(-1)
+
+
+def test_raises_without_the_guard():
+    with pytest.raises(AssertionError, match="garde"):
+        guarded(1)
+
+
+def test_helper_assertion():
+    assert_equal(guarded(2), 3)
+
+
+def test_dependency_assertion_from_src():
+    assert via_dependency(-1) == -1
+
+
+def test_guard_assertion_from_src():
+    assert guarded(-1) == -1
+"""
+
+
+def test_the_three_cases_of_the_review_of_18h01(demo: Path, tmp_path: Path) -> None:
+    """pytest.raises sur une garde de src/, helper de tests/, dépendance tierce appelée par src/."""
+    copy = em.make_copy(demo, tmp_path / "copy")
+    (copy / "src" / "pepforge" / "cases.py").write_text(GUARD_CASES_SOURCE, encoding="utf-8")
+    (copy / "tests" / "helpers.py").write_text(
+        "def assert_equal(value, expected):\n    assert value == expected\n", encoding="utf-8"
+    )
+    (copy / "tests" / "conftest.py").write_text(
+        "import pathlib, sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).parent))\n",
+        encoding="utf-8",
+    )
+    (copy / "tests" / "test_cases.py").write_text(GUARD_CASES_TESTS, encoding="utf-8")
+    (tmp_path / "plugins").mkdir()
+    plugins = em.write_guard(tmp_path / "plugins")
+    # Dépendance tierce hors de la copie, sur PYTHONPATH comme le greffon.
+    (plugins / "fakedep.py").write_text(
+        "def check(value):\n    assert value >= 0, 'fakedep'\n    return value\n", encoding="utf-8"
+    )
+    report = em.run_pytest(copy, ["tests/test_cases.py"], plugins=plugins, timeout=60)
+    seen = {t.nodeid.split("::")[1]: (t.outcome, t.relevant, t.guard) for t in report.tests}
+    assert seen == {
+        "test_raises_catches_the_guard": ("passed", False, False),
+        "test_raises_without_the_guard": ("failed", True, False),  # DID NOT RAISE : détection
+        "test_helper_assertion": ("failed", True, False),  # helper de tests/ : détection
+        "test_dependency_assertion_from_src": ("failed", False, True),  # garde du code
+        "test_guard_assertion_from_src": ("failed", False, True),  # garde du code
+    }
+
+
+def test_a_guard_beside_a_detection_is_kept_in_the_results(guarded_demo: Path) -> None:
+    """Comme F2-28 : un test désigné arrêté par une garde, un autre qui détecte."""
+    mutant = _mutant(
+        id="MIXED",
+        file="src/pepforge/guarded.py",
+        original='assert value >= 0, "garde : valeur négative"',
+        replacement='assert value > 0, "zéro refusé"',
+        tests=[
+            "tests/test_guarded.py::test_checked_accepts_zero",
+            "tests/test_guarded.py::test_checked_refuses_negative",
+        ],
+    )
+    (result,) = _run(guarded_demo, mutant)
+    assert result.outcome is em.Outcome.KILLED
+    assert result.failing == ("tests/test_guarded.py::test_checked_refuses_negative",)
+    assert result.guarded == ("tests/test_guarded.py::test_checked_accepts_zero",)
+    document = em.results_document([result], guarded_demo, 0.0)
+    assert document["mutants"][0]["guarded"] == ["tests/test_guarded.py::test_checked_accepts_zero"]
