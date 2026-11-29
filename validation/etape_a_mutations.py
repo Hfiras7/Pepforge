@@ -1669,6 +1669,17 @@ def results_document(results: Sequence[MutantResult], root: Path, seconds: float
     }
 
 
+def detection_line(detected: int, results: Sequence[MutantResult]) -> str:
+    """Bilan de la console : le dénominateur ne compte que les défauts exécutés (A4.3)."""
+    equivalent = sum(r.outcome is Outcome.EQUIVALENT for r in results)
+    executed = sum(r.outcome not in {Outcome.EQUIVALENT, Outcome.NOT_EVALUABLE} for r in results)
+    line = f"{detected}/{executed} exécutés ({equivalent} équivalents non exécutés)"
+    not_evaluable = sum(r.outcome is Outcome.NOT_EVALUABLE for r in results)
+    if not_evaluable:
+        line += f", {not_evaluable} non évaluables"
+    return line
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--catalogue", type=Path, default=CATALOGUE)
@@ -1708,7 +1719,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"{'':30s} {nodeid} (arrêté par une garde du code)")
         for nodeid, names in r.third_party:
             print(f"{'':30s} {nodeid} (traverse {', '.join(names)})")
-    print(f"{document['detected']}/{len(results)} défauts détectés par leur test désigné")
+    print(detection_line(document["detected"], results))
     print(f"durée totale : {document['seconds']} s")
     return 0
 

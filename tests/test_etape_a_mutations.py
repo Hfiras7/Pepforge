@@ -2407,3 +2407,17 @@ def test_a_third_party_crossing_seen_only_in_the_subset_is_reported(guarded_demo
     (result,) = em.campaign(catalogue, guarded_demo, timeout=60)
     assert result.outcome is em.Outcome.CRASHED
     assert result.third_party == (("tests/test_guarded.py::test_bound", ("yaml",)),)
+
+
+def test_the_console_counts_only_executed_defects() -> None:
+    """Libellé demandé par Firas (29 novembre 2026, 20 h 07 UTC) : 103/108, pas 103/111."""
+    results = (
+        [em.MutantResult(f"K{i}", em.Outcome.KILLED, "") for i in range(103)]
+        + [em.MutantResult(f"S{i}", em.Outcome.SURVIVED, "") for i in range(5)]
+        + [em.MutantResult(f"E{i}", em.Outcome.EQUIVALENT, "") for i in range(3)]
+    )
+    assert em.detection_line(103, results) == "103/108 exécutés (3 équivalents non exécutés)"
+    unavailable = [*results, em.MutantResult("N", em.Outcome.NOT_EVALUABLE, "")]
+    assert em.detection_line(103, unavailable) == (
+        "103/108 exécutés (3 équivalents non exécutés), 1 non évaluables"
+    )
