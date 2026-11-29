@@ -66,7 +66,13 @@ from Bio.PDB.MMCIF2Dict import MMCIF2Dict
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from module03_structures import BASE, FILES
+from module03_structures import (
+    BASE,
+    EXPECTED_GEOMETRY_BLOCKING,
+    EXPECTED_GEOMETRY_DISTINCT,
+    FILES,
+    geometry_blocking,
+)
 
 from pepforge.exceptions import (
     ExtractionRefusedError,
@@ -146,6 +152,25 @@ def _check(results: dict[str, Any], name: str, ok: bool, detail: str) -> None:
     results["checks"].append({"check": name, "ok": ok, "detail": detail})
 
 
+GEOMETRY_SEEN: list[tuple[str, str, str, str]] = []
+"""Étape A3 : (analyse, fichier, chaîne, jonction) de chaque occurrence bloquante vue."""
+
+
+def _geometry(
+    results: dict[str, Any], where: str, name: str, chain: str, report: ExtractionReport
+) -> None:
+    """Jonctions à géométrie bloquante : exactement celles attendues (étape A3)."""
+    found = geometry_blocking(report)
+    expected = EXPECTED_GEOMETRY_BLOCKING.get((name, chain), [])
+    GEOMETRY_SEEN.extend((where, name, chain, label) for label in found)
+    _check(
+        results,
+        f"{chain} : jonctions à géométrie bloquante attendues ({where})",
+        found == expected,
+        f"obtenues {found or 'aucune'}, attendues {expected or 'aucune'}",
+    )
+
+
 def _module03() -> dict[str, dict[str, Any]]:
     data = yaml.safe_load(MODULE03.read_text(encoding="utf-8"))
     return {entry["file"]: entry for entry in data["files"]}
@@ -193,6 +218,7 @@ def validate_file(name: str, path: Path, reference: dict[str, Any]) -> dict[str,
             _check(results, f"{chain} : refus du module 3 conservé", again == old, again[:120])
             continue
         report = analyze_chain(structure, chain)
+        _geometry(results, "analyse", name, chain, report)
         new = _new_causes(report)
         old_causes = old.get("refusal_causes", [])
         summary: dict[str, Any] = {
@@ -515,6 +541,7 @@ def sensitivity(workdir: Path, reference: dict[str, dict[str, Any]]) -> dict[str
                     table[f"{tolerance:.2f}"] = "refusée"
                     continue
                 report = analyze_chain(structure, chain, covalent=covalent)
+                _geometry(results, f"tolérance {tolerance:.2f} Å", name, chain, report)
                 labels = sorted(
                     b.label() for b in report.bonds if b.evidence is BondEvidence.GEOMETRIC
                 )
@@ -645,6 +672,27 @@ def originals(workdir: Path) -> dict[str, Any]:
     return results
 
 
+def _geometry_totals() -> dict[str, Any]:
+    """Étape A3 : neuf jonctions distinctes, et chacune vue à chaque analyse de sa chaîne."""
+    results: dict[str, Any] = {"file": "géométrie des jonctions (étape A3)", "checks": []}
+    analyses = sorted({where for where, *_ in GEOMETRY_SEEN})
+    expected = sorted(
+        (where, name, chain, label)
+        for where in analyses
+        for (name, chain), labels in EXPECTED_GEOMETRY_BLOCKING.items()
+        for label in labels
+    )
+    distinct = {label for *_, label in GEOMETRY_SEEN}
+    _check(
+        results,
+        f"{EXPECTED_GEOMETRY_DISTINCT} jonctions distinctes, présentes dans chaque analyse",
+        sorted(GEOMETRY_SEEN) == expected and len(distinct) == EXPECTED_GEOMETRY_DISTINCT,
+        f"{len(distinct)} distinctes, {len(GEOMETRY_SEEN)} occurrences sur {len(analyses)} "
+        f"analyses ({', '.join(analyses)}) ; attendues {len(expected)}",
+    )
+    return results
+
+
 def main() -> int:
     reference = _module03()
     out: list[dict[str, Any]] = []
@@ -656,6 +704,7 @@ def main() -> int:
         out.append(positive_controls(workdir))
         out.append(sensitivity(workdir, reference))
         out.append(originals(workdir))
+    out.append(_geometry_totals())
     checks = [c for entry in out for c in entry["checks"]]
     failed = [
         f"{entry['file']} : {c['check']}" for entry in out for c in entry["checks"] if not c["ok"]

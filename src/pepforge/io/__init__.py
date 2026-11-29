@@ -8,6 +8,8 @@ from pepforge.io.connectivity import (
     Certainty,
 )
 from pepforge.io.peptide_extraction import (
+    GEOMETRY_DECISIONS,
+    STRUCTURE_GEOMETRY_ACCEPTED,
     AttachmentSite,
     ChainDecisions,
     Decision,
@@ -37,7 +39,9 @@ from pepforge.io.structure_formats import StructureFormat
 from pepforge.io.structure_inventory import StructureInventory, inventory
 
 __all__ = [
+    "GEOMETRY_DECISIONS",
     "SEQUENCE_NOTATION",
+    "STRUCTURE_GEOMETRY_ACCEPTED",
     "AtomRef",
     "AttachmentSite",
     "BondAssessment",

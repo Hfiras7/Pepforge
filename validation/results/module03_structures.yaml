@@ -36,6 +36,9 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 644 atomes
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['conect_unresolved', 'modified_residue'], attendus ['conect_unresolved',
@@ -81,6 +84,10 @@ files:
       unobserved_termini: {}
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 63
+        not_assessable: 6
+      geometry_blocking: []
       refusal_causes:
       - conect_unresolved
       - modified_residue
@@ -118,6 +125,9 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 644 atomes
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['modified_residue'], attendus ['modified_residue']
@@ -162,6 +172,10 @@ files:
       unobserved_termini: {}
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 63
+        not_assessable: 6
+      geometry_blocking: []
       refusal_causes:
       - modified_residue
 - file: 2XHE.pdb
@@ -200,10 +214,18 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 6315 atomes
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565',
+      'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469',
+      'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
-    detail: obtenus ['break_declared', 'unobserved_C'], attendus ['break_declared',
-      'unobserved_C']
+    detail: obtenus ['break_declared', 'junction_geometry', 'unobserved_C'], attendus
+      ['break_declared', 'junction_geometry', 'unobserved_C']
+  - check: 'chaîne B : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne B : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['break_declared', 'unobserved_C', 'unobserved_N'], attendus ['break_declared',
@@ -263,8 +285,19 @@ files:
       - A:ALA617:CA
       - A:ALA617:C
       - A:ALA617:O
+      junctions_by_geometry:
+        atypical: 5
+        beyond_bond_window: 1
+        normal: 560
+      geometry_blocking:
+      - A:LYS457–A:PRO458
+      - A:MET468–A:PRO469
+      - A:LYS564–A:PRO565
+      - A:SER590–A:GLY591
+      - A:LYS616–A:ALA617
       refusal_causes:
       - break_declared
+      - junction_geometry
       - unobserved_C
     B:
       accepted: false
@@ -282,6 +315,10 @@ files:
         C: 18
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        beyond_bond_window: 2
+        normal: 217
+      geometry_blocking: []
       refusal_causes:
       - break_declared
       - unobserved_C
@@ -322,10 +359,18 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 6315 atomes
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469', 'A:LYS564–A:PRO565',
+      'A:SER590–A:GLY591', 'A:LYS616–A:ALA617'], attendues ['A:LYS457–A:PRO458', 'A:MET468–A:PRO469',
+      'A:LYS564–A:PRO565', 'A:SER590–A:GLY591', 'A:LYS616–A:ALA617']
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
-    detail: obtenus ['break_declared', 'unobserved_C'], attendus ['break_declared',
-      'unobserved_C']
+    detail: obtenus ['break_declared', 'junction_geometry', 'unobserved_C'], attendus
+      ['break_declared', 'junction_geometry', 'unobserved_C']
+  - check: 'chaîne B : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne B : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['break_declared', 'unobserved_C', 'unobserved_N'], attendus ['break_declared',
@@ -385,8 +430,19 @@ files:
       - A:ALA617:CA
       - A:ALA617:C
       - A:ALA617:O
+      junctions_by_geometry:
+        atypical: 5
+        beyond_bond_window: 1
+        normal: 560
+      geometry_blocking:
+      - A:LYS457–A:PRO458
+      - A:MET468–A:PRO469
+      - A:LYS564–A:PRO565
+      - A:SER590–A:GLY591
+      - A:LYS616–A:ALA617
       refusal_causes:
       - break_declared
+      - junction_geometry
       - unobserved_C
     B:
       accepted: false
@@ -404,6 +460,10 @@ files:
         C: 18
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        beyond_bond_window: 2
+        normal: 217
+      geometry_blocking: []
       refusal_causes:
       - break_declared
       - unobserved_C
@@ -462,6 +522,9 @@ files:
     ok: true
     detail: 'Chaîne C : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne
       non peptidique, composants : DA, DC, DG, DT, HOH, NA'
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus aucun (acceptée), attendus []
@@ -532,6 +595,9 @@ files:
       unobserved_termini: {}
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 50
+      geometry_blocking: []
       refusal_causes: []
       residues: MET-LYS-PRO-VAL-THR-LEU-TYR-ASP-VAL-ALA-GLU-TYR-ALA-GLY-VAL-SER-TYR-GLN-THR-VAL-SER-ARG-VAL-VAL-ASN-GLN-ALA-SER-HIS-VAL-SER-ALA-LYS-THR-ARG-GLU-LYS-VAL-GLU-ALA-ALA-MET-ALA-GLU-LEU-ASN-TYR-ILE-PRO-ASN-ARG
       n_terminus_from_structure: true
@@ -597,6 +663,9 @@ files:
   - check: séquence de la chaîne A = séquence déclarée (_entity_poly)
     ok: true
     detail: lue MKPVTLYDVAEYAGVSYQTVSRVVNQASHVSAKTREKVEAAMAELNYIPNR, déclarée MKPVTLYDVAEYAGVSYQTVSRVVNQASHVSAKTREKVEAAMAELNYIPNR
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus aucun (acceptée), attendus []
@@ -669,6 +738,9 @@ files:
       unobserved_termini: {}
       declared_missing_atoms: 304
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 50
+      geometry_blocking: []
       refusal_causes: []
       residues: MET-LYS-PRO-VAL-THR-LEU-TYR-ASP-VAL-ALA-GLU-TYR-ALA-GLY-VAL-SER-TYR-GLN-THR-VAL-SER-ARG-VAL-VAL-ASN-GLN-ALA-SER-HIS-VAL-SER-ALA-LYS-THR-ARG-GLU-LYS-VAL-GLU-ALA-ALA-MET-ALA-GLU-LEU-ASN-TYR-ILE-PRO-ASN-ARG
       n_terminus_from_structure: true
@@ -710,18 +782,33 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 1855 atomes
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['unobserved_N'], attendus ['unobserved_N']
+  - check: 'chaîne B : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne B : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['unobserved_N'], attendus ['unobserved_N']
+  - check: 'chaîne C : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne C : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['unobserved_N'], attendus ['unobserved_N']
+  - check: 'chaîne D : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne D : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['unobserved_N'], attendus ['unobserved_N']
+  - check: 'chaîne E : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne E : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['unobserved_N'], attendus ['unobserved_N']
@@ -792,6 +879,9 @@ files:
         N: 16
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 25
+      geometry_blocking: []
       refusal_causes:
       - unobserved_N
     B:
@@ -806,6 +896,9 @@ files:
         N: 16
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 25
+      geometry_blocking: []
       refusal_causes:
       - unobserved_N
     C:
@@ -820,6 +913,9 @@ files:
         N: 16
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 25
+      geometry_blocking: []
       refusal_causes:
       - unobserved_N
     D:
@@ -834,6 +930,9 @@ files:
         N: 16
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 25
+      geometry_blocking: []
       refusal_causes:
       - unobserved_N
     E:
@@ -848,6 +947,9 @@ files:
         N: 16
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 25
+      geometry_blocking: []
       refusal_causes:
       - unobserved_N
 - file: 2BEG.pdb
@@ -897,9 +999,14 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 357 atomes
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23'],
+      attendues ['A:HYP2–A:HYP3', 'A:CYS16–A:SER17', 'A:SER17–A:SER18', 'A:CYS22–A:GLN23']
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
-    detail: obtenus ['modified_residue'], attendus ['modified_residue']
+    detail: obtenus ['junction_geometry', 'modified_residue'], attendus ['junction_geometry',
+      'modified_residue']
   inventory:
     atoms: 357
     hydrogens: 172
@@ -943,7 +1050,18 @@ files:
       unobserved_termini: {}
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        atypical: 4
+        normal: 15
+        not_assessable: 4
+        terminal_cap: 1
+      geometry_blocking:
+      - A:HYP2–A:HYP3
+      - A:CYS16–A:SER17
+      - A:SER17–A:SER18
+      - A:CYS22–A:GLN23
       refusal_causes:
+      - junction_geometry
       - modified_residue
 - file: 2n0n_M1.pdb
   url: https://raw.githubusercontent.com/biopython/biopython/biopython-188/Tests/PDB/2n0n_M1.pdb
@@ -994,9 +1112,15 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 6468 atomes
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['side_chain_modification'], attendus ['side_chain_modification']
+  - check: 'chaîne C : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne C : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['side_chain_modification', 'unobserved_C', 'unobserved_N'], attendus
@@ -1057,6 +1181,9 @@ files:
       unobserved_termini: {}
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 596
+      geometry_blocking: []
       refusal_causes:
       - side_chain_modification
     C:
@@ -1073,6 +1200,9 @@ files:
         C: 1
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 193
+      geometry_blocking: []
       refusal_causes:
       - side_chain_modification
       - unobserved_C
@@ -1111,6 +1241,9 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 3003 atomes
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['break_undeclared', 'possible_bond_undeclared'], attendus ['break_undeclared',
@@ -1164,6 +1297,10 @@ files:
       unobserved_termini: {}
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        beyond_bond_window: 1
+        normal: 389
+      geometry_blocking: []
       refusal_causes:
       - break_undeclared
       - possible_bond_undeclared
@@ -1204,12 +1341,18 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 2080 atomes
+  - check: 'chaîne U : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne U : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['possible_bond_undeclared'], attendus ['possible_bond_undeclared']
   - check: séquence de la chaîne P = séquence déclarée (_entity_poly)
     ok: true
     detail: lue CPAYSRYIGC, déclarée CPAYSRYIGC
+  - check: 'chaîne P : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne P : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus aucun (acceptée), attendus []
@@ -1259,6 +1402,9 @@ files:
       unobserved_termini: {}
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 246
+      geometry_blocking: []
       refusal_causes:
       - possible_bond_undeclared
     P:
@@ -1272,6 +1418,9 @@ files:
       unobserved_termini: {}
       declared_missing_atoms: 0
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 9
+      geometry_blocking: []
       refusal_causes: []
       residues: CYS-PRO-ALA-TYR-SER-ARG-TYR-ILE-GLY-CYS
       n_terminus_from_structure: false
@@ -1315,6 +1464,9 @@ files:
   - check: écriture mmcif puis relecture sans perte
     ok: true
     detail: 1107 atomes
+  - check: 'chaîne A : jonctions à géométrie bloquante attendues (étape A3)'
+    ok: true
+    detail: obtenues aucune, attendues aucune
   - check: 'chaîne A : motifs de refus attendus par l''analyse'
     ok: true
     detail: obtenus ['unobserved_C'], attendus ['unobserved_C']
@@ -1362,8 +1514,21 @@ files:
         C: 2
       declared_missing_atoms: 16
       absent_backbone_atoms: []
+      junctions_by_geometry:
+        normal: 114
+      geometry_blocking: []
       refusal_causes:
       - unobserved_C
+- file: géométrie des jonctions (étape A3)
+  checks:
+  - check: 9 jonctions distinctes, 14 occurrences, exactement celles attendues
+    ok: true
+    detail: '9 distinctes, 14 occurrences : 1AS5.cif A A:CYS16–A:SER17; 1AS5.cif A
+      A:CYS22–A:GLN23; 1AS5.cif A A:HYP2–A:HYP3; 1AS5.cif A A:SER17–A:SER18; 2XHE.cif
+      A A:LYS457–A:PRO458; 2XHE.cif A A:LYS564–A:PRO565; 2XHE.cif A A:LYS616–A:ALA617;
+      2XHE.cif A A:MET468–A:PRO469; 2XHE.cif A A:SER590–A:GLY591; 2XHE.pdb A A:LYS457–A:PRO458;
+      2XHE.pdb A A:LYS564–A:PRO565; 2XHE.pdb A A:LYS616–A:ALA617; 2XHE.pdb A A:MET468–A:PRO469;
+      2XHE.pdb A A:SER590–A:GLY591'
 cross_format:
 - entry: 1A8O
   same_atoms_pdb_vs_mmcif: true
@@ -1399,5 +1564,5 @@ cross_format:
   - 148
   - 148
 summary:
-  checks: 136
+  checks: 157
   failed: []

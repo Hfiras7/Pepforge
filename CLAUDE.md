@@ -105,6 +105,7 @@ pepforge inspect fichier.cif --chain A        # rapport d'extraction (--breaks s
 python validation/module03_structures.py      # validation du module 3 (réseau, pip install -e ".[validation]")
 pepforge inspect fichier.cif --chain A --component A:DOT101=exclude_as_unbound --contact "A:CYS2–A:CYS5=not_bonded"   # décisions de l'étape C
 python validation/etape_c_connectivity.py     # validation de l'étape C (liaisons covalentes, réseau)
+pepforge inspect fichier.cif --chain A --junction "A:LYS457–A:PRO458=accept_geometry"   # étape A3 : accepter une géométrie bloquante (jamais overlap ni ambiguous_distance)
 ```
 
 ## Méthode de travail imposée (Firas, 27 novembre 2026)

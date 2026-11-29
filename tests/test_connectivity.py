@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from ideal_backbone import backbone_positions
 from pepforge.core.peptide import LinkKind
 from pepforge.core.structure import Atom, Connection, ConnectionKind, ResidueId, Structure
 from pepforge.exceptions import ConfigurationError, ExtractionRefusedError, ReferenceDataError
@@ -65,22 +66,22 @@ def _chain(
 ) -> list[Atom]:
     """Résidus 1..n le long de x. Liaison C(i)–N(i+1) de 1,33 Å, O(i)–N(i+1) de 2,25 Å.
 
+    Jonctions trans idéales (étape A3, Q-A3-1) : angles de jonction et ω lus dans
+    structure_geometry.yaml (tests/ideal_backbone.py), positions sur x inchangées.
+
     `side` : numéro → (atome, élément) d'une chaîne latérale, placé en (x+1, −3, 0).
     """
     atoms: list[Atom] = []
     serial = 0
     side = side or {}
-    for number, name in enumerate(names.split(), start=1):
+    codes = names.split()
+    for number, name in enumerate(codes, start=1):
         x = _x(number)
-        positions = {
-            "N": (x, 0.0),
-            "CA": (x + 1.0, 0.5),
-            "C": (x + 2.0, 0.0),
-            "O": (x + 1.33, 1.03),
-        }
-        for atom, (px, py) in positions.items():
+        next_name = codes[number] if number < len(codes) else None
+        positions = backbone_positions(name, next_name, x, 1 if number % 2 else -1)
+        for atom, (px, py, pz) in positions.items():
             serial += 1
-            atoms.append(Atom(serial, atom, atom[0], name, number, chain, px, py, 0.0))
+            atoms.append(Atom(serial, atom, atom[0], name, number, chain, px, py, pz))
         if number in side:
             atom, element = side[number]
             serial += 1

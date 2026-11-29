@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from ideal_backbone import backbone_positions
 from pepforge.core.peptide import C_TERMINUS_DEFAULTED, N_TERMINUS_DEFAULTED, LinkKind
 from pepforge.core.structure import (
     Atom,
@@ -91,18 +92,14 @@ def _build(
             x += float(options.get("gap", BOND))  # type: ignore[arg-type]
         names = tuple(options.get("atoms", BACKBONE))  # type: ignore[call-overload]
         names += tuple(options.get("extra", ()))  # type: ignore[call-overload]
-        # O à 1,23 Å de C, angle O=C–N de 123° : O(i)–N(i+1) = 2,25 Å, comme dans une
-        # vraie liaison peptidique (avant l'étape C, O était à 1,79 Å du N suivant, ce
-        # que la détection des contacts covalents signale à juste titre).
-        positions = {
-            "N": (x, 0.0),
-            "CA": (x + 1.0, 0.5),
-            "C": (x + 2.0, 0.0),
-            "O": (x + 1.33, 1.03),
-        }
+        # Jonctions trans idéales (étape A3, Q-A3-1) : angles de jonction et ω lus dans
+        # structure_geometry.yaml (tests/ideal_backbone.py), positions sur x inchangées.
+        # O(i)–N(i+1) reste à 2,25 Å, comme dans une vraie liaison peptidique.
+        next_name = specs[k + 1][1] if k + 1 < len(specs) else None
+        positions = backbone_positions(name, next_name, x, 1 if k % 2 == 0 else -1)
         for offset, atom in enumerate(names):
             serial += 1
-            px, py = positions.get(atom, (x + 1.0, 2.0 + offset))
+            px, py, pz = positions.get(atom, (x + 1.0, 2.0 + offset, 0.0))
             atoms.append(
                 Atom(
                     serial,
@@ -113,7 +110,7 @@ def _build(
                     chain,
                     px,
                     py,
-                    0.0,
+                    pz,
                     insertion_code=str(options.get("icode", "")),
                 )
             )
@@ -231,10 +228,22 @@ def test_threshold_can_be_imposed_and_the_distance_is_still_reported() -> None:
     # Seuil imposé ramené sous la borne covalente C–N de l'étape C (1,92 Å) depuis
     # l'étape A1 : l'ancienne paire (écart 2,0 Å, seuil 2,5 Å) est désormais refusée
     # au chargement du critère.
+    #
+    # Étape A3 (Q-A3-4) : un seuil imposé n'est pas une acceptation géométrique. La
+    # liaison de 1,85 Å (+29 σ) est candidate pour ce seuil, donc jugée atypical par A2 :
+    # sans décision, refus ; avec accept_geometry explicite, extraction.
     structure = Structure(atoms=_build((1, "ALA"), (2, "GLY", {"gap": 1.85})))
     _refused(structure)
     criterion = load_peptide_bond_criterion(1.9)
-    result = extract_peptides(structure, "A", journal=Journal(), criterion=criterion)
+    stretched = _refused(structure, criterion=criterion)
+    assert stretched.junctions[0].geometry_decision is Decision.REJECT
+    result = extract_peptides(
+        structure,
+        "A",
+        journal=Journal(),
+        criterion=criterion,
+        decisions=ExtractionDecisions(junctions={"A:ALA1–A:GLY2": "accept_geometry"}),
+    )
     assert result.report.junctions[0].distance == pytest.approx(1.85)
     assert "imposée" in result.report.criterion["source"]
     assert result.report.criterion["reference_length"] == 1.336
@@ -248,6 +257,14 @@ _EXTRACTORS = {
     "extract_peptides": lambda s, **kw: extract_peptides(s, "A", journal=Journal(), **kw),
     "extract_chains": lambda s, **kw: extract_chains(s, ["A"], journal=Journal(), **kw),
 }
+
+
+def _accepting(path: str, junction: str) -> dict[str, object]:
+    """Décision `accept_geometry` explicite sur `junction`, sous la forme de `path`."""
+    chosen = ExtractionDecisions(junctions={junction: "accept_geometry"})
+    if path == "extract_chains":
+        return {"decisions": ChainDecisions({"A": chosen})}
+    return {"decisions": chosen}
 
 
 def _report(result: object) -> ExtractionReport:
@@ -295,7 +312,16 @@ def test_the_validated_covalent_object_is_the_one_used_by_the_extraction(
 
     monkeypatch.setattr(peptide_extraction, "load_covalent_criteria", forbidden)
     monkeypatch.setattr(structure_components, "load_covalent_criteria", forbidden)
-    report = _report(_EXTRACTORS[path](structure, covalent=wide, criterion=criterion))
+    # Étape A3 (Q-A3-4) : la liaison de 1,95 Å, candidate pour ce seuil, est atypical ;
+    # le seuil n'est pas une acceptation géométrique, d'où la décision explicite.
+    report = _report(
+        _EXTRACTORS[path](
+            structure,
+            covalent=wide,
+            criterion=criterion,
+            **_accepting(path, "A:ALA1–A:GLY2"),
+        )
+    )
     assert report.junctions[0].distance == pytest.approx(1.95)
     assert report.junctions[0].category is JunctionCategory.CONTINUOUS
     assert report.covalent_criteria == wide.describe()
