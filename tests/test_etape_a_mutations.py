@@ -2387,3 +2387,23 @@ def test_a_failure_without_third_party_frames_reports_none(guarded_demo: Path) -
     (result,) = _run(guarded_demo, _data_mutant())
     assert result.outcome is em.Outcome.KILLED
     assert result.third_party == ()
+
+
+def test_a_third_party_crossing_seen_only_in_the_subset_is_reported(guarded_demo: Path) -> None:
+    mutant = _mutant(
+        id="YAML_SUBSET",
+        file="src/pepforge/guarded.py",
+        original='yaml.safe_load(DATA.read_text(encoding="utf-8"))',
+        replacement='yaml.safe_load("reference: [")',
+        tests=["tests/test_guarded.py::test_checked_accepts_zero"],
+    )
+    catalogue = em.parse_catalogue(
+        {
+            "stage": "A4.3",
+            "subset": ["tests/test_demo.py", "tests/test_guarded.py"],
+            "mutants": [mutant],
+        }
+    )
+    (result,) = em.campaign(catalogue, guarded_demo, timeout=60)
+    assert result.outcome is em.Outcome.CRASHED
+    assert result.third_party == (("tests/test_guarded.py::test_bound", ("yaml",)),)
