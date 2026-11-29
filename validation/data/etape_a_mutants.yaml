@@ -1,0 +1,30 @@
+# Catalogue des défauts injectés de l'étape A (A1–A3), lu par validation/etape_a_mutations.py.
+#
+# Étape A4.1 (autorisée par Firas le 29 novembre 2026) : structure seule, catalogue VIDE.
+# Les défauts seront écrits en A4.2 et soumis à Firas avant toute campagne ; les défauts
+# équivalents y recevront chacun une justification individuelle (Q-A4-8).
+#
+# stage : A4.1 (vide obligatoire) | A4.2 (catalogue soumis, sans résultats) |
+#         A4.3 (catalogue approuvé, résultats exigés et couvrant tout le catalogue).
+#
+# Forme d'une entrée (A4.2) :
+#   - id: F1-01                      # identifiant unique
+#     family: F1                     # F1 seuils et bornes … F6 reprise de A2 et A3
+#     arbitration: "A0 point n"      # arbitrage que le défaut contredit
+#     file: src/pepforge/io/junction_geometry.py   # seuls les fichiers de src/ sont mutables
+#     original: "texte exact, présent une seule fois"
+#     replacement: "texte du défaut"
+#     tests: [tests/test_junction_geometry.py::test_nom]   # tests désignés d'avance
+#     equivalent: null               # ou la justification écrite d'un défaut équivalent
+#     requires: []                   # [network] si le défaut exige le réseau
+stage: A4.1
+# Sous-ensemble relancé quand aucun test désigné n'échoue (issue killed_elsewhere) :
+# les fichiers de tests de l'étape A et de son voisinage (Q-A4-1, périmètre A1–A3).
+subset:
+  - tests/test_peptide_geometry_criteria.py
+  - tests/test_junction_geometry.py
+  - tests/test_extraction_geometry.py
+  - tests/test_peptide_extraction.py
+  - tests/test_connectivity.py
+  - tests/test_cli.py
+mutants: []

@@ -1,0 +1,749 @@
+"""Défauts injectés de l'étape A (A1–A3), exécutés dans une copie isolée du dépôt.
+
+    python validation/etape_a_mutations.py                # campagne (aucune en A4.1)
+    python validation/etape_a_mutations.py --check-only   # synchronisation seule
+
+Étape A4.1 (autorisée par Firas le 29 novembre 2026, arbitrages Q-A4-1 à Q-A4-9) :
+exécuteur et contrôles seulement. Le catalogue (`validation/data/etape_a_mutants.yaml`)
+est vide à ce stade ; il sera constitué en A4.2 et soumis à Firas avant toute campagne.
+
+Garanties, chacune vérifiée par `tests/test_etape_a_mutations.py` :
+
+- **Isolement.** Le dépôt réel n'est jamais écrit. `src/`, `tests/` et
+  `pyproject.toml` sont copiés dans un répertoire temporaire, une copie neuve par
+  défaut ; seule la copie est mutée.
+- **Origine du code exécuté.** L'installation editable (`pip install -e .`) place
+  le vrai `src/` sur `sys.path`. Un greffon pytest, chargé dans le processus même
+  qui exécute les tests, relève `pepforge.__file__` ; s'il n'est pas dans la copie,
+  la campagne s'arrête (`IsolationError`), sans jamais classer le défaut.
+- **Intégrité.** L'empreinte de `src/` (SHA-256 sur chemins et contenus) et
+  `git status --porcelain` sont relevés avant et après ; un écart lève
+  `IntegrityError`.
+- **UTF-8 explicite** pour toute lecture et écriture, et pour les sous-processus.
+- **Issues** (exigences de Firas) : `killed` seulement si un test désigné échoue,
+  pendant son exécution, sur une assertion (`AssertionError`) ou un échec explicite
+  de pytest (`pytest.fail`, `pytest.raises` sans exception) ; `killed_elsewhere` si
+  seul un autre test du sous-ensemble échoue ainsi ; `crashed` si les seuls échecs
+  sont d'autres exceptions ; `invalid` pour une erreur d'import, de syntaxe ou de
+  collecte (jamais un défaut détecté) ; `timeout` au-delà du délai ; `survived`
+  sinon. `equivalent` et `not_evaluable` ne sont jamais exécutés et jamais comptés
+  comme détectés.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import contextlib
+import dataclasses
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from collections.abc import Iterator, Mapping, Sequence
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ENCODING = "utf-8"
+REPO = Path(__file__).resolve().parents[1]
+CATALOGUE = REPO / "validation" / "data" / "etape_a_mutants.yaml"
+RESULTS = REPO / "validation" / "results" / "etape_a_mutations.yaml"
+COPIED = ("src", "tests", "pyproject.toml")
+"""Ce que la copie isolée reçoit : le code, les tests et la configuration de pytest."""
+
+PACKAGE = "pepforge"
+REPORT_ENV = "ETAPE_A_REPORT"
+ROOT_ENV = "ETAPE_A_COPY_ROOT"
+PACKAGE_ENV = "ETAPE_A_PACKAGE"
+GUARD_MODULE = "etape_a_guard"
+
+
+class Stage(StrEnum):
+    """Étape du catalogue : fixe ce qui est exigé (exigence 7 de Firas pour A4.1)."""
+
+    A4_1 = "A4.1"  # exécuteur seul : catalogue obligatoirement vide, aucun résultat exigé
+    A4_2 = "A4.2"  # catalogue soumis à Firas : complet, aucun résultat exigé
+    A4_3 = "A4.3"  # catalogue approuvé : résultats exigés et couvrant tout le catalogue
+
+
+class Outcome(StrEnum):
+    KILLED = "killed"
+    KILLED_ELSEWHERE = "killed_elsewhere"
+    SURVIVED = "survived"
+    CRASHED = "crashed"
+    INVALID = "invalid"
+    TIMEOUT = "timeout"
+    EQUIVALENT = "equivalent"
+    NOT_EVALUABLE = "not_evaluable"
+
+
+DETECTED = frozenset({Outcome.KILLED})
+"""Seule issue qui compte comme défaut détecté par son test désigné."""
+
+RESOURCES = frozenset({"network"})
+"""Ressources qu'un défaut peut exiger ; absentes, le défaut est `not_evaluable`."""
+
+
+class CatalogueError(ValueError):
+    """Catalogue mal formé ou désynchronisé du code."""
+
+
+class IsolationError(RuntimeError):
+    """Les tests n'ont pas exécuté le code de la copie : campagne arrêtée."""
+
+
+class IntegrityError(RuntimeError):
+    """Le dépôt réel a changé pendant l'exécution."""
+
+
+@dataclasses.dataclass(frozen=True)
+class Mutant:
+    id: str
+    family: str
+    arbitration: str
+    file: str
+    original: str
+    replacement: str
+    tests: tuple[str, ...]
+    equivalent: str | None = None
+    requires: tuple[str, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
+class Catalogue:
+    stage: Stage
+    subset: tuple[str, ...]
+    mutants: tuple[Mutant, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class TestReport:
+    nodeid: str
+    when: str
+    outcome: str
+    exception: str | None
+    relevant: bool
+
+
+@dataclasses.dataclass(frozen=True)
+class RunReport:
+    returncode: int
+    timed_out: bool
+    origin: str | None
+    collect_errors: tuple[str, ...]
+    tests: tuple[TestReport, ...]
+
+    def relevant_failures(self) -> tuple[str, ...]:
+        return tuple(t.nodeid for t in self.tests if t.outcome == "failed" and t.relevant)
+
+    def other_failures(self) -> tuple[str, ...]:
+        return tuple(t.nodeid for t in self.tests if t.outcome == "failed" and not t.relevant)
+
+
+@dataclasses.dataclass(frozen=True)
+class MutantResult:
+    id: str
+    outcome: Outcome
+    detail: str
+    failing: tuple[str, ...] = ()
+    seconds: float = 0.0
+
+
+# --- Catalogue --------------------------------------------------------------------
+
+_MUTANT_KEYS = {
+    "id",
+    "family",
+    "arbitration",
+    "file",
+    "original",
+    "replacement",
+    "tests",
+    "equivalent",
+    "requires",
+}
+
+
+def _text(entry: Mapping[str, Any], key: str, where: str) -> str:
+    value = entry.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise CatalogueError(f"{where} : champ {key!r} absent ou vide")
+    return value
+
+
+def _mutant(entry: Any, index: int) -> Mutant:
+    where = f"défaut n° {index}"
+    if not isinstance(entry, dict):
+        raise CatalogueError(f"{where} : une entrée doit être un dictionnaire")
+    unknown = set(entry) - _MUTANT_KEYS
+    if unknown:
+        raise CatalogueError(f"{where} : champs inconnus {sorted(unknown)}")
+    where = f"défaut {entry.get('id', index)!r}"
+    tests = entry.get("tests")
+    if not isinstance(tests, list) or not tests or not all(isinstance(t, str) for t in tests):
+        raise CatalogueError(f"{where} : 'tests' doit désigner au moins un test")
+    requires = entry.get("requires", [])
+    if not isinstance(requires, list) or set(requires) - RESOURCES:
+        raise CatalogueError(f"{where} : 'requires' hors de {sorted(RESOURCES)}")
+    equivalent = entry.get("equivalent")
+    if equivalent is not None and (not isinstance(equivalent, str) or not equivalent.strip()):
+        raise CatalogueError(f"{where} : un défaut équivalent exige une justification écrite")
+    mutant = Mutant(
+        id=_text(entry, "id", where),
+        family=_text(entry, "family", where),
+        arbitration=_text(entry, "arbitration", where),
+        file=_text(entry, "file", where),
+        original=_text(entry, "original", where),
+        replacement=entry.get("replacement", ""),
+        tests=tuple(tests),
+        equivalent=equivalent,
+        requires=tuple(requires),
+    )
+    if not isinstance(mutant.replacement, str) or mutant.replacement == mutant.original:
+        raise CatalogueError(f"{where} : le remplacement doit différer du texte d'origine")
+    path = Path(mutant.file)
+    if path.is_absolute() or ".." in path.parts or path.parts[:1] != ("src",):
+        raise CatalogueError(f"{where} : seuls les fichiers de src/ sont mutables ({mutant.file})")
+    return mutant
+
+
+def parse_catalogue(data: Any) -> Catalogue:
+    if not isinstance(data, dict):
+        raise CatalogueError("le catalogue doit être un dictionnaire")
+    unknown = set(data) - {"stage", "subset", "mutants"}
+    if unknown:
+        raise CatalogueError(f"champs inconnus {sorted(unknown)}")
+    try:
+        stage = Stage(str(data.get("stage")))
+    except ValueError:
+        raise CatalogueError(
+            f"étape {data.get('stage')!r} hors de {[s.value for s in Stage]}"
+        ) from None
+    subset = data.get("subset")
+    if not isinstance(subset, list) or not subset or not all(isinstance(s, str) for s in subset):
+        raise CatalogueError("'subset' doit lister au moins un fichier de tests")
+    raw = data.get("mutants")
+    if not isinstance(raw, list):
+        raise CatalogueError("'mutants' doit être une liste (vide en A4.1)")
+    mutants = tuple(_mutant(entry, i) for i, entry in enumerate(raw, 1))
+    ids = [m.id for m in mutants]
+    duplicates = sorted({i for i in ids if ids.count(i) > 1})
+    if duplicates:
+        raise CatalogueError(f"identifiants en double : {duplicates}")
+    if stage is Stage.A4_1 and mutants:
+        raise CatalogueError("étape A4.1 : le catalogue doit être vide (constitué en A4.2)")
+    return Catalogue(stage=stage, subset=tuple(subset), mutants=mutants)
+
+
+def load_catalogue(path: Path = CATALOGUE) -> Catalogue:
+    return parse_catalogue(yaml.safe_load(path.read_text(encoding=ENCODING)))
+
+
+def _test_exists(root: Path, nodeid: str) -> bool:
+    """Le fichier existe et définit la fonction de test (ou la classe) nommée."""
+    path, _, rest = nodeid.partition("::")
+    file = root / path
+    if not file.is_file() or not path.startswith("tests/"):
+        return False
+    if not rest:
+        return True
+    names = rest.split("[", 1)[0].split("::")
+    tree = ast.parse(file.read_text(encoding=ENCODING))
+    scope: list[ast.stmt] = list(tree.body)
+    for name in names:
+        found = next(
+            (
+                node
+                for node in scope
+                if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+                and node.name == name
+            ),
+            None,
+        )
+        if found is None:
+            return False
+        scope = list(found.body) if isinstance(found, ast.ClassDef) else []
+    return True
+
+
+def check_sync(catalogue: Catalogue, root: Path = REPO) -> list[str]:
+    """Écarts entre le catalogue et le code : vide si tout est synchronisé."""
+    problems: list[str] = []
+    for path in catalogue.subset:
+        if not (root / path).is_file():
+            problems.append(f"sous-ensemble : fichier de tests absent {path}")
+    for mutant in catalogue.mutants:
+        file = root / mutant.file
+        if not file.is_file():
+            problems.append(f"{mutant.id} : fichier absent {mutant.file}")
+            continue
+        count = file.read_text(encoding=ENCODING).count(mutant.original)
+        if count != 1:
+            problems.append(f"{mutant.id} : texte d'origine trouvé {count} fois dans {mutant.file}")
+        for nodeid in mutant.tests:
+            if not _test_exists(root, nodeid):
+                problems.append(f"{mutant.id} : test désigné introuvable {nodeid}")
+    return problems
+
+
+def check_coverage(catalogue: Catalogue, results: Mapping[str, Any] | None) -> list[str]:
+    """Couverture des résultats : exigée seulement à partir de l'étape A4.3."""
+    if catalogue.stage is not Stage.A4_3:
+        return []
+    if results is None:
+        return ["étape A4.3 : aucun fichier de résultats"]
+    seen = {entry.get("id") for entry in results.get("mutants", [])}
+    expected = {m.id for m in catalogue.mutants}
+    problems = [f"{i} : absent des résultats" for i in sorted(expected - seen)]
+    problems += [
+        f"{i} : résultat sans défaut au catalogue" for i in sorted(seen - expected, key=str)
+    ]
+    return problems
+
+
+# --- Isolement et intégrité --------------------------------------------------------
+
+
+def tree_digest(directory: Path) -> str:
+    """SHA-256 des chemins relatifs et des contenus, hors caches de bytecode."""
+    digest = hashlib.sha256()
+    for path in sorted(directory.rglob("*")):
+        if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
+            continue
+        digest.update(path.relative_to(directory).as_posix().encode(ENCODING))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def git_status(root: Path) -> str | None:
+    """`git status --porcelain`, ou None hors d'un dépôt git."""
+    try:
+        result = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=root,
+            capture_output=True,
+            encoding=ENCODING,
+            check=False,
+        )
+    except FileNotFoundError:
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+@dataclasses.dataclass(frozen=True)
+class Snapshot:
+    src: str
+    status: str | None
+
+
+def snapshot(root: Path) -> Snapshot:
+    return Snapshot(src=tree_digest(root / "src"), status=git_status(root))
+
+
+@contextlib.contextmanager
+def guarded(root: Path) -> Iterator[Snapshot]:
+    """Relève l'état du dépôt réel avant et après, même en cas d'exception."""
+    before = snapshot(root)
+    try:
+        yield before
+    finally:
+        after = snapshot(root)
+        if after != before:
+            raise IntegrityError(f"le dépôt {root} a changé pendant l'exécution")
+
+
+def _ignore(directory: str, names: list[str]) -> set[str]:
+    return {n for n in names if n == "__pycache__" or n.endswith(".pyc") or n == ".pytest_cache"}
+
+
+def make_copy(root: Path, destination: Path) -> Path:
+    """Copie `src/`, `tests/` et `pyproject.toml` ; retourne la racine de la copie."""
+    for name in COPIED:
+        source = root / name
+        if source.is_dir():
+            shutil.copytree(source, destination / name, ignore=_ignore)
+        elif source.is_file():
+            shutil.copy2(source, destination / name)
+        else:
+            raise CatalogueError(f"élément à copier absent : {source}")
+    return destination
+
+
+def apply_mutant(copy: Path, mutant: Mutant) -> None:
+    """Applique le défaut dans la copie, jamais ailleurs."""
+    file = (copy / mutant.file).resolve()
+    if copy.resolve() not in file.parents:
+        raise IsolationError(f"{mutant.id} : {file} hors de la copie {copy}")
+    text = file.read_text(encoding=ENCODING)
+    count = text.count(mutant.original)
+    if count != 1:
+        raise CatalogueError(
+            f"{mutant.id} : texte d'origine trouvé {count} fois dans {mutant.file}"
+        )
+    file.write_text(text.replace(mutant.original, mutant.replacement), encoding=ENCODING)
+
+
+# --- Greffon pytest exécuté dans le processus des tests ---------------------------
+
+GUARD_SOURCE = '''\
+"""Greffon de l'exécuteur de l'étape A : origine du code et issue de chaque test."""
+
+import importlib
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+_REPORT = {"origin": None, "collect_errors": [], "tests": []}
+
+
+def _relevant(excinfo):
+    return excinfo is not None and (
+        excinfo.errisinstance(AssertionError) or excinfo.errisinstance(pytest.fail.Exception)
+    )
+
+
+def pytest_sessionstart(session):
+    module = importlib.import_module(os.environ["ETAPE_A_PACKAGE"])
+    origin = Path(module.__file__).resolve()
+    _REPORT["origin"] = str(origin)
+    root = Path(os.environ["ETAPE_A_COPY_ROOT"]).resolve()
+    if root not in origin.parents:
+        _write()
+        pytest.exit(f"code importé hors de la copie : {origin}", returncode=97)
+
+
+def pytest_collectreport(report):
+    if report.failed:
+        _REPORT["collect_errors"].append(report.nodeid or "<session>")
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    if report.when == "call" or report.failed:
+        excinfo = call.excinfo
+        _REPORT["tests"].append(
+            {
+                "nodeid": report.nodeid,
+                "when": report.when,
+                "outcome": report.outcome,
+                "exception": None if excinfo is None else excinfo.typename,
+                "relevant": report.when == "call" and report.failed and _relevant(excinfo),
+            }
+        )
+
+
+def pytest_sessionfinish(session, exitstatus):
+    _write()
+
+
+def _write():
+    Path(os.environ["ETAPE_A_REPORT"]).write_text(json.dumps(_REPORT), encoding="utf-8")
+'''
+
+
+def write_guard(directory: Path) -> Path:
+    path = directory / f"{GUARD_MODULE}.py"
+    path.write_text(GUARD_SOURCE, encoding=ENCODING)
+    return directory
+
+
+def environment(copy: Path, plugins: Path, report: Path, package: str = PACKAGE) -> dict[str, str]:
+    """Variables du sous-processus : la copie passe devant l'installation editable."""
+    env = {k: v for k, v in os.environ.items() if k not in {"PYTHONPATH", "PYTHONHOME"}}
+    env.update(
+        {
+            "PYTHONPATH": os.pathsep.join([str(copy / "src"), str(plugins)]),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONUTF8": "1",
+            "PYTHONIOENCODING": ENCODING,
+            REPORT_ENV: str(report),
+            ROOT_ENV: str(copy),
+            PACKAGE_ENV: package,
+        }
+    )
+    return env
+
+
+GUARD_EXIT = 97
+"""Code de sortie du greffon quand le code importé n'est pas celui de la copie."""
+
+
+def verify_origin(copy: Path, origin: str | None, returncode: int) -> str:
+    """Seconde garde, indépendante du greffon : l'origine relevée doit être dans la copie."""
+    if origin is None or returncode == GUARD_EXIT:
+        raise IsolationError(f"code importé hors de la copie {copy} : {origin}")
+    if copy.resolve() not in Path(origin).resolve().parents:
+        raise IsolationError(f"code importé hors de la copie {copy} : {origin}")
+    return origin
+
+
+def run_pytest(
+    copy: Path,
+    targets: Sequence[str],
+    *,
+    plugins: Path,
+    timeout: float,
+    package: str = PACKAGE,
+    env_override: Mapping[str, str] | None = None,
+) -> RunReport:
+    """Lance pytest dans la copie et relit le rapport du greffon."""
+    report = plugins / "report.json"
+    report.unlink(missing_ok=True)
+    env = environment(copy, plugins, report, package)
+    if env_override is not None:
+        env.update(env_override)
+    command = [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        GUARD_MODULE,
+        "-p",
+        "no:cacheprovider",
+        "--rootdir",
+        str(copy),
+        "-c",
+        str(copy / "pyproject.toml"),
+        *targets,
+    ]
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=copy,
+            env=env,
+            capture_output=True,
+            encoding=ENCODING,
+            errors="replace",
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return RunReport(returncode=-1, timed_out=True, origin=None, collect_errors=(), tests=())
+    if not report.is_file():
+        return RunReport(
+            returncode=completed.returncode,
+            timed_out=False,
+            origin=None,
+            collect_errors=("<aucun rapport du greffon>",),
+            tests=(),
+        )
+    data = json.loads(report.read_text(encoding=ENCODING))
+    origin = verify_origin(copy, data["origin"], completed.returncode)
+    return RunReport(
+        returncode=completed.returncode,
+        timed_out=False,
+        origin=origin,
+        collect_errors=tuple(data["collect_errors"]),
+        tests=tuple(TestReport(**t) for t in data["tests"]),
+    )
+
+
+# --- Classement --------------------------------------------------------------------
+
+
+def _is_invalid(report: RunReport) -> bool:
+    # Code de sortie 2 (interrompu), 3 (erreur interne), 4 (usage) ou 5 (rien collecté) :
+    # aucune exécution valide des tests, donc jamais un défaut détecté.
+    return bool(report.collect_errors) or report.returncode in {2, 3, 4, 5}
+
+
+def classify(designated: RunReport, subset: RunReport | None) -> tuple[Outcome, tuple[str, ...]]:
+    """Issue d'un défaut à partir des deux exécutions (tests désignés, puis sous-ensemble)."""
+    if designated.timed_out:
+        return Outcome.TIMEOUT, ()
+    if _is_invalid(designated):
+        return Outcome.INVALID, designated.collect_errors
+    if designated.relevant_failures():
+        return Outcome.KILLED, designated.relevant_failures()
+    if subset is None:
+        return (
+            (Outcome.CRASHED, designated.other_failures())
+            if designated.other_failures()
+            else (
+                Outcome.SURVIVED,
+                (),
+            )
+        )
+    if subset.timed_out:
+        return Outcome.TIMEOUT, ()
+    if _is_invalid(subset):
+        return Outcome.INVALID, subset.collect_errors
+    if subset.relevant_failures():
+        return Outcome.KILLED_ELSEWHERE, subset.relevant_failures()
+    crashes = tuple(dict.fromkeys(designated.other_failures() + subset.other_failures()))
+    if crashes:
+        return Outcome.CRASHED, crashes
+    return Outcome.SURVIVED, ()
+
+
+def run_mutant(
+    mutant: Mutant,
+    pristine: Path,
+    subset: Sequence[str],
+    *,
+    plugins: Path,
+    timeout: float,
+    available: frozenset[str] = frozenset(),
+    package: str = PACKAGE,
+) -> MutantResult:
+    if mutant.equivalent is not None:
+        return MutantResult(mutant.id, Outcome.EQUIVALENT, mutant.equivalent)
+    missing = sorted(set(mutant.requires) - available)
+    if missing:
+        return MutantResult(mutant.id, Outcome.NOT_EVALUABLE, f"ressource absente : {missing}")
+    start = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix=f"etape_a_{mutant.id}_") as work:
+        copy = Path(work)
+        for name in COPIED:
+            source = pristine / name
+            if source.is_dir():
+                shutil.copytree(source, copy / name)
+            else:
+                shutil.copy2(source, copy / name)
+        apply_mutant(copy, mutant)
+        designated = run_pytest(
+            copy, mutant.tests, plugins=plugins, timeout=timeout, package=package
+        )
+        second = None
+        if not (designated.timed_out or _is_invalid(designated) or designated.relevant_failures()):
+            second = run_pytest(copy, subset, plugins=plugins, timeout=timeout, package=package)
+    outcome, failing = classify(designated, second)
+    detail = {
+        Outcome.KILLED: "test désigné en échec sur une assertion",
+        Outcome.KILLED_ELSEWHERE: "seul un test non désigné échoue sur une assertion",
+        Outcome.SURVIVED: "aucun test en échec",
+        Outcome.CRASHED: "échecs par exception hors assertion seulement",
+        Outcome.INVALID: "erreur d'import, de syntaxe ou de collecte",
+        Outcome.TIMEOUT: f"délai de {timeout:g} s dépassé",
+    }[outcome]
+    return MutantResult(mutant.id, outcome, detail, failing, round(time.monotonic() - start, 2))
+
+
+def baseline(
+    pristine: Path, targets: Sequence[str], *, plugins: Path, timeout: float, package: str = PACKAGE
+) -> RunReport:
+    """Les tests doivent réussir sur la copie non mutée, sinon aucun échec n'est attribuable."""
+    report = run_pytest(pristine, targets, plugins=plugins, timeout=timeout, package=package)
+    if report.timed_out or _is_invalid(report) or report.returncode != 0:
+        raise CatalogueError(
+            f"référence non mutée en échec (code {report.returncode}) : "
+            f"{report.relevant_failures() + report.other_failures() + report.collect_errors}"
+        )
+    return report
+
+
+def campaign(
+    catalogue: Catalogue,
+    root: Path = REPO,
+    *,
+    timeout: float = 120.0,
+    available: frozenset[str] = frozenset(),
+    package: str = PACKAGE,
+) -> list[MutantResult]:
+    """Exécute tout le catalogue dans des copies isolées ; le dépôt réel est contrôlé."""
+    results: list[MutantResult] = []
+    with guarded(root), tempfile.TemporaryDirectory(prefix="etape_a_") as work:
+        base = Path(work)
+        (base / "plugins").mkdir()
+        plugins = write_guard(base / "plugins")
+        pristine = make_copy(root, base / "pristine")
+        if tree_digest(pristine / "src") != tree_digest(root / "src"):
+            raise IntegrityError("la copie de référence diffère de src/")
+        designated = sorted({t for m in catalogue.mutants for t in m.tests})
+        baseline(
+            pristine,
+            [*catalogue.subset, *designated],
+            plugins=plugins,
+            timeout=timeout,
+            package=package,
+        )
+        for mutant in catalogue.mutants:
+            results.append(
+                run_mutant(
+                    mutant,
+                    pristine,
+                    catalogue.subset,
+                    plugins=plugins,
+                    timeout=timeout,
+                    available=available,
+                    package=package,
+                )
+            )
+    return results
+
+
+def results_document(results: Sequence[MutantResult], root: Path, seconds: float) -> dict[str, Any]:
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, encoding=ENCODING, check=False
+    ).stdout.strip()
+    counts = {o.value: sum(r.outcome is o for r in results) for o in Outcome}
+    return {
+        "commit": commit or None,
+        "platform": sys.platform,
+        "python": sys.version.split()[0],
+        "seconds": round(seconds, 1),
+        "counts": counts,
+        "detected": sum(r.outcome in DETECTED for r in results),
+        "mutants": [
+            {
+                "id": r.id,
+                "outcome": r.outcome.value,
+                "detail": r.detail,
+                "failing": list(r.failing),
+                "seconds": r.seconds,
+            }
+            for r in results
+        ],
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--catalogue", type=Path, default=CATALOGUE)
+    parser.add_argument("--results", type=Path, default=RESULTS)
+    parser.add_argument("--timeout", type=float, default=120.0)
+    parser.add_argument("--network", action="store_true", help="ressource réseau disponible")
+    parser.add_argument("--check-only", action="store_true")
+    args = parser.parse_args(argv)
+    catalogue = load_catalogue(args.catalogue)
+    problems = check_sync(catalogue)
+    if problems:
+        print("catalogue désynchronisé :", *problems, sep="\n  ")
+        return 1
+    print(
+        f"catalogue {args.catalogue.name} : étape {catalogue.stage}, {len(catalogue.mutants)} défauts"
+    )
+    if args.check_only:
+        return 0
+    if catalogue.stage is not Stage.A4_3:
+        print(f"étape {catalogue.stage} : aucune campagne (catalogue non approuvé)")
+        return 0
+    start = time.monotonic()
+    available = frozenset({"network"}) if args.network else frozenset()
+    results = campaign(catalogue, timeout=args.timeout, available=available)
+    document = results_document(results, REPO, time.monotonic() - start)
+    args.results.write_text(
+        yaml.safe_dump(document, allow_unicode=True, sort_keys=False), encoding=ENCODING
+    )
+    for r in results:
+        print(f"{r.id:12s} {r.outcome.value:17s} {r.detail}")
+    print(f"{document['detected']}/{len(results)} défauts détectés par leur test désigné")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

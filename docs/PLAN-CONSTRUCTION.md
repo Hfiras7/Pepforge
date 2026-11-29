@@ -218,13 +218,13 @@ flowchart LR
 
 ## Étape A — Validation géométrique des liaisons peptidiques C–N
 
-**Statut : EN COURS.** Complément du module 3, après l'étape C (ordre C, A, B fixé par Firas le 27 novembre 2026). Audit et proposition remis le 28 novembre 2026 ; étude documentaire A0 et arbitrage scientifique final approuvés par Firas le 28 novembre 2026 (16 h 31 UTC), qui a autorisé **A1 seulement**. A1 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #6, commit de fusion `5f06de8`). Proposition A2 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (19 h 05 UTC) ; A2 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #7, commit de fusion `ef3ac56`). Proposition A3 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (23 h 08 et 23 h 33 UTC) ; A3 a été fusionnée le 29 novembre 2026 après la revue finale de Firas (PR #9, commit de fusion `713790a`). A4, A5 et l'étape B ne sont pas commencées.
+**Statut : EN COURS.** Complément du module 3, après l'étape C (ordre C, A, B fixé par Firas le 27 novembre 2026). Audit et proposition remis le 28 novembre 2026 ; étude documentaire A0 et arbitrage scientifique final approuvés par Firas le 28 novembre 2026 (16 h 31 UTC), qui a autorisé **A1 seulement**. A1 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #6, commit de fusion `5f06de8`). Proposition A2 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (19 h 05 UTC) ; A2 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #7, commit de fusion `ef3ac56`). Proposition A3 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (23 h 08 et 23 h 33 UTC) ; A3 a été fusionnée le 29 novembre 2026 après la revue finale de Firas (PR #9, commit de fusion `713790a`). Proposition A4 approuvée dans son principe par Firas le 29 novembre 2026 (11 h 28 UTC, Q-A4-1 à Q-A4-9) ; **A4.1 seule autorisée**, en PR, non fusionnée. A4.2 à A4.4, A5 et l'étape B ne sont pas commencées.
 
 **Objectif** : classer la géométrie locale de chaque jonction C(i)–N(i+1) d'une structure importée (normale, atypique, non évaluable, conformations divergentes, recouvrement, extrémité), sans jamais prendre une géométrie normale pour une preuve de liaison ni une géométrie anormale pour une preuve d'absence.
 
 **Décisions de l'arbitrage A0** : référence trans-Pro étroite (119,3 ± 1,5°) ; C–N–CA non évalué pour un X–Pro tordu, la jonction restant bloquée par son ω ; ω évalué pour Hyp quand le squelette α le permet, un cis-Hyp étant « cis imide, longueurs et angles non évaluables » ; bornes inclusives de ω (cis |ω| ≤ 30°, trans |ω| ≥ 150°) ; atypique si l'écart est strictement supérieur à 4σ ; `not_assessable` ne bloque pas seul, n'est jamais converti en normal et reste visible ; NH2, NME et ACE reconnus comme `terminal_cap` sans jugement en σ ; distance C–N strictement inférieure à `CovalentCriteria.min_distance` classée `overlap` avant tout calcul de σ ; C–N–CD exclu de A1 ; référence C–N 1,329 → 1,336 Å (σ 0,023), régression déclarée.
 
-**Sous-étapes** : A0 (sources, terminée), **A1 (données et chargeur, fusionnée : PR #6, `5f06de8`)**, **A2 (`io/junction_geometry.py`, fusionnée : PR #7, `ef3ac56`)**, **A3 (intégration à l'extraction, `Junction.geometry`, `accept_geometry`, CLI, fusionnée : PR #9, `713790a`)**, A4 (défauts injectés, CI), A5 (validation sur structures réelles et bilan). Chacune attend l'autorisation de Firas.
+**Sous-étapes** : A0 (sources, terminée), **A1 (données et chargeur, fusionnée : PR #6, `5f06de8`)**, **A2 (`io/junction_geometry.py`, fusionnée : PR #7, `ef3ac56`)**, **A3 (intégration à l'extraction, `Junction.geometry`, `accept_geometry`, CLI, fusionnée : PR #9, `713790a`)**, A4 (défauts injectés, CI ; A4.1 exécuteur isolé, en PR ; A4.2 à A4.4 non autorisées), A5 (validation sur structures réelles et bilan). Chacune attend l'autorisation de Firas.
 
 **Critères d'acceptation de A1**
 
@@ -259,6 +259,16 @@ flowchart LR
 - [x] Audit des niveaux hors périmètre (Q-A3-7) : `not_assessable` visible, non bloquant.
 - [x] 1 043 tests, `ruff`, `mypy --strict` ; défauts injectés détectés (une mutation équivalente signalée).
 - [x] Revue finale de Firas avant fusion : fusion autorisée et faite le 29 novembre 2026 (PR #9, commit de fusion `713790a`, parents `424af1f` et `86b9863`, arbre identique à `86b9863` ; CI 5/5 sur `86b9863`).
+
+**Critères d'acceptation de A4.1** (arbitrage de Firas du 29 novembre 2026 : T1 catalogue manuel, test désigné d'avance, C1 ; A4.1 seule autorisée)
+
+- [x] Exécuteur `validation/etape_a_mutations.py` : chaque défaut appliqué dans une copie temporaire neuve de `src/`, `tests/` et `pyproject.toml`, jamais dans le dépôt réel ; empreinte SHA-256 de `src/` et `git status` comparés avant et après (`IntegrityError`).
+- [x] Origine du code exécuté vérifiée deux fois, par un greffon pytest dans le processus des tests (arrêt, code 97) et par l'exécuteur (`verify_origin`) ; l'installation editable ne fait jamais exécuter le vrai code (`IsolationError`).
+- [x] UTF-8 explicite pour toute lecture, écriture et sous-processus (contrôle AST).
+- [x] Issues : `killed` seulement sur assertion ou échec explicite de pytest d'un test désigné ; `killed_elsewhere`, `crashed`, `invalid` (import, syntaxe, collecte : jamais détecté), `timeout`, `survived`, `equivalent` et `not_evaluable` (jamais exécutés ni comptés).
+- [x] Catalogue `validation/data/etape_a_mutants.yaml` vide à l'étape A4.1 ; couverture des résultats exigée seulement à l'étape A4.3 ; test de synchronisation dans la CI ordinaire.
+- [x] Interruption (exception, `SIGKILL` sous POSIX) sans modification du dépôt ; `src/` identique octet pour octet à `5c90a11`.
+- [ ] Revue finale de Firas avant fusion.
 
 ---
 

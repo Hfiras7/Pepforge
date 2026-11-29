@@ -1,0 +1,627 @@
+"""Tests de l'exécuteur des défauts injectés de l'étape A (A4.1).
+
+Les campagnes de bout en bout tournent sur un mini-dépôt construit dans `tmp_path`,
+dont le paquet s'appelle lui aussi `pepforge` : si l'isolement échouait,
+l'installation editable ferait importer le vrai PepForge, et le greffon le verrait.
+Aucun test ne mute le dépôt réel.
+"""
+
+from __future__ import annotations
+
+import ast
+import importlib.util
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import textwrap
+import time
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+EXECUTOR = REPO / "validation" / "etape_a_mutations.py"
+
+
+def _load() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("etape_a_mutations", EXECUTOR)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["etape_a_mutations"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+em = _load()
+
+DEMO_SOURCE = '''\
+"""Paquet de démonstration (mini-dépôt des tests de l'exécuteur)."""
+
+import time
+
+DEMO = True
+LABEL = "jonction A:ALA1–A:GLY2, écart × 4σ"
+
+
+def is_atypical(deviation: float, bound: float = 4.0) -> bool:
+    return abs(deviation) > bound
+
+
+def unused() -> int:
+    return 1
+
+
+def wait() -> int:
+    return 0
+'''
+
+DEMO_TESTS = """\
+import pytest
+
+from pepforge import DEMO, LABEL, is_atypical, wait
+
+
+def test_strict_bound():
+    assert not is_atypical(4.0)
+    assert is_atypical(4.01)
+
+
+def test_label():
+    assert LABEL.startswith("jonction")
+
+
+def test_far_outlier():
+    assert is_atypical(-9.0)
+
+
+def test_label_exact():
+    assert LABEL == "jonction A:ALA1–A:GLY2, écart × 4σ"
+
+
+def test_wait():
+    assert wait() == 0
+
+
+def test_refuses_nan():
+    with pytest.raises(ValueError):
+        float("x")
+
+
+def test_demo():
+    assert DEMO
+"""
+
+
+def _make_repo(root: Path, *, git: bool = False) -> Path:
+    (root / "src" / "pepforge").mkdir(parents=True)
+    (root / "src" / "pepforge" / "__init__.py").write_text(DEMO_SOURCE, encoding="utf-8")
+    (root / "tests").mkdir()
+    (root / "tests" / "test_demo.py").write_text(DEMO_TESTS, encoding="utf-8")
+    (root / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\ntestpaths = ["tests"]\n', encoding="utf-8"
+    )
+    if git:
+        for command in (
+            ["git", "init", "-q"],
+            ["git", "add", "."],
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "demo"],
+        ):
+            subprocess.run(command, cwd=root, check=True, capture_output=True)
+    return root
+
+
+@pytest.fixture
+def demo(tmp_path: Path) -> Path:
+    return _make_repo(tmp_path / "repo")
+
+
+def _mutant(**fields: Any) -> Any:
+    base: dict[str, Any] = {
+        "id": "T-01",
+        "family": "F1",
+        "arbitration": "4σ strict (A0)",
+        "file": "src/pepforge/__init__.py",
+        "original": "abs(deviation) > bound",
+        "replacement": "abs(deviation) >= bound",
+        "tests": ["tests/test_demo.py::test_strict_bound"],
+    }
+    base.update(fields)
+    return base
+
+
+def _catalogue(*mutants: dict[str, Any], stage: str = "A4.3") -> Any:
+    return em.parse_catalogue(
+        {"stage": stage, "subset": ["tests/test_demo.py"], "mutants": list(mutants)}
+    )
+
+
+def _run(repo: Path, *mutants: dict[str, Any], timeout: float = 60.0, **kw: Any) -> list[Any]:
+    return list(em.campaign(_catalogue(*mutants), repo, timeout=timeout, **kw))
+
+
+# --- Catalogue ----------------------------------------------------------------------
+
+
+def test_the_empty_catalogue_of_a4_1_is_accepted() -> None:
+    catalogue = em.parse_catalogue({"stage": "A4.1", "subset": ["tests/x.py"], "mutants": []})
+    assert catalogue.stage is em.Stage.A4_1
+    assert catalogue.mutants == ()
+
+
+def test_a4_1_refuses_any_mutant() -> None:
+    with pytest.raises(em.CatalogueError, match=r"A4\.1"):
+        _catalogue(_mutant(), stage="A4.1")
+
+
+def test_a4_2_accepts_a_catalogue_without_results() -> None:
+    assert len(_catalogue(_mutant(), stage="A4.2").mutants) == 1
+
+
+@pytest.mark.parametrize("stage", [None, "A4", "A5", "a4.3"])
+def test_an_unknown_stage_is_refused(stage: str | None) -> None:
+    with pytest.raises(em.CatalogueError, match="étape"):
+        em.parse_catalogue({"stage": stage, "subset": ["tests/x.py"], "mutants": []})
+
+
+@pytest.mark.parametrize("field", ["id", "family", "arbitration", "file", "original"])
+def test_a_required_field_is_enforced(field: str) -> None:
+    entry = _mutant()
+    del entry[field]
+    with pytest.raises(em.CatalogueError, match=field):
+        _catalogue(entry)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"tests": []}, "au moins un test"),
+        ({"tests": "tests/test_demo.py"}, "au moins un test"),
+        ({"replacement": "abs(deviation) > bound"}, "différer"),
+        ({"equivalent": "  "}, "justification"),
+        ({"requires": ["gpu"]}, "requires"),
+        ({"file": "tests/test_demo.py"}, "src/"),
+        ({"file": "src/../tests/test_demo.py"}, "src/"),
+        ({"file": "/etc/passwd"}, "src/"),
+        ({"unexpected": 1}, "inconnus"),
+    ],
+)
+def test_a_malformed_mutant_is_refused(change: dict[str, Any], message: str) -> None:
+    with pytest.raises(em.CatalogueError, match=message):
+        _catalogue(_mutant(**change))
+
+
+def test_duplicate_identifiers_are_refused() -> None:
+    with pytest.raises(em.CatalogueError, match="double"):
+        _catalogue(_mutant(), _mutant(original="return 1", replacement="return 2"))
+
+
+def test_the_subset_and_the_mutant_list_are_required() -> None:
+    with pytest.raises(em.CatalogueError, match="subset"):
+        em.parse_catalogue({"stage": "A4.1", "subset": [], "mutants": []})
+    with pytest.raises(em.CatalogueError, match="mutants"):
+        em.parse_catalogue({"stage": "A4.1", "subset": ["tests/x.py"]})
+
+
+# --- Synchronisation et couverture -------------------------------------------------
+
+
+def test_a_synchronised_catalogue_has_no_problem(demo: Path) -> None:
+    assert em.check_sync(_catalogue(_mutant()), demo) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({"original": "abs(deviation) < bound", "replacement": "x"}, "trouvé 0 fois"),
+        ({"original": "return", "replacement": "raise"}, "trouvé 3 fois"),
+        ({"tests": ["tests/test_demo.py::test_missing"]}, "introuvable"),
+        ({"tests": ["tests/test_absent.py::test_strict_bound"]}, "introuvable"),
+        ({"tests": ["tests/test_demo.py::TestX::test_strict_bound"]}, "introuvable"),
+        ({"file": "src/pepforge/absent.py"}, "fichier absent"),
+    ],
+)
+def test_a_stale_catalogue_is_reported(demo: Path, change: dict[str, Any], expected: str) -> None:
+    problems = em.check_sync(_catalogue(_mutant(**change)), demo)
+    assert len(problems) == 1
+    assert expected in problems[0]
+
+
+def test_a_parametrised_or_class_test_is_found(demo: Path) -> None:
+    (demo / "tests" / "test_class.py").write_text(
+        "class TestX:\n    def test_y(self):\n        assert True\n", encoding="utf-8"
+    )
+    tests = ["tests/test_class.py::TestX::test_y", "tests/test_demo.py::test_strict_bound[4.0]"]
+    assert em.check_sync(_catalogue(_mutant(tests=tests)), demo) == []
+
+
+def test_a_missing_subset_file_is_reported(demo: Path) -> None:
+    catalogue = em.parse_catalogue(
+        {"stage": "A4.1", "subset": ["tests/test_absent.py"], "mutants": []}
+    )
+    assert em.check_sync(catalogue, demo) == [
+        "sous-ensemble : fichier de tests absent tests/test_absent.py"
+    ]
+
+
+@pytest.mark.parametrize("stage", ["A4.1", "A4.2"])
+def test_coverage_is_not_required_before_a4_3(stage: str) -> None:
+    mutants = () if stage == "A4.1" else (_mutant(),)
+    assert em.check_coverage(_catalogue(*mutants, stage=stage), None) == []
+
+
+def test_coverage_is_required_from_a4_3() -> None:
+    catalogue = _catalogue(_mutant())
+    assert em.check_coverage(catalogue, None) == ["étape A4.3 : aucun fichier de résultats"]
+    assert em.check_coverage(catalogue, {"mutants": []}) == ["T-01 : absent des résultats"]
+    assert em.check_coverage(catalogue, {"mutants": [{"id": "T-01"}, {"id": "Z"}]}) == [
+        "Z : résultat sans défaut au catalogue"
+    ]
+    assert em.check_coverage(catalogue, {"mutants": [{"id": "T-01"}]}) == []
+
+
+# --- Copie, mutation et UTF-8 -------------------------------------------------------
+
+
+def test_a_mutant_is_applied_to_the_copy_only(demo: Path, tmp_path: Path) -> None:
+    before = (demo / "src" / "pepforge" / "__init__.py").read_bytes()
+    copy = em.make_copy(demo, tmp_path / "copy")
+    em.apply_mutant(copy, _catalogue(_mutant()).mutants[0])
+    assert (demo / "src" / "pepforge" / "__init__.py").read_bytes() == before
+    assert b"abs(deviation) >= bound" in (copy / "src" / "pepforge" / "__init__.py").read_bytes()
+
+
+def test_non_ascii_text_is_matched_and_written_in_utf8(demo: Path, tmp_path: Path) -> None:
+    copy = em.make_copy(demo, tmp_path / "copy")
+    mutant = _mutant(original="A:ALA1–A:GLY2, écart × 4σ", replacement="A:ALA1–A:GLY3, écart × 5σ")
+    em.apply_mutant(copy, _catalogue(mutant).mutants[0])
+    written = (copy / "src" / "pepforge" / "__init__.py").read_bytes()
+    assert "A:ALA1–A:GLY3, écart × 5σ".encode() in written
+    assert written == DEMO_SOURCE.replace("GLY2, écart × 4σ", "GLY3, écart × 5σ").encode("utf-8")
+
+
+def test_a_mutant_cannot_escape_the_copy(tmp_path: Path) -> None:
+    mutant = em.Mutant("X", "F1", "a", "src/../../outside.py", "a", "b", ("tests/t.py",))
+    with pytest.raises(em.IsolationError, match="hors de la copie"):
+        em.apply_mutant(tmp_path / "copy", mutant)
+
+
+def test_every_file_and_process_access_names_utf8() -> None:
+    """Aucune lecture, écriture ni sous-processus texte ne dépend de l'encodage local."""
+    tree = ast.parse(EXECUTOR.read_text(encoding="utf-8"))
+    calls = [
+        (node.func.attr, node)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr in {"read_text", "write_text", "run", "open"}
+    ]
+    assert len(calls) >= 8
+    for name, call in calls:
+        assert "encoding" in {k.arg for k in call.keywords}, (name, call.lineno)
+
+
+def test_the_copy_ignores_bytecode_and_matches_src(demo: Path, tmp_path: Path) -> None:
+    cache = demo / "src" / "pepforge" / "__pycache__"
+    cache.mkdir()
+    (cache / "x.pyc").write_bytes(b"stale")
+    copy = em.make_copy(demo, tmp_path / "copy")
+    assert not (copy / "src" / "pepforge" / "__pycache__").exists()
+    assert em.tree_digest(copy / "src") == em.tree_digest(demo / "src")
+
+
+def test_the_digest_sees_any_change(demo: Path) -> None:
+    before = em.tree_digest(demo / "src")
+    target = demo / "src" / "pepforge" / "__init__.py"
+    target.write_bytes(target.read_bytes() + b" ")
+    assert em.tree_digest(demo / "src") != before
+
+
+# --- Intégrité du dépôt réel --------------------------------------------------------
+
+
+def test_guarded_detects_a_change_of_the_real_tree(demo: Path) -> None:
+    with pytest.raises(em.IntegrityError), em.guarded(demo):
+        (demo / "src" / "pepforge" / "new.py").write_text("x = 1\n", encoding="utf-8")
+
+
+def test_an_error_during_a_campaign_leaves_the_repository_intact(
+    demo: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _make_repo(tmp_path / "git_repo", git=True)
+    repo = tmp_path / "git_repo"
+    before = em.snapshot(repo)
+    assert before.status == ""
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    (tmp_path / "tmp").mkdir()
+    monkeypatch.setattr(em.tempfile, "tempdir", None)
+    calls = {"n": 0}
+    real = em.run_pytest
+
+    def interrupted(*args: Any, **kwargs: Any) -> Any:
+        calls["n"] += 1
+        if calls["n"] == 2:  # après la référence, au premier défaut
+            raise KeyboardInterrupt
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(em, "run_pytest", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        _run(repo, _mutant())
+    assert em.snapshot(repo) == before
+    assert list((tmp_path / "tmp").iterdir()) == []  # copies temporaires effacées
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="groupe de processus POSIX (os.killpg)")
+def test_a_killed_campaign_leaves_the_repository_intact(tmp_path: Path) -> None:
+    """Interruption brutale (SIGKILL) pendant qu'un défaut s'exécute."""
+    repo = _make_repo(tmp_path / "git_repo", git=True)
+    before = em.snapshot(repo)
+    temp = tmp_path / "tmp"
+    temp.mkdir()
+    script = textwrap.dedent(
+        f"""
+        import sys
+        sys.path.insert(0, {str(EXECUTOR.parent)!r})
+        import etape_a_mutations as em
+        catalogue = em.parse_catalogue({{
+            "stage": "A4.3", "subset": ["tests/test_demo.py"],
+            "mutants": [{{"id": "SLOW", "family": "F1", "arbitration": "a",
+                "file": "src/pepforge/__init__.py",
+                "original": "def wait() -> int:\\n    return 0",
+                "replacement": "def wait() -> int:\\n    time.sleep(30)\\n    return 0",
+                "tests": ["tests/test_demo.py::test_wait"]}}]}})
+        em.campaign(catalogue, __import__("pathlib").Path({str(repo)!r}), timeout=60)
+        """
+    )
+    env = dict(os.environ, TMPDIR=str(temp))
+    process = subprocess.Popen([sys.executable, "-c", script], env=env, start_new_session=True)
+    deadline = time.monotonic() + 30
+    while not any(p.name.startswith("etape_a_SLOW_") for p in temp.iterdir()):
+        assert time.monotonic() < deadline, "le défaut n'a pas démarré"
+        time.sleep(0.05)
+    time.sleep(1.0)  # pytest tourne dans la copie mutée
+    os.killpg(process.pid, signal.SIGKILL)
+    process.wait(timeout=10)
+    assert em.snapshot(repo) == before
+    leftovers = [p.name for p in temp.iterdir()]
+    assert leftovers  # un SIGKILL empêche le nettoyage : copies restées dans le temporaire
+    shutil.rmtree(temp)
+
+
+# --- Origine du code exécuté --------------------------------------------------------
+
+
+def test_the_tests_run_the_code_of_the_copy(demo: Path, tmp_path: Path) -> None:
+    copy = em.make_copy(demo, tmp_path / "copy")
+    plugins = em.write_guard(tmp_path)
+    report = em.run_pytest(copy, ["tests/test_demo.py"], plugins=plugins, timeout=60)
+    assert report.returncode == 0
+    assert Path(report.origin) == (copy / "src" / "pepforge" / "__init__.py").resolve()
+    assert len(report.tests) == 7
+
+
+def test_the_editable_install_never_runs_silently(demo: Path, tmp_path: Path) -> None:
+    """Sans la copie en tête de `sys.path`, le vrai PepForge (installé -e) serait importé."""
+    copy = em.make_copy(demo, tmp_path / "copy")
+    plugins = em.write_guard(tmp_path)
+    with pytest.raises(em.IsolationError, match="hors de la copie"):
+        em.run_pytest(
+            copy,
+            ["tests/test_demo.py"],
+            plugins=plugins,
+            timeout=60,
+            env_override={"PYTHONPATH": str(plugins)},
+        )
+
+
+def test_the_plugin_alone_stops_pytest_outside_the_copy(demo: Path, tmp_path: Path) -> None:
+    """Première garde : le greffon arrête pytest avant tout test (code de sortie 97)."""
+    copy = em.make_copy(demo, tmp_path / "copy")
+    plugins = em.write_guard(tmp_path)
+    report = tmp_path / "report.json"
+    env = em.environment(copy, plugins, report)
+    env["PYTHONPATH"] = str(plugins)
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            em.GUARD_MODULE,
+            "-p",
+            "no:cacheprovider",
+            "--rootdir",
+            str(copy),
+            "-c",
+            str(copy / "pyproject.toml"),
+            "tests/test_demo.py",
+        ],
+        cwd=copy,
+        env=env,
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert completed.returncode == em.GUARD_EXIT
+    data = json.loads(report.read_text(encoding="utf-8"))
+    assert data["tests"] == []
+    assert copy.resolve() not in Path(data["origin"]).parents
+
+
+def test_the_runner_alone_refuses_an_origin_outside_the_copy(tmp_path: Path) -> None:
+    """Seconde garde, indépendante du greffon."""
+    copy = tmp_path / "copy"
+    (copy / "src" / "pepforge").mkdir(parents=True)
+    inside = str(copy / "src" / "pepforge" / "__init__.py")
+    assert em.verify_origin(copy, inside, 0) == inside
+    for origin, code in [
+        (str(REPO / "src" / "pepforge" / "__init__.py"), 0),
+        (None, 0),
+        (inside, 97),
+    ]:
+        with pytest.raises(em.IsolationError):
+            em.verify_origin(copy, origin, code)
+
+
+def test_a_real_package_exists_outside_the_copy() -> None:
+    """Condition du test précédent : un vrai PepForge est importable hors de toute copie."""
+    spec = importlib.util.find_spec("pepforge")
+    assert spec is not None and spec.origin is not None
+
+
+# --- Classement ---------------------------------------------------------------------
+
+
+def _report(*tests: tuple[str, str, bool], returncode: int = 1, **kw: Any) -> Any:
+    reports = tuple(
+        em.TestReport(nodeid=n, when="call", outcome=o, exception=None, relevant=r)
+        for n, o, r in tests
+    )
+    fields = {"timed_out": False, "origin": "/copy/x", "collect_errors": ()}
+    fields.update(kw)
+    return em.RunReport(returncode=returncode, tests=reports, **fields)
+
+
+def test_classify_killed_needs_a_relevant_failure() -> None:
+    assert em.classify(_report(("a", "failed", True)), None)[0] is em.Outcome.KILLED
+    crash = _report(("a", "failed", False))
+    assert em.classify(crash, _report(returncode=0))[0] is em.Outcome.CRASHED
+    assert em.classify(crash, _report(("b", "failed", True)))[0] is em.Outcome.KILLED_ELSEWHERE
+
+
+@pytest.mark.parametrize("returncode", [2, 3, 4, 5])
+def test_classify_an_invalid_run_is_never_detected(returncode: int) -> None:
+    outcome, _ = em.classify(_report(("a", "failed", True), returncode=returncode), None)
+    assert outcome is em.Outcome.INVALID
+    collected = _report(("a", "failed", True), collect_errors=("tests/x.py",))
+    assert em.classify(collected, None)[0] is em.Outcome.INVALID
+
+
+def test_classify_timeout_and_survivor() -> None:
+    assert em.classify(_report(timed_out=True), None)[0] is em.Outcome.TIMEOUT
+    passed = _report(("a", "passed", False), returncode=0)
+    assert em.classify(passed, _report(timed_out=True))[0] is em.Outcome.TIMEOUT
+    assert em.classify(passed, passed)[0] is em.Outcome.SURVIVED
+
+
+# --- Campagnes de bout en bout sur le mini-dépôt ------------------------------------
+
+
+def test_a_campaign_classifies_every_outcome(demo: Path) -> None:
+    before = em.snapshot(demo)
+    mutants = [
+        _mutant(id="KILLED"),
+        _mutant(id="ELSEWHERE", tests=["tests/test_demo.py::test_label"]),
+        _mutant(
+            id="SURVIVED",
+            original="def unused() -> int:\n    return 1",
+            replacement="def unused() -> int:\n    return 2",
+        ),
+        _mutant(
+            id="CRASHED",
+            original="return abs(deviation) > bound",
+            replacement="return abs(deviation) > bound.missing",
+            tests=["tests/test_demo.py::test_far_outlier"],
+        ),
+        _mutant(id="SYNTAX", original="DEMO = True", replacement="DEMO = = True"),
+        _mutant(id="IMPORT", original="DEMO = True", replacement="DEMOS = True"),
+        _mutant(
+            id="RAISES",
+            original="def wait() -> int:\n    return 0",
+            replacement="def wait() -> int:\n    return 1",
+            tests=["tests/test_demo.py::test_wait"],
+        ),
+        _mutant(id="EQUIVALENT", equivalent="aucun effet observable : justification écrite"),
+        _mutant(id="NETWORK", requires=["network"]),
+    ]
+    results = {r.id: r for r in _run(demo, *mutants)}
+    assert {k: v.outcome.value for k, v in results.items()} == {
+        "KILLED": "killed",
+        "ELSEWHERE": "killed_elsewhere",
+        "SURVIVED": "survived",
+        "CRASHED": "crashed",
+        "SYNTAX": "invalid",
+        "IMPORT": "invalid",
+        "RAISES": "killed",
+        "EQUIVALENT": "equivalent",
+        "NETWORK": "not_evaluable",
+    }
+    assert results["KILLED"].failing == ("tests/test_demo.py::test_strict_bound",)
+    assert results["ELSEWHERE"].failing == ("tests/test_demo.py::test_strict_bound",)
+    assert results["CRASHED"].failing == (
+        "tests/test_demo.py::test_far_outlier",
+        "tests/test_demo.py::test_strict_bound",
+    )  # désigné d'abord, puis le sous-ensemble, sans doublon
+    assert results["EQUIVALENT"].detail == "aucun effet observable : justification écrite"
+    assert em.snapshot(demo) == before
+
+
+def test_a_network_mutant_runs_when_the_network_is_declared(demo: Path) -> None:
+    (result,) = _run(demo, _mutant(requires=["network"]), available=frozenset({"network"}))
+    assert result.outcome is em.Outcome.KILLED
+
+
+def test_a_slow_mutant_is_a_timeout(demo: Path) -> None:
+    slow = _mutant(
+        id="SLOW",
+        original="def wait() -> int:\n    return 0",
+        replacement="def wait() -> int:\n    time.sleep(20)\n    return 0",
+        tests=["tests/test_demo.py::test_wait"],
+    )
+    started = time.monotonic()
+    (result,) = em.campaign(_catalogue(slow), demo, timeout=8)
+    assert result.outcome is em.Outcome.TIMEOUT
+    assert time.monotonic() - started < 19
+
+
+def test_pytest_raises_without_exception_is_a_relevant_failure(demo: Path) -> None:
+    mutant = _mutant(
+        id="RAISES",
+        file="src/pepforge/__init__.py",
+        original="DEMO = True",
+        replacement="DEMO = True\nfloat = lambda value: 0.0",
+        tests=["tests/test_demo.py::test_refuses_nan"],
+    )
+    # Le défaut ne touche pas le float() du test (portée du module de test) : survit.
+    (result,) = _run(demo, mutant)
+    assert result.outcome is em.Outcome.SURVIVED
+    copy = em.make_copy(demo, demo.parent / "copy")
+    (copy / "tests" / "test_demo.py").write_text(
+        DEMO_TESTS.replace('float("x")', "is_atypical(1.0)"), encoding="utf-8"
+    )
+    report = em.run_pytest(
+        copy,
+        ["tests/test_demo.py::test_refuses_nan"],
+        plugins=em.write_guard(demo.parent),
+        timeout=60,
+    )
+    (entry,) = report.tests
+    assert entry.outcome == "failed"
+    assert entry.relevant  # « DID NOT RAISE » : échec explicite de pytest
+
+
+def test_a_failing_reference_stops_the_campaign(demo: Path) -> None:
+    (demo / "tests" / "test_demo.py").write_text(
+        DEMO_TESTS + "\n\ndef test_broken():\n    assert False\n", encoding="utf-8"
+    )
+    with pytest.raises(em.CatalogueError, match="référence non mutée"):
+        _run(demo, _mutant())
+
+
+def test_the_results_document_is_traceable(demo: Path) -> None:
+    results = _run(demo, _mutant(), _mutant(id="EQ", equivalent="justifié"))
+    document = em.results_document(results, demo, 1.23)
+    assert document["counts"]["killed"] == 1
+    assert document["counts"]["equivalent"] == 1
+    assert document["detected"] == 1
+    assert document["python"] == sys.version.split()[0]
+    assert [m["id"] for m in document["mutants"]] == ["T-01", "EQ"]
+
+
+def test_the_guard_plugin_is_valid_python() -> None:
+    compile(em.GUARD_SOURCE, "etape_a_guard.py", "exec")
