@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import io
 import json
 import os
 import re
@@ -1731,3 +1732,85 @@ def test_an_unrelated_open_error_is_not_disguised(
     monkeypatch.setattr(em.os, "open", denied)
     with pytest.raises(PermissionError):
         em.open_confined(tmp_path, ["d", "f.yaml"], os.O_RDONLY, create=False, secure_dirs=False)
+
+
+# --- Revue de 15 h 03 UTC : signalement, ancêtres, âge négatif ----------------------
+
+
+def _ascii_stderr(monkeypatch: pytest.MonkeyPatch) -> io.BytesIO:
+    """Console stricte en ASCII (le cas d'une console cp1252 devant un caractère hors table)."""
+    raw = io.BytesIO()
+    stream = io.TextIOWrapper(raw, encoding="ascii", errors="strict", write_through=True)
+    monkeypatch.setattr(em.sys, "stderr", stream)
+    return raw
+
+
+def test_a_report_on_an_ascii_console_never_masks_the_original_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    temp = tmp_path / "répertoire_ü–"
+    temp.mkdir()
+    raw = _ascii_stderr(monkeypatch)
+
+    def failing(entry: Path) -> None:
+        raise OSError(32, "fichier utilisé (simulé)")
+
+    monkeypatch.setattr(em, "_remove_entry", failing)
+    with pytest.raises(ValueError, match="erreur d'origine"), em.workspace(temp) as base:
+        (base / "pristine").mkdir()
+        raise ValueError("erreur d'origine")
+    written = raw.getvalue().decode("ascii")
+    assert "r\\xe9pertoire de travail conserv\\xe9" in written
+    assert "r\\xe9pertoire_\\xfc\\u2013" in written  # chemin échappé, non perdu
+
+
+def test_a_report_on_a_broken_stream_is_abandoned_silently_not_raised(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Broken(io.StringIO):
+        def write(self, text: str) -> int:
+            raise RuntimeError("flux inutilisable")
+
+    em._report("message", Broken())  # ne lève pas
+
+
+def test_is_link_climbs_to_the_first_existing_ancestor(tmp_path: Path) -> None:
+    """`a/b/c` avec `a` fichier ordinaire : `NOT_A_DIRECTORY`, jamais « absent »."""
+    (tmp_path / "a").write_bytes(b"fichier")
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em._is_link(tmp_path / "a" / "b" / "c")
+    assert refusal.value.cause is em.PathCause.NOT_A_DIRECTORY
+    (tmp_path / "d").mkdir()
+    assert em._is_link(tmp_path / "d" / "b" / "c") is False  # simple absence
+
+
+def test_is_link_climbs_ancestors_with_the_windows_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Sous Windows, `a/b/c` avec `a` fichier donne `FileNotFoundError` : simulé ici."""
+    (tmp_path / "a").write_bytes(b"fichier")
+    real_lstat = os.lstat
+
+    def windows_lstat(path: Any) -> Any:
+        try:
+            return real_lstat(path)
+        except NotADirectoryError as error:
+            raise FileNotFoundError(2, "Le chemin d'accès spécifié est introuvable") from error
+
+    monkeypatch.setattr(em.os, "lstat", windows_lstat)
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em._is_link(tmp_path / "a" / "b" / "c")
+    assert refusal.value.cause is em.PathCause.NOT_A_DIRECTORY
+
+
+def test_a_future_dated_unmarked_directory_stays_recent(tmp_path: Path) -> None:
+    """Horloge de fichiers en avance : âge négatif, donc « récent », donc conservé."""
+    entry = _unmarked(tmp_path, "future")
+    future = time.time() + 7200
+    os.utime(entry, (future, future))
+    for min_age in (em.UNMARKED_MIN_AGE, 0.0):
+        leftovers = em.clean_stale_workspaces(tmp_path, unmarked_min_age=min_age)
+        assert leftovers.removed == ()
+        ((path, reason),) = leftovers.kept
+        assert path == entry and reason.startswith("sans marqueur, récent (-")
+    assert entry.is_dir()

@@ -51,7 +51,7 @@ import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from enum import StrEnum
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from typing import Any
+from typing import Any, TextIO
 
 import yaml
 
@@ -228,13 +228,24 @@ def target_file(value: str, where: str) -> PurePosixPath:
     return file
 
 
-def _is_plain_non_directory(path: Path) -> bool:
-    """`path` existe, n'est ni un répertoire ni un lien (lecture sans suivre de lien)."""
-    try:
-        info = os.lstat(path)
-    except OSError:
-        return False
-    return not stat.S_ISDIR(info.st_mode) and not stat.S_ISLNK(info.st_mode)
+def _blocked_by_a_file(path: Path) -> bool:
+    """`path` est introuvable parce qu'un ancêtre, quel qu'il soit, est un fichier ordinaire.
+
+    Les ancêtres sont remontés jusqu'au premier qui existe (lecture sans suivre de
+    lien). Sous Windows, `a/b/c` avec `a` fichier donne `FileNotFoundError`, pas
+    `NotADirectoryError` : regarder le seul parent (`a/b`, absent) conclurait à
+    tort à une simple absence. Un premier ancêtre existant qui est un répertoire
+    ou un lien ne bloque rien ici (les liens sont refusés par les appelants).
+    """
+    for ancestor in path.parents:
+        try:
+            info = os.lstat(ancestor)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return False
+        return not stat.S_ISDIR(info.st_mode) and not stat.S_ISLNK(info.st_mode)
+    return False
 
 
 def _is_link(path: Path) -> bool:
@@ -263,7 +274,7 @@ def _is_link(path: Path) -> bool:
             PathCause.NOT_A_DIRECTORY, f"{path} : une composante parente n'est pas un répertoire"
         ) from None
     except FileNotFoundError:
-        if _is_plain_non_directory(path.parent):
+        if _blocked_by_a_file(path):
             raise PathRefusalError(
                 PathCause.NOT_A_DIRECTORY,
                 f"{path} : une composante parente n'est pas un répertoire",
@@ -1123,6 +1134,39 @@ def workspace(temp_root: Path | None = None) -> Iterator[Path]:
         _close_workspace(base, lock, locked)
 
 
+def _ascii_escaped(message: str) -> str:
+    """Message en ASCII pur, caractères non ASCII échappés (`\\xe9`, `\\u2013`…)."""
+    return "".join(
+        char
+        if char.isascii()
+        else (f"\\x{ord(char):02x}" if ord(char) < 0x100 else f"\\u{ord(char):04x}")
+        if ord(char) < 0x10000
+        else f"\\U{ord(char):08x}"
+        for char in message
+    )
+
+
+def _report(message: str, stream: TextIO | None = None) -> None:
+    """Signalement qui ne lève jamais : il ne doit pas remplacer l'erreur signalée.
+
+    Une console qui n'est pas en UTF-8 (cp1252 sous Windows) ne sait pas encoder
+    certains chemins : `print` lèverait alors `UnicodeEncodeError`, qui n'est pas
+    une `OSError` et remplacerait l'exception de la campagne. Le message est alors
+    réécrit en ASCII échappé ; si même cette écriture échoue (flux fermé…), le
+    signalement est abandonné plutôt que de masquer l'erreur d'origine.
+    """
+    target = sys.stderr if stream is None else stream
+    try:
+        target.write(message + "\n")
+    except UnicodeEncodeError:
+        with contextlib.suppress(Exception):
+            target.write(_ascii_escaped(message) + "\n")
+    except Exception:  # un signalement ne masque jamais l'erreur d'origine
+        return
+    with contextlib.suppress(Exception):
+        target.flush()
+
+
 def _remove_entry(entry: Path) -> None:
     """Supprime une entrée sans jamais suivre de lien (un lien est retiré, pas sa cible)."""
     if _is_link(entry) or not entry.is_dir():
@@ -1154,10 +1198,9 @@ def _close_workspace(base: Path, lock: int, locked: bool) -> None:
         if locked:
             _unlock(lock)
         os.close(lock)
-        print(
+        _report(
             f"répertoire de travail conservé, marqué, supprimé au prochain lancement : "
-            f"{base} ({error})",
-            file=sys.stderr,
+            f"{base} ({error})"
         )
         return
     try:
@@ -1170,10 +1213,9 @@ def _close_workspace(base: Path, lock: int, locked: bool) -> None:
         (base / WORKSPACE_LOCK).unlink(missing_ok=True)
         base.rmdir()
     except OSError as error:
-        print(
+        _report(
             f"répertoire de travail conservé sans marqueur, supprimé au prochain lancement "
-            f"après {UNMARKED_MIN_AGE:g} s : {base} ({error})",
-            file=sys.stderr,
+            f"après {UNMARKED_MIN_AGE:g} s : {base} ({error})"
         )
 
 
@@ -1372,9 +1414,9 @@ def campaign(
     """
     leftovers = clean_stale_workspaces(temp_root)
     for path in leftovers.removed:
-        print(f"copie d'une campagne interrompue supprimée : {path}")
+        _report(f"copie d'une campagne interrompue supprimée : {path}", sys.stdout)
     for path, reason in leftovers.kept:
-        print(f"répertoire conservé : {path} ({reason})")
+        _report(f"répertoire conservé : {path} ({reason})", sys.stdout)
     results: list[MutantResult] = []
     with guarded(root), workspace(temp_root) as base:
         (base / "plugins").mkdir()
