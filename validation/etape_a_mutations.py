@@ -2,6 +2,7 @@
 
     python validation/etape_a_mutations.py                # campagne (aucune avant A4.3)
     python validation/etape_a_mutations.py --check-only   # synchronisation seule
+    python validation/etape_a_mutations.py --compare A.yaml B.yaml   # comparaison (A4.4)
 
 Étape A4.1 (autorisée par Firas le 29 novembre 2026, arbitrages Q-A4-1 à Q-A4-9) :
 exécuteur et contrôles. Étape A4.2 (arbitrages Q-A42-1 à Q-A42-9, 29 novembre 2026) :
@@ -57,6 +58,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from enum import StrEnum
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -1680,6 +1682,175 @@ def detection_line(detected: int, results: Sequence[MutantResult]) -> str:
     return line
 
 
+# --- Comparaison de deux fichiers de résultats (A4.4, arbitrages Q-A44-1 à Q-A44-10) ---
+
+_ESCAPE = re.compile(r"\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})")
+_COMPARED_SETS = ("failing", "guarded")
+_REPORTED_HEADER = ("commit", "platform", "platform_detail", "versions")
+
+
+def normalize_nodeid(nodeid: str) -> str:
+    """Identifiant de test comparable d'un système à l'autre (condition 3 de Firas).
+
+    Le chemin (avant le premier `::`) prend le séparateur `/` ; dans la partie
+    paramétrée (entre crochets), les échappements de pytest (`\\xe9`, `\\u03c9`,
+    `\\U0001d70e`) sont décodés, puis le texte est mis en forme NFC. Un même cas
+    s'écrit ainsi pareil sous Linux et sous Windows, échappé ou non.
+    """
+    path, sep, rest = nodeid.partition("::")
+    path = path.replace("\\", "/")
+    head, bracket, params = rest.partition("[")
+    if bracket:
+        params = _ESCAPE.sub(lambda m: chr(int(m.group(1)[1:], 16)), params)
+    return unicodedata.normalize("NFC", path + sep + head + bracket + params)
+
+
+@dataclasses.dataclass(frozen=True)
+class Difference:
+    """Écart entre deux campagnes pour un défaut (ou pour l'en-tête)."""
+
+    id: str
+    field: str
+    left: str
+    right: str
+    blocking: bool
+
+
+def _mutants_by_id(document: Mapping[str, Any], label: str) -> dict[str, Mapping[str, Any]]:
+    entries = document.get("mutants")
+    if not isinstance(entries, list):
+        raise CatalogueError(f"{label} : champ « mutants » absent ou mal formé")
+    by_id: dict[str, Mapping[str, Any]] = {}
+    for entry in entries:
+        if not isinstance(entry, Mapping) or not isinstance(entry.get("id"), str):
+            raise CatalogueError(f"{label} : entrée sans identifiant : {entry!r}")
+        if entry["id"] in by_id:
+            raise CatalogueError(f"{label} : défaut {entry['id']} présent deux fois")
+        if not isinstance(entry.get("outcome"), str):
+            raise CatalogueError(f"{label} : défaut {entry['id']} sans issue")
+        by_id[entry["id"]] = entry
+    return by_id
+
+
+def _nodeids(entry: Mapping[str, Any], key: str) -> frozenset[str]:
+    return frozenset(normalize_nodeid(str(n)) for n in entry.get(key) or [])
+
+
+def _third_party(entry: Mapping[str, Any]) -> dict[str, tuple[str, ...]]:
+    crossings = entry.get("third_party") or {}
+    return {normalize_nodeid(str(k)): tuple(sorted(map(str, v))) for k, v in crossings.items()}
+
+
+def _shown(values: frozenset[str]) -> str:
+    return ", ".join(sorted(values)) or "—"
+
+
+def compare_results(left: Mapping[str, Any], right: Mapping[str, Any]) -> list[Difference]:
+    """Compare deux fichiers de résultats, défaut par défaut (A4.4, section 3.2).
+
+    Bloquant : un défaut présent d'un seul côté, une issue différente, ou le motif
+    différent d'un défaut non exécuté (`equivalent`, `not_evaluable`). Non bloquant,
+    mais toujours présenté à Firas : tests en échec (`failing`, ou `killed_elsewhere`
+    pour les tests du sous-ensemble), tests arrêtés par une garde (`guarded`) et
+    traversées de dépendances tierces, quand l'issue est la même. Durées, commit,
+    plateforme et versions ne sont jamais comparés : les versions qui diffèrent sont
+    signalées sous l'identifiant `(en-tête)`, sans bloquer.
+    """
+    a = _mutants_by_id(left, "gauche")
+    b = _mutants_by_id(right, "droite")
+    differences: list[Difference] = []
+    for key in _REPORTED_HEADER[3:]:
+        va, vb = left.get(key) or {}, right.get(key) or {}
+        for name in sorted(set(va) | set(vb)):
+            if va.get(name) != vb.get(name):
+                differences.append(
+                    Difference(
+                        "(en-tête)", f"version {name}", str(va.get(name)), str(vb.get(name)), False
+                    )
+                )
+    for mutant_id in sorted(set(a) | set(b)):
+        if mutant_id not in b or mutant_id not in a:
+            differences.append(
+                Difference(
+                    mutant_id,
+                    "présence",
+                    "présent" if mutant_id in a else "absent",
+                    "présent" if mutant_id in b else "absent",
+                    True,
+                )
+            )
+            continue
+        ea, eb = a[mutant_id], b[mutant_id]
+        if ea["outcome"] != eb["outcome"]:
+            differences.append(
+                Difference(mutant_id, "outcome", str(ea["outcome"]), str(eb["outcome"]), True)
+            )
+            continue
+        if ea["outcome"] in {Outcome.EQUIVALENT.value, Outcome.NOT_EVALUABLE.value}:
+            if ea.get("detail") != eb.get("detail"):
+                differences.append(
+                    Difference(
+                        mutant_id, "detail", str(ea.get("detail")), str(eb.get("detail")), True
+                    )
+                )
+            continue
+        for key in _COMPARED_SETS:
+            sa, sb = _nodeids(ea, key), _nodeids(eb, key)
+            if sa != sb:
+                label = (
+                    "killed_elsewhere"
+                    if key == "failing" and ea["outcome"] == Outcome.KILLED_ELSEWHERE.value
+                    else key
+                )
+                differences.append(Difference(mutant_id, label, _shown(sa), _shown(sb), False))
+        ta, tb = _third_party(ea), _third_party(eb)
+        if ta != tb:
+            differences.append(
+                Difference(
+                    mutant_id,
+                    "third_party",
+                    _shown(frozenset(f"{k} ({', '.join(v)})" for k, v in ta.items())),
+                    _shown(frozenset(f"{k} ({', '.join(v)})" for k, v in tb.items())),
+                    False,
+                )
+            )
+    return differences
+
+
+def load_results(path: Path) -> Mapping[str, Any]:
+    """Lit un fichier de résultats en UTF-8 ; jamais d'écriture."""
+    document = yaml.safe_load(path.read_text(encoding=ENCODING))
+    if not isinstance(document, Mapping):
+        raise CatalogueError(f"{path} : fichier de résultats mal formé")
+    return document
+
+
+def compare_main(left_path: Path, right_path: Path, out: TextIO | None = None) -> int:
+    """`--compare A B` : 0 identiques, 1 écart bloquant, 3 écarts non bloquants seulement."""
+    out = out if out is not None else sys.stdout
+    try:
+        left, right = load_results(left_path), load_results(right_path)
+        differences = compare_results(left, right)
+    except (OSError, yaml.YAMLError, CatalogueError) as error:
+        print(f"comparaison impossible : {error}", file=out)
+        return 2
+    for key in _REPORTED_HEADER[:3]:
+        print(f"{key:14s} {left.get(key)!s:44s} | {right.get(key)!s}", file=out)
+    print(f"{'durée totale':14s} {left.get('seconds')!s:44s} | {right.get('seconds')!s}", file=out)
+    for d in differences:
+        kind = "BLOQUANT" if d.blocking else "à présenter"
+        print(f"{d.id:12s} {d.field:17s} {kind:11s} {d.left} | {d.right}", file=out)
+    blocking = sum(d.blocking for d in differences)
+    print(
+        f"{len(_mutants_by_id(left, 'gauche'))} défauts comparés : {blocking} écarts bloquants, "
+        f"{len(differences) - blocking} écarts à présenter",
+        file=out,
+    )
+    if blocking:
+        return 1
+    return 3 if differences else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--catalogue", type=Path, default=CATALOGUE)
@@ -1687,7 +1858,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=120.0)
     parser.add_argument("--network", action="store_true", help="ressource réseau disponible")
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument(
+        "--compare",
+        nargs=2,
+        type=Path,
+        metavar=("A", "B"),
+        help="compare deux fichiers de résultats, défaut par défaut, sans rien écrire",
+    )
     args = parser.parse_args(argv)
+    if args.compare:
+        return compare_main(*args.compare)
     try:
         output = results_path(args.results)
     except PathRefusalError as error:

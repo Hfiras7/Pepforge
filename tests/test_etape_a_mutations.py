@@ -2421,3 +2421,231 @@ def test_the_console_counts_only_executed_defects() -> None:
     assert em.detection_line(103, unavailable) == (
         "103/108 exécutés (3 équivalents non exécutés), 1 non évaluables"
     )
+
+
+# --- A4.4 : comparaison de deux fichiers de résultats (Q-A44-1 à Q-A44-10) ---------
+
+REFERENCE_RESULTS = REPO / "validation" / "results" / "etape_a_mutations.yaml"
+DISPATCH = REPO / ".github" / "workflows" / "etape-a-mutations.yml"
+
+
+def _entry(mutant_id: str, outcome: str = "killed", **fields: Any) -> dict[str, Any]:
+    entry: dict[str, Any] = {
+        "id": mutant_id,
+        "outcome": outcome,
+        "detail": "test désigné en échec sur une assertion",
+        "failing": ["tests/test_a.py::test_one"],
+        "guarded": [],
+        "third_party": {},
+        "seconds": 0.5,
+    }
+    entry.update(fields)
+    return entry
+
+
+def _doc(*entries: dict[str, Any], **header: Any) -> dict[str, Any]:
+    document: dict[str, Any] = {
+        "commit": "a" * 40,
+        "platform": "linux",
+        "platform_detail": "Linux",
+        "python": "3.13.18",
+        "versions": {"python": "3.13.18", "pytest": "9.1.1", "gemmi": "0.7.5", "PyYAML": "6.0.3"},
+        "seconds": 80.1,
+        "mutants": list(entries),
+    }
+    document.update(header)
+    return document
+
+
+def _fields(differences: list[Any]) -> list[tuple[str, str, bool]]:
+    return [(d.id, d.field, d.blocking) for d in differences]
+
+
+def test_the_reference_results_compared_with_themselves_have_no_difference() -> None:
+    reference = em.load_results(REFERENCE_RESULTS)
+    assert len(reference["mutants"]) == 111
+    assert em.compare_results(reference, reference) == []
+
+
+def test_an_outcome_difference_is_blocking() -> None:
+    differences = em.compare_results(
+        _doc(_entry("F1-01")), _doc(_entry("F1-01", "survived", failing=[]))
+    )
+    assert _fields(differences) == [("F1-01", "outcome", True)]
+    assert (differences[0].left, differences[0].right) == ("killed", "survived")
+
+
+@pytest.mark.parametrize("side", ["left", "right"])
+def test_a_defect_present_on_one_side_only_is_blocking(side: str) -> None:
+    both, one = _doc(_entry("F1-01"), _entry("F1-02")), _doc(_entry("F1-01"))
+    left, right = (one, both) if side == "left" else (both, one)
+    differences = em.compare_results(left, right)
+    assert _fields(differences) == [("F1-02", "présence", True)]
+    assert {differences[0].left, differences[0].right} == {"présent", "absent"}
+
+
+def test_other_failing_tests_with_the_same_outcome_are_presented_without_blocking() -> None:
+    left = _doc(_entry("F1-01", failing=["tests/test_a.py::test_one"]))
+    right = _doc(_entry("F1-01", failing=["tests/test_a.py::test_two"]))
+    assert _fields(em.compare_results(left, right)) == [("F1-01", "failing", False)]
+
+
+def test_the_order_of_failing_tests_is_not_a_difference() -> None:
+    names = ["tests/test_a.py::test_one", "tests/test_a.py::test_two"]
+    left = _doc(_entry("F1-01", failing=names))
+    right = _doc(_entry("F1-01", failing=names[::-1]))
+    assert em.compare_results(left, right) == []
+
+
+def test_a_killed_elsewhere_difference_is_named_as_such() -> None:
+    left = _doc(_entry("F1-01", "killed_elsewhere", failing=["tests/test_b.py::test_x"]))
+    right = _doc(_entry("F1-01", "killed_elsewhere", failing=["tests/test_b.py::test_y"]))
+    assert _fields(em.compare_results(left, right)) == [("F1-01", "killed_elsewhere", False)]
+
+
+def test_a_guarded_difference_is_presented_without_blocking() -> None:
+    left = _doc(_entry("F2-28", guarded=["tests/test_a.py::test_guard"]))
+    right = _doc(_entry("F2-28", guarded=[]))
+    differences = em.compare_results(left, right)
+    assert _fields(differences) == [("F2-28", "guarded", False)]
+    assert differences[0].right == "—"
+
+
+def test_a_third_party_difference_is_presented_without_blocking() -> None:
+    left = _doc(_entry("F1-01"))
+    right = _doc(_entry("F1-01", third_party={"tests/test_a.py::test_one": ["gemmi"]}))
+    differences = em.compare_results(left, right)
+    assert _fields(differences) == [("F1-01", "third_party", False)]
+    assert "gemmi" in differences[0].right
+
+
+def test_another_motive_for_an_equivalent_is_blocking() -> None:
+    left = _doc(_entry("EQ-01", "equivalent", detail="motif A", failing=[]))
+    right = _doc(_entry("EQ-01", "equivalent", detail="motif B", failing=[]))
+    assert _fields(em.compare_results(left, right)) == [("EQ-01", "detail", True)]
+
+
+def test_durations_commit_and_platform_are_never_compared_and_versions_only_reported() -> None:
+    left = _doc(_entry("F1-01", seconds=0.5))
+    right = _doc(
+        _entry("F1-01", seconds=9.9),
+        commit="b" * 40,
+        platform="win32",
+        platform_detail="Windows-2022",
+        seconds=900.0,
+        versions={"python": "3.13.9", "pytest": "9.1.1", "gemmi": "0.7.5", "PyYAML": "6.0.3"},
+    )
+    differences = em.compare_results(left, right)
+    assert _fields(differences) == [("(en-tête)", "version python", False)]
+    assert (differences[0].left, differences[0].right) == ("3.13.18", "3.13.9")
+
+
+@pytest.mark.parametrize(
+    ("windows", "linux"),
+    [
+        ("tests\\test_a.py::test_one", "tests/test_a.py::test_one"),
+        ("tests\\sub\\test_a.py::Test::test_one[x]", "tests/sub/test_a.py::Test::test_one[x]"),
+    ],
+)
+def test_windows_separators_are_normalized(windows: str, linux: str) -> None:
+    assert em.normalize_nodeid(windows) == linux
+    left = _doc(_entry("F1-01", failing=[windows]))
+    right = _doc(_entry("F1-01", failing=[linux]))
+    assert em.compare_results(left, right) == []
+
+
+@pytest.mark.parametrize(
+    ("escaped", "plain"),
+    [
+        ("tests/t.py::test_x[seuil \\xe9]", "tests/t.py::test_x[seuil é]"),
+        ("tests/t.py::test_x[\\u03c9 sans source]", "tests/t.py::test_x[ω sans source]"),
+        ("tests/t.py::test_x[\\U0001d70e]", "tests/t.py::test_x[\U0001d70e]"),
+        ("tests/t.py::test_x[é]", "tests/t.py::test_x[é]"),  # NFD contre NFC
+    ],
+)
+def test_non_ascii_parameter_ids_are_normalized(escaped: str, plain: str) -> None:
+    """Condition 3 de Firas (29 novembre 2026, 21 h 06 UTC) : \\xe9, ω échappé ou non."""
+    assert em.normalize_nodeid(escaped) == em.normalize_nodeid(plain) == plain
+    left = _doc(_entry("F5-02", failing=[escaped]))
+    right = _doc(_entry("F5-02", failing=[plain]))
+    assert em.compare_results(left, right) == []
+
+
+def test_normalization_never_merges_distinct_cases() -> None:
+    assert em.normalize_nodeid("tests/t.py::test_x[\\xe9]") != em.normalize_nodeid(
+        "tests/t.py::test_x[e]"
+    )
+    # Hors des crochets, rien n'est décodé : un nom de fonction reste tel quel.
+    assert em.normalize_nodeid("tests/t.py::test_\\xe9") == "tests/t.py::test_\\xe9"
+    left = _doc(_entry("F5-02", failing=["tests/t.py::test_x[\\xe9]"]))
+    right = _doc(_entry("F5-02", failing=["tests/t.py::test_x[e]"]))
+    assert _fields(em.compare_results(left, right)) == [("F5-02", "failing", False)]
+
+
+@pytest.mark.parametrize(
+    "mutants",
+    [
+        [_entry("F1-01"), _entry("F1-01")],
+        [{"outcome": "killed"}],
+        [{"id": "F1-01"}],
+    ],
+    ids=["doublon", "sans identifiant", "sans issue"],
+)
+def test_a_malformed_results_file_is_refused(mutants: list[dict[str, Any]]) -> None:
+    with pytest.raises(em.CatalogueError):
+        em.compare_results(_doc(*mutants), _doc(_entry("F1-01")))
+
+
+def _write_results(path: Path, document: dict[str, Any]) -> Path:
+    path.write_text(yaml.safe_dump(document, allow_unicode=True), encoding="utf-8")
+    return path
+
+
+def test_the_compare_option_exit_codes_and_writes_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    same = _write_results(tmp_path / "a.yaml", _doc(_entry("F1-01")))
+    other_tests = _write_results(
+        tmp_path / "b.yaml", _doc(_entry("F1-01", failing=["tests/test_a.py::test_two"]))
+    )
+    other_outcome = _write_results(tmp_path / "c.yaml", _doc(_entry("F1-01", "survived")))
+    before = sorted((p.name, p.stat().st_mtime_ns) for p in tmp_path.iterdir())
+    assert em.main(["--compare", str(same), str(same)]) == 0
+    assert "0 écarts bloquants, 0 écarts à présenter" in capsys.readouterr().out
+    assert em.main(["--compare", str(same), str(other_tests)]) == 3
+    assert "à présenter" in capsys.readouterr().out
+    assert em.main(["--compare", str(same), str(other_outcome)]) == 1
+    assert "BLOQUANT" in capsys.readouterr().out
+    assert em.main(["--compare", str(same), str(tmp_path / "absent.yaml")]) == 2
+    assert "comparaison impossible" in capsys.readouterr().out
+    assert sorted((p.name, p.stat().st_mtime_ns) for p in tmp_path.iterdir()) == before
+
+
+def test_the_ci_results_files_are_accepted_by_the_executor() -> None:
+    for name in ("etape_a_mutations_linux_ci.yaml", "etape_a_mutations_windows.yaml"):
+        path = REPO / "validation" / "results" / name
+        assert em.results_path(path) == path
+
+
+def test_the_dispatch_workflow_is_manual_read_only_and_pinned_to_the_reference() -> None:
+    """Arbitrages Q-A44-1 à Q-A44-3 et conditions 2 et 4 de Firas (21 h 06 UTC)."""
+    text = DISPATCH.read_text(encoding="utf-8")
+    workflow = yaml.safe_load(text)
+    assert workflow[True] == {"workflow_dispatch": None}  # « on » : lancement manuel seul
+    assert workflow["permissions"] == {"contents": "read"}
+    assert "secrets." not in text
+    job = workflow["jobs"]["campagne"]
+    matrix = {e["os"]: e["results"] for e in job["strategy"]["matrix"]["include"]}
+    assert matrix == {
+        "ubuntu-latest": "etape_a_mutations_linux_ci.yaml",
+        "windows-latest": "etape_a_mutations_windows.yaml",
+    }
+    assert REFERENCE_RESULTS.name not in matrix.values()
+    versions = em.load_results(REFERENCE_RESULTS)["versions"]
+    exact = next(s for s in job["steps"] if s.get("id") == "exact")
+    assert exact["with"]["python-version"] == versions["python"]
+    install = next(s for s in job["steps"] if s.get("name") == "Versions installées")["run"]
+    for name in ("pytest", "gemmi", "PyYAML"):
+        assert f'"{name}=={versions[name]}"' in install
+    campaign = next(s for s in job["steps"] if s.get("name") == "Campagne")["run"]
+    assert "--timeout" not in campaign and "--network" not in campaign

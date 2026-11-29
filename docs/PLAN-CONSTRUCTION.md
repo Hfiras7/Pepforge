@@ -218,13 +218,13 @@ flowchart LR
 
 ## Étape A — Validation géométrique des liaisons peptidiques C–N
 
-**Statut : EN COURS.** Complément du module 3, après l'étape C (ordre C, A, B fixé par Firas le 27 novembre 2026). Audit et proposition remis le 28 novembre 2026 ; étude documentaire A0 et arbitrage scientifique final approuvés par Firas le 28 novembre 2026 (16 h 31 UTC), qui a autorisé **A1 seulement**. A1 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #6, commit de fusion `5f06de8`). Proposition A2 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (19 h 05 UTC) ; A2 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #7, commit de fusion `ef3ac56`). Proposition A3 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (23 h 08 et 23 h 33 UTC) ; A3 a été fusionnée le 29 novembre 2026 après la revue finale de Firas (PR #9, commit de fusion `713790a`). Proposition A4 approuvée dans son principe par Firas le 29 novembre 2026 (11 h 28 UTC, Q-A4-1 à Q-A4-9) ; **A4.1 seule autorisée** ; revue finale approuvée par Firas le 29 novembre 2026 (15 h 34 UTC), fusion autorisée (PR #11). Cadrage A4.2 approuvé et implémentation autorisée par Firas le 29 novembre 2026 (17 h 39 UTC, Q-A42-1 à Q-A42-9) ; revue approuvée et fusion faite le 29 novembre 2026 (19 h 13 UTC, PR #12, commit de fusion `d02a106`). A4.3 (campagne Linux seule) approuvée le 29 novembre 2026 à 19 h 13 UTC sous sept conditions ; revue approuvée par Firas le 29 novembre 2026 (20 h 39 UTC), fusion autorisée (PR #13). A4.4, A5 et l'étape B ne sont pas commencées.
+**Statut : EN COURS.** Complément du module 3, après l'étape C (ordre C, A, B fixé par Firas le 27 novembre 2026). Audit et proposition remis le 28 novembre 2026 ; étude documentaire A0 et arbitrage scientifique final approuvés par Firas le 28 novembre 2026 (16 h 31 UTC), qui a autorisé **A1 seulement**. A1 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #6, commit de fusion `5f06de8`). Proposition A2 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (19 h 05 UTC) ; A2 a été fusionnée le 28 novembre 2026 après la revue finale de Firas (PR #7, commit de fusion `ef3ac56`). Proposition A3 approuvée et implémentation autorisée par Firas le 28 novembre 2026 (23 h 08 et 23 h 33 UTC) ; A3 a été fusionnée le 29 novembre 2026 après la revue finale de Firas (PR #9, commit de fusion `713790a`). Proposition A4 approuvée dans son principe par Firas le 29 novembre 2026 (11 h 28 UTC, Q-A4-1 à Q-A4-9) ; **A4.1 seule autorisée** ; revue finale approuvée par Firas le 29 novembre 2026 (15 h 34 UTC), fusion autorisée (PR #11). Cadrage A4.2 approuvé et implémentation autorisée par Firas le 29 novembre 2026 (17 h 39 UTC, Q-A42-1 à Q-A42-9) ; revue approuvée et fusion faite le 29 novembre 2026 (19 h 13 UTC, PR #12, commit de fusion `d02a106`). A4.3 (campagne Linux seule) approuvée le 29 novembre 2026 à 19 h 13 UTC sous sept conditions ; revue approuvée par Firas le 29 novembre 2026 (20 h 39 UTC), fusion faite (PR #13, commit de fusion `24b58aa`). Cadrage A4.4 approuvé le 29 novembre 2026 (21 h 06 UTC) : A4.4a autorisée et en cours. A5 et l'étape B ne sont pas commencées.
 
 **Objectif** : classer la géométrie locale de chaque jonction C(i)–N(i+1) d'une structure importée (normale, atypique, non évaluable, conformations divergentes, recouvrement, extrémité), sans jamais prendre une géométrie normale pour une preuve de liaison ni une géométrie anormale pour une preuve d'absence.
 
 **Décisions de l'arbitrage A0** : référence trans-Pro étroite (119,3 ± 1,5°) ; C–N–CA non évalué pour un X–Pro tordu, la jonction restant bloquée par son ω ; ω évalué pour Hyp quand le squelette α le permet, un cis-Hyp étant « cis imide, longueurs et angles non évaluables » ; bornes inclusives de ω (cis |ω| ≤ 30°, trans |ω| ≥ 150°) ; atypique si l'écart est strictement supérieur à 4σ ; `not_assessable` ne bloque pas seul, n'est jamais converti en normal et reste visible ; NH2, NME et ACE reconnus comme `terminal_cap` sans jugement en σ ; distance C–N strictement inférieure à `CovalentCriteria.min_distance` classée `overlap` avant tout calcul de σ ; C–N–CD exclu de A1 ; référence C–N 1,329 → 1,336 Å (σ 0,023), régression déclarée.
 
-**Sous-étapes** : A0 (sources, terminée), **A1 (données et chargeur, fusionnée : PR #6, `5f06de8`)**, **A2 (`io/junction_geometry.py`, fusionnée : PR #7, `ef3ac56`)**, **A3 (intégration à l'extraction, `Junction.geometry`, `accept_geometry`, CLI, fusionnée : PR #9, `713790a`)**, A4 (défauts injectés, CI ; A4.1 exécuteur isolé, fusionnée, PR #11, `5d051be` ; A4.2 catalogue, fusionnée, PR #12, `d02a106` ; A4.3 campagne Linux, 108 défauts tués sur 108, PR #13 ; A4.4 campagne Windows par `workflow_dispatch` et CI, non autorisée), A5 (validation sur structures réelles et bilan). Chacune attend l'autorisation de Firas.
+**Sous-étapes** : A0 (sources, terminée), **A1 (données et chargeur, fusionnée : PR #6, `5f06de8`)**, **A2 (`io/junction_geometry.py`, fusionnée : PR #7, `ef3ac56`)**, **A3 (intégration à l'extraction, `Junction.geometry`, `accept_geometry`, CLI, fusionnée : PR #9, `713790a`)**, A4 (défauts injectés, CI ; A4.1 exécuteur isolé, fusionnée, PR #11, `5d051be` ; A4.2 catalogue, fusionnée, PR #12, `d02a106` ; A4.3 campagne Linux, 108 défauts tués sur 108, fusionnée, PR #13, `24b58aa` ; A4.4 campagne Windows par `workflow_dispatch` et CI, A4.4a autorisée), A5 (validation sur structures réelles et bilan). Chacune attend l'autorisation de Firas.
 
 **Critères d'acceptation de A1**
 
@@ -318,7 +318,33 @@ flowchart LR
 - [x] **Levée limitée de l'invariant des 1 043 tests identiques à `5c90a11`** : autorisée par Firas pour ces cinq corrections seulement, en ajouts. Partout ailleurs, l'invariant tient toujours.
 - [x] Libellé de la console corrigé : « 108/108 exécutés (3 équivalents non exécutés) » ; le dénominateur ne compte que les défauts exécutés. Auto-mutants de l'exécuteur : 102 détectés sur 102 (dont le rétablissement de l'ancien dénominateur 103/111).
 - [x] Intégrité : empreinte SHA-256 de `src/` identique avant et après les deux campagnes ; `src/` inchangé depuis `5d051be`.
-- [ ] **A4.4 reste ouverte** : campagne Windows et `workflow_dispatch`, non autorisée.
+- [ ] **A4.4 reste ouverte** : campagne Windows et `workflow_dispatch`, cadrage approuvé le 29 novembre 2026 (21 h 06 UTC), voir ci-dessous.
+
+**Critères d'acceptation de A4.4** (cadrage approuvé par Firas le 29 novembre 2026 à 21 h 06 UTC : réponse (a) à Q-A44-1 à Q-A44-10, plus cinq conditions)
+
+*A4.4a : workflow et comparaison, sans aucun résultat*
+
+- [ ] Workflow séparé `.github/workflows/etape-a-mutations.yml`, déclenché par `workflow_dispatch` seul (Q-A44-1 a, Q-A44-10 a) ; `permissions: contents: read`, aucun secret (condition 4) ; `tests.yml` inchangé.
+- [ ] Matrice `ubuntu-latest` et `windows-latest`, Python 3.13 (Q-A44-2 a), épinglé à 3.13.18 si le runner le propose ; sinon, la version exacte est reportée et l'écart signalé avant toute comparaison (condition 2).
+- [ ] pytest 9.1.1, gemmi 0.7.5 et PyYAML 6.0.3 épinglés dans le workflow seulement, égaux aux versions du fichier de référence (Q-A44-3 a, vérifié par un test).
+- [ ] Délai par défaut de 120 s sur les deux systèmes (Q-A44-7 a), sans réseau.
+- [ ] Résultats dans `etape_a_mutations_linux_ci.yaml` et `etape_a_mutations_windows.yaml` ; `etape_a_mutations.yaml` (référence R) inchangé (Q-A44-4 a).
+- [ ] Rapatriement par l'artifact du run ; en secours, le YAML et son empreinte SHA-256 sont recopiés dans le résumé et le journal du job, et l'empreinte est vérifiée. Le mode utilisé est signalé à Firas (condition 4).
+- [ ] Option `--compare A B` de l'exécuteur (Q-A44-5 a), sans écriture. Une issue différente, un défaut présent d'un seul côté ou le motif différent d'un défaut non exécuté est **bloquant** (code 1). Une différence de `failing`, `guarded`, `killed_elsewhere` ou `third_party` avec la même issue **ne bloque pas** (code 3), mais elle est présentée à Firas avant la PR A4.4b (condition 3). Durées, commit et plateforme ne sont jamais comparés ; une version différente est signalée.
+- [ ] Identifiants de tests normalisés : séparateur `/`, et dans la partie paramétrée, échappements `\xe9`, `\u03c9`, `\U…` décodés, puis forme NFC. Normalisation testée et tenue par des auto-mutants (condition 3).
+- [ ] Tests de l'exécuteur et auto-mutants rejoués ; CI 5/5 ; présentation à Firas, fusion seulement après son accord (condition 5).
+
+*Lancement et comparaison, après la fusion de A4.4a*
+
+- [ ] Workflow lancé **une seule fois** sur `main` après la fusion (condition 5).
+- [ ] Vérification avant comparaison (condition 1). Diff vide entre `12960a6` et le commit de la campagne pour `src/`, `validation/data/` et tous les fichiers de `tests/`, sauf `test_etape_a_mutations.py` et `test_etape_a_mutation_catalogue.py`. Pour ces deux fichiers, liste des tests ajoutés, et preuve qu'aucun test désigné ni le sous-ensemble ne change. Un changement de l'exécuteur entre R et L est permis : R contre L le mesure.
+- [ ] Comparaisons R contre L, puis L contre W. Une différence d'issue, entre R et L comme entre L et W, arrête tout (Q-A44-8 a) : une relance au plus pour séparer stable et intermittent (Q-A44-6 a), puis présentation, sans test écrit, sans équivalence déclarée et sans résultat retouché.
+- [ ] Résultats présentés à Firas avant d'ouvrir A4.4b (condition 5).
+
+*A4.4b : résultats et documentation (après accord)*
+
+- [ ] Résultats L et W, rapport de comparaison, durées de Windows comparées à l'estimation (3 à 35 min), intégrité de `src/` sur les deux systèmes.
+- [ ] `docs/ARCHITECTURE.md` (section 7, défauts injectés de l'étape A ; section 19.5) et `CLAUDE.md` (commandes, point d'attention) mis à jour (Q-A44-9 a).
 
 ---
 
