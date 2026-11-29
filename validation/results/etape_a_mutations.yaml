@@ -1,0 +1,1070 @@
+commit: 129b4dac3a378d3f5fe47b3d3abf99fe28f7c51e
+platform: linux
+platform_detail: Linux-6.18.44-fc-v880-x86_64-with-glibc2.39
+python: 3.13.18
+versions:
+  python: 3.13.18
+  pytest: 9.1.1
+  gemmi: 0.7.5
+  PyYAML: 6.0.3
+third_party_watched:
+  packages:
+  - gemmi
+  - yaml
+  limit: 'seules les frames Python sont visibles : une exception levée dans le code
+    compilé de gemmi n''apparaît que par la frame Python qui l''appelle'
+seconds: 130.7
+counts:
+  killed: 103
+  killed_elsewhere: 0
+  survived: 3
+  crashed: 2
+  invalid: 0
+  timeout: 0
+  equivalent: 3
+  not_evaluable: 0
+detected: 103
+mutants:
+- id: F1-01
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_four_sigma_is_a_strict_bound[2.0-normal]
+  - tests/test_junction_geometry.py::test_four_sigma_is_a_strict_bound[0.0-normal]
+  guarded: []
+  third_party: {}
+  seconds: 0.73
+- id: F1-02
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[-1.0-c_n]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[-1.0-ca_c_n]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[-1.0-o_c_n]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[-1.0-c_n_ca]
+  - tests/test_junction_geometry.py::test_four_sigma_is_a_strict_bound[-2.220446049250313e-16-atypical]
+  guarded: []
+  third_party: {}
+  seconds: 1.19
+- id: F1-03
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[30.0-cis]
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[-30.0-cis]
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[330.0-cis]
+  guarded: []
+  third_party: {}
+  seconds: 0.72
+- id: F1-04
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[150.0-trans]
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[-150.0-trans]
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[210.0-trans]
+  guarded: []
+  third_party: {}
+  seconds: 0.72
+- id: F1-05
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[-150.0-trans]
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[-149.99999999999997-twisted]
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[-30.000000000000004-twisted]
+  - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds[210.0-trans]
+  guarded: []
+  third_party: {}
+  seconds: 0.8
+- id: F1-06
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_normalize_dihedral_into_the_half_open_interval[-180.0-180.0]
+  - tests/test_junction_geometry.py::test_normalize_dihedral_into_the_half_open_interval[-540.0-180.0]
+  guarded: []
+  third_party: {}
+  seconds: 0.8
+- id: F1-07
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_distance_zones_at_their_exact_bounds[0.63-candidate]
+  guarded: []
+  third_party: {}
+  seconds: 0.78
+- id: F1-08
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_distance_zones_at_their_exact_bounds[1.8-candidate]
+  guarded: []
+  third_party: {}
+  seconds: 0.64
+- id: F1-09
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_distance_zones_at_their_exact_bounds[1.92-ambiguous_distance]
+  guarded: []
+  third_party: {}
+  seconds: 0.78
+- id: F1-10
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_overlapping_distance_windows_are_refused
+  guarded: []
+  third_party: {}
+  seconds: 1.07
+- id: F1-11
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_overlapping_omega_classes_are_refused[30.0-30.0]
+  guarded: []
+  third_party: {}
+  seconds: 0.73
+- id: F1-12
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_a_non_positive_outlier_sigma_is_refused
+  guarded: []
+  third_party: {}
+  seconds: 0.84
+- id: F1-13
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_threshold_equal_to_or_below_the_reference_is_refused
+  guarded: []
+  third_party: {}
+  seconds: 0.4
+- id: F1-14
+  outcome: crashed
+  detail: échecs par exception hors assertion seulement
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_threshold_bound_is_computed_from_step_c_criteria
+  guarded: []
+  third_party: {}
+  seconds: 9.7
+- id: F2-01
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_the_class_is_carried_by_residue_i_plus_one
+  guarded: []
+  third_party: {}
+  seconds: 0.75
+- id: F2-02
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_pro_with_normal_measures_is_accepted_and_reported
+  - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+  guarded: []
+  third_party: {}
+  seconds: 0.68
+- id: F2-03
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_pro_with_normal_measures_is_accepted_and_reported
+  guarded: []
+  third_party: {}
+  seconds: 0.81
+- id: F2-04
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_twisted_x_pro_leaves_c_n_ca_not_assessable_and_stays_blocked_by_omega
+  guarded: []
+  third_party: {}
+  seconds: 1.0
+- id: F2-05
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[ALA-HYP]
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[HYP-ALA]
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[HYP-HYP]
+  - tests/test_junction_geometry.py::test_not_assessable_is_never_converted_to_normal
+  guarded: []
+  third_party: {}
+  seconds: 0.75
+- id: F2-06
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[ALA-HYP]
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[HYP-ALA]
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[HYP-HYP]
+  - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+  guarded: []
+  third_party: {}
+  seconds: 0.83
+- id: F2-07
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_amide_classes
+  - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+  guarded: []
+  third_party: {}
+  seconds: 0.78
+- id: F2-08
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_a_declared_parent_that_is_not_standard_confirms_nothing
+  guarded: []
+  third_party: {}
+  seconds: 0.74
+- id: F2-09
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_an_aza_like_residue_with_an_atom_named_ca_is_not_treated_as_alpha
+  - tests/test_junction_geometry.py::test_unconfirmed_backbones_are_not_assessable[MSE-ALA]
+  - tests/test_junction_geometry.py::test_unconfirmed_backbones_are_not_assessable[ALA-MSE]
+  - tests/test_junction_geometry.py::test_unconfirmed_backbones_are_not_assessable[ALA-DAL]
+  guarded: []
+  third_party: {}
+  seconds: 0.77
+- id: F2-10
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[MSE]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[DAL]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[MAA]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[SAR]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[AZB]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[ala]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[UNK]
+  - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule[0.0-MAA]
+  - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule[0.0-SAR]
+  - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule[0.0-MLE]
+  - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule[180.0-MAA]
+  - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule[180.0-SAR]
+  - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule[180.0-MLE]
+  guarded: []
+  third_party: {}
+  seconds: 0.96
+- id: F2-11
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[MSE]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[DAL]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[MAA]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[SAR]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[AZB]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[ala]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[]
+  - tests/test_junction_geometry.py::test_any_other_code_is_unknown[UNK]
+  guarded: []
+  third_party: {}
+  seconds: 0.82
+- id: F2-12
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_findings_by_amide_class_keep_four_distinct_states
+  guarded: []
+  third_party: {}
+  seconds: 0.69
+- id: F2-13
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_findings_by_amide_class_keep_four_distinct_states
+  guarded: []
+  third_party: {}
+  seconds: 0.7
+- id: F2-14
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_missing_oxygen_never_hides_a_measurable_anomaly
+  - tests/test_junction_geometry.py::test_decision_table_rows[found1-ambiguous_distance]
+  - tests/test_junction_geometry.py::test_decision_table_rows[found4-atypical]
+  - tests/test_junction_geometry.py::test_decision_table_rows[found9-cis_not_classified]
+  guarded: []
+  third_party: {}
+  seconds: 0.76
+- id: F2-15
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_overlap_with_a_terminal_cap_is_an_overlap
+  - tests/test_junction_geometry.py::test_decision_table_rows[found0-overlap]
+  - tests/test_junction_geometry.py::test_decision_table_rows[found2-beyond_bond_window]
+  guarded: []
+  third_party: {}
+  seconds: 0.75
+- id: F2-16
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_overlap_is_blocking_before_any_sigma_and_keeps_raw_values
+  guarded: []
+  third_party: {}
+  seconds: 0.74
+- id: F2-17
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_ambiguous_distance_is_blocking_and_keeps_raw_angles_unclassified
+  - tests/test_junction_geometry.py::test_beyond_the_bond_window_is_reported_without_deciding_a_break
+  guarded: []
+  third_party: {}
+  seconds: 0.72
+- id: F2-18
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_ambiguous_distance_is_blocking_and_keeps_raw_angles_unclassified
+  guarded: []
+  third_party: {}
+  seconds: 0.68
+- id: F2-19
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_terminal_caps_report_c_n_without_judging_it[ACE-ALA]
+  - tests/test_junction_geometry.py::test_terminal_caps_report_c_n_without_judging_it[ALA-NH2]
+  - tests/test_junction_geometry.py::test_terminal_caps_report_c_n_without_judging_it[ALA-NME]
+  guarded: []
+  third_party: {}
+  seconds: 0.81
+- id: F2-20
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_terminal_caps_come_from_structure_components[ACE]
+  - tests/test_junction_geometry.py::test_terminal_caps_come_from_structure_components[NH2]
+  - tests/test_junction_geometry.py::test_terminal_caps_come_from_structure_components[NME]
+  - tests/test_junction_geometry.py::test_terminal_caps_report_c_n_without_judging_it[ACE-ALA]
+  - tests/test_junction_geometry.py::test_terminal_caps_report_c_n_without_judging_it[ALA-NH2]
+  - tests/test_junction_geometry.py::test_terminal_caps_report_c_n_without_judging_it[ALA-NME]
+  guarded: []
+  third_party: {}
+  seconds: 0.86
+- id: F2-21
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_not_assessable_is_never_converted_to_normal
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[ALA-HYP]
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[HYP-ALA]
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[HYP-HYP]
+  guarded: []
+  third_party: {}
+  seconds: 0.83
+- id: F2-22
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+  guarded: []
+  third_party: {}
+  seconds: 0.8
+- id: F2-23
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_a_proline_c_n_ca_without_omega_cannot_choose_its_reference
+  guarded: []
+  third_party: {}
+  seconds: 0.72
+- id: F2-24
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[0.0-c]
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[0.0-n]
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[0.0-ca_i]
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[0.0-o]
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[0.0-ca_j]
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[-0.0-c]
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[-0.0-n]
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[-0.0-ca_i]
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[-0.0-o]
+  - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence[-0.0-ca_j]
+  guarded: []
+  third_party: {}
+  seconds: 1.02
+- id: F2-25
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_and_trans_conformations_are_ambiguous_and_both_kept
+  guarded: []
+  third_party: {}
+  seconds: 0.76
+- id: F2-26
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_and_trans_conformations_are_ambiguous_and_both_kept
+  - tests/test_junction_geometry.py::test_normal_and_atypical_conformations_are_ambiguous_with_labels_kept
+  guarded: []
+  third_party: {}
+  seconds: 0.74
+- id: F2-27
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_evaluable_and_insufficient_conformations_are_ambiguous
+  guarded: []
+  third_party: {}
+  seconds: 0.82
+- id: F2-28
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_and_trans_conformations_are_ambiguous_and_both_kept
+  guarded:
+  - tests/test_junction_geometry.py::test_labels_without_correspondence_are_never_paired
+  third_party: {}
+  seconds: 0.81
+- id: F2-29
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_and_trans_conformations_are_ambiguous_and_both_kept
+  guarded: []
+  third_party: {}
+  seconds: 0.91
+- id: F2-30
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_cis_before_a_standard_non_imide_is_atypical_against_trans_references
+  guarded: []
+  third_party: {}
+  seconds: 0.72
+- id: F2-31
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_unconfirmed_backbones_are_not_assessable[MSE-ALA]
+  - tests/test_junction_geometry.py::test_unconfirmed_backbones_are_not_assessable[ALA-MSE]
+  - tests/test_junction_geometry.py::test_unconfirmed_backbones_are_not_assessable[ALA-DAL]
+  - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule[0.0-MAA]
+  - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule[0.0-SAR]
+  - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule[0.0-MLE]
+  guarded: []
+  third_party: {}
+  seconds: 0.81
+- id: F2-32
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_dihedral_on_hand_built_points_keeps_the_iupac_sign[60.0]
+  - tests/test_junction_geometry.py::test_dihedral_on_hand_built_points_keeps_the_iupac_sign[-60.0]
+  - tests/test_junction_geometry.py::test_dihedral_on_hand_built_points_keeps_the_iupac_sign[90.0]
+  - tests/test_junction_geometry.py::test_dihedral_on_hand_built_points_keeps_the_iupac_sign[-90.0]
+  - tests/test_junction_geometry.py::test_dihedral_on_hand_built_points_keeps_the_iupac_sign[120.0]
+  - tests/test_junction_geometry.py::test_dihedral_on_hand_built_points_keeps_the_iupac_sign[-150.0]
+  guarded: []
+  third_party: {}
+  seconds: 0.81
+- id: F2-33
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_atoms_of_another_residue_are_refused
+  guarded: []
+  third_party: {}
+  seconds: 0.71
+- id: F2-34
+  outcome: survived
+  detail: aucun test en échec
+  failing: []
+  guarded: []
+  third_party: {}
+  seconds: 10.05
+- id: F2-35
+  outcome: survived
+  detail: aucun test en échec
+  failing: []
+  guarded: []
+  third_party: {}
+  seconds: 10.11
+- id: F3-01
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_blocks_by_default_reads_every_finding_not_only_the_status
+  guarded: []
+  third_party: {}
+  seconds: 0.82
+- id: F3-02
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_blocks_by_default_for_an_ambiguous_status_without_any_other_finding
+  guarded: []
+  third_party: {}
+  seconds: 0.71
+- id: F3-03
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_blocking_findings_are_the_decided_ones
+  - tests/test_junction_geometry.py::test_cis_findings_by_amide_class_keep_four_distinct_states
+  guarded: []
+  third_party: {}
+  seconds: 0.91
+- id: F3-04
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_blocking_findings_are_the_decided_ones
+  - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes2-180.0-cis_imide_not_assessable-cis_imide_not_assessable]
+  guarded: []
+  third_party: {}
+  seconds: 0.95
+- id: F3-05
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_beyond_the_bond_window_is_reported_without_deciding_a_break
+  guarded: []
+  third_party: {}
+  seconds: 0.81
+- id: F3-06
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[ALA-HYP]
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[HYP-ALA]
+  - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only[HYP-HYP]
+  - tests/test_extraction_geometry.py::test_non_blocking_statuses_are_reported_without_refusal[<lambda>-not_assessable]
+  guarded: []
+  third_party: {}
+  seconds: 0.94
+- id: F3-07
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes0-90.0-atypical-omega_twisted]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes1-180.0-atypical-cis_non_imide]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes2-180.0-cis_imide_not_assessable-cis_imide_not_assessable]
+  - tests/test_extraction_geometry.py::test_accepted_atypical_geometry_is_extracted_and_stays_atypical
+  guarded: []
+  third_party: {}
+  seconds: 0.69
+- id: F3-08
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_a_locked_finding_in_one_conformation_only_is_found[0.5-overlap]
+  - tests/test_extraction_geometry.py::test_a_locked_finding_in_one_conformation_only_is_found[1.85-ambiguous_distance]
+  guarded: []
+  third_party: {}
+  seconds: 0.58
+- id: F3-09
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_overlap_and_ambiguous_distance_can_never_be_accepted[0.5-overlap]
+  - tests/test_extraction_geometry.py::test_cli_overlap_cannot_be_accepted
+  guarded: []
+  third_party: {}
+  seconds: 0.59
+- id: F3-10
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_overlap_and_ambiguous_distance_can_never_be_accepted[1.85-ambiguous_distance]
+  guarded: []
+  third_party: {}
+  seconds: 0.6
+- id: F3-11
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_split_does_not_bypass_an_ambiguous_distance
+  guarded: []
+  third_party: {}
+  seconds: 0.52
+- id: F3-12
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_accepting_one_junction_accepts_no_other
+  guarded: []
+  third_party: {}
+  seconds: 0.55
+- id: F3-13
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes0-90.0-atypical-omega_twisted]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes1-180.0-atypical-cis_non_imide]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes2-180.0-cis_imide_not_assessable-cis_imide_not_assessable]
+  - tests/test_extraction_geometry.py::test_accepted_atypical_geometry_is_extracted_and_stays_atypical
+  guarded: []
+  third_party: {}
+  seconds: 0.56
+- id: F3-14
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_a_decision_on_an_unknown_or_non_blocking_junction_is_refused
+  guarded: []
+  third_party: {}
+  seconds: 0.48
+- id: F3-15
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_a_decision_on_an_unknown_or_non_blocking_junction_is_refused
+  guarded: []
+  third_party: {}
+  seconds: 0.66
+- id: F3-16
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_overlap_and_ambiguous_distance_can_never_be_accepted[0.5-overlap]
+  - tests/test_extraction_geometry.py::test_overlap_and_ambiguous_distance_can_never_be_accepted[1.85-ambiguous_distance]
+  - tests/test_extraction_geometry.py::test_a_locked_finding_in_one_conformation_only_is_found[0.5-overlap]
+  - tests/test_extraction_geometry.py::test_a_locked_finding_in_one_conformation_only_is_found[1.85-ambiguous_distance]
+  guarded: []
+  third_party: {}
+  seconds: 0.65
+- id: F3-17
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes0-90.0-atypical-omega_twisted]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes1-180.0-atypical-cis_non_imide]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes2-180.0-cis_imide_not_assessable-cis_imide_not_assessable]
+  - tests/test_extraction_geometry.py::test_accepted_atypical_geometry_is_extracted_and_stays_atypical
+  guarded: []
+  third_party: {}
+  seconds: 0.6
+- id: F3-18
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_zero_occupancy_is_never_evidence_of_continuity
+  guarded: []
+  third_party: {}
+  seconds: 0.49
+- id: F3-19
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_only_accept_geometry_is_a_junction_decision
+  guarded: []
+  third_party: {}
+  seconds: 0.47
+- id: F3-20
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_cli_junction_option_accepts_and_keeps_the_initial_status
+  guarded: []
+  third_party: {}
+  seconds: 0.62
+- id: F4-01
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes0-90.0-atypical-omega_twisted]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes1-180.0-atypical-cis_non_imide]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes2-180.0-cis_imide_not_assessable-cis_imide_not_assessable]
+  - tests/test_extraction_geometry.py::test_accepted_atypical_geometry_is_extracted_and_stays_atypical
+  guarded: []
+  third_party: {}
+  seconds: 0.67
+- id: F4-02
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes0-90.0-atypical-omega_twisted]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes1-180.0-atypical-cis_non_imide]
+  - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly[codes2-180.0-cis_imide_not_assessable-cis_imide_not_assessable]
+  - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+  guarded: []
+  third_party: {}
+  seconds: 0.61
+- id: F4-03
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_metadata_lists_only_the_explicitly_accepted_junctions
+  guarded: []
+  third_party: {}
+  seconds: 0.55
+- id: F4-04
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_metadata_follows_the_segment_of_the_accepted_junction
+  guarded: []
+  third_party: {}
+  seconds: 0.43
+- id: F4-05
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+  guarded: []
+  third_party: {}
+  seconds: 0.58
+- id: F4-06
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+  guarded: []
+  third_party: {}
+  seconds: 0.54
+- id: F4-07
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+  - tests/test_extraction_geometry.py::test_refused_extraction_journal_keeps_the_geometry
+  guarded: []
+  third_party: {}
+  seconds: 0.56
+- id: F4-08
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_cli_junction_option_accepts_and_keeps_the_initial_status
+  guarded: []
+  third_party: {}
+  seconds: 0.62
+- id: F4-09
+  outcome: crashed
+  detail: échecs par exception hors assertion seulement
+  failing:
+  - tests/test_extraction_geometry.py::test_cli_refuses_a_blocking_junction_and_shows_its_geometry
+  guarded: []
+  third_party: {}
+  seconds: 9.73
+- id: F4-10
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_cli_junction_option_accepts_and_keeps_the_initial_status
+  guarded: []
+  third_party: {}
+  seconds: 0.5
+- id: F4-11
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_extraction_geometry.py::test_cli_refuses_a_blocking_junction_and_shows_its_geometry
+  guarded: []
+  third_party: {}
+  seconds: 0.44
+- id: F4-12
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_result_is_deterministic_serialisable_and_atoms_are_untouched
+  - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+  guarded: []
+  third_party: {}
+  seconds: 0.83
+- id: F4-13
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_two_atypical_conformations_on_different_measures_keep_both_findings
+  guarded: []
+  third_party: {}
+  seconds: 0.74
+- id: F4-14
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_two_atypical_conformations_on_different_measures_keep_both_findings
+  guarded: []
+  third_party: {}
+  seconds: 0.7
+- id: F4-15
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_overlap_is_blocking_before_any_sigma_and_keeps_raw_values
+  - tests/test_junction_geometry.py::test_ambiguous_distance_is_blocking_and_keeps_raw_angles_unclassified
+  guarded: []
+  third_party: {}
+  seconds: 0.73
+- id: F5-01
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[\xe9cart
+    type nul]
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[\xe9cart
+    type n\xe9gatif]
+  guarded: []
+  third_party: {}
+  seconds: 0.74
+- id: F5-02
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[classe
+    Gly sans source]
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[classe
+    sans source]
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[classes
+    de r\xe9sidus sans source]
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[imides
+    sans source]
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[seuil
+    sans source]
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[\u03c9
+    sans source]
+  guarded: []
+  third_party: {}
+  seconds: 0.76
+- id: F5-03
+  outcome: survived
+  detail: aucun test en échec
+  failing: []
+  guarded: []
+  third_party: {}
+  seconds: 9.14
+- id: F5-04
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[classe
+    par r\xe9sidu i]
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[comparaison
+    autre]
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[\u03c9
+    bornes strictes]
+  guarded: []
+  third_party: {}
+  seconds: 0.78
+- id: F5-05
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[\u03c9
+    cis \u2265 trans]
+  guarded: []
+  third_party: {}
+  seconds: 0.78
+- id: F5-06
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[Pro
+    group\xe9 et s\xe9par\xe9]
+  guarded: []
+  third_party: {}
+  seconds: 0.8
+- id: F5-07
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[C\u2013N\u2013CD
+    ajout\xe9]
+  guarded: []
+  third_party: {}
+  seconds: 0.7
+- id: F5-08
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[Hyp
+    class\xe9 comme Pro]
+  guarded: []
+  third_party: {}
+  seconds: 0.75
+- id: F5-09
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[parent
+    non d\xe9clar\xe9]
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[parent
+    non imide]
+  guarded: []
+  third_party: {}
+  seconds: 0.77
+- id: F5-10
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[classe
+    proline non d\xe9clar\xe9e imide]
+  guarded: []
+  third_party: {}
+  seconds: 0.77
+- id: F5-11
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[angle
+    hors domaine]
+  guarded: []
+  third_party: {}
+  seconds: 0.68
+- id: F5-12
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[seuil
+    bool\xe9en]
+  guarded: []
+  third_party: {}
+  seconds: 0.78
+- id: F5-13
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[classe
+    g\xe9n\xe9rale absente]
+  guarded: []
+  third_party: {}
+  seconds: 0.73
+- id: F5-14
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused[imide
+    en double]
+  guarded: []
+  third_party: {}
+  seconds: 0.73
+- id: F5-15
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_non_positive_reference_sigma_is_refused
+  guarded: []
+  third_party: {}
+  seconds: 0.3
+- id: F5-Y1
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_residue_classes_and_conventions
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[1.0-c_n]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[1.0-ca_c_n]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[1.0-o_c_n]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[1.0-c_n_ca]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[-1.0-c_n]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[-1.0-ca_c_n]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[-1.0-o_c_n]
+  - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named[-1.0-c_n_ca]
+  guarded: []
+  third_party: {}
+  seconds: 0.81
+- id: F5-Y2
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_references_are_those_of_engh_and_huber_2001_table_18_3_2_3
+  - tests/test_peptide_geometry_criteria.py::test_peptide_bond_reference_is_the_2001_peptide_column
+  guarded: []
+  third_party: {}
+  seconds: 0.34
+- id: F5-Y3
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_residue_classes_and_conventions
+  guarded: []
+  third_party: {}
+  seconds: 0.29
+- id: F5-Y4
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_residue_classes_and_conventions
+  guarded: []
+  third_party: {}
+  seconds: 0.32
+- id: F5-Y5
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_references_are_those_of_engh_and_huber_2001_table_18_3_2_3
+  - tests/test_junction_geometry.py::test_trans_pro_uses_its_own_c_n_ca_reference
+  guarded: []
+  third_party: {}
+  seconds: 0.75
+- id: F5-Y6
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_residue_classes_and_conventions
+  - tests/test_junction_geometry.py::test_the_class_is_carried_by_residue_i_plus_one
+  guarded: []
+  third_party: {}
+  seconds: 0.69
+- id: F5-Y7
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_peptide_geometry_criteria.py::test_imides_are_declared_with_their_standard_parent
+  guarded: []
+  third_party: {}
+  seconds: 0.68
+- id: F5-Y8
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_distance_zone_values_are_the_a1_and_step_c_ones
+  guarded: []
+  third_party: {}
+  seconds: 0.68
+- id: F6-01
+  outcome: killed
+  detail: test désigné en échec sur une assertion
+  failing:
+  - tests/test_junction_geometry.py::test_the_ambiguous_bound_follows_the_covalent_criteria_given
+  guarded: []
+  third_party: {}
+  seconds: 0.63
+- id: EQ-01
+  outcome: equivalent
+  detail: 'Un peptide n''est extrait que si chaque jonction bloquante de son segment
+    a reçu accept_geometry (les autres refusent l''extraction, et overlap ou ambiguous_distance
+    ne se lèvent jamais). Dans tout peptide produit, « bloquante » et « acceptée »
+    désignent donc les mêmes jonctions : aucun résultat observable ne change.'
+  failing: []
+  guarded: []
+  third_party: {}
+  seconds: 0.0
+- id: EQ-03
+  outcome: equivalent
+  detail: 'La bibliothèque ne contient que les 20 acides aminés standards (test_exactly_the_twenty_iupac_codes_are_standard_alpha_residues)
+    : tout résidu trouvé y est standard, et parent.standard est toujours vrai. Équivalent
+    tant que la bibliothèque ne contient aucun résidu non standard ; il cessera de
+    l''être quand les résidus aza-β³ y entreront. Garde : tests/test_etape_a_mutation_catalogue.py::test_eq_03_stays_equivalent_only_while_the_library_is_standard
+    échoue dès qu''un résidu non standard entre dans la bibliothèque (condition de
+    Firas, Q-A42-4).'
+  failing: []
+  guarded: []
+  third_party: {}
+  seconds: 0.0
+- id: EQ-04
+  outcome: equivalent
+  detail: 'Garde défensive (pragma: no cover) qui ne se déclenche jamais sur le code
+    correct : la retirer ne change aucun résultat. Proposée pour mémoire, non comptée.'
+  failing: []
+  guarded: []
+  third_party: {}
+  seconds: 0.0
