@@ -277,11 +277,37 @@ def test_a_mutant_is_applied_to_the_copy_only(demo: Path, tmp_path: Path) -> Non
 
 def test_non_ascii_text_is_matched_and_written_in_utf8(demo: Path, tmp_path: Path) -> None:
     copy = em.make_copy(demo, tmp_path / "copy")
+    before = (demo / "src" / "pepforge" / "__init__.py").read_bytes()
     mutant = _mutant(original="A:ALA1–A:GLY2, écart × 4σ", replacement="A:ALA1–A:GLY3, écart × 5σ")
     em.apply_mutant(copy, _catalogue(mutant).mutants[0])
     written = (copy / "src" / "pepforge" / "__init__.py").read_bytes()
     assert "A:ALA1–A:GLY3, écart × 5σ".encode() in written
-    assert written == DEMO_SOURCE.replace("GLY2, écart × 4σ", "GLY3, écart × 5σ").encode("utf-8")
+    assert written == before.replace("GLY2, écart × 4σ".encode(), "GLY3, écart × 5σ".encode())
+
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
+def test_line_endings_are_preserved_byte_for_byte(tmp_path: Path, newline: bytes) -> None:
+    """Fichier LF ou CRLF (extraction git sous Windows) : seul le défaut change d'octets."""
+    copy = tmp_path / "copy"
+    (copy / "src").mkdir(parents=True)
+    source = b"def wait() -> int:\n    return 0\n\nLABEL = '\xc3\xa9'\n".replace(b"\n", newline)
+    target = copy / "src" / "m.py"
+    target.write_bytes(source)
+    mutant = _mutant(
+        file="src/m.py",
+        original="def wait() -> int:\n    return 0",
+        replacement="def wait() -> int:\n    return 1",
+    )
+    em.apply_mutant(copy, _catalogue(mutant).mutants[0])
+    assert target.read_bytes() == source.replace(b"return 0", b"return 1")
+
+
+def test_mixed_line_endings_are_refused(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "m.py").write_bytes(b"a = 1\r\nb = 2\n")
+    mutant = _mutant(file="src/m.py", original="a = 1", replacement="a = 2")
+    with pytest.raises(em.CatalogueError, match="mixtes"):
+        em.apply_mutant(tmp_path, _catalogue(mutant).mutants[0])
 
 
 def test_a_mutant_cannot_escape_the_copy(tmp_path: Path) -> None:
@@ -300,9 +326,19 @@ def test_every_file_and_process_access_names_utf8() -> None:
         and isinstance(node.func, ast.Attribute)
         and node.func.attr in {"read_text", "write_text", "run", "open"}
     ]
-    assert len(calls) >= 8
+    assert len(calls) >= 6
     for name, call in calls:
         assert "encoding" in {k.arg for k in call.keywords}, (name, call.lineno)
+    codecs = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr in {"decode", "encode"}
+    ]
+    assert len(codecs) >= 3
+    for call in codecs:
+        assert [ast.unparse(a) for a in call.args] == ["ENCODING"], call.lineno
 
 
 def test_the_copy_ignores_bytecode_and_matches_src(demo: Path, tmp_path: Path) -> None:

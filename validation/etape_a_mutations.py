@@ -246,6 +246,28 @@ def load_catalogue(path: Path = CATALOGUE) -> Catalogue:
     return parse_catalogue(yaml.safe_load(path.read_text(encoding=ENCODING)))
 
 
+def read_source(file: Path) -> tuple[str, str]:
+    """Texte d'un fichier source en fins de ligne `\\n`, et sa fin de ligne d'origine.
+
+    Lecture en octets décodés en UTF-8 : aucune conversion implicite de fins de ligne
+    (sous Windows, `read_text` puis `write_text` changerait toutes les lignes d'un
+    fichier LF en CRLF). Les textes du catalogue s'écrivent avec `\\n` et se comparent
+    au texte normalisé ; des fins de ligne mixtes sont refusées.
+    """
+    raw = file.read_bytes().decode(ENCODING)
+    crlf = raw.count("\r\n")
+    if crlf and crlf != raw.count("\n"):
+        raise CatalogueError(f"{file} : fins de ligne mixtes (CRLF et LF)")
+    if crlf:
+        return raw.replace("\r\n", "\n"), "\r\n"
+    return raw, "\n"
+
+
+def write_source(file: Path, text: str, newline: str) -> None:
+    """Écrit `text` avec la fin de ligne d'origine, octet pour octet en UTF-8."""
+    file.write_bytes(text.replace("\n", newline).encode(ENCODING))
+
+
 def _test_exists(root: Path, nodeid: str) -> bool:
     """Le fichier existe et définit la fonction de test (ou la classe) nommée."""
     path, _, rest = nodeid.partition("::")
@@ -284,7 +306,7 @@ def check_sync(catalogue: Catalogue, root: Path = REPO) -> list[str]:
         if not file.is_file():
             problems.append(f"{mutant.id} : fichier absent {mutant.file}")
             continue
-        count = file.read_text(encoding=ENCODING).count(mutant.original)
+        count = read_source(file)[0].count(mutant.original)
         if count != 1:
             problems.append(f"{mutant.id} : texte d'origine trouvé {count} fois dans {mutant.file}")
         for nodeid in mutant.tests:
@@ -383,13 +405,13 @@ def apply_mutant(copy: Path, mutant: Mutant) -> None:
     file = (copy / mutant.file).resolve()
     if copy.resolve() not in file.parents:
         raise IsolationError(f"{mutant.id} : {file} hors de la copie {copy}")
-    text = file.read_text(encoding=ENCODING)
+    text, newline = read_source(file)
     count = text.count(mutant.original)
     if count != 1:
         raise CatalogueError(
             f"{mutant.id} : texte d'origine trouvé {count} fois dans {mutant.file}"
         )
-    file.write_text(text.replace(mutant.original, mutant.replacement), encoding=ENCODING)
+    write_source(file, text.replace(mutant.original, mutant.replacement), newline)
 
 
 # --- Greffon pytest exécuté dans le processus des tests ---------------------------
