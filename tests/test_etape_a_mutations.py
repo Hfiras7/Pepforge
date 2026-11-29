@@ -12,6 +12,7 @@ import ast
 import importlib.util
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -661,3 +662,230 @@ def test_the_results_document_is_traceable(demo: Path) -> None:
 
 def test_the_guard_plugin_is_valid_python() -> None:
     compile(em.GUARD_SOURCE, "etape_a_guard.py", "exec")
+
+
+# --- Isolation des chemins (revue de Firas du 29 novembre 2026) ---------------------
+
+UNSAFE_TEST_PATHS = [
+    "/tmp/tests/test_demo.py",  # absolu POSIX
+    "C:/repo/tests/test_demo.py",  # lecteur Windows
+    "C:tests/test_demo.py",  # lecteur Windows sans racine
+    "tests\\test_demo.py",  # barre oblique inverse
+    "tests/../src/pepforge/__init__.py",  # remontée
+    "../tests/test_demo.py",
+    "tests/sub/../../outside.py",
+    "tests/./test_demo.py",  # composante '.'
+    "tests//test_demo.py",  # composante vide
+    "tests",  # répertoire seul
+    "src/test_demo.py",  # hors de tests/
+    "testsx/test_demo.py",
+    "tests/test_demo.txt",  # extension
+    "--rootdir=/",  # option pytest
+    "-p",
+    "",
+]
+
+
+@pytest.mark.parametrize("path", UNSAFE_TEST_PATHS)
+def test_an_unsafe_designated_test_is_refused(path: str) -> None:
+    with pytest.raises(em.CatalogueError):
+        _catalogue(_mutant(tests=[f"{path}::test_strict_bound"]))
+
+
+@pytest.mark.parametrize(
+    ("path", "reason"),
+    [
+        ("/tmp/tests/test_demo.py", "absolu"),
+        ("C:/repo/tests/test_demo.py", "absolu"),
+        ("C:tests/test_demo.py", "absolu"),
+        ("tests\\test_demo.py", "barre oblique inverse"),
+        ("tests/../src/x.py", "'..'"),
+        ("tests/./test_demo.py", "'.'"),
+        ("tests//test_demo.py", "composante vide"),
+        ("src/test_demo.py", "hors de tests/"),
+        ("--rootdir=x", "hors de tests/"),
+        ("tests/test_demo.txt", "extension"),
+        ("", "chemin vide"),
+    ],
+)
+def test_each_path_rule_is_enforced_by_its_own_check(path: str, reason: str) -> None:
+    with pytest.raises(em.CatalogueError, match=re.escape(reason)):
+        em.relative_path(path, "tests", ".py", "essai")
+
+
+def test_resolve_inside_requires_the_named_base(demo: Path) -> None:
+    """Le fichier existe dans la copie mais hors de la base demandée : refusé."""
+    with pytest.raises(em.IsolationError, match="hors de la copie"):
+        em.resolve_inside(demo, em.PurePosixPath("src/pepforge/__init__.py"), "tests")
+    with pytest.raises(em.IsolationError, match="hors de la copie"):
+        em.resolve_inside(demo, em.PurePosixPath("tests"), "tests")
+
+
+@pytest.mark.parametrize("path", UNSAFE_TEST_PATHS)
+def test_an_unsafe_subset_file_is_refused(path: str) -> None:
+    with pytest.raises(em.CatalogueError):
+        em.parse_catalogue({"stage": "A4.1", "subset": [path], "mutants": []})
+
+
+@pytest.mark.parametrize(
+    "nodeid",
+    [
+        "tests/test_demo.py::",
+        "tests/test_demo.py::test-bad",
+        "tests/test_demo.py::test_x[a]::test_y",
+        "tests/test_demo.py::test_x[unclosed",
+        "tests/test_demo.py::1test",
+    ],
+)
+def test_a_malformed_test_identifier_is_refused(nodeid: str) -> None:
+    with pytest.raises(em.CatalogueError, match="identifiant de test invalide"):
+        _catalogue(_mutant(tests=[nodeid]))
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/etc/x.py", "C:/src/x.py", "src\\pepforge\\x.py", "src/./x.py", "src//x.py", "src"],
+)
+def test_an_unsafe_mutated_file_is_refused(path: str) -> None:
+    with pytest.raises(em.CatalogueError, match="src/"):
+        _catalogue(_mutant(file=path))
+
+
+def _symlink(link: Path, target: Path) -> None:
+    try:
+        link.symlink_to(target, target_is_directory=target.is_dir())
+    except (OSError, NotImplementedError) as error:  # Windows sans privilège
+        pytest.skip(f"lien symbolique impossible ici : {error}")
+
+
+def test_a_symlinked_test_file_pointing_outside_is_refused(demo: Path, tmp_path: Path) -> None:
+    outside = tmp_path / "outside_test.py"
+    outside.write_text("def test_strict_bound():\n    assert True\n", encoding="utf-8")
+    _symlink(demo / "tests" / "test_link.py", outside)
+    catalogue = _catalogue(_mutant(tests=["tests/test_link.py::test_strict_bound"]))
+    (problem,) = em.check_sync(catalogue, demo)
+    assert "introuvable" in problem
+    with pytest.raises(em.IsolationError, match="lien symbolique"):
+        em.resolve_inside(demo, em.PurePosixPath("tests/test_link.py"), "tests")
+
+
+def test_a_symlink_inside_the_copy_is_refused_too(demo: Path) -> None:
+    """Même vers un fichier de la copie : le trajet doit être sans lien symbolique."""
+    _symlink(demo / "tests" / "test_alias.py", demo / "tests" / "test_demo.py")
+    with pytest.raises(em.IsolationError, match="lien symbolique"):
+        em.resolve_inside(demo, em.PurePosixPath("tests/test_alias.py"), "tests")
+
+
+def test_a_symlinked_tests_directory_is_refused(tmp_path: Path) -> None:
+    repo = _make_repo(tmp_path / "real")
+    fake = tmp_path / "fake"
+    fake.mkdir()
+    shutil.copytree(repo / "src", fake / "src")
+    _symlink(fake / "tests", repo / "tests")
+    catalogue = em.parse_catalogue(
+        {"stage": "A4.1", "subset": ["tests/test_demo.py"], "mutants": []}
+    )
+    (problem,) = em.check_sync(catalogue, fake)
+    assert "lien symbolique" in problem
+
+
+def test_a_symlinked_subset_file_is_refused(demo: Path, tmp_path: Path) -> None:
+    outside = tmp_path / "outside_test.py"
+    outside.write_text("def test_x():\n    assert True\n", encoding="utf-8")
+    _symlink(demo / "tests" / "test_link.py", outside)
+    catalogue = em.parse_catalogue(
+        {"stage": "A4.1", "subset": ["tests/test_link.py"], "mutants": []}
+    )
+    (problem,) = em.check_sync(catalogue, demo)
+    assert "lien symbolique" in problem
+
+
+def test_a_symlinked_mutated_file_is_refused(demo: Path, tmp_path: Path) -> None:
+    outside = tmp_path / "outside.py"
+    outside.write_text("abs(deviation) > bound\n", encoding="utf-8")
+    _symlink(demo / "src" / "pepforge" / "link.py", outside)
+    mutant = _catalogue(_mutant(file="src/pepforge/link.py")).mutants[0]
+    (problem,) = em.check_sync(_catalogue(_mutant(file="src/pepforge/link.py")), demo)
+    assert "lien symbolique" in problem
+    with pytest.raises(em.IsolationError):
+        em.apply_mutant(demo, mutant)
+    assert outside.read_text(encoding="utf-8") == "abs(deviation) > bound\n"
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        "tests/../src/pepforge/__init__.py",
+        "/tmp/x/tests/test_demo.py",
+        "--rootdir=/",
+        "tests/test_absent.py",
+    ],
+)
+def test_pytest_never_runs_a_target_outside_the_copy(
+    demo: Path, tmp_path: Path, target: str
+) -> None:
+    """Contrôle à l'exécution, même pour une cible qui n'est pas passée par le catalogue."""
+    copy = em.make_copy(demo, tmp_path / "copy")
+    plugins = em.write_guard(tmp_path)
+    with pytest.raises(em.IsolationError):
+        em.run_pytest(copy, [target], plugins=plugins, timeout=60)
+    assert not (plugins / "report.json").exists()  # pytest n'a pas été lancé
+
+
+def test_pytest_never_runs_without_a_target(demo: Path, tmp_path: Path) -> None:
+    copy = em.make_copy(demo, tmp_path / "copy")
+    with pytest.raises(em.IsolationError, match="aucune cible"):
+        em.run_pytest(copy, [], plugins=em.write_guard(tmp_path), timeout=60)
+
+
+def test_pytest_refuses_a_symlinked_target_in_the_copy(demo: Path, tmp_path: Path) -> None:
+    copy = em.make_copy(demo, tmp_path / "copy")
+    outside = tmp_path / "outside_test.py"
+    outside.write_text("def test_x():\n    assert True\n", encoding="utf-8")
+    _symlink(copy / "tests" / "test_link.py", outside)
+    plugins = em.write_guard(tmp_path)
+    with pytest.raises(em.IsolationError, match="lien symbolique"):
+        em.run_pytest(copy, ["tests/test_link.py::test_x"], plugins=plugins, timeout=60)
+    assert not (plugins / "report.json").exists()
+
+
+def test_the_results_path_is_confined(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    results = root / "validation" / "results"
+    results.mkdir(parents=True)
+    allowed = results / "etape_a_mutations.yaml"
+    assert em.results_path(allowed, root) == allowed.resolve()
+    refused = [
+        tmp_path / "elsewhere.yaml",
+        results / ".." / "etape_a_mutations.yaml",
+        results / "sub" / "etape_a_mutations.yaml",
+        results / "etape_a_mutations.py",
+        root / "src" / "pepforge" / "__init__.yaml",
+    ]
+    for path in refused:
+        with pytest.raises(em.IsolationError):
+            em.results_path(path, root)
+
+
+def test_a_symlinked_results_file_is_refused(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    results = root / "validation" / "results"
+    results.mkdir(parents=True)
+    outside = tmp_path / "outside.yaml"
+    outside.write_text("x: 1\n", encoding="utf-8")
+    _symlink(results / "etape_a_mutations.yaml", outside)
+    with pytest.raises(em.IsolationError, match="lien symbolique"):
+        em.results_path(results / "etape_a_mutations.yaml", root)
+
+
+def test_main_refuses_an_unauthorised_results_path(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = tmp_path / "x.yaml"
+    assert em.main(["--results", str(target), "--check-only"]) == 2
+    assert "refusé" in capsys.readouterr().out
+    assert not target.exists()
+
+
+def test_main_accepts_the_default_results_path() -> None:
+    assert em.main(["--check-only"]) == 0

@@ -39,6 +39,7 @@ import dataclasses
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -46,7 +47,7 @@ import tempfile
 import time
 from collections.abc import Iterator, Mapping, Sequence
 from enum import StrEnum
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 import yaml
@@ -156,6 +157,80 @@ class MutantResult:
     seconds: float = 0.0
 
 
+# --- Chemins -------------------------------------------------------------------------
+
+_TEST_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_PARAMETER = re.compile(r"\[[^\x00-\x1f]*\]")
+
+
+def relative_path(value: str, base: str, suffix: str, where: str) -> PurePosixPath:
+    """Chemin relatif sûr sous `base/`, contrôlé sur le texte seul (avant toute résolution).
+
+    Refusés : chemin vide, absolu (POSIX ou Windows, lecteur compris), barre oblique
+    inverse, composante vide, `.` ou `..`, chemin hors de `base/`, mauvaise extension.
+    Un chemin accepté ne commence donc jamais par `-` et ne peut pas être lu par
+    pytest comme une option.
+    """
+    if not isinstance(value, str) or not value:
+        raise CatalogueError(f"{where} : chemin vide")
+    if "\\" in value:
+        raise CatalogueError(f"{where} : barre oblique inverse interdite ({value!r})")
+    if PurePosixPath(value).is_absolute() or PureWindowsPath(value).drive:
+        raise CatalogueError(f"{where} : chemin absolu interdit ({value!r})")
+    parts = value.split("/")
+    if any(part in {"", ".", ".."} for part in parts):
+        raise CatalogueError(f"{where} : composante vide, '.' ou '..' interdite ({value!r})")
+    if parts[0] != base or len(parts) < 2:
+        raise CatalogueError(f"{where} : chemin hors de {base}/ ({value!r})")
+    if not value.endswith(suffix):
+        raise CatalogueError(f"{where} : extension {suffix} attendue ({value!r})")
+    return PurePosixPath(value)
+
+
+def target_file(value: str, where: str) -> PurePosixPath:
+    """Identifiant pytest `tests/…py[::Classe]::test[param]` ; retourne son fichier."""
+    if not isinstance(value, str):
+        raise CatalogueError(f"{where} : test désigné non textuel")
+    path, *names = value.split("::")
+    file = relative_path(path, "tests", ".py", where)
+    for index, name in enumerate(names):
+        bare, bracket, rest = name.partition("[")
+        last = index == len(names) - 1
+        if not _TEST_NAME.fullmatch(bare) or (
+            bracket and (not last or not _PARAMETER.fullmatch(bracket + rest))
+        ):
+            raise CatalogueError(f"{where} : identifiant de test invalide ({value!r})")
+    return file
+
+
+def resolve_inside(root: Path, relative: PurePosixPath, base: str) -> Path:
+    """Chemin résolu, strictement dans `root/base/`, sans lien symbolique sur le trajet.
+
+    La comparaison du chemin résolu avec le chemin lexical refuse tout lien
+    symbolique, qu'il vise l'intérieur ou l'extérieur de la copie.
+    """
+    top = root.resolve()
+    lexical = top.joinpath(*relative.parts)
+    resolved = lexical.resolve()
+    if resolved != lexical:
+        raise IsolationError(f"{relative} : lien symbolique sur le trajet, hors de la copie {root}")
+    if top / base not in resolved.parents:
+        raise IsolationError(f"{relative} : hors de la copie {root}/{base}")
+    return resolved
+
+
+def results_path(path: Path, root: Path = REPO) -> Path:
+    """Fichier de résultats autorisé : un `.yaml` directement dans `validation/results/`."""
+    directory = (root / "validation" / "results").resolve()
+    candidate = path if path.is_absolute() else Path.cwd() / path
+    if candidate.is_symlink():
+        raise IsolationError(f"{path} : lien symbolique refusé pour les résultats")
+    resolved = candidate.resolve()
+    if resolved.parent != directory or resolved.suffix != ".yaml":
+        raise IsolationError(f"{path} : résultats hors de {directory} ou non .yaml")
+    return resolved
+
+
 # --- Catalogue --------------------------------------------------------------------
 
 _MUTANT_KEYS = {
@@ -189,6 +264,8 @@ def _mutant(entry: Any, index: int) -> Mutant:
     tests = entry.get("tests")
     if not isinstance(tests, list) or not tests or not all(isinstance(t, str) for t in tests):
         raise CatalogueError(f"{where} : 'tests' doit désigner au moins un test")
+    for nodeid in tests:
+        target_file(nodeid, f"{where}, test désigné")
     requires = entry.get("requires", [])
     if not isinstance(requires, list) or set(requires) - RESOURCES:
         raise CatalogueError(f"{where} : 'requires' hors de {sorted(RESOURCES)}")
@@ -208,9 +285,10 @@ def _mutant(entry: Any, index: int) -> Mutant:
     )
     if not isinstance(mutant.replacement, str) or mutant.replacement == mutant.original:
         raise CatalogueError(f"{where} : le remplacement doit différer du texte d'origine")
-    path = Path(mutant.file)
-    if path.is_absolute() or ".." in path.parts or path.parts[:1] != ("src",):
-        raise CatalogueError(f"{where} : seuls les fichiers de src/ sont mutables ({mutant.file})")
+    try:
+        relative_path(mutant.file, "src", ".py" if mutant.file.endswith(".py") else "", where)
+    except CatalogueError as error:
+        raise CatalogueError(f"{error} ; seuls les fichiers de src/ sont mutables") from None
     return mutant
 
 
@@ -229,6 +307,8 @@ def parse_catalogue(data: Any) -> Catalogue:
     subset = data.get("subset")
     if not isinstance(subset, list) or not subset or not all(isinstance(s, str) for s in subset):
         raise CatalogueError("'subset' doit lister au moins un fichier de tests")
+    for path in subset:
+        relative_path(path, "tests", ".py", "sous-ensemble")
     raw = data.get("mutants")
     if not isinstance(raw, list):
         raise CatalogueError("'mutants' doit être une liste (vide en A4.1)")
@@ -270,9 +350,12 @@ def write_source(file: Path, text: str, newline: str) -> None:
 
 def _test_exists(root: Path, nodeid: str) -> bool:
     """Le fichier existe et définit la fonction de test (ou la classe) nommée."""
-    path, _, rest = nodeid.partition("::")
-    file = root / path
-    if not file.is_file() or not path.startswith("tests/"):
+    _, _, rest = nodeid.partition("::")
+    try:
+        file = resolve_inside(root, target_file(nodeid, "test désigné"), "tests")
+    except (CatalogueError, IsolationError):
+        return False
+    if not file.is_file():
         return False
     if not rest:
         return True
@@ -299,10 +382,19 @@ def check_sync(catalogue: Catalogue, root: Path = REPO) -> list[str]:
     """Écarts entre le catalogue et le code : vide si tout est synchronisé."""
     problems: list[str] = []
     for path in catalogue.subset:
-        if not (root / path).is_file():
+        try:
+            resolved = resolve_inside(root, relative_path(path, "tests", ".py", path), "tests")
+        except (CatalogueError, IsolationError) as error:
+            problems.append(f"sous-ensemble : {error}")
+            continue
+        if not resolved.is_file():
             problems.append(f"sous-ensemble : fichier de tests absent {path}")
     for mutant in catalogue.mutants:
-        file = root / mutant.file
+        try:
+            file = resolve_inside(root, PurePosixPath(mutant.file), "src")
+        except IsolationError as error:
+            problems.append(f"{mutant.id} : {error}")
+            continue
         if not file.is_file():
             problems.append(f"{mutant.id} : fichier absent {mutant.file}")
             continue
@@ -403,8 +495,9 @@ def make_copy(root: Path, destination: Path) -> Path:
 def apply_mutant(copy: Path, mutant: Mutant) -> None:
     """Applique le défaut dans la copie, jamais ailleurs."""
     file = (copy / mutant.file).resolve()
-    if copy.resolve() not in file.parents:
+    if copy.resolve() / "src" not in file.parents:
         raise IsolationError(f"{mutant.id} : {file} hors de la copie {copy}")
+    resolve_inside(copy, PurePosixPath(mutant.file), "src")
     text, newline = read_source(file)
     count = text.count(mutant.original)
     if count != 1:
@@ -521,7 +614,20 @@ def run_pytest(
     package: str = PACKAGE,
     env_override: Mapping[str, str] | None = None,
 ) -> RunReport:
-    """Lance pytest dans la copie et relit le rapport du greffon."""
+    """Lance pytest dans la copie et relit le rapport du greffon.
+
+    Chaque cible est contrôlée avant le lancement : identifiant valide, fichier
+    strictement dans `tests/` de la copie, sans lien symbolique (`IsolationError`).
+    """
+    if not targets:
+        raise IsolationError("aucune cible : pytest exécuterait toute la configuration")
+    for target in targets:
+        try:
+            relative = target_file(target, "cible pytest")
+        except CatalogueError as error:
+            raise IsolationError(str(error)) from None
+        if not resolve_inside(copy, relative, "tests").is_file():
+            raise IsolationError(f"{target} : fichier de tests absent de la copie {copy}")
     report = plugins / "report.json"
     report.unlink(missing_ok=True)
     env = environment(copy, plugins, report, package)
@@ -741,6 +847,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--network", action="store_true", help="ressource réseau disponible")
     parser.add_argument("--check-only", action="store_true")
     args = parser.parse_args(argv)
+    try:
+        output = results_path(args.results)
+    except IsolationError as error:
+        print(f"refusé : {error}")
+        return 2
     catalogue = load_catalogue(args.catalogue)
     problems = check_sync(catalogue)
     if problems:
@@ -758,7 +869,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     available = frozenset({"network"}) if args.network else frozenset()
     results = campaign(catalogue, timeout=args.timeout, available=available)
     document = results_document(results, REPO, time.monotonic() - start)
-    args.results.write_text(
+    output.write_text(
         yaml.safe_dump(document, allow_unicode=True, sort_keys=False), encoding=ENCODING
     )
     for r in results:
