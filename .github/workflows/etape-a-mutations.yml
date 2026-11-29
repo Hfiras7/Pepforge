@@ -1,0 +1,115 @@
+name: Défauts injectés de l'étape A
+
+# Campagne des défauts injectés (A1–A3) sous Linux et Windows, lancée à la main
+# seulement (étape A4.4, option C1 de Q-A4-5, arbitrages Q-A44-1 à Q-A44-10 de
+# Firas, 29 novembre 2026). Elle ne tourne ni au push ni sur une PR : la CI
+# ordinaire (tests.yml) n'est pas ralentie.
+#
+# Comparabilité avec la campagne de référence (Linux local, 12960a6) :
+# - Python 3.13.18 si le runner le propose ; sinon la version exacte installée
+#   est reportée et l'écart est signalé avant toute comparaison (condition 2) ;
+# - pytest, gemmi et PyYAML épinglés aux versions de la référence (Q-A44-3).
+#   tests/test_etape_a_mutations.py vérifie qu'elles restent égales à celles du
+#   fichier de résultats de référence ;
+# - même délai par défaut (120 s par défaut), sans réseau.
+#
+# Le workflow n'écrit jamais dans le dépôt et n'utilise aucun secret : les
+# résultats sont publiés comme artifact, et recopiés avec leur empreinte SHA-256
+# dans le résumé et dans le journal du job, pour le cas où l'artifact ne pourrait
+# pas être rapatrié (condition 4).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  campagne:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.minutes }}
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONDONTWRITEBYTECODE: "1"
+      RESULTS: validation/results/${{ matrix.results }}
+      # Empreinte de src/ (même fonction que l'exécuteur) et état du dépôt.
+      INTEGRITY: >-
+        import subprocess, sys;
+        sys.path.insert(0, "validation");
+        import etape_a_mutations as m;
+        git = lambda *a: subprocess.run(["git", *a], capture_output=True, encoding="utf-8").stdout;
+        print("HEAD", git("rev-parse", "HEAD").strip());
+        print("empreinte src/", m.tree_digest(m.REPO / "src"));
+        print("git status --porcelain :", repr(git("status", "--porcelain")))
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            results: etape_a_mutations_linux_ci.yaml
+            minutes: 20
+          - os: windows-latest
+            results: etape_a_mutations_windows.yaml
+            minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: exact
+        uses: actions/setup-python@v5
+        continue-on-error: true
+        with:
+          python-version: "3.13.18"
+      - if: steps.exact.outcome != 'success'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Versions installées
+        run: |
+          pip install -e ".[dev]" "pytest==9.1.1" "gemmi==0.7.5" "PyYAML==6.0.3"
+          python --version
+          if [ "${{ steps.exact.outcome }}" != "success" ]; then
+            echo "ÉCART : Python 3.13.18 indisponible sur ce runner, version installée : $(python --version)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          git rev-parse HEAD
+      - name: Intégrité avant
+        run: python -c "$INTEGRITY" | tee "$RUNNER_TEMP/integrite-avant.txt"
+      - name: Synchronisation du catalogue
+        run: python validation/etape_a_mutations.py --check-only
+      - name: Campagne
+        run: python validation/etape_a_mutations.py --results "$RESULTS" | tee "$RUNNER_TEMP/console.txt"
+      - name: Intégrité après
+        if: always()
+        run: python -c "$INTEGRITY" | tee "$RUNNER_TEMP/integrite-apres.txt"
+      - name: Résumé et journal (secours si l'artifact ne peut pas être rapatrié)
+        if: always()
+        run: |
+          if [ -f "$RESULTS" ]; then
+            {
+              echo "### ${{ matrix.results }}"
+              echo
+              echo "SHA-256 : $(sha256sum "$RESULTS" | cut -d' ' -f1)"
+              echo
+              echo '```yaml'
+              cat "$RESULTS"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "=== DÉBUT ${{ matrix.results }} sha256=$(sha256sum "$RESULTS" | cut -d' ' -f1) ==="
+            cat "$RESULTS"
+            echo "=== FIN ${{ matrix.results }} ==="
+          else
+            echo "aucun fichier de résultats" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etape-a-mutations-${{ matrix.os }}
+          path: |
+            ${{ env.RESULTS }}
+            ${{ runner.temp }}/console.txt
+            ${{ runner.temp }}/integrite-avant.txt
+            ${{ runner.temp }}/integrite-apres.txt
+          if-no-files-found: warn
