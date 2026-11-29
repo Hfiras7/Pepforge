@@ -1570,6 +1570,13 @@ def test_results_under_a_regular_file_are_refused_with_the_right_cause(tmp_path:
     assert refusal.value.cause is em.PathCause.NOT_A_DIRECTORY
 
 
+def _age(entries: Any) -> None:
+    """Vieillit des répertoires de deux heures (l'horloge de fichiers de Windows est grossière)."""
+    past = time.time() - 7200
+    for entry in entries:
+        os.utime(entry, (past, past))
+
+
 def _unmarked(temp: Path, name: str, *, lock: bool = True, extra: bool = False) -> Path:
     """Répertoire d'une instance morte entre `mkdtemp` et l'écriture du marqueur."""
     entry = temp / f"{em.WORKSPACE_PREFIX}{name}"
@@ -1594,7 +1601,8 @@ def test_an_old_unmarked_workspace_is_removed_only_if_safe(tmp_path: Path) -> No
         recent = em.clean_stale_workspaces(temp)
         assert recent.removed == ()
         assert all("récent" in reason for _, reason in recent.kept if _ != unknown)
-        old = em.clean_stale_workspaces(temp, unmarked_min_age=0)
+        _age(temp.iterdir())
+        old = em.clean_stale_workspaces(temp)
         assert sorted(old.removed) == sorted([bare, locked_free])
         reasons = {path.name: reason for path, reason in old.kept}
         assert reasons == {
@@ -1635,7 +1643,8 @@ def test_a_failing_final_removal_leaves_an_unmarked_directory(
     monkeypatch.undo()
     assert base.is_dir() and list(base.iterdir()) == []
     assert em.clean_stale_workspaces(tmp_path).kept[0][1].startswith("sans marqueur, récent")
-    assert em.clean_stale_workspaces(tmp_path, unmarked_min_age=0).removed == (base,)
+    _age([base])
+    assert em.clean_stale_workspaces(tmp_path).removed == (base,)
 
 
 def test_the_marker_is_removed_before_the_lock_is_released(
