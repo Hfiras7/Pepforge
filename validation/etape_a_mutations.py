@@ -1,11 +1,13 @@
 """Défauts injectés de l'étape A (A1–A3), exécutés dans une copie isolée du dépôt.
 
-    python validation/etape_a_mutations.py                # campagne (aucune en A4.1)
+    python validation/etape_a_mutations.py                # campagne (aucune avant A4.3)
     python validation/etape_a_mutations.py --check-only   # synchronisation seule
 
 Étape A4.1 (autorisée par Firas le 29 novembre 2026, arbitrages Q-A4-1 à Q-A4-9) :
-exécuteur et contrôles seulement. Le catalogue (`validation/data/etape_a_mutants.yaml`)
-est vide à ce stade ; il sera constitué en A4.2 et soumis à Firas avant toute campagne.
+exécuteur et contrôles. Étape A4.2 (arbitrages Q-A42-1 à Q-A42-9, 29 novembre 2026) :
+catalogue constitué (`validation/data/etape_a_mutants.yaml`), un seul fichier de
+données mutable (`MUTABLE_DATA`), règle de la frame la plus interne pour les
+assertions levées dans `src/`. Aucune campagne avant l'étape A4.3.
 
 Garanties, chacune vérifiée par `tests/test_etape_a_mutations.py` :
 
@@ -22,12 +24,16 @@ Garanties, chacune vérifiée par `tests/test_etape_a_mutations.py` :
 - **UTF-8 explicite** pour toute lecture et écriture, et pour les sous-processus.
 - **Issues** (exigences de Firas) : `killed` seulement si un test désigné échoue,
   pendant son exécution, sur une assertion (`AssertionError`) ou un échec explicite
-  de pytest (`pytest.fail`, `pytest.raises` sans exception) ; `killed_elsewhere` si
-  seul un autre test du sous-ensemble échoue ainsi ; `crashed` si les seuls échecs
-  sont d'autres exceptions ; `invalid` pour une erreur d'import, de syntaxe ou de
-  collecte (jamais un défaut détecté) ; `timeout` au-delà du délai ; `survived`
-  sinon. `equivalent` et `not_evaluable` ne sont jamais exécutés et jamais comptés
-  comme détectés.
+  de pytest (`pytest.fail`, `pytest.raises` sans exception ou sans correspondance) ;
+  `killed_elsewhere` si seul un autre test du sous-ensemble échoue ainsi ; `crashed`
+  si les seuls échecs sont d'autres exceptions, ou des assertions dont la frame la
+  plus interne du traceback est dans `src/` de la copie (« arrêté par une garde du
+  code », libellé distinct d'un crash ordinaire, Q-A42-3 a) ; `invalid` pour une
+  erreur d'import, de syntaxe ou de collecte, ou un YAML muté illisible (jamais un
+  défaut détecté) ; `timeout` au-delà du délai ; `survived` sinon. `equivalent` et
+  `not_evaluable` ne sont jamais exécutés et jamais comptés comme détectés.
+- **Cas paramétrés.** Les tests sont désignés au niveau de la fonction ; le rapport
+  nomme l'identifiant complet de chaque cas en échec, paramètre compris (Q-A42-6 a).
 """
 
 from __future__ import annotations
@@ -60,6 +66,14 @@ REPO = Path(__file__).resolve().parents[1]
 CATALOGUE = REPO / "validation" / "data" / "etape_a_mutants.yaml"
 RESULTS = REPO / "validation" / "results" / "etape_a_mutations.yaml"
 COPIED = ("src", "tests", "pyproject.toml")
+MUTABLE_DATA = frozenset({"src/pepforge/residues/data/structure_geometry.yaml"})
+"""Seul fichier de données mutable (arbitrage Q-A42-1 a de Firas, 29 novembre 2026).
+
+Chemin exact, comparé sur le texte du catalogue avant toute résolution, puis soumis
+aux mêmes contrôles d'isolement qu'un fichier `.py`. Les valeurs mutées n'existent
+que dans la copie : elles ne sont jamais des paramètres et ne sont jamais reportées
+comme tels (les résultats ne portent que l'identifiant du défaut et son issue).
+"""
 """Ce que la copie isolée reçoit : le code, les tests et la configuration de pytest."""
 
 PACKAGE = "pepforge"
@@ -156,6 +170,8 @@ class TestReport:
     outcome: str
     exception: str | None
     relevant: bool
+    guard: bool = False
+    """`AssertionError` (ou échec pytest) levée dans `src/` de la copie : garde du code."""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -171,6 +187,9 @@ class RunReport:
 
     def other_failures(self) -> tuple[str, ...]:
         return tuple(t.nodeid for t in self.tests if t.outcome == "failed" and not t.relevant)
+
+    def guard_failures(self) -> tuple[str, ...]:
+        return tuple(t.nodeid for t in self.tests if t.outcome == "failed" and t.guard)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -602,10 +621,13 @@ def _mutant(entry: Any, index: int) -> Mutant:
     )
     if not isinstance(mutant.replacement, str) or mutant.replacement == mutant.original:
         raise CatalogueError(f"{where} : le remplacement doit différer du texte d'origine")
+    suffix = ".yaml" if mutant.file in MUTABLE_DATA else ".py"
     try:
-        relative_path(mutant.file, "src", ".py", where)
+        relative_path(mutant.file, "src", suffix, where)
     except CatalogueError as error:
-        raise CatalogueError(f"{error} ; seuls les fichiers de src/ sont mutables") from None
+        raise CatalogueError(
+            f"{error} ; seuls les fichiers .py de src/ et {sorted(MUTABLE_DATA)} sont mutables"
+        ) from None
     return mutant
 
 
@@ -824,8 +846,26 @@ def make_copy(root: Path, destination: Path) -> Path:
     return destination
 
 
+class UnreadableDataError(ValueError):
+    """Le fichier de données muté n'est plus un YAML lisible : issue `invalid`."""
+
+
+def unreadable_data(text: str) -> str | None:
+    """Motif si `text` n'est pas un YAML lisible par `yaml.safe_load`, sinon `None`."""
+    try:
+        yaml.safe_load(text)
+    except yaml.YAMLError as error:
+        return " ".join(str(error).split())
+    return None
+
+
 def apply_mutant(copy: Path, mutant: Mutant) -> None:
-    """Applique le défaut dans la copie, jamais ailleurs."""
+    """Applique le défaut dans la copie, jamais ailleurs.
+
+    Un fichier de données (`MUTABLE_DATA`) dont la version mutée n'est plus un YAML
+    lisible lève `UnreadableDataError` : le défaut est classé `invalid` sans lancer
+    pytest, et la copie n'est pas écrite.
+    """
     lexical = resolve_inside(copy, PurePosixPath(mutant.file), "src")
     file = (copy / mutant.file).resolve()
     if copy.resolve() / "src" not in file.parents:
@@ -842,6 +882,10 @@ def apply_mutant(copy: Path, mutant: Mutant) -> None:
                 f"{mutant.id} : texte d'origine trouvé {count} fois dans {mutant.file}"
             )
         mutated = text.replace(mutant.original, mutant.replacement)
+        if mutant.file in MUTABLE_DATA:
+            problem = unreadable_data(mutated)
+            if problem is not None:
+                raise UnreadableDataError(f"{mutant.id} : YAML muté illisible ({problem})")
         handle.seek(0)
         handle.truncate()
         handle.write(mutated.replace("\n", newline).encode(ENCODING))
@@ -862,10 +906,34 @@ import pytest
 _REPORT = {"origin": None, "collect_errors": [], "tests": []}
 
 
-def _relevant(excinfo):
+def _asserted(excinfo):
     return excinfo is not None and (
         excinfo.errisinstance(AssertionError) or excinfo.errisinstance(pytest.fail.Exception)
     )
+
+
+def _raised_in_source(excinfo):
+    """La frame la plus interne du traceback est dans `src/` de la copie.
+
+    Arbitrage Q-A42-3 a : une assertion levée par le code lui-même est une garde du
+    code, pas une détection par le test. Frame introuvable : jamais une détection.
+    """
+    source = Path(os.environ["ETAPE_A_COPY_ROOT"]).resolve() / "src"
+    try:
+        innermost = Path(str(excinfo.traceback[-1].path)).resolve()
+    except (IndexError, OSError, ValueError):
+        return None
+    return source in innermost.parents
+
+
+def _classify(report, excinfo):
+    """(pertinent, garde) : `pertinent` vaut détection, `garde` arrêt par une garde du code."""
+    if not (report.when == "call" and report.failed and _asserted(excinfo)):
+        return False, False
+    inside = _raised_in_source(excinfo)
+    if inside is None:
+        return False, False
+    return not inside, inside
 
 
 def pytest_sessionstart(session):
@@ -889,13 +957,15 @@ def pytest_runtest_makereport(item, call):
     report = outcome.get_result()
     if report.when == "call" or report.failed:
         excinfo = call.excinfo
+        relevant, guard = _classify(report, excinfo)
         _REPORT["tests"].append(
             {
                 "nodeid": report.nodeid,
                 "when": report.when,
                 "outcome": report.outcome,
                 "exception": None if excinfo is None else excinfo.typename,
-                "relevant": report.when == "call" and report.failed and _relevant(excinfo),
+                "relevant": relevant,
+                "guard": guard,
             }
         )
 
@@ -1338,6 +1408,20 @@ def clean_stale_workspaces(
     return Leftovers(tuple(removed), tuple(kept))
 
 
+GUARD_DETAIL = "arrêté par une garde du code (assertion levée dans src/)"
+CRASH_DETAIL = "échecs par exception hors assertion seulement"
+
+
+def crash_detail(failing: Sequence[str], guards: set[str]) -> str:
+    """Libellé d'un `crashed` : garde du code, crash ordinaire, ou les deux (Q-A42-3 a)."""
+    stopped = [nodeid for nodeid in failing if nodeid in guards]
+    if not stopped:
+        return CRASH_DETAIL
+    if len(stopped) == len(failing):
+        return GUARD_DETAIL
+    return f"{GUARD_DETAIL} pour {len(stopped)} test(s) ; {CRASH_DETAIL} pour les autres"
+
+
 def run_mutant(
     mutant: Mutant,
     pristine: Path,
@@ -1364,7 +1448,11 @@ def run_mutant(
                 shutil.copytree(source, copy / name)
             else:
                 shutil.copy2(source, copy / name)
-        apply_mutant(copy, mutant)
+        try:
+            apply_mutant(copy, mutant)
+        except UnreadableDataError as error:
+            seconds = round(time.monotonic() - start, 2)
+            return MutantResult(mutant.id, Outcome.INVALID, str(error), (), seconds)
         designated = run_pytest(
             copy, mutant.tests, plugins=plugins, timeout=timeout, package=package
         )
@@ -1372,14 +1460,17 @@ def run_mutant(
         if not (designated.timed_out or _is_invalid(designated) or designated.relevant_failures()):
             second = run_pytest(copy, subset, plugins=plugins, timeout=timeout, package=package)
     outcome, failing = classify(designated, second)
+    guards = set(designated.guard_failures() + (() if second is None else second.guard_failures()))
     detail = {
         Outcome.KILLED: "test désigné en échec sur une assertion",
         Outcome.KILLED_ELSEWHERE: "seul un test non désigné échoue sur une assertion",
         Outcome.SURVIVED: "aucun test en échec",
-        Outcome.CRASHED: "échecs par exception hors assertion seulement",
+        Outcome.CRASHED: CRASH_DETAIL,
         Outcome.INVALID: "erreur d'import, de syntaxe ou de collecte",
         Outcome.TIMEOUT: f"délai de {timeout:g} s dépassé",
     }[outcome]
+    if outcome is Outcome.CRASHED:
+        detail = crash_detail(failing, guards)
     return MutantResult(mutant.id, outcome, detail, failing, round(time.monotonic() - start, 2))
 
 
@@ -1506,6 +1597,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     write_results(document, output)
     for r in results:
         print(f"{r.id:12s} {r.outcome.value:17s} {r.detail}")
+        for nodeid in r.failing:  # identifiant complet, cas paramétré compris (Q-A42-6 a)
+            print(f"{'':30s} {nodeid}")
     print(f"{document['detected']}/{len(results)} défauts détectés par leur test désigné")
     return 0
 
