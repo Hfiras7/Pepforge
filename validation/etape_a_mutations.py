@@ -48,7 +48,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from enum import StrEnum
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
@@ -112,6 +112,9 @@ class PathCause(StrEnum):
     REDIRECT = "redirection"
     OUTSIDE = "hors du périmètre"
     EXTENSION = "extension"
+    NOT_A_DIRECTORY = "pas un répertoire"
+    NOT_A_FILE = "pas un fichier ordinaire"
+    INACCESSIBLE = "inaccessible"
 
 
 class PathRefusalError(IsolationError):
@@ -225,6 +228,15 @@ def target_file(value: str, where: str) -> PurePosixPath:
     return file
 
 
+def _is_plain_non_directory(path: Path) -> bool:
+    """`path` existe, n'est ni un répertoire ni un lien (lecture sans suivre de lien)."""
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    return not stat.S_ISDIR(info.st_mode) and not stat.S_ISLNK(info.st_mode)
+
+
 def _is_link(path: Path) -> bool:
     """Lien symbolique, jonction ou tout autre point de réanalyse Windows.
 
@@ -233,13 +245,34 @@ def _is_link(path: Path) -> bool:
     l'attribut `FILE_ATTRIBUTE_REPARSE_POINT` de `st_file_attributes`, présent
     depuis Python 3.5. Il ne dépend donc pas de `Path.is_junction`, absent de
     Python 3.11. Tout point de réanalyse est refusé, jonction ou non : un refus
-    de trop est sûr, une redirection acceptée ne l'est pas. Une entrée absente
-    n'est pas un lien.
+    de trop est sûr, une redirection acceptée ne l'est pas.
+
+    Comportement voulu quand l'entrée ne peut pas être lue : jamais d'`OSError`
+    brut, jamais de « pas un lien » par défaut. Une entrée absente n'est pas un
+    lien (`False`) ; l'appelant la déclare absente. Si l'entrée est absente parce
+    que son parent est un fichier ordinaire (`NotADirectoryError` sous POSIX,
+    `FileNotFoundError` sous Windows), `PathRefusalError` de cause
+    `NOT_A_DIRECTORY`. Toute autre erreur (`PermissionError`, etc.) :
+    `PathRefusalError` de cause `INACCESSIBLE`, car l'absence de lien n'est pas
+    démontrée.
     """
     try:
         info = os.lstat(path)
+    except NotADirectoryError:
+        raise PathRefusalError(
+            PathCause.NOT_A_DIRECTORY, f"{path} : une composante parente n'est pas un répertoire"
+        ) from None
     except FileNotFoundError:
+        if _is_plain_non_directory(path.parent):
+            raise PathRefusalError(
+                PathCause.NOT_A_DIRECTORY,
+                f"{path} : une composante parente n'est pas un répertoire",
+            ) from None
         return False
+    except OSError as error:
+        raise PathRefusalError(
+            PathCause.INACCESSIBLE, f"{path} : entrée illisible ({error.strerror})"
+        ) from None
     attributes: int = getattr(info, "st_file_attributes", 0)
     return stat.S_ISLNK(info.st_mode) or bool(attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
@@ -388,6 +421,45 @@ def _verify_opened(fd: int, top: Path, parts: Sequence[str]) -> None:
         )
 
 
+def _diagnose(top: Path, parts: Sequence[str], error: OSError) -> PathRefusalError:
+    """Cause réelle d'un échec d'ouverture, relue composante par composante (`os.lstat`).
+
+    `ENOTDIR` (ou, sous Windows, un chemin introuvable) naît aussi bien d'une
+    composante devenue un lien que d'une composante devenue un fichier ordinaire :
+    le code d'erreur seul ne permet pas de les distinguer, l'état relu le permet.
+    Si l'état relu ne montre plus rien d'anormal (remplacement annulé entre-temps),
+    la cause est `REDIRECT` : le chemin a changé pendant l'ouverture.
+    """
+    path = top.joinpath(*parts)
+    for depth in range(len(parts) + 1):
+        component = top.joinpath(*parts[:depth])
+        last = depth == len(parts)
+        try:
+            if _is_link(component):
+                return PathRefusalError(
+                    PathCause.SYMLINK, f"{component} : lien apparu entre le contrôle et l'ouverture"
+                )
+            info = os.lstat(component)
+        except PathRefusalError as refusal:
+            return refusal
+        except FileNotFoundError:
+            return PathRefusalError(PathCause.ABSENT, f"{component} : absent à l'ouverture")
+        except OSError as failure:
+            return PathRefusalError(
+                PathCause.INACCESSIBLE, f"{component} : entrée illisible ({failure.strerror})"
+            )
+        if not last and not stat.S_ISDIR(info.st_mode):
+            return PathRefusalError(
+                PathCause.NOT_A_DIRECTORY,
+                f"{component} : devenu autre chose qu'un répertoire avant l'ouverture",
+            )
+        if last and not stat.S_ISREG(info.st_mode):
+            return PathRefusalError(PathCause.NOT_A_FILE, f"{path} : pas un fichier ordinaire")
+    return PathRefusalError(
+        PathCause.REDIRECT, f"{path} : chemin modifié pendant l'ouverture ({error.strerror})"
+    )
+
+
 def open_confined(
     top: Path,
     parts: Sequence[str],
@@ -416,14 +488,23 @@ def open_confined(
             fd, created = _open_by_dir_fd(top, parts, flags, create)
         else:
             fd, created = _open_file(path, flags, create, None)
-    except FileNotFoundError:
-        raise PathRefusalError(PathCause.ABSENT, f"{path} : absent à l'ouverture") from None
     except OSError as error:
-        if error.errno in {errno.ELOOP, errno.ENOTDIR, errno.EMLINK}:
-            raise PathRefusalError(
-                PathCause.SYMLINK, f"{path} : lien apparu entre le contrôle et l'ouverture"
-            ) from None
-        raise
+        # Tout échec d'ouverture est relu sur le disque. Pour une erreur que seul un
+        # changement du chemin explique (lien, composante qui n'est plus un
+        # répertoire, entrée disparue), la cause relue est rapportée, `REDIRECT`
+        # si le changement a été annulé entre-temps. Pour une autre erreur
+        # (permission, disque plein…), la cause relue n'est retenue que si elle
+        # montre une anomalie ; sinon l'erreur d'origine est propagée telle quelle.
+        refusal = _diagnose(top, parts, error)
+        path_change = isinstance(error, FileNotFoundError) or error.errno in {
+            errno.ELOOP,
+            errno.ENOTDIR,
+            errno.EMLINK,
+            errno.EISDIR,
+        }
+        if refusal.cause is PathCause.REDIRECT and not path_change:
+            raise
+        raise refusal from None
     try:
         _verify_opened(fd, top, parts)
     except PathRefusalError as refusal:
@@ -1005,16 +1086,21 @@ def _unlock(fd: int) -> None:
         fcntl.flock(fd, fcntl.LOCK_UN)
 
 
+# Âge minimal d'un répertoire sans marqueur avant suppression : la création du
+# marqueur suit `mkdtemp` de quelques millisecondes ; une heure exclut toute
+# instance en démarrage. Valeur de fonctionnement de l'outil, non scientifique.
+UNMARKED_MIN_AGE = 3600.0
+
+
 @contextlib.contextmanager
 def workspace(temp_root: Path | None = None) -> Iterator[Path]:
     """Répertoire de travail d'une campagne, identifiable et verrouillé tant qu'elle vit.
 
     Ordre : création (`mkdtemp`, préfixe `WORKSPACE_PREFIX`), verrou exclusif sur
     `WORKSPACE_LOCK`, puis seulement le marqueur `WORKSPACE_MARKER` (outil, pid,
-    machine, date). Un marqueur présent prouve donc que le verrou a été pris. À la
-    sortie, normale ou par exception, le marqueur est retiré avant la libération du
-    verrou, puis le répertoire est supprimé. Après un `SIGKILL`, le système libère
-    le verrou : le répertoire reste, marqué et déverrouillé, donc reconnaissable par
+    machine, date). Un marqueur présent prouve donc que le verrou a été pris.
+    Fermeture : `_close_workspace`. Après un `SIGKILL`, le système libère le
+    verrou : le répertoire reste, marqué et déverrouillé, donc reconnaissable par
     `clean_stale_workspaces`.
     """
     base = Path(tempfile.mkdtemp(prefix=WORKSPACE_PREFIX, dir=temp_root))
@@ -1034,11 +1120,61 @@ def workspace(temp_root: Path | None = None) -> Iterator[Path]:
         (base / WORKSPACE_MARKER).write_text(json.dumps(marker), encoding=ENCODING)
         yield base
     finally:
-        (base / WORKSPACE_MARKER).unlink(missing_ok=True)
+        _close_workspace(base, lock, locked)
+
+
+def _remove_entry(entry: Path) -> None:
+    """Supprime une entrée sans jamais suivre de lien (un lien est retiré, pas sa cible)."""
+    if _is_link(entry) or not entry.is_dir():
+        entry.unlink()
+    else:
+        shutil.rmtree(entry)
+
+
+def _close_workspace(base: Path, lock: int, locked: bool) -> None:
+    """Ferme le répertoire de travail sans jamais lever d'`OSError`.
+
+    Une erreur de suppression (fréquente sous Windows : fichier encore ouvert) ne
+    masque donc jamais l'exception d'origine de la campagne ; elle est signalée sur
+    la sortie d'erreur avec le répertoire restant. Ordre :
+
+    1. contenu supprimé, marqueur et verrou conservés ; en cas d'échec, le
+       répertoire reste marqué et sera reconnu abandonné au lancement suivant ;
+    2. marqueur retiré **avant** la libération du verrou : un nettoyage concurrent
+       qui obtient le verrou ne trouve donc jamais un marqueur d'instance vivante ;
+    3. verrou libéré et fermé, puis verrou et répertoire supprimés ; en cas
+       d'échec, il reste un répertoire sans marqueur, supprimé au lancement suivant
+       après `UNMARKED_MIN_AGE`.
+    """
+    try:
+        for entry in sorted(base.iterdir()):
+            if entry.name not in {WORKSPACE_MARKER, WORKSPACE_LOCK}:
+                _remove_entry(entry)
+    except (OSError, PathRefusalError) as error:
         if locked:
             _unlock(lock)
         os.close(lock)
-        shutil.rmtree(base)
+        print(
+            f"répertoire de travail conservé, marqué, supprimé au prochain lancement : "
+            f"{base} ({error})",
+            file=sys.stderr,
+        )
+        return
+    try:
+        (base / WORKSPACE_MARKER).unlink(missing_ok=True)
+    finally:
+        if locked:
+            _unlock(lock)
+        os.close(lock)
+    try:
+        (base / WORKSPACE_LOCK).unlink(missing_ok=True)
+        base.rmdir()
+    except OSError as error:
+        print(
+            f"répertoire de travail conservé sans marqueur, supprimé au prochain lancement "
+            f"après {UNMARKED_MIN_AGE:g} s : {base} ({error})",
+            file=sys.stderr,
+        )
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1049,12 +1185,39 @@ class Leftovers:
     kept: tuple[tuple[Path, str], ...]
 
 
-def _stale_reason(entry: Path) -> str | None:
+def _lock_is_free(lock_path: Path, still_abandoned: Callable[[], str | None]) -> str | None:
+    """`None` si le verrou est libre et que l'état relu, verrou tenu, reste abandonné.
+
+    Retourne sinon le motif de conserver le répertoire. Un verrou absent est libre.
+    """
+    if not lock_path.exists():
+        return still_abandoned()
+    try:
+        lock = os.open(lock_path, os.O_RDWR | getattr(os, "O_BINARY", 0))
+    except OSError:
+        return "verrou inaccessible"
+    try:
+        if not _lock(lock):
+            return "instance active"
+        try:
+            return still_abandoned()
+        finally:
+            _unlock(lock)
+    finally:
+        os.close(lock)
+
+
+def _stale_reason(entry: Path, unmarked_min_age: float) -> str | None:
     """`None` si `entry` est un répertoire abandonné supprimable, sinon le motif de le garder.
 
-    Le verrou reste pris pendant la décision ; le marqueur est relu une fois le
-    verrou obtenu (un propriétaire qui termine retire le marqueur avant de libérer
-    son verrou). Aucun répertoire n'est jamais repris par une autre instance :
+    Répertoire marqué : marqueur de cet outil, créé sur cette machine, verrou libre ;
+    le marqueur est relu une fois le verrou obtenu (un propriétaire qui termine
+    retire le marqueur avant de libérer son verrou).
+
+    Répertoire sans marqueur (mort entre `mkdtemp` et le marqueur, ou fermeture
+    inachevée) : supprimé seulement s'il ne contient rien d'autre que le verrou,
+    s'il est plus ancien que `unmarked_min_age` et si son verrou est libre ; sinon
+    conservé. Aucun répertoire n'est jamais repris par une autre instance :
     abandonné une fois, il le reste.
     """
     if _is_link(entry) or not entry.is_dir():
@@ -1063,44 +1226,64 @@ def _stale_reason(entry: Path) -> str | None:
     lock_path = entry / WORKSPACE_LOCK
     if _is_link(marker) or _is_link(lock_path):
         return "marqueur ou verrou remplacé par un lien"
+    if not marker.exists():
+        return _unmarked_reason(entry, unmarked_min_age)
     try:
         data = json.loads(marker.read_text(encoding=ENCODING))
     except (OSError, ValueError):
-        return "marqueur absent ou illisible (instance en démarrage ou répertoire inconnu)"
+        return "marqueur illisible"
     if not isinstance(data, dict) or data.get("tool") != WORKSPACE_TOOL:
         return "marqueur d'un autre outil"
     if data.get("host") != socket.gethostname():
         return f"créé sur une autre machine ({data.get('host')!r}) : verrou non vérifiable"
-    try:
-        lock = os.open(lock_path, os.O_RDWR | getattr(os, "O_BINARY", 0))
-    except OSError:
-        return "verrou inaccessible"
-    try:
-        if not _lock(lock):
-            return f"instance active (pid {data.get('pid')})"
+
+    def still_marked() -> str | None:
         if not marker.is_file():
-            _unlock(lock)
             return "instance en cours de fermeture"
-        _unlock(lock)
-    finally:
-        os.close(lock)
-    return None
+        return None
+
+    reason = _lock_is_free(lock_path, still_marked)
+    if reason == "instance active":
+        return f"instance active (pid {data.get('pid')})"
+    return reason
 
 
-def clean_stale_workspaces(temp_root: Path | None = None) -> Leftovers:
+def _unmarked_reason(entry: Path, unmarked_min_age: float) -> str | None:
+    def contents_reason() -> str | None:
+        names = {child.name for child in entry.iterdir()}
+        if WORKSPACE_MARKER in names:
+            return "marqueur apparu pendant l'examen"
+        if names - {WORKSPACE_LOCK}:
+            return "sans marqueur, contenu inconnu"
+        return None
+
+    unknown = contents_reason()
+    if unknown is not None:
+        return unknown
+    age = time.time() - os.lstat(entry).st_mtime
+    if age < unmarked_min_age:
+        return f"sans marqueur, récent ({age:.0f} s) : instance en démarrage possible"
+    return _lock_is_free(entry / WORKSPACE_LOCK, contents_reason)
+
+
+def clean_stale_workspaces(
+    temp_root: Path | None = None, *, unmarked_min_age: float = UNMARKED_MIN_AGE
+) -> Leftovers:
     """Supprime les répertoires de travail abandonnés ; ne touche à rien d'autre.
 
     Seuls les répertoires `WORKSPACE_PREFIX*` directement sous `temp_root` (par
-    défaut le répertoire temporaire du système) sont examinés. Un répertoire n'est
-    supprimé que s'il porte un marqueur valide de cet outil, créé sur cette
-    machine, et que son verrou est libre : son propriétaire est mort. Tout autre
-    répertoire est conservé et rapporté avec son motif.
+    défaut le répertoire temporaire du système) sont examinés, selon les règles de
+    `_stale_reason`. Tout autre répertoire est conservé et rapporté avec son motif ;
+    une entrée illisible est conservée avec la cause du refus.
     """
     top = Path(temp_root) if temp_root is not None else Path(tempfile.gettempdir())
     removed: list[Path] = []
     kept: list[tuple[Path, str]] = []
     for entry in sorted(top.glob(f"{WORKSPACE_PREFIX}*")):
-        reason = _stale_reason(entry)
+        try:
+            reason = _stale_reason(entry, unmarked_min_age)
+        except (OSError, PathRefusalError) as error:
+            reason = f"examen impossible : {error}"
         if reason is not None:
             kept.append((entry, reason))
             continue

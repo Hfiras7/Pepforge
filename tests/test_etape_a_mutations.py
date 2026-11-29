@@ -408,9 +408,10 @@ def test_an_error_during_a_campaign_leaves_the_repository_intact(
     assert list((tmp_path / "tmp").iterdir()) == []  # copies temporaires effacées
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="groupe de processus POSIX (os.killpg)")
 def test_a_killed_campaign_leaves_the_repository_intact(tmp_path: Path) -> None:
     """Interruption brutale (SIGKILL) pendant qu'un défaut s'exécute."""
+    if sys.platform == "win32":
+        _skip("groupe de processus POSIX (os.killpg)")
     repo = _make_repo(tmp_path / "git_repo", git=True)
     before = em.snapshot(repo)
     temp = tmp_path / "tmp"
@@ -770,11 +771,17 @@ def test_an_unsafe_mutated_file_is_refused(path: str) -> None:
         _catalogue(_mutant(file=path))
 
 
+def _skip(reason: str) -> None:
+    """Saut nommé : le motif porte l'identifiant du test, relevé dans la CI."""
+    current = os.environ.get("PYTEST_CURRENT_TEST", "?").removesuffix(" (call)")
+    pytest.skip(f"{reason} ({current})")
+
+
 def _symlink(link: Path, target: Path) -> None:
     try:
         link.symlink_to(target, target_is_directory=target.is_dir())
     except (OSError, NotImplementedError) as error:  # Windows sans privilège
-        pytest.skip(f"lien symbolique impossible ici : {error}")
+        _skip(f"lien symbolique impossible ici : {error}")
 
 
 def test_a_symlinked_test_file_pointing_outside_is_refused(demo: Path, tmp_path: Path) -> None:
@@ -1108,8 +1115,9 @@ def test_applying_a_mutant_names_its_real_cause(
 
 def _junction(link: Path, target: Path) -> None:
     """Jonction Windows (`mklink /J`, sans privilège) ; ailleurs, test sauté et signalé."""
+    current = os.environ.get("PYTEST_CURRENT_TEST", "?").removesuffix(" (call)")
     if sys.platform != "win32":
-        pytest.skip("jonctions : Windows seulement")
+        pytest.skip(f"jonctions : Windows seulement ({current})")
     created = subprocess.run(
         ["cmd", "/c", "mklink", "/J", str(link), str(target)],
         capture_output=True,
@@ -1119,7 +1127,7 @@ def _junction(link: Path, target: Path) -> None:
         check=False,
     )
     if created.returncode != 0 or not link.exists():
-        pytest.skip(f"jonction impossible ici : {created.stdout} {created.stderr}")
+        pytest.skip(f"jonction impossible ici ({current}) : {created.stdout} {created.stderr}")
 
 
 def test_a_reparse_point_is_a_link_without_is_junction(
@@ -1198,12 +1206,17 @@ def test_a_junction_on_the_tests_directory_is_refused(tmp_path: Path) -> None:
     assert refusal.value.cause is em.PathCause.SYMLINK
 
 
+def _mode(monkeypatch: pytest.MonkeyPatch, secure: bool) -> None:
+    if secure and not em.SECURE_DIR_FD:
+        _skip("dir_fd et O_NOFOLLOW absents")
+    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+
+
 def _secure_modes() -> list[Any]:
     return [
         pytest.param(
             True,
             id="dir_fd",
-            marks=pytest.mark.skipif(not em.SECURE_DIR_FD, reason="dir_fd et O_NOFOLLOW absents"),
         ),
         pytest.param(False, id="verification"),
     ]
@@ -1222,7 +1235,7 @@ def _results_repo(tmp_path: Path) -> tuple[Path, Path]:
 def test_writing_the_results_works_in_both_modes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
 ) -> None:
-    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    _mode(monkeypatch, secure)
     root, _ = _results_repo(tmp_path)
     target = root / "validation" / "results" / "etape_a_mutations.yaml"
     target.write_text("ancien contenu bien plus long que le nouveau\n" * 20, encoding="utf-8")
@@ -1235,7 +1248,7 @@ def test_a_results_directory_swapped_after_the_check_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
 ) -> None:
     """TOCTOU : `validation/results/` remplacé par un lien entre le contrôle et l'ouverture."""
-    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    _mode(monkeypatch, secure)
     root, outside = _results_repo(tmp_path)
     results = root / "validation" / "results"
     real_check = em.results_path
@@ -1255,18 +1268,19 @@ def test_a_results_directory_swapped_after_the_check_is_refused(
     if secure:
         assert sorted(p.name for p in outside.iterdir()) == ["témoin.yaml"]
     else:
-        # Limite documentée du mode sans dir_fd (Windows) : un fichier vide a pu être
-        # créé par l'ouverture ; il est nommé dans le refus et rien n'y est écrit.
-        assert not created.exists() or created.read_bytes() == b""
-        if created.exists():
-            assert "fichier vide créé" in str(refusal.value)
+        # Limite documentée du mode sans dir_fd (Windows) : l'ouverture ordinaire suit
+        # le lien et crée un fichier vide à l'extérieur ; il est nommé dans le refus,
+        # rien n'y est écrit et il n'est pas supprimé.
+        assert created.read_bytes() == b""
+        assert "fichier vide créé" in str(refusal.value)
+        assert os.path.realpath(created) in str(refusal.value)
 
 
 @pytest.mark.parametrize("secure", _secure_modes())
 def test_a_results_file_swapped_after_the_check_is_never_written(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
 ) -> None:
-    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    _mode(monkeypatch, secure)
     root, outside = _results_repo(tmp_path)
     target = root / "validation" / "results" / "etape_a_mutations.yaml"
     real_check = em.results_path
@@ -1287,7 +1301,7 @@ def test_a_mutated_file_swapped_after_the_check_is_never_written(
     demo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
 ) -> None:
     """TOCTOU dans `apply_mutant` : le fichier devient un lien vers l'extérieur."""
-    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    _mode(monkeypatch, secure)
     copy = em.make_copy(demo, tmp_path / "copy")
     outside = tmp_path / "outside.py"
     outside.write_text(DEMO_SOURCE, encoding="utf-8")
@@ -1314,7 +1328,7 @@ def test_a_mutated_file_swapped_after_the_check_is_never_written(
 def test_a_mutant_is_applied_in_both_modes(
     demo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
 ) -> None:
-    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    _mode(monkeypatch, secure)
     copy = em.make_copy(demo, tmp_path / "copy")
     em.apply_mutant(copy, _catalogue(_mutant()).mutants[0])
     text = (copy / "src" / "pepforge" / "__init__.py").read_text(encoding="utf-8")
@@ -1398,8 +1412,8 @@ def test_unrecognised_directories_are_kept(tmp_path: Path) -> None:
     leftovers = em.clean_stale_workspaces(temp)
     assert leftovers.removed == (stale,)
     reasons = {path.name: reason for path, reason in leftovers.kept}
+    assert reasons.pop(unmarked.name).startswith("sans marqueur, récent")
     assert reasons == {
-        unmarked.name: "marqueur absent ou illisible (instance en démarrage ou répertoire inconnu)",
         foreign.name: "marqueur d'un autre outil",
         remote.name: "créé sur une autre machine ('autre-machine') : verrou non vérifiable",
         f"{em.WORKSPACE_PREFIX}link": "pas un répertoire ordinaire",
@@ -1440,8 +1454,9 @@ def test_verify_opened_detects_a_replaced_file(tmp_path: Path) -> None:
         os.close(fd)
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="os.open refuse un répertoire")
 def test_verify_opened_refuses_a_directory(tmp_path: Path) -> None:
+    if sys.platform == "win32":
+        _skip("os.open refuse un répertoire")
     (tmp_path / "d").mkdir()
     fd = os.open(tmp_path / "d", os.O_RDONLY)
     try:
@@ -1467,3 +1482,243 @@ def test_write_results_writes_nothing_that_results_path_refuses(tmp_path: Path, 
     with pytest.raises(em.PathRefusalError):
         em.write_results({"mutants": []}, root / name, root)
     assert _tree_state(tmp_path) == {}
+
+
+# --- Revue de 14 h 24 UTC : causes exactes, répertoires sans marqueur, fermeture ------
+
+
+@pytest.mark.parametrize("secure", _secure_modes())
+def test_a_results_directory_replaced_by_a_file_is_not_called_a_link(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
+) -> None:
+    """`ENOTDIR` sans aucun lien : `validation/results` devenu un fichier ordinaire."""
+    _mode(monkeypatch, secure)
+    root, outside = _results_repo(tmp_path)
+    results = root / "validation" / "results"
+    real_check = em.results_path
+
+    def check_then_replace(path: Path, root: Path = em.REPO) -> Path:
+        checked: Path = real_check(path, root)
+        results.rmdir()
+        results.write_bytes(b"fichier ordinaire\n")
+        return checked
+
+    monkeypatch.setattr(em, "results_path", check_then_replace)
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.write_results({"mutants": []}, results / "etape_a_mutations.yaml", root)
+    assert refusal.value.cause is em.PathCause.NOT_A_DIRECTORY
+    assert "lien" not in str(refusal.value)
+    assert results.read_bytes() == b"fichier ordinaire\n"
+    assert _tree_state(outside) == {"témoin.yaml": "témoin: 1\n".encode()}
+
+
+@pytest.mark.parametrize("secure", _secure_modes())
+def test_a_results_file_replaced_by_a_directory_is_named_as_such(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
+) -> None:
+    _mode(monkeypatch, secure)
+    root, _ = _results_repo(tmp_path)
+    target = root / "validation" / "results" / "etape_a_mutations.yaml"
+    real_check = em.results_path
+
+    def check_then_replace(path: Path, root: Path = em.REPO) -> Path:
+        checked: Path = real_check(path, root)
+        target.mkdir()
+        return checked
+
+    monkeypatch.setattr(em, "results_path", check_then_replace)
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.write_results({"mutants": []}, target, root)
+    assert refusal.value.cause is em.PathCause.NOT_A_FILE
+    assert target.is_dir() and list(target.iterdir()) == []
+
+
+def test_diagnose_reports_a_reverted_change_as_a_redirection(tmp_path: Path) -> None:
+    (tmp_path / "d").mkdir()
+    (tmp_path / "d" / "f.yaml").write_bytes(b"")
+    refusal = em._diagnose(tmp_path, ["d", "f.yaml"], OSError(20, "Not a directory"))
+    assert refusal.cause is em.PathCause.REDIRECT
+
+
+def test_is_link_under_a_regular_file_is_a_refusal_not_an_oserror(tmp_path: Path) -> None:
+    """Comportement voulu : jamais d'`OSError` brut, jamais « pas un lien » par défaut."""
+    (tmp_path / "file").write_bytes(b"x")
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em._is_link(tmp_path / "file" / "child")
+    assert refusal.value.cause is em.PathCause.NOT_A_DIRECTORY
+    assert em._is_link(tmp_path / "absent" / "child") is False  # simplement absent
+
+
+def test_is_link_on_an_unreadable_entry_is_a_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def denied(path: Any) -> Any:
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(em.os, "lstat", denied)
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em._is_link(tmp_path)
+    assert refusal.value.cause is em.PathCause.INACCESSIBLE
+
+
+def test_results_under_a_regular_file_are_refused_with_the_right_cause(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "validation").write_bytes(b"pas un repertoire")
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.results_path(root / "validation" / "results" / "etape_a_mutations.yaml", root)
+    assert refusal.value.cause is em.PathCause.NOT_A_DIRECTORY
+
+
+def _unmarked(temp: Path, name: str, *, lock: bool = True, extra: bool = False) -> Path:
+    """Répertoire d'une instance morte entre `mkdtemp` et l'écriture du marqueur."""
+    entry = temp / f"{em.WORKSPACE_PREFIX}{name}"
+    entry.mkdir()
+    if lock:
+        (entry / em.WORKSPACE_LOCK).write_bytes(b"0")
+    if extra:
+        (entry / "pristine").mkdir()
+    return entry
+
+
+def test_an_old_unmarked_workspace_is_removed_only_if_safe(tmp_path: Path) -> None:
+    temp = tmp_path / "tmp"
+    temp.mkdir()
+    bare = _unmarked(temp, "bare", lock=False)
+    locked_free = _unmarked(temp, "lockfree")
+    unknown = _unmarked(temp, "unknown", extra=True)
+    held = _unmarked(temp, "held")
+    fd = os.open(held / em.WORKSPACE_LOCK, os.O_RDWR | getattr(os, "O_BINARY", 0))
+    try:
+        assert em._lock(fd)
+        recent = em.clean_stale_workspaces(temp)
+        assert recent.removed == ()
+        assert all("récent" in reason for _, reason in recent.kept if _ != unknown)
+        old = em.clean_stale_workspaces(temp, unmarked_min_age=0)
+        assert sorted(old.removed) == sorted([bare, locked_free])
+        reasons = {path.name: reason for path, reason in old.kept}
+        assert reasons == {
+            unknown.name: "sans marqueur, contenu inconnu",
+            held.name: "instance active",
+        }
+        em._unlock(fd)
+    finally:
+        os.close(fd)
+    assert unknown.is_dir() and held.is_dir()
+
+
+def test_a_failing_removal_never_masks_the_original_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def failing(entry: Path) -> None:
+        raise OSError(32, "fichier utilisé par un autre processus (simulé)")
+
+    monkeypatch.setattr(em, "_remove_entry", failing)
+    with pytest.raises(ValueError, match="erreur d'origine"), em.workspace(tmp_path) as base:
+        (base / "pristine").mkdir()
+        raise ValueError("erreur d'origine")
+    assert f"conservé, marqué, supprimé au prochain lancement : {base}" in capsys.readouterr().err
+    assert (base / em.WORKSPACE_MARKER).is_file()
+    monkeypatch.undo()
+    assert em.clean_stale_workspaces(tmp_path) == em.Leftovers((base,), ())
+
+
+def test_a_failing_final_removal_leaves_an_unmarked_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def failing(path: Any, *args: Any, **kwargs: Any) -> None:
+        raise OSError(32, "répertoire utilisé (simulé)")
+
+    with em.workspace(tmp_path) as base:
+        monkeypatch.setattr(em.os, "rmdir", failing)
+    assert "conservé sans marqueur, supprimé au prochain lancement" in capsys.readouterr().err
+    monkeypatch.undo()
+    assert base.is_dir() and list(base.iterdir()) == []
+    assert em.clean_stale_workspaces(tmp_path).kept[0][1].startswith("sans marqueur, récent")
+    assert em.clean_stale_workspaces(tmp_path, unmarked_min_age=0).removed == (base,)
+
+
+def test_the_marker_is_removed_before_the_lock_is_released(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Un nettoyage lancé à l'instant où le propriétaire libère son verrou ne supprime rien."""
+    real_unlock = em._unlock
+    seen: list[Any] = []
+
+    def unlock_then_clean(fd: int) -> None:
+        real_unlock(fd)
+        if not seen:
+            seen.append(em.clean_stale_workspaces(tmp_path))
+
+    with em.workspace(tmp_path):
+        monkeypatch.setattr(em, "_unlock", unlock_then_clean)
+    (concurrent,) = seen
+    assert concurrent.removed == ()
+
+
+def test_the_marker_is_read_again_once_the_lock_is_held(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Propriétaire qui termine entre la lecture du marqueur et la prise du verrou."""
+    entry = _abandoned(tmp_path, "closing")
+    real_lock = em._lock
+
+    def owner_finishes_then_lock(fd: int) -> bool:
+        (entry / em.WORKSPACE_MARKER).unlink(missing_ok=True)
+        result: bool = real_lock(fd)
+        return result
+
+    monkeypatch.setattr(em, "_lock", owner_finishes_then_lock)
+    leftovers = em.clean_stale_workspaces(tmp_path)
+    assert leftovers.removed == ()
+    assert leftovers.kept == ((entry, "instance en cours de fermeture"),)
+    assert entry.is_dir()
+
+
+def test_apply_mutant_never_creates_a_file(
+    demo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Seul `write_results` ouvre avec `create=True` ; `apply_mutant` jamais."""
+    calls: list[bool] = []
+    real_open = em.open_confined
+
+    def recording(top: Path, parts: Any, flags: int, **kw: Any) -> int:
+        calls.append(kw["create"])
+        fd: int = real_open(top, parts, flags, **kw)
+        return fd
+
+    monkeypatch.setattr(em, "open_confined", recording)
+    copy = em.make_copy(demo, tmp_path / "copy")
+    em.apply_mutant(copy, _catalogue(_mutant()).mutants[0])
+    assert calls == [False]
+    tree = ast.parse(EXECUTOR.read_text(encoding="utf-8"))
+    creators = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and ast.unparse(node.func) == "open_confined"
+        and any(k.arg == "create" and ast.unparse(k.value) == "True" for k in node.keywords)
+    ]
+    assert len(creators) == 1
+    writer = next(
+        n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "write_results"
+    )
+    assert creators[0] in list(ast.walk(writer))
+
+
+def test_an_unrelated_open_error_is_not_disguised(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Erreur sans rapport avec un changement de chemin : propagée telle quelle."""
+    (tmp_path / "d").mkdir()
+    (tmp_path / "d" / "f.yaml").write_bytes(b"")
+    real_open = os.open
+
+    def denied(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        if str(path).endswith("f.yaml"):
+            raise PermissionError(13, "Permission denied")
+        return real_open(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(em.os, "open", denied)
+    with pytest.raises(PermissionError):
+        em.open_confined(tmp_path, ["d", "f.yaml"], os.O_RDONLY, create=False, secure_dirs=False)
