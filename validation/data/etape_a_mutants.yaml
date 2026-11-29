@@ -2,8 +2,11 @@
 #
 # Étape A4.2 (autorisée par Firas le 29 novembre 2026 à 17 h 39 UTC, arbitrages Q-A42-1 à
 # Q-A42-9) : 108 défauts exécutables et 3 défauts équivalents justifiés (EQ-01, EQ-03,
-# EQ-04). Catalogue soumis, NON exécuté : aucune campagne et aucun fichier de résultats
-# avant l'étape A4.3.
+# EQ-04). Revue approuvée par Firas le 29 novembre 2026 à 19 h 13 UTC (PR #12, d02a106).
+#
+# Étape A4.3 (approuvée le 29 novembre 2026 à 19 h 13 UTC, sous conditions) : campagne
+# Linux seulement ; la campagne Windows relève de A4.4 (workflow_dispatch). Résultats :
+# validation/results/etape_a_mutations.yaml.
 #
 # Les valeurs mutées (remplacements) n'existent que dans la copie isolée de l'exécuteur.
 # Ce ne sont jamais des paramètres et elles ne doivent jamais être citées comme tels.
@@ -29,7 +32,7 @@
 #     tests: [tests/test_junction_geometry.py::test_nom]   # tests désignés d'avance
 #     equivalent: null               # ou la justification écrite d'un défaut équivalent
 #     requires: []                   # [network] si le défaut exige le réseau
-stage: A4.2
+stage: A4.3
 # Sous-ensemble relancé quand aucun test désigné n'échoue (issue killed_elsewhere) :
 # les fichiers de tests de l'étape A et de son voisinage (Q-A4-1, périmètre A1–A3).
 subset:

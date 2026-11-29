@@ -73,7 +73,7 @@ EQUIVALENTS = {"EQ-01", "EQ-03", "EQ-04"}
 def test_stage_a4_2_has_108_run_defects_and_3_equivalents() -> None:
     """Q-A42-2 a et Q-A42-4 : 107 défauts, EQ-02 exécuté (F2-35), EQ-01, 03, 04 équivalents."""
     catalogue = em.load_catalogue()
-    if catalogue.stage is not em.Stage.A4_2:
+    if catalogue.stage is em.Stage.A4_1:
         return
     run = [m for m in catalogue.mutants if m.equivalent is None]
     equivalent = {m.id for m in catalogue.mutants if m.equivalent is not None}
