@@ -1,23 +1,35 @@
 # Catalogue des défauts injectés de l'étape A (A1–A3), lu par validation/etape_a_mutations.py.
 #
-# Étape A4.1 (autorisée par Firas le 29 novembre 2026) : structure seule, catalogue VIDE.
-# Les défauts seront écrits en A4.2 et soumis à Firas avant toute campagne ; les défauts
-# équivalents y recevront chacun une justification individuelle (Q-A4-8).
+# Étape A4.2 (autorisée par Firas le 29 novembre 2026 à 17 h 39 UTC, arbitrages Q-A42-1 à
+# Q-A42-9) : 108 défauts exécutables et 3 défauts équivalents justifiés (EQ-01, EQ-03,
+# EQ-04). Catalogue soumis, NON exécuté : aucune campagne et aucun fichier de résultats
+# avant l'étape A4.3.
+#
+# Les valeurs mutées (remplacements) n'existent que dans la copie isolée de l'exécuteur.
+# Ce ne sont jamais des paramètres et elles ne doivent jamais être citées comme tels.
+# Seul fichier de données mutable : src/pepforge/residues/data/structure_geometry.yaml
+# (Q-A42-1 a). Les tests sont désignés au niveau de la fonction ; le rapport nomme le cas
+# paramétré en échec (Q-A42-6 a). L'origine de chaque défaut est en commentaire (Q-A42-7 a).
+#
+# Familles : F1 seuils et bornes, F2 table de décision et statuts, F3 extraction et
+# décisions, F4 agrégation et rapport, F5 données de référence (dont F5-Y1 à F5-Y8 dans le
+# YAML), F6 reprise de A2 et A3. Exclusions reconnues comme dette explicite : voir
+# docs/PLAN-CONSTRUCTION.md, « Critères d'acceptation de A4.2 ».
 #
 # stage : A4.1 (vide obligatoire) | A4.2 (catalogue soumis, sans résultats) |
 #         A4.3 (catalogue approuvé, résultats exigés et couvrant tout le catalogue).
 #
-# Forme d'une entrée (A4.2) :
+# Forme d'une entrée :
 #   - id: F1-01                      # identifiant unique
-#     family: F1                     # F1 seuils et bornes … F6 reprise de A2 et A3
+#     family: F1                     # F1 … F6
 #     arbitration: "A0 point n"      # arbitrage que le défaut contredit
-#     file: src/pepforge/io/junction_geometry.py   # seuls les fichiers de src/ sont mutables
+#     file: src/pepforge/io/junction_geometry.py   # .py de src/ ou le seul YAML mutable
 #     original: "texte exact, présent une seule fois"
 #     replacement: "texte du défaut"
 #     tests: [tests/test_junction_geometry.py::test_nom]   # tests désignés d'avance
 #     equivalent: null               # ou la justification écrite d'un défaut équivalent
 #     requires: []                   # [network] si le défaut exige le réseau
-stage: A4.1
+stage: A4.2
 # Sous-ensemble relancé quand aucun test désigné n'échoue (issue killed_elsewhere) :
 # les fichiers de tests de l'étape A et de son voisinage (Q-A4-1, périmètre A1–A3).
 subset:
@@ -27,4 +39,1585 @@ subset:
   - tests/test_peptide_extraction.py
   - tests/test_connectivity.py
   - tests/test_cli.py
-mutants: []
+mutants:
+
+  # --- Famille F1 ---
+
+  # Origine : défaut injecté de A2.
+  - id: F1-01
+    family: F1
+    arbitration: 'A0 points 1 et 5 : atypique si écart strictement > 4σ'
+    file: src/pepforge/io/junction_geometry.py
+    original: if abs(deviation) > outlier_sigma * reference.sigma
+    replacement: if abs(deviation) >= outlier_sigma * reference.sigma
+    tests:
+    - tests/test_junction_geometry.py::test_four_sigma_is_a_strict_bound
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-02
+    family: F1
+    arbitration: 'A0 point 1 : écart pris en valeur absolue (les deux côtés)'
+    file: src/pepforge/io/junction_geometry.py
+    original: if abs(deviation) > outlier_sigma * reference.sigma
+    replacement: if deviation > outlier_sigma * reference.sigma
+    tests:
+    - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named
+    - tests/test_junction_geometry.py::test_four_sigma_is_a_strict_bound
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F1-03
+    family: F1
+    arbitration: 'A0 point 4 : cis si |ω| ≤ 30°, borne incluse'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if magnitude <= bounds.cis_max_abs:'
+    replacement: 'if magnitude < bounds.cis_max_abs:'
+    tests:
+    - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F1-04
+    family: F1
+    arbitration: 'A0 point 4 : trans si |ω| ≥ 150°, borne incluse'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if magnitude >= bounds.trans_min_abs:'
+    replacement: 'if magnitude > bounds.trans_min_abs:'
+    tests:
+    - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-05
+    family: F1
+    arbitration: 'A0 point 4 : ω classé en valeur absolue'
+    file: src/pepforge/io/junction_geometry.py
+    original: magnitude = abs(normalize_dihedral(value))
+    replacement: magnitude = normalize_dihedral(value)
+    tests:
+    - tests/test_junction_geometry.py::test_omega_classes_have_inclusive_bounds
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-06
+    family: F1
+    arbitration: 'A2 : ω ramené dans ]−180°, 180°] (−180 devient 180)'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if turned <= -180:'
+    replacement: 'if turned < -180:'
+    tests:
+    - tests/test_junction_geometry.py::test_normalize_dihedral_into_the_half_open_interval
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-07
+    family: F1
+    arbitration: 'Arbitrage A0 (overlap) : overlap si d strictement < min_distance (0,63 Å)'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if d < covalent.min_distance:'
+    replacement: 'if d <= covalent.min_distance:'
+    tests:
+    - tests/test_junction_geometry.py::test_distance_zones_at_their_exact_bounds
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-08
+    family: F1
+    arbitration: 'Arbitrage étape A : candidate si d ≤ 1,80 Å (borne incluse)'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if d <= bond.max_c_n_distance:'
+    replacement: 'if d < bond.max_c_n_distance:'
+    tests:
+    - tests/test_junction_geometry.py::test_distance_zones_at_their_exact_bounds
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-09
+    family: F1
+    arbitration: 'Arbitrage étape A : ambiguë si 1,80 < d ≤ 1,92 Å (borne incluse)'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if d <= covalent.max_distance(*PEPTIDE_BOND_ELEMENTS):'
+    replacement: 'if d < covalent.max_distance(*PEPTIDE_BOND_ELEMENTS):'
+    tests:
+    - tests/test_junction_geometry.py::test_distance_zones_at_their_exact_bounds
+    equivalent: null
+    requires: []
+
+  # Origine : variante d'un défaut injecté de A2.
+  - id: F1-10
+    family: F1
+    arbitration: 'Q-D : fenêtres de distance sans chevauchement (0,63 < 1,80)'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if not covalent.min_distance < bond.max_c_n_distance:'
+    replacement: 'if not covalent.min_distance <= bond.max_c_n_distance:'
+    tests:
+    - tests/test_junction_geometry.py::test_overlapping_distance_windows_are_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-11
+    family: F1
+    arbitration: 'Q-D : classes de ω sans chevauchement (cis < trans)'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if not 0 < omega.cis_max_abs < omega.trans_min_abs <= 180:'
+    replacement: 'if not 0 < omega.cis_max_abs <= omega.trans_min_abs <= 180:'
+    tests:
+    - tests/test_junction_geometry.py::test_overlapping_omega_classes_are_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-12
+    family: F1
+    arbitration: 'A1 : seuil de σ strictement positif dans le contexte'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if not self.geometry.outlier_sigma > 0:'
+    replacement: 'if not self.geometry.outlier_sigma >= 0:'
+    tests:
+    - tests/test_junction_geometry.py::test_a_non_positive_outlier_sigma_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-13
+    family: F1
+    arbitration: 'A1 : garde référence < seuil C–N (stricte)'
+    file: src/pepforge/residues/structure_components.py
+    original: 'if not threshold > reference:'
+    replacement: 'if not threshold >= reference:'
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_threshold_equal_to_or_below_the_reference_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F1-14
+    family: F1
+    arbitration: 'A1 : garde seuil ≤ borne covalente C–N (borne incluse)'
+    file: src/pepforge/residues/structure_components.py
+    original: 'if not threshold <= bound:'
+    replacement: 'if not threshold < bound:'
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_threshold_bound_is_computed_from_step_c_criteria
+    equivalent: null
+    requires: []
+
+  # --- Famille F2 ---
+
+  # Origine : défaut injecté de A2.
+  - id: F2-01
+    family: F2
+    arbitration: 'A0 : classe portée par le résidu i+1 (class_residue: following)'
+    file: src/pepforge/io/junction_geometry.py
+    original: class_name = context.geometry.residue_classes.get(residues["after"].name, "general")
+    replacement: class_name = context.geometry.residue_classes.get(residues["before"].name,
+      "general")
+    tests:
+    - tests/test_junction_geometry.py::test_the_class_is_carried_by_residue_i_plus_one
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-02
+    family: F2
+    arbitration: 'Q3 et Q-A : nature cis lue sur l''azote du résidu i+1'
+    file: src/pepforge/io/junction_geometry.py
+    original: kind = cis_finding(amide_class(residues["after"].name, context))
+    replacement: kind = cis_finding(amide_class(residues["before"].name, context))
+    tests:
+    - tests/test_junction_geometry.py::test_cis_pro_with_normal_measures_is_accepted_and_reported
+    - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-03
+    family: F2
+    arbitration: 'A0 point 1 : C–N–CA de Pro séparé trans/cis, référence cis pour un cis'
+    file: src/pepforge/io/junction_geometry.py
+    original: key = f"{measure}_{omega_class.value}"
+    replacement: key = f"{measure}_trans"
+    tests:
+    - tests/test_junction_geometry.py::test_cis_pro_with_normal_measures_is_accepted_and_reported
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-04
+    family: F2
+    arbitration: 'A0 point 2 : X–Pro tordu, C–N–CA non évalué'
+    file: src/pepforge/io/junction_geometry.py
+    original: "    if omega_class is OmegaClass.TWISTED:\n        return ("
+    replacement: "    if omega_class is OmegaClass.TWISTED:\n        omega_class = OmegaClass.TRANS\n\
+      \    if False:\n        return ("
+    tests:
+    - tests/test_junction_geometry.py::test_twisted_x_pro_leaves_c_n_ca_not_assessable_and_stays_blocked_by_omega
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-05
+    family: F2
+    arbitration: 'A0 point 3 : aucune valeur de Pro (ni générale) transposée à HYP'
+    file: src/pepforge/io/junction_geometry.py
+    original: standard = all(k is BackboneKind.ALPHA_STANDARD for k in kinds)
+    replacement: standard = alpha
+    tests:
+    - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only
+    - tests/test_junction_geometry.py::test_not_assessable_is_never_converted_to_normal
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-06
+    family: F2
+    arbitration: 'A0 point 3 et Q-C : ω évalué pour HYP déclaré (squelette α par parent)'
+    file: src/pepforge/io/junction_geometry.py
+    original: k in (BackboneKind.ALPHA_STANDARD, BackboneKind.ALPHA_DECLARED_IMIDE) for k in
+      kinds
+    replacement: k in (BackboneKind.ALPHA_STANDARD,) for k in kinds
+    tests:
+    - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only
+    - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-07
+    family: F2
+    arbitration: 'A0 point 3 : cis-Hyp « cis imide non évaluable », jamais accepté comme cis-Pro'
+    file: src/pepforge/io/junction_geometry.py
+    original: '        return AmideClass.IMIDE_DERIVED
+  
+      '
+    replacement: '        return AmideClass.IMIDE_STANDARD
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_amide_classes
+    - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-08
+    family: F2
+    arbitration: 'Q-C : HYP α seulement par sa déclaration {HYP, parent PRO} vérifiée'
+    file: src/pepforge/io/junction_geometry.py
+    original: "        if parent is not None and parent.standard:\n            return BackboneKind.ALPHA_DECLARED_IMIDE"
+    replacement: '        return BackboneKind.ALPHA_DECLARED_IMIDE'
+    tests:
+    - tests/test_junction_geometry.py::test_a_declared_parent_that_is_not_standard_confirms_nothing
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-09
+    family: F2
+    arbitration: 'Q6 : squelette α par la bibliothèque, jamais par les noms d''atomes'
+    file: src/pepforge/io/junction_geometry.py
+    original: '        alpha = all(
+  
+      '
+    replacement: '        alpha = True or all(
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_an_aza_like_residue_with_an_atom_named_ca_is_not_treated_as_alpha
+    - tests/test_junction_geometry.py::test_unconfirmed_backbones_are_not_assessable
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-10
+    family: F2
+    arbitration: 'Q-A et Q-C : code inconnu jamais classé α'
+    file: src/pepforge/io/junction_geometry.py
+    original: '    return BackboneKind.UNKNOWN
+  
+      '
+    replacement: '    return BackboneKind.ALPHA_STANDARD
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_any_other_code_is_unknown
+    - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-11
+    family: F2
+    arbitration: 'Q5 : N-méthylés jamais jugés par la règle cis non-Pro'
+    file: src/pepforge/io/junction_geometry.py
+    original: "        return AmideClass.IMIDE_DERIVED\n    return None"
+    replacement: "        return AmideClass.IMIDE_DERIVED\n    return AmideClass.SECONDARY"
+    tests:
+    - tests/test_junction_geometry.py::test_any_other_code_is_unknown
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-12
+    family: F2
+    arbitration: 'Q-A : cis_not_classified distinct de cis-Pro'
+    file: src/pepforge/io/junction_geometry.py
+    original: '    return FindingKind.CIS_NOT_CLASSIFIED
+  
+      '
+    replacement: '    return FindingKind.CIS_IMIDE
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_cis_findings_by_amide_class_keep_four_distinct_states
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-13
+    family: F2
+    arbitration: 'Q-A : cis_not_classified distinct de cis non-Pro'
+    file: src/pepforge/io/junction_geometry.py
+    original: '    return FindingKind.CIS_NOT_CLASSIFIED
+  
+      '
+    replacement: '    return FindingKind.CIS_NON_IMIDE
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_cis_findings_by_amide_class_keep_four_distinct_states
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-14
+    family: F2
+    arbitration: 'A2 section 0.2 : anomalie mesurable avant manque (table de décision)'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'DECISION_TABLE: tuple[tuple[frozenset[FindingKind], JunctionGeometryStatus],
+      ...] = (
+  
+      '
+    replacement: "DECISION_TABLE: tuple[tuple[frozenset[FindingKind], JunctionGeometryStatus],\
+      \ ...] = (\n    (frozenset({FindingKind.MEASURE_INSUFFICIENT_DATA}), JunctionGeometryStatus.INSUFFICIENT_DATA),\n"
+    tests:
+    - tests/test_junction_geometry.py::test_missing_oxygen_never_hides_a_measurable_anomaly
+    - tests/test_junction_geometry.py::test_decision_table_rows
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-15
+    family: F2
+    arbitration: 'Arbitrage A0 (overlap) : overlap classé avant tout (même avec un capuchon)'
+    file: src/pepforge/io/junction_geometry.py
+    original: '    (frozenset({FindingKind.OVERLAP}), JunctionGeometryStatus.OVERLAP),
+  
+      '
+    replacement: "    (frozenset({FindingKind.TERMINAL_CAP}), JunctionGeometryStatus.TERMINAL_CAP),\n\
+      \    (frozenset({FindingKind.OVERLAP}), JunctionGeometryStatus.OVERLAP),\n"
+    tests:
+    - tests/test_junction_geometry.py::test_overlap_with_a_terminal_cap_is_an_overlap
+    - tests/test_junction_geometry.py::test_decision_table_rows
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-16
+    family: F2
+    arbitration: 'Arbitrage A0 (overlap) : overlap jugé avant tout calcul de σ'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if zone is not None and zone is not DistanceZone.CANDIDATE:'
+    replacement: 'if zone is not None and zone not in (DistanceZone.CANDIDATE, DistanceZone.OVERLAP):'
+    tests:
+    - tests/test_junction_geometry.py::test_overlap_is_blocking_before_any_sigma_and_keeps_raw_values
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-17
+    family: F2
+    arbitration: 'Q-D : hors zone candidate, ambiguous et beyond jamais jugés en σ'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if zone is not None and zone is not DistanceZone.CANDIDATE:'
+    replacement: 'if zone is DistanceZone.OVERLAP:'
+    tests:
+    - tests/test_junction_geometry.py::test_ambiguous_distance_is_blocking_and_keeps_raw_angles_unclassified
+    - tests/test_junction_geometry.py::test_beyond_the_bond_window_is_reported_without_deciding_a_break
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-18
+    family: F2
+    arbitration: 'Q-D : hors zone candidate, état unclassified (pas not_assessable)'
+    file: src/pepforge/io/junction_geometry.py
+    original: "                    MeasureState.UNCLASSIFIED,\n                    f\"zone de\
+      \ distance"
+    replacement: "                    MeasureState.NOT_ASSESSABLE,\n                    f\"\
+      zone de distance"
+    tests:
+    - tests/test_junction_geometry.py::test_ambiguous_distance_is_blocking_and_keeps_raw_angles_unclassified
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-19
+    family: F2
+    arbitration: 'Arbitrage A0 (terminal_cap) : terminal_cap sans jugement en σ'
+    file: src/pepforge/io/junction_geometry.py
+    original: '    elif cap:
+  
+      '
+    replacement: '    elif False:
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_terminal_caps_report_c_n_without_judging_it
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-20
+    family: F2
+    arbitration: 'Arbitrage A0 (terminal_cap) : capuchon reconnu par structure_components, jamais
+      comme α'
+    file: src/pepforge/io/junction_geometry.py
+    original: '        return BackboneKind.TERMINAL_CAP
+  
+      '
+    replacement: '        return BackboneKind.ALPHA_STANDARD
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_terminal_caps_come_from_structure_components
+    - tests/test_junction_geometry.py::test_terminal_caps_report_c_n_without_judging_it
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-21
+    family: F2
+    arbitration: 'Arbitrage A0 (not_assessable) : not_assessable jamais converti en normal'
+    file: src/pepforge/io/junction_geometry.py
+    original: "                    MeasureState.NOT_ASSESSABLE,\n                    f\"résidu\
+      \ non standard"
+    replacement: "                    MeasureState.NORMAL,\n                    f\"résidu non\
+      \ standard"
+    tests:
+    - tests/test_junction_geometry.py::test_not_assessable_is_never_converted_to_normal
+    - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-22
+    family: F2
+    arbitration: 'A0 point 3 : cis-Hyp jamais normal'
+    file: src/pepforge/io/junction_geometry.py
+    original: "                    FindingKind.CIS_IMIDE: MeasureState.NORMAL,\n           \
+      \     }.get(kind, MeasureState.NOT_ASSESSABLE)"
+    replacement: "                    FindingKind.CIS_IMIDE: MeasureState.NORMAL,\n        \
+      \        }.get(kind, MeasureState.NORMAL)"
+    tests:
+    - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-23
+    family: F2
+    arbitration: 'A2 : C–N–CA de Pro sans ω mesurable → données insuffisantes'
+    file: src/pepforge/io/junction_geometry.py
+    original: "            MeasureState.INSUFFICIENT_DATA,\n            f\"référence {class_name}\
+      \ séparée"
+    replacement: "            MeasureState.NOT_ASSESSABLE,\n            f\"référence {class_name}\
+      \ séparée"
+    tests:
+    - tests/test_junction_geometry.py::test_a_proline_c_n_ca_without_omega_cannot_choose_its_reference
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-24
+    family: F2
+    arbitration: Occupation nulle jamais preuve (Q-E, A2)
+    file: src/pepforge/io/junction_geometry.py
+    original: (a for a in candidates if occupancy_is_evidence(a))
+    replacement: (a for a in candidates)
+    tests:
+    - tests/test_junction_geometry.py::test_zero_occupancy_is_never_evidence
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-25
+    family: F2
+    arbitration: 'Aucune conformation choisie : toutes évaluées'
+    file: src/pepforge/io/junction_geometry.py
+    original: combinations = list(_combinations(copies, residues))
+    replacement: combinations = list(_combinations(copies, residues))[:1]
+    tests:
+    - tests/test_junction_geometry.py::test_cis_and_trans_conformations_are_ambiguous_and_both_kept
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-26
+    family: F2
+    arbitration: 'Aucune conformation choisie : statuts différents → ambiguous_conformations'
+    file: src/pepforge/io/junction_geometry.py
+    original: '    if len(statuses) == 1:
+  
+      '
+    replacement: '    if True:
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_cis_and_trans_conformations_are_ambiguous_and_both_kept
+    - tests/test_junction_geometry.py::test_normal_and_atypical_conformations_are_ambiguous_with_labels_kept
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-27
+    family: F2
+    arbitration: 'Q-B : comparaison sur les statuts stricts (insufficient ≠ normal)'
+    file: src/pepforge/io/junction_geometry.py
+    original: statuses = {c.status for c in conformations}
+    replacement: statuses = {c.status for c in conformations if c.status is not JunctionGeometryStatus.INSUFFICIENT_DATA}
+      or {conformations[0].status}
+    tests:
+    - tests/test_junction_geometry.py::test_evaluable_and_insufficient_conformations_are_ambiguous
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  # Peut déclencher la garde interne « combinaison d'indicateurs incompatibles »
+  # (AssertionError levée dans src/) : voir Q-A42-3.
+  - id: F2-28
+    family: F2
+    arbitration: 'Altlocs : jamais deux indicateurs différents ensemble'
+    file: src/pepforge/io/junction_geometry.py
+    original: candidates = [a for a in copies[role] if not a.alt_loc or a.alt_loc == alt_loc]
+    replacement: candidates = list(copies[role])
+    tests:
+    - tests/test_junction_geometry.py::test_labels_without_correspondence_are_never_paired
+    - tests/test_junction_geometry.py::test_cis_and_trans_conformations_are_ambiguous_and_both_kept
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-29
+    family: F2
+    arbitration: 'Altlocs : chaque indicateur évalué (aucun ignoré)'
+    file: src/pepforge/io/junction_geometry.py
+    original: labels = sorted({a.alt_loc for atoms in copies.values() for a in atoms if a.alt_loc})
+    replacement: 'labels: list[str] = []'
+    tests:
+    - tests/test_junction_geometry.py::test_cis_and_trans_conformations_are_ambiguous_and_both_kept
+    - tests/test_junction_geometry.py::test_alternate_locations_on_any_backbone_atom
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-30
+    family: F2
+    arbitration: 'Traçabilité A2 : référence trans appliquée à un non-trans signalée'
+    file: src/pepforge/io/junction_geometry.py
+    original: relative = key == measure and omega_class in (OmegaClass.CIS, OmegaClass.TWISTED)
+    replacement: relative = False
+    tests:
+    - tests/test_junction_geometry.py::test_cis_before_a_standard_non_imide_is_atypical_against_trans_references
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F2-31
+    family: F2
+    arbitration: 'Q5 et Q6 : ω évalué seulement si les deux squelettes α sont confirmés'
+    file: src/pepforge/io/junction_geometry.py
+    original: '        if not alpha:
+  
+      '
+    replacement: '        if False:
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_unconfirmed_backbones_are_not_assessable
+    - tests/test_junction_geometry.py::test_n_methylated_residues_are_never_judged_by_the_cis_non_pro_rule
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-32
+    family: F2
+    arbitration: 'Calcul : signe IUPAC du dièdre'
+    file: src/pepforge/io/junction_geometry.py
+    original: math.atan2(_norm(b2) * _dot(b1, n2), _dot(n1, n2))
+    replacement: math.atan2(-_norm(b2) * _dot(b1, n2), _dot(n1, n2))
+    tests:
+    - tests/test_junction_geometry.py::test_dihedral_on_hand_built_points_keeps_the_iupac_sign
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F2-33
+    family: F2
+    arbitration: 'Contrat : atome d''un autre résidu refusé, jamais ignoré'
+    file: src/pepforge/io/junction_geometry.py
+    original: "        if stray:\n            raise StructureError("
+    replacement: "        if False:\n            raise StructureError("
+    tests:
+    - tests/test_junction_geometry.py::test_atoms_of_another_residue_are_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  # Survie probable : aucun test n'affirme l'état de la mesure ω d'un cis-Pro (seulement
+  # le statut et les constatations). Si elle survit, c'est un test manquant à écrire en
+  # A4.3, après ton accord.
+  - id: F2-34
+    family: F2
+    arbitration: 'Arbitrage étape A : cis-Pro accepté et signalé (ω normal, jamais atypique)'
+    file: src/pepforge/io/junction_geometry.py
+    original: '                    FindingKind.CIS_IMIDE: MeasureState.NORMAL,
+  
+      '
+    replacement: '                    FindingKind.CIS_IMIDE: MeasureState.ATYPICAL,
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_cis_pro_with_normal_measures_is_accepted_and_reported
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2 (première version) ; ex-EQ-02.
+  # Équivalence refusée par Firas (Q-A42-4) : exécuté comme un défaut ordinaire ; s'il
+  # survit, c'est un test manquant à présenter en A4.3.
+  - id: F2-35
+    family: F2
+    arbitration: 'A0 point 2 : X–Pro tordu, motif de non-évaluation'
+    file: src/pepforge/io/junction_geometry.py
+    original: "    if omega_class is OmegaClass.TWISTED:\n        return ("
+    replacement: "    if omega_class is None and omega_class is OmegaClass.TWISTED:\n      \
+      \  return ("
+    tests:
+    - tests/test_junction_geometry.py::test_twisted_x_pro_leaves_c_n_ca_not_assessable_and_stays_blocked_by_omega
+    equivalent: null
+    requires: []
+
+  # --- Famille F3 ---
+
+  # Origine : défaut injecté de A2.
+  - id: F3-01
+    family: F3
+    arbitration: 'I1 : blocks_by_default porte sur toutes les constatations'
+    file: src/pepforge/io/junction_geometry.py
+    original: "return junction.status is JunctionGeometryStatus.AMBIGUOUS_CONFORMATIONS or any(\n\
+      \        f.blocking for f in junction.findings\n    )"
+    replacement: return junction.status in (JunctionGeometryStatus.AMBIGUOUS_CONFORMATIONS,
+      JunctionGeometryStatus.ATYPICAL, JunctionGeometryStatus.OVERLAP, JunctionGeometryStatus.AMBIGUOUS_DISTANCE,
+      JunctionGeometryStatus.CIS_IMIDE_NOT_ASSESSABLE, JunctionGeometryStatus.CIS_NOT_CLASSIFIED)
+    tests:
+    - tests/test_junction_geometry.py::test_blocks_by_default_reads_every_finding_not_only_the_status
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-02
+    family: F3
+    arbitration: 'Q-B : ambiguous_conformations bloquant même sans autre constatation'
+    file: src/pepforge/io/junction_geometry.py
+    original: return junction.status is JunctionGeometryStatus.AMBIGUOUS_CONFORMATIONS or any(
+    replacement: return any(
+    tests:
+    - tests/test_junction_geometry.py::test_blocks_by_default_for_an_ambiguous_status_without_any_other_finding
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-03
+    family: F3
+    arbitration: 'Q-A : cis_not_classified bloquant'
+    file: src/pepforge/io/junction_geometry.py
+    original: "        FindingKind.CIS_NOT_CLASSIFIED,\n        FindingKind.AMBIGUOUS_CONFORMATIONS,\n\
+      \    }"
+    replacement: "        FindingKind.AMBIGUOUS_CONFORMATIONS,\n    }"
+    tests:
+    - tests/test_junction_geometry.py::test_blocking_findings_are_the_decided_ones
+    - tests/test_junction_geometry.py::test_cis_findings_by_amide_class_keep_four_distinct_states
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-04
+    family: F3
+    arbitration: 'A0 point 3 : cis-Hyp bloquant'
+    file: src/pepforge/io/junction_geometry.py
+    original: "        FindingKind.CIS_IMIDE_NOT_ASSESSABLE,\n        FindingKind.CIS_NOT_CLASSIFIED,\n"
+    replacement: '        FindingKind.CIS_NOT_CLASSIFIED,
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_blocking_findings_are_the_decided_ones
+    - tests/test_junction_geometry.py::test_cis_before_hyp_is_blocking_and_neither_normal_nor_atypical
+    - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-05
+    family: F3
+    arbitration: 'Arbitrage étape A : > 1,92 Å, A2 ne décide jamais d''une rupture (non bloquant)'
+    file: src/pepforge/io/junction_geometry.py
+    original: "        FindingKind.AMBIGUOUS_DISTANCE,\n        FindingKind.ATYPICAL_MEASURE,\n"
+    replacement: "        FindingKind.AMBIGUOUS_DISTANCE,\n        FindingKind.BEYOND_BOND_WINDOW,\n\
+      \        FindingKind.ATYPICAL_MEASURE,\n"
+    tests:
+    - tests/test_junction_geometry.py::test_beyond_the_bond_window_is_reported_without_deciding_a_break
+    - tests/test_extraction_geometry.py::test_a_break_beyond_the_covalent_bound_is_left_to_the_module_3
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-06
+    family: F3
+    arbitration: 'Arbitrage A0 (not_assessable) : not_assessable ne bloque pas seul'
+    file: src/pepforge/io/junction_geometry.py
+    original: "        FindingKind.AMBIGUOUS_DISTANCE,\n        FindingKind.ATYPICAL_MEASURE,\n"
+    replacement: "        FindingKind.AMBIGUOUS_DISTANCE,\n        FindingKind.MEASURE_NOT_ASSESSABLE,\n\
+      \        FindingKind.ATYPICAL_MEASURE,\n"
+    tests:
+    - tests/test_junction_geometry.py::test_trans_junction_with_hyp_evaluates_omega_only
+    - tests/test_extraction_geometry.py::test_non_blocking_statuses_are_reported_without_refusal
+    equivalent: null
+    requires: []
+
+  # Origine : A3 M1, reconstruit, texte d'origine perdu.
+  - id: F3-07
+    family: F3
+    arbitration: 'A3 : une jonction bloquante est refusée sans décision'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        blocking = blocks_by_default(geometry)
+  
+      '
+    replacement: '        blocking = False
+  
+      '
+    tests:
+    - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly
+    - tests/test_extraction_geometry.py::test_accepted_atypical_geometry_is_extracted_and_stays_atypical
+    equivalent: null
+    requires: []
+
+  # Origine : A3 M2.
+  - id: F3-08
+    family: F3
+    arbitration: 'E1 : overlap et ambiguous_distance cherchés dans chaque conformation'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        locked = [f for f in geometry.findings if f.kind in NON_OVERRIDABLE_FINDINGS]'
+    replacement: '        locked = [f for f in geometry.findings if f.kind in NON_OVERRIDABLE_FINDINGS
+      and geometry.status.value in (''overlap'', ''ambiguous_distance'')]'
+    tests:
+    - tests/test_extraction_geometry.py::test_a_locked_finding_in_one_conformation_only_is_found
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-09
+    family: F3
+    arbitration: 'Q-A3-2 : overlap jamais levé par accept_geometry'
+    file: src/pepforge/io/peptide_extraction.py
+    original: NON_OVERRIDABLE_FINDINGS = frozenset({FindingKind.OVERLAP, FindingKind.AMBIGUOUS_DISTANCE})
+    replacement: NON_OVERRIDABLE_FINDINGS = frozenset({FindingKind.AMBIGUOUS_DISTANCE})
+    tests:
+    - tests/test_extraction_geometry.py::test_overlap_and_ambiguous_distance_can_never_be_accepted
+    - tests/test_extraction_geometry.py::test_cli_overlap_cannot_be_accepted
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-10
+    family: F3
+    arbitration: 'Q-A3-2 : ambiguous_distance jamais levée par accept_geometry'
+    file: src/pepforge/io/peptide_extraction.py
+    original: NON_OVERRIDABLE_FINDINGS = frozenset({FindingKind.OVERLAP, FindingKind.AMBIGUOUS_DISTANCE})
+    replacement: NON_OVERRIDABLE_FINDINGS = frozenset({FindingKind.OVERLAP})
+    tests:
+    - tests/test_extraction_geometry.py::test_overlap_and_ambiguous_distance_can_never_be_accepted
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-11
+    family: F3
+    arbitration: 'Q-A3-3 : split ne contourne pas ambiguous_distance'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        blocking = blocks_by_default(geometry)
+  
+      '
+    replacement: '        blocking = blocks_by_default(geometry) and junction.decision is not
+      Decision.SPLIT
+  
+      '
+    tests:
+    - tests/test_extraction_geometry.py::test_split_does_not_bypass_an_ambiguous_distance
+    equivalent: null
+    requires: []
+
+  # Origine : A3 M3.
+  - id: F3-12
+    family: F3
+    arbitration: 'Q-A3-1 : décision nommée jonction par jonction'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        chosen = decisions.junctions.get(label)'
+    replacement: '        chosen = next(iter(decisions.junctions.values()), None)'
+    tests:
+    - tests/test_extraction_geometry.py::test_accepting_one_junction_accepts_no_other
+    equivalent: null
+    requires: []
+
+  # Origine : A3 M7.
+  - id: F3-13
+    family: F3
+    arbitration: 'Q-A3-1 : aucune acceptation implicite'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        elif chosen is Decision.ACCEPT_GEOMETRY:'
+    replacement: '        elif chosen is Decision.ACCEPT_GEOMETRY or blocking:'
+    tests:
+    - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly
+    - tests/test_extraction_geometry.py::test_accepted_atypical_geometry_is_extracted_and_stays_atypical
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-14
+    family: F3
+    arbitration: 'A3 : décision sans objet refusée (jonction non bloquante)'
+    file: src/pepforge/io/peptide_extraction.py
+    original: "            if chosen is not None:\n                problems.append(\n      \
+      \              f\"{label} : géométrie {geometry.status.value}, non bloquante"
+    replacement: "            if False:\n                problems.append(\n                \
+      \    f\"{label} : géométrie {geometry.status.value}, non bloquante"
+    tests:
+    - tests/test_extraction_geometry.py::test_a_decision_on_an_unknown_or_non_blocking_junction_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-15
+    family: F3
+    arbitration: 'A3 : décision sur une jonction inconnue refusée (par chaîne)'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        if label not in by_label:
+  
+      '
+    replacement: '        if False:
+  
+      '
+    tests:
+    - tests/test_extraction_geometry.py::test_a_decision_on_an_unknown_or_non_blocking_junction_is_refused
+    - tests/test_extraction_geometry.py::test_a_decision_for_one_chain_does_not_accept_another
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-16
+    family: F3
+    arbitration: 'E1 : décision interdite signalée, jamais ignorée'
+    file: src/pepforge/io/peptide_extraction.py
+    original: "            if chosen is not None:\n                problems.append(\n      \
+      \              f\"{label} : {kinds} ne peut pas"
+    replacement: "            if False:\n                problems.append(\n                \
+      \    f\"{label} : {kinds} ne peut pas"
+    tests:
+    - tests/test_extraction_geometry.py::test_overlap_and_ambiguous_distance_can_never_be_accepted
+    - tests/test_extraction_geometry.py::test_a_locked_finding_in_one_conformation_only_is_found
+    equivalent: null
+    requires: []
+
+  # Origine : A3 M6.
+  - id: F3-17
+    family: F3
+    arbitration: 'A3 : refus géométriques conservés dans le rapport'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '    refusals.extend(geometry_refusals)'
+    replacement: '    pass'
+    tests:
+    - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly
+    - tests/test_extraction_geometry.py::test_accepted_atypical_geometry_is_extracted_and_stays_atypical
+    equivalent: null
+    requires: []
+
+  # Origine : A3 M4.
+  - id: F3-18
+    family: F3
+    arbitration: 'Q-A3-5 : occupation nulle jamais preuve de continuité (module 3)'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '    carbons = [a for a in before[1] if a.name == "C" and occupancy_is_evidence(a)]'
+    replacement: '    carbons = [a for a in before[1] if a.name == "C"]'
+    tests:
+    - tests/test_extraction_geometry.py::test_zero_occupancy_is_never_evidence_of_continuity
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F3-19
+    family: F3
+    arbitration: 'A3 : seule accept_geometry est une décision de jonction'
+    file: src/pepforge/io/peptide_extraction.py
+    original: "        if decision not in allowed:\n            raise ValueError(\n        \
+      \        f\"Décision {what}"
+    replacement: "        if decision is None:\n            raise ValueError(\n            \
+      \    f\"Décision {what}"
+    tests:
+    - tests/test_extraction_geometry.py::test_only_accept_geometry_is_a_junction_decision
+    equivalent: null
+    requires: []
+
+  # Origine : A3 M9.
+  - id: F3-20
+    family: F3
+    arbitration: 'A3.3 : option --junction transmise à l''extraction'
+    file: src/pepforge/cli/main.py
+    original: '                "junctions": _named(args.junction, "--junction"),
+  
+      '
+    replacement: ''
+    tests:
+    - tests/test_extraction_geometry.py::test_cli_junction_option_accepts_and_keeps_the_initial_status
+    equivalent: null
+    requires: []
+
+  # --- Famille F4 ---
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-01
+    family: F4
+    arbitration: 'E2 : statut initial jamais réécrit après acceptation'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        return None if self.geometry is None else self.geometry.status'
+    replacement: '        return None if self.geometry is None else (JunctionGeometryStatus.NORMAL
+      if self.geometry_decision is Decision.ACCEPT_GEOMETRY else self.geometry.status)'
+    tests:
+    - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly
+    - tests/test_extraction_geometry.py::test_accepted_atypical_geometry_is_extracted_and_stays_atypical
+    equivalent: null
+    requires: []
+
+  # Origine : A3 M5.
+  - id: F4-02
+    family: F4
+    arbitration: 'E2 : caractère bloquant conservé après acceptation'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '                geometry_blocking=blocking,'
+    replacement: '                geometry_blocking=blocking and geometry_decision is not Decision.ACCEPT_GEOMETRY,'
+    tests:
+    - tests/test_extraction_geometry.py::test_each_blocking_status_is_refused_then_accepted_explicitly
+    - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-03
+    family: F4
+    arbitration: 'E2 : métadonnée limitée aux acceptations explicites'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        for j in analysis.report.geometry_accepted()
+  
+      '
+    replacement: '        for j in analysis.report.junctions
+  
+      '
+    tests:
+    - tests/test_extraction_geometry.py::test_metadata_lists_only_the_explicitly_accepted_junctions
+    equivalent: null
+    requires: []
+
+  # Origine : A3 M8.
+  - id: F4-04
+    family: F4
+    arbitration: 'E2 : métadonnée limitée au segment du peptide'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        if (j.before, j.after) in inner'
+    replacement: '        if True'
+    tests:
+    - tests/test_extraction_geometry.py::test_metadata_follows_the_segment_of_the_accepted_junction
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-05
+    family: F4
+    arbitration: 'E2 : acceptations inscrites au journal'
+    file: src/pepforge/io/peptide_extraction.py
+    original: "            for j in report.geometry_accepted()\n        ],\n        \"components\""
+    replacement: "            for j in report.geometry_accepted()\n            if False\n  \
+      \      ],\n        \"components\""
+    tests:
+    - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-06
+    family: F4
+    arbitration: 'E2 : caractère bloquant au journal'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '                "geometry_blocking": j.geometry_blocking,'
+    replacement: '                "geometry_blocking": False,'
+    tests:
+    - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-07
+    family: F4
+    arbitration: 'E2 : caractère bloquant dans le rapport'
+    file: src/pepforge/io/peptide_extraction.py
+    original: raw["geometry_blocking"] = junction.geometry_blocking
+    replacement: raw["geometry_blocking"] = False
+    tests:
+    - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+    - tests/test_extraction_geometry.py::test_refused_extraction_journal_keeps_the_geometry
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-08
+    family: F4
+    arbitration: 'E2 : colonne « bloquante » de la CLI après acceptation'
+    file: src/pepforge/cli/main.py
+    original: '        blocking = "bloquante" if junction.geometry_blocking else "non bloquante"'
+    replacement: '        blocking = "bloquante" if junction.geometry_blocking and junction.geometry_decision
+      is not Decision.ACCEPT_GEOMETRY else "non bloquante"'
+    tests:
+    - tests/test_extraction_geometry.py::test_cli_junction_option_accepts_and_keeps_the_initial_status
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-09
+    family: F4
+    arbitration: 'E2 : la CLI montre toute constatation bloquante'
+    file: src/pepforge/cli/main.py
+    original: '                if f.blocking or f.kind.value in _SHOWN_NON_BLOCKING'
+    replacement: '                if f.kind.value in _SHOWN_NON_BLOCKING'
+    tests:
+    - tests/test_extraction_geometry.py::test_cli_refuses_a_blocking_junction_and_shows_its_geometry
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-10
+    family: F4
+    arbitration: 'E2 : la CLI garde le statut initial des jonctions acceptées'
+    file: src/pepforge/cli/main.py
+    original: '            f"{j.label()} | {j.geometry_status.value if j.geometry_status else
+      ''—''} | "'
+    replacement: '            f"{j.label()} | normal | "'
+    tests:
+    - tests/test_extraction_geometry.py::test_cli_junction_option_accepts_and_keeps_the_initial_status
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-11
+    family: F4
+    arbitration: 'Motif de refus lisible : décision possible nommée'
+    file: src/pepforge/io/peptide_extraction.py
+    original: ; décision accept_geometry possible"
+    replacement: '"'
+    tests:
+    - tests/test_extraction_geometry.py::test_cli_refuses_a_blocking_junction_and_shows_its_geometry
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-12
+    family: F4
+    arbitration: 'I1 : blocks_by_default sérialisé dans le résultat'
+    file: src/pepforge/io/junction_geometry.py
+    original: '"blocks_by_default": blocks_by_default(self),'
+    replacement: '"blocks_by_default": False,'
+    tests:
+    - tests/test_junction_geometry.py::test_result_is_deterministic_serialisable_and_atoms_are_untouched
+    - tests/test_extraction_geometry.py::test_geometry_traceability_in_report_and_journal
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F4-13
+    family: F4
+    arbitration: 'Aucun résultat masqué : constatations de chaque conformation gardées'
+    file: src/pepforge/io/junction_geometry.py
+    original: return tuple(f for c in self.conformations for f in c.findings) + self.junction_findings
+    replacement: return self.junction_findings
+    tests:
+    - tests/test_junction_geometry.py::test_two_atypical_conformations_on_different_measures_keep_both_findings
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F4-14
+    family: F4
+    arbitration: 'Aucun résultat masqué : seulement la première conformation (variante)'
+    file: src/pepforge/io/junction_geometry.py
+    original: return tuple(f for c in self.conformations for f in c.findings) + self.junction_findings
+    replacement: return tuple(f for c in self.conformations[:1] for f in c.findings) + self.junction_findings
+    tests:
+    - tests/test_junction_geometry.py::test_two_atypical_conformations_on_different_measures_keep_both_findings
+    equivalent: null
+    requires: []
+
+  # Origine : défaut injecté de A2.
+  - id: F4-15
+    family: F4
+    arbitration: 'Q-D : valeurs brutes gardées hors zone candidate'
+    file: src/pepforge/io/junction_geometry.py
+    original: "    if zone is not None and zone is not DistanceZone.CANDIDATE:\n        assert\
+      \ d is not None\n"
+    replacement: "    if zone is not None and zone is not DistanceZone.CANDIDATE:\n        assert\
+      \ d is not None\n        raw = dict.fromkeys(raw)\n"
+    tests:
+    - tests/test_junction_geometry.py::test_overlap_is_blocking_before_any_sigma_and_keeps_raw_values
+    - tests/test_junction_geometry.py::test_ambiguous_distance_is_blocking_and_keeps_raw_angles_unclassified
+    equivalent: null
+    requires: []
+
+  # --- Famille F5 ---
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-01
+    family: F5
+    arbitration: 'A1 : écart type strictement positif'
+    file: src/pepforge/residues/structure_components.py
+    original: "    if not sigma > 0:\n        raise ReferenceDataError(\n            f\"{GEOMETRY_FILE}\
+      \ : écart type"
+    replacement: "    if False:\n        raise ReferenceDataError(\n            f\"{GEOMETRY_FILE}\
+      \ : écart type"
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-02
+    family: F5
+    arbitration: 'A1 : toute valeur a une source non vide'
+    file: src/pepforge/residues/structure_components.py
+    original: "    if not isinstance(value, str) or not value.strip():\n        raise ReferenceDataError(f\"\
+      {GEOMETRY_FILE} : « {where}.{key} » absent ou vide\")"
+    replacement: "    if False:\n        raise ReferenceDataError(f\"{GEOMETRY_FILE} : « {where}.{key}\
+      \ » absent ou vide\")"
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  # Survie probable : INVALID ne contient aucune source vide (seulement des sources
+  # retirées). Test manquant à proposer en A4.3.
+  - id: F5-03
+    family: F5
+    arbitration: 'A1 : source vide refusée (pas seulement absente)'
+    file: src/pepforge/residues/structure_components.py
+    original: "    if not isinstance(value, str) or not value.strip():\n        raise ReferenceDataError(f\"\
+      {GEOMETRY_FILE} : « {where}.{key} » absent ou vide\")"
+    replacement: "    if not isinstance(value, str):\n        raise ReferenceDataError(f\"{GEOMETRY_FILE}\
+      \ : « {where}.{key} » absent ou vide\")"
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-04
+    family: F5
+    arbitration: 'A1 : conventions uniques (strictly_greater, following, inclusive)'
+    file: src/pepforge/residues/structure_components.py
+    original: '    if section.get(key) != allowed:
+  
+      '
+    replacement: '    if False:
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-05
+    family: F5
+    arbitration: 'A1 : bornes de ω cohérentes au chargement'
+    file: src/pepforge/residues/structure_components.py
+    original: '    if not 0 < cis_max < trans_min <= 180:'
+    replacement: '    if not 0 < cis_max <= trans_min <= 180:'
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-06
+    family: F5
+    arbitration: 'A0 point 1 : Pro jamais groupé et séparé à la fois'
+    file: src/pepforge/residues/structure_components.py
+    original: '        if base in refs and any(split):
+  
+      '
+    replacement: '        if False:
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-07
+    family: F5
+    arbitration: 'A0 point 9 : mesure inconnue (C–N–CD) refusée'
+    file: src/pepforge/residues/structure_components.py
+    original: "    raise ReferenceDataError(\n        f\"{GEOMETRY_FILE} : mesure inconnue"
+    replacement: "    return \"angle\"\n    raise ReferenceDataError(\n        f\"{GEOMETRY_FILE}\
+      \ : mesure inconnue"
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-08
+    family: F5
+    arbitration: 'A0 point 3 : aucune classe pour un composant non standard (HYP)'
+    file: src/pepforge/residues/structure_components.py
+    original: "        if code not in library.residues:\n            raise ReferenceDataError(\n\
+      \                f\"{GEOMETRY_FILE} : classe attribuée"
+    replacement: "        if False:\n            raise ReferenceDataError(\n               \
+      \ f\"{GEOMETRY_FILE} : classe attribuée"
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-09
+    family: F5
+    arbitration: 'A1, revue du 28/11 16 h 53 : parent d''un imide lui-même déclaré imide'
+    file: src/pepforge/residues/structure_components.py
+    original: '        if parents.get(parent) != parent:
+  
+      '
+    replacement: '        if False:
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-10
+    family: F5
+    arbitration: 'A1 : résidu de classe proline obligatoirement déclaré imide'
+    file: src/pepforge/residues/structure_components.py
+    original: '        if class_name == "proline" and code not in parents:
+  
+      '
+    replacement: '        if False:
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-11
+    family: F5
+    arbitration: 'A1 : angle de référence dans ]0°, 180°['
+    file: src/pepforge/residues/structure_components.py
+    original: '    if kind == "angle" and not 0 < value < 180:'
+    replacement: '    if False and kind == "angle" and not 0 < value < 180:'
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-12
+    family: F5
+    arbitration: 'A1 : un booléen n''est pas un nombre'
+    file: src/pepforge/residues/structure_components.py
+    original: '    if isinstance(value, bool) or not isinstance(value, int | float):'
+    replacement: '    if not isinstance(value, int | float):'
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-13
+    family: F5
+    arbitration: 'A1 : classe general obligatoire'
+    file: src/pepforge/residues/structure_components.py
+    original: '    if "general" not in classes:
+  
+      '
+    replacement: '    if False:
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-14
+    family: F5
+    arbitration: 'A1 : imide déclaré une seule fois'
+    file: src/pepforge/residues/structure_components.py
+    original: '        if code in parents:
+  
+      '
+    replacement: '        if False:
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_invalid_geometry_data_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-15
+    family: F5
+    arbitration: 'A1 : σ de la référence C–N (peptide_bond) positif'
+    file: src/pepforge/residues/structure_components.py
+    original: "    if not sigma > 0:\n        raise ReferenceDataError(\n            f\"{GEOMETRY_FILE}\
+      \ : « peptide_bond.reference_sigma »"
+    replacement: "    if False:\n        raise ReferenceDataError(\n            f\"{GEOMETRY_FILE}\
+      \ : « peptide_bond.reference_sigma »"
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_non_positive_reference_sigma_is_refused
+    equivalent: null
+    requires: []
+
+  # Origine : proposition A4 (4,0 → 5,0).
+  - id: F5-Y1
+    family: F5
+    arbitration: 'A0 points 1 et 5 : seuil 4σ (valeur arbitrée)'
+    file: src/pepforge/residues/data/structure_geometry.yaml
+    original: '  outlier_sigma: 4.0
+  
+      '
+    replacement: '  outlier_sigma: 5.0
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_residue_classes_and_conventions
+    - tests/test_junction_geometry.py::test_one_measure_beyond_four_sigma_is_atypical_and_named
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-Y2
+    family: F5
+    arbitration: 'A0 : C–N 1,336 Å (σ 0,023), jamais 1,329 (régression déclarée)'
+    file: src/pepforge/residues/data/structure_geometry.yaml
+    original: '      c_n: [1.336, 0.023]
+  
+      '
+    replacement: '      c_n: [1.329, 0.014]
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_references_are_those_of_engh_and_huber_2001_table_18_3_2_3
+    - tests/test_peptide_geometry_criteria.py::test_peptide_bond_reference_is_the_2001_peptide_column
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-Y3
+    family: F5
+    arbitration: 'A0 point 4 : cis ≤ 30° (valeur arbitrée)'
+    file: src/pepforge/residues/data/structure_geometry.yaml
+    original: '    cis_max_abs: 30.0
+  
+      '
+    replacement: '    cis_max_abs: 35.0
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_residue_classes_and_conventions
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-Y4
+    family: F5
+    arbitration: 'A0 point 4 : trans ≥ 150° (valeur arbitrée)'
+    file: src/pepforge/residues/data/structure_geometry.yaml
+    original: '    trans_min_abs: 150.0
+  
+      '
+    replacement: '    trans_min_abs: 145.0
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_residue_classes_and_conventions
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-Y5
+    family: F5
+    arbitration: 'A0 point 1 : trans-Pro étroit 119,3 ± 1,5, jamais la valeur groupée'
+    file: src/pepforge/residues/data/structure_geometry.yaml
+    original: '      c_n_ca_trans: [119.3, 1.5]
+  
+      '
+    replacement: '      c_n_ca_trans: [122.0, 4.2]
+  
+      '
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_references_are_those_of_engh_and_huber_2001_table_18_3_2_3
+    - tests/test_junction_geometry.py::test_trans_pro_uses_its_own_c_n_ca_reference
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-Y6
+    family: F5
+    arbitration: 'A1 : classe glycine attribuée à GLY'
+    file: src/pepforge/residues/data/structure_geometry.yaml
+    original: '    GLY: glycine
+  
+      '
+    replacement: ''
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_residue_classes_and_conventions
+    - tests/test_junction_geometry.py::test_the_class_is_carried_by_residue_i_plus_one
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-Y7
+    family: F5
+    arbitration: 'A0 point 3 et Q-C : HYP déclaré imide de parent PRO'
+    file: src/pepforge/residues/data/structure_geometry.yaml
+    original: '    - {code: HYP, parent: PRO}
+  
+      '
+    replacement: ''
+    tests:
+    - tests/test_peptide_geometry_criteria.py::test_imides_are_declared_with_their_standard_parent
+    - tests/test_junction_geometry.py::test_hyp_is_alpha_only_through_its_declared_standard_parent
+    equivalent: null
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  - id: F5-Y8
+    family: F5
+    arbitration: 'Module 3 et étape A : seuil candidat 1,80 Å'
+    file: src/pepforge/residues/data/structure_geometry.yaml
+    original: '  max_c_n_distance: 1.8
+  
+      '
+    replacement: '  max_c_n_distance: 1.85
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_distance_zone_values_are_the_a1_and_step_c_ones
+    equivalent: null
+    requires: []
+
+  # --- Famille F6 ---
+
+  # Origine : défaut injecté de A2.
+  - id: F6-01
+    family: F6
+    arbitration: 'Q-D : borne 1,92 Å calculée, jamais recopiée'
+    file: src/pepforge/io/junction_geometry.py
+    original: 'if d <= covalent.max_distance(*PEPTIDE_BOND_ELEMENTS):'
+    replacement: 'if d <= 192 / 100:'
+    tests:
+    - tests/test_junction_geometry.py::test_the_ambiguous_bound_follows_the_covalent_criteria_given
+    equivalent: null
+    requires: []
+
+  # --- Défauts équivalents justifiés (jamais exécutés) ---
+
+  # Origine : A3 M10.
+  # Équivalence acceptée par Firas (Q-A42-4) : jamais exécuté, jamais compté comme
+  # détecté.
+  - id: EQ-01
+    family: F4
+    arbitration: 'E2 : métadonnée avec les jonctions bloquantes'
+    file: src/pepforge/io/peptide_extraction.py
+    original: '        for j in analysis.report.geometry_accepted()
+  
+      '
+    replacement: "        for j in analysis.report.junctions\n        if j.geometry_blocking\n"
+    tests:
+    - tests/test_extraction_geometry.py::test_metadata_lists_only_the_explicitly_accepted_junctions
+    equivalent: 'Un peptide n''est extrait que si chaque jonction bloquante de son segment a
+      reçu accept_geometry (les autres refusent l''extraction, et overlap ou ambiguous_distance
+      ne se lèvent jamais). Dans tout peptide produit, « bloquante » et « acceptée » désignent
+      donc les mêmes jonctions : aucun résultat observable ne change.'
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  # Équivalence acceptée par Firas sous condition (Q-A42-4) : test de sécurité qui
+  # échoue dès qu'un résidu non standard entre dans la bibliothèque.
+  - id: EQ-03
+    family: F2
+    arbitration: 'Q-C : parent standard vérifié'
+    file: src/pepforge/io/junction_geometry.py
+    original: '        if parent is not None and parent.standard:
+  
+      '
+    replacement: '        if parent is not None:
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_a_declared_parent_that_is_not_standard_confirms_nothing
+    equivalent: 'La bibliothèque ne contient que les 20 acides aminés standards (test_exactly_the_twenty_iupac_codes_are_standard_alpha_residues)
+      : tout résidu trouvé y est standard, et parent.standard est toujours vrai. Équivalent
+      tant que la bibliothèque ne contient aucun résidu non standard ; il cessera de l''être
+      quand les résidus aza-β³ y entreront. Garde : tests/test_etape_a_mutation_catalogue.py::test_eq_03_stays_equivalent_only_while_the_library_is_standard
+      échoue dès qu''un résidu non standard entre dans la bibliothèque (condition de Firas,
+      Q-A42-4).'
+    requires: []
+
+  # Origine : nouveau défaut (A4.2).
+  # Équivalence acceptée par Firas (Q-A42-4) : jamais exécuté, jamais compté comme
+  # détecté.
+  - id: EQ-04
+    family: F2
+    arbitration: 'A2 : garde interne « statut normal incohérent »'
+    file: src/pepforge/io/junction_geometry.py
+    original: '    if status is JunctionGeometryStatus.NORMAL and not (
+  
+      '
+    replacement: '    if False and not (
+  
+      '
+    tests:
+    - tests/test_junction_geometry.py::test_trans_between_two_standards_within_four_sigma_is_normal
+    equivalent: 'Garde défensive (pragma: no cover) qui ne se déclenche jamais sur le code correct
+      : la retirer ne change aucun résultat. Proposée pour mémoire, non comptée.'
+    requires: []

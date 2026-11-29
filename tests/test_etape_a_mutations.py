@@ -616,6 +616,7 @@ def test_a_campaign_classifies_every_outcome(demo: Path) -> None:
         "tests/test_demo.py::test_strict_bound",
     )  # désigné d'abord, puis le sous-ensemble, sans doublon
     assert results["EQUIVALENT"].detail == "aucun effet observable : justification écrite"
+    assert results["CRASHED"].detail == em.CRASH_DETAIL  # crash ordinaire, pas une garde
     assert em.snapshot(demo) == before
 
 
@@ -1814,3 +1815,514 @@ def test_a_future_dated_unmarked_directory_stays_recent(tmp_path: Path) -> None:
         ((path, reason),) = leftovers.kept
         assert path == entry and reason.startswith("sans marqueur, récent (-")
     assert entry.is_dir()
+
+
+# --- Étape A4.2 : fichier de données mutable, gardes du code, cas paramétrés --------
+# Arbitrages de Firas du 29 novembre 2026 : Q-A42-1 a, Q-A42-3 a, Q-A42-6 a.
+
+DATA_FILE = "src/pepforge/residues/data/structure_geometry.yaml"
+
+DATA_YAML = """\
+# Données de démonstration (mini-dépôt), sans valeur scientifique.
+reference:
+  bound: 4.0
+"""
+
+GUARDED_SOURCE = '''\
+"""Code de démonstration : une garde interne et une lecture de données."""
+
+from pathlib import Path
+
+import yaml
+
+DATA = Path(__file__).parent / "residues" / "data" / "structure_geometry.yaml"
+
+
+def checked(value: int) -> int:
+    assert value >= 0, "garde : valeur négative"
+    return value
+
+
+def bound() -> float:
+    return float(yaml.safe_load(DATA.read_text(encoding="utf-8"))["reference"]["bound"])
+
+
+def square(value: int) -> int:
+    return value * value
+'''
+
+GUARDED_TESTS = """\
+import pytest
+
+from pepforge.guarded import bound, checked, square
+
+
+def test_checked_accepts_zero():
+    assert checked(0) == 0
+
+
+def test_checked_refuses_negative():
+    with pytest.raises(AssertionError, match="garde"):
+        checked(-1)
+
+
+def test_bound():
+    assert bound() == 4.0
+
+
+@pytest.mark.parametrize("value, expected", [(1, 1), (2, 4), (3, 9)])
+def test_square(value, expected):
+    assert square(value) == expected
+"""
+
+
+@pytest.fixture
+def guarded_demo(demo: Path) -> Path:
+    data = demo / DATA_FILE
+    data.parent.mkdir(parents=True)
+    data.write_text(DATA_YAML, encoding="utf-8")
+    (demo / "src" / "pepforge" / "guarded.py").write_text(GUARDED_SOURCE, encoding="utf-8")
+    (demo / "tests" / "test_guarded.py").write_text(GUARDED_TESTS, encoding="utf-8")
+    return demo
+
+
+def _data_mutant(**fields: Any) -> Any:
+    base = _mutant(
+        id="Y-01",
+        file=DATA_FILE,
+        original="bound: 4.0",
+        replacement="bound: 4.5",
+        tests=["tests/test_guarded.py::test_bound"],
+    )
+    base.update(fields)
+    return base
+
+
+def test_the_only_mutable_data_file_is_accepted() -> None:
+    assert {DATA_FILE} == set(em.MUTABLE_DATA)
+    (mutant,) = _catalogue(_data_mutant()).mutants
+    assert mutant.file == DATA_FILE
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/pepforge/residues/data/covalent_geometry.yaml",  # autre fichier de données
+        "src/pepforge/residues/data/standard_amino_acids.yaml",
+        "src/pepforge/residues/data/Structure_geometry.yaml",  # casse
+        "src/pepforge/residues/data/STRUCTURE_GEOMETRY.YAML",
+        "src/pepforge/residues/data/structure_geometry.yml",  # extension voisine
+        "src/pepforge/residues/data/structure_geometry.yaml/",  # composante vide
+        "src/pepforge/residues/data",  # répertoire
+        "src/pepforge/residues/data/../data/structure_geometry.yaml",  # remontée
+        "src\\pepforge\\residues\\data\\structure_geometry.yaml",  # barre inverse
+        "/src/pepforge/residues/data/structure_geometry.yaml",  # absolu
+        "tests/data/structure_geometry.yaml",  # hors de src/
+        "src/pepforge/structure_geometry.yaml",  # même nom, autre répertoire
+    ],
+)
+def test_any_other_data_path_is_refused(path: str) -> None:
+    with pytest.raises(em.CatalogueError, match="sont mutables"):
+        _catalogue(_data_mutant(file=path))
+
+
+def test_a_mutated_data_value_is_killed_by_its_test(guarded_demo: Path) -> None:
+    before = em.snapshot(guarded_demo)
+    (result,) = _run(guarded_demo, _data_mutant())
+    assert result.outcome is em.Outcome.KILLED
+    assert result.failing == ("tests/test_guarded.py::test_bound",)
+    assert em.snapshot(guarded_demo) == before
+    assert (guarded_demo / DATA_FILE).read_text(encoding="utf-8") == DATA_YAML
+
+
+@pytest.mark.parametrize(
+    "replacement", ["bound: [4.0", "bound: 4.0\n  bound: : :", "bound: {4.0", "\tbound: 4.0"]
+)
+def test_an_unreadable_mutated_yaml_is_invalid(guarded_demo: Path, replacement: str) -> None:
+    (result,) = _run(guarded_demo, _data_mutant(replacement=replacement))
+    assert result.outcome is em.Outcome.INVALID
+    assert result.detail.startswith("Y-01 : YAML muté illisible (")
+    assert result.failing == ()
+    assert result.outcome not in em.DETECTED
+
+
+def test_an_unreadable_yaml_is_never_written_to_the_copy(
+    guarded_demo: Path, tmp_path: Path
+) -> None:
+    copy = em.make_copy(guarded_demo, tmp_path / "copy")
+    (mutant,) = _catalogue(_data_mutant(replacement="bound: [4.0")).mutants
+    with pytest.raises(em.UnreadableDataError, match="YAML muté illisible"):
+        em.apply_mutant(copy, mutant)
+    assert (copy / DATA_FILE).read_text(encoding="utf-8") == DATA_YAML
+
+
+def test_a_python_file_is_never_checked_as_yaml(guarded_demo: Path, tmp_path: Path) -> None:
+    """Le contrôle YAML ne vise que `MUTABLE_DATA` : un `.py` muté reste traité par pytest."""
+    copy = em.make_copy(guarded_demo, tmp_path / "copy")
+    (mutant,) = _catalogue(_mutant(original="DEMO = True", replacement="DEMO = [True")).mutants
+    em.apply_mutant(copy, mutant)
+    assert "DEMO = [True" in (copy / "src" / "pepforge" / "__init__.py").read_text(encoding="utf-8")
+
+
+def test_the_data_file_gets_the_same_isolation_checks(guarded_demo: Path, tmp_path: Path) -> None:
+    outside = tmp_path / "outside.yaml"
+    outside.write_text(DATA_YAML, encoding="utf-8")
+    (guarded_demo / DATA_FILE).unlink()
+    _symlink(guarded_demo / DATA_FILE, outside)
+    catalogue = _catalogue(_data_mutant())
+    (problem,) = em.check_sync(catalogue, guarded_demo)
+    assert "lien symbolique" in problem
+    with pytest.raises(em.IsolationError):
+        em.apply_mutant(guarded_demo, catalogue.mutants[0])
+    assert outside.read_text(encoding="utf-8") == DATA_YAML
+
+
+def test_a_missing_data_file_is_reported(guarded_demo: Path) -> None:
+    (guarded_demo / DATA_FILE).unlink()
+    (problem,) = em.check_sync(_catalogue(_data_mutant()), guarded_demo)
+    assert f"[{em.PathCause.ABSENT.value}]" in problem
+
+
+def test_an_assertion_raised_in_src_is_a_guard_not_a_detection(guarded_demo: Path) -> None:
+    mutant = _mutant(
+        id="GUARD",
+        file="src/pepforge/guarded.py",
+        original="    return value\n",
+        replacement="    assert value > 0, 'garde : zéro'\n    return value\n",
+        tests=["tests/test_guarded.py::test_checked_accepts_zero"],
+    )
+    (result,) = _run(guarded_demo, mutant)
+    assert result.outcome is em.Outcome.CRASHED
+    assert result.detail == em.GUARD_DETAIL
+    assert result.detail != em.CRASH_DETAIL
+    assert result.failing == ("tests/test_guarded.py::test_checked_accepts_zero",)
+
+
+def test_the_plugin_records_the_guard_of_the_code(guarded_demo: Path, tmp_path: Path) -> None:
+    copy = em.make_copy(guarded_demo, tmp_path / "copy")
+    source = copy / "src" / "pepforge" / "guarded.py"
+    source.write_text(
+        GUARDED_SOURCE.replace(
+            "    return value\n", "    assert False, 'garde'\n    return value\n"
+        ),
+        encoding="utf-8",
+    )
+    report = em.run_pytest(
+        copy,
+        ["tests/test_guarded.py::test_checked_accepts_zero"],
+        plugins=em.write_guard(tmp_path),
+        timeout=60,
+    )
+    (entry,) = report.tests
+    assert (entry.outcome, entry.exception, entry.relevant, entry.guard) == (
+        "failed",
+        "AssertionError",
+        False,
+        True,
+    )
+    assert report.guard_failures() == ("tests/test_guarded.py::test_checked_accepts_zero",)
+    assert report.relevant_failures() == ()
+
+
+@pytest.mark.parametrize(
+    ("ident", "original", "replacement"),
+    [
+        # Garde supprimée : `pytest.raises(AssertionError)` ne voit rien (« DID NOT RAISE »).
+        ("NO_RAISE", '    assert value >= 0, "garde : valeur négative"\n', ""),
+        # Message changé : la correspondance de `pytest.raises(match=…)` échoue.
+        ("NO_MATCH", "garde : valeur négative", "valeur négative"),
+    ],
+)
+def test_an_assertion_expected_by_pytest_raises_is_still_a_detection(
+    guarded_demo: Path, ident: str, original: str, replacement: str
+) -> None:
+    mutant = _mutant(
+        id=ident,
+        file="src/pepforge/guarded.py",
+        original=original,
+        replacement=replacement,
+        tests=["tests/test_guarded.py::test_checked_refuses_negative"],
+    )
+    (result,) = _run(guarded_demo, mutant)
+    assert result.outcome is em.Outcome.KILLED
+    assert result.failing == ("tests/test_guarded.py::test_checked_refuses_negative",)
+
+
+def test_an_assertion_in_the_test_itself_is_still_killed(guarded_demo: Path) -> None:
+    mutant = _mutant(
+        id="ASSERT",
+        file="src/pepforge/guarded.py",
+        original="return value * value",
+        replacement="return value + value",
+        tests=["tests/test_guarded.py::test_square"],
+    )
+    (result,) = _run(guarded_demo, mutant)
+    assert result.outcome is em.Outcome.KILLED
+
+
+def test_the_failed_parametrised_case_is_named(guarded_demo: Path) -> None:
+    """Q-A42-6 a : désignation au niveau de la fonction, rapport au niveau du cas."""
+    mutant = _mutant(
+        id="PARAM",
+        file="src/pepforge/guarded.py",
+        original="return value * value",
+        replacement="return value * value if value != 3 else 0",
+        tests=["tests/test_guarded.py::test_square"],
+    )
+    (result,) = _run(guarded_demo, mutant)
+    assert result.outcome is em.Outcome.KILLED
+    assert result.failing == ("tests/test_guarded.py::test_square[3-9]",)
+    document = em.results_document([result], guarded_demo, 0.0)
+    assert document["mutants"][0]["failing"] == ["tests/test_guarded.py::test_square[3-9]"]
+
+
+def test_main_prints_the_failed_parametrised_case(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    result = em.MutantResult(
+        "PARAM", em.Outcome.KILLED, "désigné", ("tests/test_guarded.py::test_square[3-9]",)
+    )
+    catalogue = em.Catalogue(stage=em.Stage.A4_3, subset=("tests/x.py",), mutants=())
+    monkeypatch.setattr(em, "load_catalogue", lambda path: catalogue)
+    monkeypatch.setattr(em, "check_sync", lambda catalogue: [])
+    monkeypatch.setattr(em, "campaign", lambda *a, **k: [result])
+    written: list[Any] = []
+    monkeypatch.setattr(em, "write_results", lambda document, output: written.append(document))
+    assert em.main([]) == 0
+    assert "tests/test_guarded.py::test_square[3-9]" in capsys.readouterr().out
+    assert written and written[0]["mutants"][0]["failing"] == [
+        "tests/test_guarded.py::test_square[3-9]"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("failing", "guards", "expected"),
+    [
+        (("a",), set(), "échecs par exception hors assertion seulement"),
+        (("a",), {"a"}, "arrêté par une garde du code (assertion levée dans src/)"),
+        (
+            ("a", "b"),
+            {"b"},
+            "arrêté par une garde du code (assertion levée dans src/) pour 1 test(s) ; "
+            "échecs par exception hors assertion seulement pour les autres",
+        ),
+    ],
+)
+def test_the_crash_label_separates_guards_from_ordinary_crashes(
+    failing: tuple[str, ...], guards: set[str], expected: str
+) -> None:
+    assert em.crash_detail(failing, guards) == expected
+
+
+def test_a_guard_met_only_in_the_subset_is_named(guarded_demo: Path) -> None:
+    """La garde rencontrée au second passage (sous-ensemble) est nommée elle aussi."""
+    mutant = _mutant(
+        id="GUARD_SUBSET",
+        file="src/pepforge/guarded.py",
+        original="    return value\n",
+        replacement="    assert value > 0, 'garde : zéro'\n    return value\n",
+        tests=["tests/test_guarded.py::test_bound"],
+    )
+    catalogue = em.parse_catalogue(
+        {
+            "stage": "A4.3",
+            "subset": ["tests/test_demo.py", "tests/test_guarded.py"],
+            "mutants": [mutant],
+        }
+    )
+    (result,) = em.campaign(catalogue, guarded_demo, timeout=60)
+    assert result.outcome is em.Outcome.CRASHED
+    assert result.detail == em.GUARD_DETAIL
+    assert result.failing == ("tests/test_guarded.py::test_checked_accepts_zero",)
+
+
+def _guard_namespace(monkeypatch: pytest.MonkeyPatch, root: Path) -> dict[str, Any]:
+    monkeypatch.setenv(em.ROOT_ENV, str(root))
+    namespace: dict[str, Any] = {"__name__": "etape_a_guard_test"}
+    exec(compile(em.GUARD_SOURCE, "etape_a_guard.py", "exec"), namespace)
+    return namespace
+
+
+def _excinfo(path: Path | None, error: type[BaseException]) -> Any:
+    frames = [] if path is None else [SimpleNamespace(path=path)]
+    return SimpleNamespace(
+        traceback=frames,
+        errisinstance=lambda kind: issubclass(error, kind),
+    )
+
+
+@pytest.mark.parametrize(
+    ("where", "error", "expected"),
+    [
+        ("copy/src/pepforge/guarded.py", AssertionError, (False, True)),  # garde du code
+        ("copy/src/pepforge/sub/deep.py", AssertionError, (False, True)),
+        ("copy/tests/test_guarded.py", AssertionError, (True, False)),  # assertion du test
+        ("site/_pytest/raises.py", AssertionError, (False, False)),  # aucune frame de la copie
+        ("other/src/pepforge/guarded.py", AssertionError, (False, False)),  # src/ d'ailleurs
+        ("copy/tests/test_guarded.py", ValueError, (False, False)),  # crash ordinaire
+        ("copy/src/pepforge/guarded.py", ValueError, (False, False)),
+        (None, AssertionError, (False, False)),  # frame introuvable : jamais détecté
+    ],
+)
+def test_the_innermost_frame_decides_the_guard(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    where: str | None,
+    error: type[BaseException],
+    expected: tuple[bool, bool],
+) -> None:
+    """Q-A42-3 a : seule la frame la plus interne compte, et seule celle de `src/`."""
+    namespace = _guard_namespace(monkeypatch, tmp_path / "copy")
+    report = SimpleNamespace(when="call", failed=True)
+    path = None if where is None else tmp_path / where
+    assert namespace["_classify"](report, _excinfo(path, error)) == expected
+
+
+def test_only_the_innermost_frame_counts(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    namespace = _guard_namespace(monkeypatch, tmp_path)
+    report = SimpleNamespace(when="call", failed=True)
+    excinfo = _excinfo(tmp_path / "tests" / "test_x.py", AssertionError)
+    excinfo.traceback = [
+        SimpleNamespace(path=tmp_path / "tests" / "test_x.py"),
+        SimpleNamespace(path=tmp_path / "src" / "pepforge" / "x.py"),
+    ]
+    assert namespace["_classify"](report, excinfo) == (False, True)
+    excinfo.traceback.reverse()
+    assert namespace["_classify"](report, excinfo) == (True, False)
+
+
+def test_a_passing_or_setup_report_is_never_relevant(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    namespace = _guard_namespace(monkeypatch, tmp_path)
+    excinfo = _excinfo(tmp_path / "tests" / "t.py", AssertionError)
+    for report in (
+        SimpleNamespace(when="call", failed=False),
+        SimpleNamespace(when="setup", failed=True),
+    ):
+        assert namespace["_classify"](report, excinfo) == (False, False)
+    assert namespace["_classify"](SimpleNamespace(when="call", failed=True), None) == (
+        False,
+        False,
+    )
+
+
+@pytest.mark.parametrize(
+    ("frames", "expected"),
+    [
+        # Test, puis pytest (« DID NOT RAISE », `match` en échec) : détection.
+        (["copy/tests/test_x.py", "site/_pytest/raises.py"], (True, False)),
+        # Test, src/, puis dépendance tierce qui affirme : garde du code.
+        (["copy/tests/test_x.py", "copy/src/pepforge/x.py", "site/dep.py"], (False, True)),
+        # Test, helper de tests/ : détection.
+        (["copy/tests/test_x.py", "copy/tests/helpers.py"], (True, False)),
+        # Test qui appelle directement une dépendance qui affirme : détection par le test.
+        (["copy/tests/test_x.py", "site/dep.py"], (True, False)),
+        # src/ qui appelle un helper ailleurs dans src/ : garde.
+        (["copy/tests/test_x.py", "copy/src/a.py", "copy/src/b.py"], (False, True)),
+    ],
+)
+def test_frames_outside_the_copy_are_skipped(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    frames: list[str],
+    expected: tuple[bool, bool],
+) -> None:
+    """Revue de Firas du 29 novembre 2026 (18 h 01 UTC) : dépendance appelée depuis src/."""
+    namespace = _guard_namespace(monkeypatch, tmp_path / "copy")
+    excinfo = _excinfo(None, AssertionError)
+    excinfo.traceback = [SimpleNamespace(path=tmp_path / frame) for frame in frames]
+    report = SimpleNamespace(when="call", failed=True)
+    assert namespace["_classify"](report, excinfo) == expected
+
+
+GUARD_CASES_SOURCE = """\
+import fakedep
+
+
+def guarded(value):
+    assert value >= 0, "garde : valeur négative"
+    return value
+
+
+def via_dependency(value):
+    return fakedep.check(value)
+"""
+
+GUARD_CASES_TESTS = """\
+import pytest
+
+from helpers import assert_equal
+from pepforge.cases import guarded, via_dependency
+
+
+def test_raises_catches_the_guard():
+    with pytest.raises(AssertionError, match="garde"):
+        guarded(-1)
+
+
+def test_raises_without_the_guard():
+    with pytest.raises(AssertionError, match="garde"):
+        guarded(1)
+
+
+def test_helper_assertion():
+    assert_equal(guarded(2), 3)
+
+
+def test_dependency_assertion_from_src():
+    assert via_dependency(-1) == -1
+
+
+def test_guard_assertion_from_src():
+    assert guarded(-1) == -1
+"""
+
+
+def test_the_three_cases_of_the_review_of_18h01(demo: Path, tmp_path: Path) -> None:
+    """pytest.raises sur une garde de src/, helper de tests/, dépendance tierce appelée par src/."""
+    copy = em.make_copy(demo, tmp_path / "copy")
+    (copy / "src" / "pepforge" / "cases.py").write_text(GUARD_CASES_SOURCE, encoding="utf-8")
+    (copy / "tests" / "helpers.py").write_text(
+        "def assert_equal(value, expected):\n    assert value == expected\n", encoding="utf-8"
+    )
+    (copy / "tests" / "conftest.py").write_text(
+        "import pathlib, sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).parent))\n",
+        encoding="utf-8",
+    )
+    (copy / "tests" / "test_cases.py").write_text(GUARD_CASES_TESTS, encoding="utf-8")
+    (tmp_path / "plugins").mkdir()
+    plugins = em.write_guard(tmp_path / "plugins")
+    # Dépendance tierce hors de la copie, sur PYTHONPATH comme le greffon.
+    (plugins / "fakedep.py").write_text(
+        "def check(value):\n    assert value >= 0, 'fakedep'\n    return value\n", encoding="utf-8"
+    )
+    report = em.run_pytest(copy, ["tests/test_cases.py"], plugins=plugins, timeout=60)
+    seen = {t.nodeid.split("::")[1]: (t.outcome, t.relevant, t.guard) for t in report.tests}
+    assert seen == {
+        "test_raises_catches_the_guard": ("passed", False, False),
+        "test_raises_without_the_guard": ("failed", True, False),  # DID NOT RAISE : détection
+        "test_helper_assertion": ("failed", True, False),  # helper de tests/ : détection
+        "test_dependency_assertion_from_src": ("failed", False, True),  # garde du code
+        "test_guard_assertion_from_src": ("failed", False, True),  # garde du code
+    }
+
+
+def test_a_guard_beside_a_detection_is_kept_in_the_results(guarded_demo: Path) -> None:
+    """Comme F2-28 : un test désigné arrêté par une garde, un autre qui détecte."""
+    mutant = _mutant(
+        id="MIXED",
+        file="src/pepforge/guarded.py",
+        original='assert value >= 0, "garde : valeur négative"',
+        replacement='assert value > 0, "zéro refusé"',
+        tests=[
+            "tests/test_guarded.py::test_checked_accepts_zero",
+            "tests/test_guarded.py::test_checked_refuses_negative",
+        ],
+    )
+    (result,) = _run(guarded_demo, mutant)
+    assert result.outcome is em.Outcome.KILLED
+    assert result.failing == ("tests/test_guarded.py::test_checked_refuses_negative",)
+    assert result.guarded == ("tests/test_guarded.py::test_checked_accepts_zero",)
+    document = em.results_document([result], guarded_demo, 0.0)
+    assert document["mutants"][0]["guarded"] == ["tests/test_guarded.py::test_checked_accepts_zero"]
