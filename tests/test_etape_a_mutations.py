@@ -1209,7 +1209,7 @@ def _results_repo(tmp_path: Path) -> tuple[Path, Path]:
     (root / "validation" / "results").mkdir(parents=True)
     outside = tmp_path / "outside"
     outside.mkdir()
-    (outside / "témoin.yaml").write_text("témoin: 1\n", encoding="utf-8")
+    (outside / "témoin.yaml").write_bytes("témoin: 1\n".encode())  # octets exacts
     return root, outside
 
 
@@ -1426,9 +1426,10 @@ def test_verify_opened_detects_a_replaced_file(tmp_path: Path) -> None:
     fd = os.open(target, os.O_RDONLY)
     try:
         em._verify_opened(fd, tmp_path, ["d", "f.yaml"])  # même fichier : accepté
-        os.replace(other, target)
+        # Le chemin désigne un autre fichier que l'objet ouvert (Windows interdit de
+        # remplacer un fichier ouvert : on compare donc à un autre chemin).
         with pytest.raises(em.PathRefusalError) as refusal:
-            em._verify_opened(fd, tmp_path, ["d", "f.yaml"])
+            em._verify_opened(fd, tmp_path, ["d", "g.yaml"])
         assert refusal.value.cause is em.PathCause.REDIRECT
     finally:
         os.close(fd)
