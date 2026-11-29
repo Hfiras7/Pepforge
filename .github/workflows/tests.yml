@@ -11,6 +11,14 @@ jobs:
     # les deux systèmes sont donc testés, pour que la portabilité soit vérifiée et
     # non supposée (chemins, encodage, fins de ligne, découverte des exécutables).
     runs-on: ${{ matrix.os }}
+    env:
+      # Sortie de pytest en UTF-8, pour que les journaux Windows soient lisibles
+      # (sans cela, cp1252 y affiche « r�pertoire »). PYTHONIOENCODING ne touche
+      # que les flux standard : l'encodage par défaut des fichiers reste celui du
+      # système (cp1252 sous Windows), si bien qu'une lecture ou une écriture sans
+      # `encoding=` explicite continue d'y être détectée. PYTHONUTF8=1 aurait
+      # changé aussi cet encodage et masqué ce contrôle de portabilité.
+      PYTHONIOENCODING: utf-8
     strategy:
       fail-fast: false
       matrix:
