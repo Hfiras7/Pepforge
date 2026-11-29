@@ -735,6 +735,10 @@ def test_cis_pro_with_normal_measures_is_accepted_and_reported() -> None:
     assert c_n_ca.reference is not None and c_n_ca.reference.value == 127.0
     assert not c_n_ca.relative_to_trans
     assert not blocks_by_default(result)
+    # Défaut F2-34 (A4.3) : cis-Pro accepté et signalé, ω normal, jamais atypique.
+    assert result.conformations[0].measure(OMEGA).state is MeasureState.NORMAL, (
+        "cis-Pro accepté : la mesure ω doit rester normale"
+    )
 
 
 def test_cis_pro_with_another_anomaly_is_atypical_and_keeps_cis_imide() -> None:
@@ -765,6 +769,10 @@ def test_twisted_x_pro_leaves_c_n_ca_not_assessable_and_stays_blocked_by_omega()
     ]
     assert result.conformations[0].measure("c_n_ca").reference is None
     assert blocks_by_default(result)
+    # Défaut F2-35, ex-EQ-02 (A4.3) : motif exact de la mesure non évaluable.
+    c_n_ca = result.conformations[0].measure("c_n_ca")
+    assert c_n_ca.state is MeasureState.NOT_ASSESSABLE
+    assert c_n_ca.reason == "jonction tordue : aucune référence publiée pour c_n_ca (proline)"
 
 
 @pytest.mark.parametrize(("before", "after"), [("ALA", "HYP"), ("HYP", "ALA"), ("HYP", "HYP")])

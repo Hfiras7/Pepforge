@@ -136,6 +136,15 @@ def test_residue_classes_and_conventions() -> None:
 
 def test_threshold_bound_is_computed_from_step_c_criteria() -> None:
     bound = load_covalent_criteria().max_distance("C", "N")
+    # Défaut F1-14 (A4.3) : la borne incluse est une assertion, pas une exception.
+    assert round(bound, 2) == 1.92, "borne covalente C–N attendue : 1,92 Å"
+    try:
+        criterion = load_peptide_bond_criterion(bound)
+    except ReferenceDataError as error:
+        pytest.fail(
+            f"borne incluse : un seuil C–N égal à la borne ({bound} Å) est refusé : {error}"
+        )
+    assert criterion.max_c_n_distance == bound, "borne incluse : le seuil chargé doit être la borne"
     assert load_peptide_bond_criterion(bound).max_c_n_distance == bound  # borne incluse
     with pytest.raises(ReferenceDataError, match="borne covalente"):
         load_peptide_bond_criterion(bound + 1e-9)
@@ -208,6 +217,12 @@ def _imides(*entries: tuple[object, object]) -> Any:
 INVALID = {
     "section absente": (lambda d: d.pop("peptide_geometry"), "peptide_geometry"),
     "seuil sans source": (_drop(("outlier_source",)), "outlier_source"),
+    # Défaut F5-03 (A4.3) : une source présente mais vide est refusée comme une absente.
+    "seuil source vide": (_set(("outlier_source",), ""), "outlier_source » absent ou vide"),
+    "seuil source en espaces": (
+        _set(("outlier_source",), "   "),
+        "outlier_source » absent ou vide",
+    ),
     "seuil nul": (_set(("outlier_sigma",), 0), "outlier_sigma"),
     "seuil booléen": (_set(("outlier_sigma",), True), "outlier_sigma"),
     "comparaison autre": (_set(("outlier_rule",), "greater_or_equal"), "outlier_rule"),

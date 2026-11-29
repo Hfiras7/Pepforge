@@ -45,8 +45,10 @@ import contextlib
 import dataclasses
 import errno
 import hashlib
+import importlib.metadata
 import json
 import os
+import platform
 import re
 import shutil
 import socket
@@ -173,6 +175,8 @@ class TestReport:
     relevant: bool
     guard: bool = False
     """`AssertionError` (ou échec pytest) levée dans `src/` de la copie : garde du code."""
+    third_party: tuple[str, ...] = ()
+    """Dépendances tierces (`THIRD_PARTY`) traversées par le traceback d'un échec."""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -192,6 +196,12 @@ class RunReport:
     def guard_failures(self) -> tuple[str, ...]:
         return tuple(t.nodeid for t in self.tests if t.outcome == "failed" and t.guard)
 
+    def third_party_failures(self) -> dict[str, tuple[str, ...]]:
+        """Échecs (appel ou préparation) dont le traceback traverse une dépendance tierce."""
+        return {
+            t.nodeid: t.third_party for t in self.tests if t.outcome != "passed" and t.third_party
+        }
+
 
 @dataclasses.dataclass(frozen=True)
 class MutantResult:
@@ -202,6 +212,8 @@ class MutantResult:
     seconds: float = 0.0
     guarded: tuple[str, ...] = ()
     """Tests arrêtés par une garde du code, quelle que soit l'issue (`killed` compris)."""
+    third_party: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    """Pour chaque test en échec dont le traceback traverse gemmi ou PyYAML : ces paquets."""
 
 
 # --- Chemins -------------------------------------------------------------------------
@@ -900,6 +912,7 @@ GUARD_SOURCE = '''\
 """Greffon de l'exécuteur de l'étape A : origine du code et issue de chaque test."""
 
 import importlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -907,6 +920,41 @@ from pathlib import Path
 import pytest
 
 _REPORT = {"origin": None, "collect_errors": [], "tests": []}
+
+THIRD_PARTY = ("gemmi", "yaml")
+"""Dépendances tierces de `src/` dont la traversée par un échec est relevée (A4.3, condition 3)."""
+
+
+def _package_dirs(name):
+    spec = importlib.util.find_spec(name)
+    if spec is None:
+        return []
+    if spec.submodule_search_locations:
+        return [Path(d).resolve() for d in spec.submodule_search_locations]
+    return [Path(spec.origin).resolve()] if spec.origin else []
+
+
+_THIRD_PARTY_DIRS = {name: _package_dirs(name) for name in THIRD_PARTY}
+
+
+def _third_party(excinfo):
+    """Dépendances tierces dont au moins une frame Python figure dans le traceback.
+
+    Une extension compilée (gemmi) n'a pas de frame Python : une exception levée en C
+    n'y est visible que par la frame Python appelante. Cette limite est reportée.
+    """
+    if excinfo is None:
+        return []
+    crossed = set()
+    for entry in excinfo.traceback:
+        try:
+            path = Path(str(entry.path)).resolve()
+        except (OSError, ValueError):
+            continue
+        for name, dirs in _THIRD_PARTY_DIRS.items():
+            if any(path == d or d in path.parents for d in dirs):
+                crossed.add(name)
+    return sorted(crossed)
 
 
 def _asserted(excinfo):
@@ -979,6 +1027,7 @@ def pytest_runtest_makereport(item, call):
                 "exception": None if excinfo is None else excinfo.typename,
                 "relevant": relevant,
                 "guard": guard,
+                "third_party": _third_party(excinfo) if report.failed else [],
             }
         )
 
@@ -1101,7 +1150,10 @@ def run_pytest(
         timed_out=False,
         origin=origin,
         collect_errors=tuple(data["collect_errors"]),
-        tests=tuple(TestReport(**t) for t in data["tests"]),
+        tests=tuple(
+            TestReport(**{**t, "third_party": tuple(t.get("third_party", ()))})
+            for t in data["tests"]
+        ),
     )
 
 
@@ -1474,6 +1526,9 @@ def run_mutant(
             second = run_pytest(copy, subset, plugins=plugins, timeout=timeout, package=package)
     outcome, failing = classify(designated, second)
     guards = set(designated.guard_failures() + (() if second is None else second.guard_failures()))
+    crossed = dict(designated.third_party_failures())
+    if second is not None:
+        crossed.update(second.third_party_failures())
     detail = {
         Outcome.KILLED: "test désigné en échec sur une assertion",
         Outcome.KILLED_ELSEWHERE: "seul un test non désigné échoue sur une assertion",
@@ -1485,7 +1540,15 @@ def run_mutant(
     if outcome is Outcome.CRASHED:
         detail = crash_detail(failing, guards)
     seconds = round(time.monotonic() - start, 2)
-    return MutantResult(mutant.id, outcome, detail, failing, seconds, tuple(sorted(guards)))
+    return MutantResult(
+        mutant.id,
+        outcome,
+        detail,
+        failing,
+        seconds,
+        tuple(sorted(guards)),
+        tuple(sorted(crossed.items())),
+    )
 
 
 def baseline(
@@ -1553,6 +1616,26 @@ def campaign(
     return results
 
 
+THIRD_PARTY = ("gemmi", "yaml")
+"""Mêmes paquets que `THIRD_PARTY` du greffon (contrôlé par les tests)."""
+THIRD_PARTY_LIMIT = (
+    "seules les frames Python sont visibles : une exception levée dans le code compilé "
+    "de gemmi n'apparaît que par la frame Python qui l'appelle"
+)
+DISTRIBUTIONS = {"pytest": "pytest", "gemmi": "gemmi", "PyYAML": "PyYAML"}
+
+
+def tool_versions() -> dict[str, str | None]:
+    """Versions installées de Python, pytest, gemmi et PyYAML (A4.3, condition 2)."""
+    versions: dict[str, str | None] = {"python": sys.version.split()[0]}
+    for label, distribution in DISTRIBUTIONS.items():
+        try:
+            versions[label] = importlib.metadata.version(distribution)
+        except importlib.metadata.PackageNotFoundError:
+            versions[label] = None
+    return versions
+
+
 def results_document(results: Sequence[MutantResult], root: Path, seconds: float) -> dict[str, Any]:
     commit = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, encoding=ENCODING, check=False
@@ -1561,7 +1644,13 @@ def results_document(results: Sequence[MutantResult], root: Path, seconds: float
     return {
         "commit": commit or None,
         "platform": sys.platform,
+        "platform_detail": platform.platform(),
         "python": sys.version.split()[0],
+        "versions": tool_versions(),
+        "third_party_watched": {
+            "packages": list(THIRD_PARTY),
+            "limit": THIRD_PARTY_LIMIT,
+        },
         "seconds": round(seconds, 1),
         "counts": counts,
         "detected": sum(r.outcome in DETECTED for r in results),
@@ -1572,11 +1661,23 @@ def results_document(results: Sequence[MutantResult], root: Path, seconds: float
                 "detail": r.detail,
                 "failing": list(r.failing),
                 "guarded": list(r.guarded),
+                "third_party": {nodeid: list(names) for nodeid, names in r.third_party},
                 "seconds": r.seconds,
             }
             for r in results
         ],
     }
+
+
+def detection_line(detected: int, results: Sequence[MutantResult]) -> str:
+    """Bilan de la console : le dénominateur ne compte que les défauts exécutés (A4.3)."""
+    equivalent = sum(r.outcome is Outcome.EQUIVALENT for r in results)
+    executed = sum(r.outcome not in {Outcome.EQUIVALENT, Outcome.NOT_EVALUABLE} for r in results)
+    line = f"{detected}/{executed} exécutés ({equivalent} équivalents non exécutés)"
+    not_evaluable = sum(r.outcome is Outcome.NOT_EVALUABLE for r in results)
+    if not_evaluable:
+        line += f", {not_evaluable} non évaluables"
+    return line
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1616,7 +1717,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"{'':30s} {nodeid}")
         for nodeid in r.guarded:
             print(f"{'':30s} {nodeid} (arrêté par une garde du code)")
-    print(f"{document['detected']}/{len(results)} défauts détectés par leur test désigné")
+        for nodeid, names in r.third_party:
+            print(f"{'':30s} {nodeid} (traverse {', '.join(names)})")
+    print(detection_line(document["detected"], results))
+    print(f"durée totale : {document['seconds']} s")
     return 0
 
 
