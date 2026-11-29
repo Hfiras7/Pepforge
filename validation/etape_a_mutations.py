@@ -283,7 +283,9 @@ def results_path(path: Path, root: Path = REPO) -> Path:
 
     Aucun lien symbolique ni jonction n'est admis sur la racine du dépôt, sur
     `validation/`, sur `validation/results/` ni sur le fichier ; le chemin est comparé
-    lexicalement, puis après résolution.
+    lexicalement, puis après résolution. Les comparaisons portent sur le texte des
+    chemins : sous Windows, l'égalité de `Path` ignore la casse et laisserait passer
+    `validation/Results/` sans le signaler.
     """
     top = Path(os.path.abspath(root))
     directory = top / "validation" / "results"
@@ -295,7 +297,7 @@ def results_path(path: Path, root: Path = REPO) -> Path:
     if not directory.is_dir():
         raise PathRefusalError(PathCause.ABSENT, f"{directory} : répertoire des résultats absent")
     candidate = Path(os.path.abspath(path))
-    if candidate.parent != directory:
+    if str(candidate.parent) != str(directory):
         cause = (
             PathCause.CASE
             if str(candidate.parent).casefold() == str(directory).casefold()
@@ -308,7 +310,7 @@ def results_path(path: Path, root: Path = REPO) -> Path:
         raise PathRefusalError(
             PathCause.SYMLINK, f"{path} : lien symbolique refusé pour les résultats"
         )
-    if candidate.resolve() != directory.resolve() / candidate.name:
+    if str(candidate.resolve()) != str(directory.resolve() / candidate.name):
         raise PathRefusalError(PathCause.REDIRECT, f"{path} : redirection du système de fichiers")
     return candidate
 
