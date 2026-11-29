@@ -539,6 +539,9 @@ def test_cli_refuses_a_blocking_junction_and_shows_its_geometry(
     extraction = yaml.safe_load(out.out)["extraction"]
     assert extraction["jonctions_par_géométrie"] == {"atypical": 1}
     lines = extraction["géométrie_des_jonctions"]
+    # Défaut F4-09 (A4.3) : contenu et nombre de lignes affirmés avant tout accès par indice.
+    assert any(line.startswith("    omega_twisted (bloquante)") for line in lines), lines
+    assert len(lines) == 2, lines
     assert lines[0] == f"{J12} | atypical | bloquante | reject"
     assert lines[1].startswith("    omega_twisted (bloquante) : ω = -90.0° entre 30.0° et 150.0°")
     assert any("décision accept_geometry possible" in r for r in extraction["refus"])
