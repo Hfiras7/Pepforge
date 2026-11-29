@@ -2326,3 +2326,64 @@ def test_a_guard_beside_a_detection_is_kept_in_the_results(guarded_demo: Path) -
     assert result.guarded == ("tests/test_guarded.py::test_checked_accepts_zero",)
     document = em.results_document([result], guarded_demo, 0.0)
     assert document["mutants"][0]["guarded"] == ["tests/test_guarded.py::test_checked_accepts_zero"]
+
+
+# --- Étape A4.3 : traçabilité (conditions 2 et 3 de Firas, 29 novembre 2026) -------
+
+
+def test_the_results_record_every_version_and_duration(demo: Path) -> None:
+    results = _run(demo, _mutant())
+    document = em.results_document(results, demo, 12.34)
+    assert set(document["versions"]) == {"python", "pytest", "gemmi", "PyYAML"}
+    assert all(document["versions"].values())
+    assert document["versions"]["pytest"] == pytest.__version__
+    assert document["versions"]["PyYAML"] == yaml.__version__
+    assert document["seconds"] == 12.3
+    assert document["platform"] == sys.platform and document["platform_detail"]
+    assert document["mutants"][0]["seconds"] > 0
+    assert document["third_party_watched"]["packages"] == ["gemmi", "yaml"]
+
+
+def test_the_plugin_and_the_executor_watch_the_same_packages(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    namespace = _guard_namespace(monkeypatch, tmp_path)
+    assert namespace["THIRD_PARTY"] == em.THIRD_PARTY == ("gemmi", "yaml")
+    assert all(namespace["_THIRD_PARTY_DIRS"][name] for name in em.THIRD_PARTY)
+
+
+def test_a_crossed_third_party_frame_is_named(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    namespace = _guard_namespace(monkeypatch, tmp_path / "copy")
+    namespace["_THIRD_PARTY_DIRS"] = {"gemmi": [tmp_path / "site" / "gemmi"], "yaml": []}
+    excinfo = _excinfo(None, ValueError)
+    excinfo.traceback = [
+        SimpleNamespace(path=tmp_path / "copy" / "tests" / "test_x.py"),
+        SimpleNamespace(path=tmp_path / "site" / "gemmi" / "__init__.py"),
+    ]
+    assert namespace["_third_party"](excinfo) == ["gemmi"]
+    excinfo.traceback = excinfo.traceback[:1]
+    assert namespace["_third_party"](excinfo) == []
+    assert namespace["_third_party"](None) == []
+
+
+def test_a_failure_through_pyyaml_is_reported(guarded_demo: Path) -> None:
+    mutant = _mutant(
+        id="YAML_CROSS",
+        file="src/pepforge/guarded.py",
+        original='yaml.safe_load(DATA.read_text(encoding="utf-8"))',
+        replacement='yaml.safe_load("reference: [")',
+        tests=["tests/test_guarded.py::test_bound"],
+    )
+    (result,) = _run(guarded_demo, mutant)
+    assert result.outcome is em.Outcome.CRASHED  # erreur de PyYAML, pas une assertion
+    assert result.third_party == (("tests/test_guarded.py::test_bound", ("yaml",)),)
+    document = em.results_document([result], guarded_demo, 0.0)
+    assert document["mutants"][0]["third_party"] == {"tests/test_guarded.py::test_bound": ["yaml"]}
+
+
+def test_a_failure_without_third_party_frames_reports_none(guarded_demo: Path) -> None:
+    (result,) = _run(guarded_demo, _data_mutant())
+    assert result.outcome is em.Outcome.KILLED
+    assert result.third_party == ()
