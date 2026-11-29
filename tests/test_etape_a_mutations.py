@@ -24,6 +24,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
+import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 EXECUTOR = REPO / "validation" / "etape_a_mutations.py"
@@ -63,6 +64,7 @@ def wait() -> int:
 
 DEMO_TESTS = """\
 import pytest
+import yaml
 
 from pepforge import DEMO, LABEL, is_atypical, wait
 
@@ -245,7 +247,7 @@ def test_a_missing_subset_file_is_reported(demo: Path) -> None:
         {"stage": "A4.1", "subset": ["tests/test_absent.py"], "mutants": []}
     )
     assert em.check_sync(catalogue, demo) == [
-        "sous-ensemble : fichier de tests absent tests/test_absent.py"
+        "sous-ensemble : fichier de tests absent tests/test_absent.py [absent]"
     ]
 
 
@@ -889,3 +891,191 @@ def test_main_refuses_an_unauthorised_results_path(
 
 def test_main_accepts_the_default_results_path() -> None:
     assert em.main(["--check-only"]) == 0
+
+
+# --- Corrections finales de A4.1 : liens du répertoire des résultats, extensions, causes ---
+
+
+def _tree_state(directory: Path) -> dict[str, bytes]:
+    """Contenu exact (octets) de tous les fichiers sous `directory`."""
+    return {
+        path.relative_to(directory).as_posix(): path.read_bytes()
+        for path in sorted(directory.rglob("*"))
+        if path.is_file()
+    }
+
+
+def test_a_symlinked_results_directory_is_refused_and_nothing_is_written(
+    tmp_path: Path,
+) -> None:
+    """Scénario imposé : `validation/results/` remplacé par un lien vers l'extérieur."""
+    root = tmp_path / "repo"
+    (root / "validation").mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "etape_a_mutations.yaml").write_text("témoin: 1\n", encoding="utf-8")
+    before = _tree_state(outside)
+    _symlink(root / "validation" / "results", outside)
+    target = root / "validation" / "results" / "etape_a_mutations.yaml"
+    with pytest.raises(em.PathRefusalError, match="lien symbolique") as refusal:
+        em.results_path(target, root)
+    assert refusal.value.cause is em.PathCause.SYMLINK
+    with pytest.raises(em.PathRefusalError):
+        em.write_results({"mutants": []}, target, root)
+    with pytest.raises(em.PathRefusalError):
+        em.write_results({"mutants": []}, root / "validation" / "results" / "nouveau.yaml", root)
+    assert _tree_state(outside) == before
+
+
+@pytest.mark.parametrize("linked", ["validation", "root"])
+def test_a_symlinked_parent_of_the_results_is_refused(tmp_path: Path, linked: str) -> None:
+    real = tmp_path / "real"
+    (real / "validation" / "results").mkdir(parents=True)
+    before = _tree_state(real)
+    if linked == "root":
+        root = tmp_path / "repo"
+        _symlink(root, real)
+    else:
+        root = tmp_path / "repo"
+        root.mkdir()
+        _symlink(root / "validation", real / "validation")
+    target = root / "validation" / "results" / "etape_a_mutations.yaml"
+    with pytest.raises(em.PathRefusalError, match="lien symbolique") as refusal:
+        em.write_results({"mutants": []}, target, root)
+    assert refusal.value.cause is em.PathCause.SYMLINK
+    assert _tree_state(real) == before
+
+
+def test_write_results_writes_only_an_authorised_file(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    results = root / "validation" / "results"
+    results.mkdir(parents=True)
+    written = em.write_results({"mutants": []}, results / "etape_a_mutations.yaml", root)
+    assert yaml.safe_load(written.read_text(encoding="utf-8")) == {"mutants": []}
+    assert sorted(p.name for p in results.iterdir()) == ["etape_a_mutations.yaml"]
+
+
+@pytest.mark.parametrize(
+    ("path", "cause"),
+    [
+        ("validation/Results/etape_a_mutations.yaml", "CASE"),
+        ("validation/autre/etape_a_mutations.yaml", "OUTSIDE"),
+        ("validation/results/etape_a_mutations.yml", "EXTENSION"),
+        ("validation/results/etape_a_mutations", "EXTENSION"),
+    ],
+)
+def test_a_results_refusal_names_its_real_cause(tmp_path: Path, path: str, cause: str) -> None:
+    root = tmp_path / "repo"
+    (root / "validation" / "results").mkdir(parents=True)
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.results_path(root / path, root)
+    assert refusal.value.cause is em.PathCause[cause]
+    assert f"[{em.PathCause[cause].value}]" in str(refusal.value)
+
+
+def test_a_missing_results_directory_is_reported_absent(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    (root / "validation").mkdir(parents=True)
+    with pytest.raises(em.PathRefusalError, match="absent") as refusal:
+        em.results_path(root / "validation" / "results" / "x.yaml", root)
+    assert refusal.value.cause is em.PathCause.ABSENT
+
+
+def test_a_mutated_python_file_is_accepted() -> None:
+    assert _catalogue(_mutant(file="src/pepforge/geometry.py")).mutants[0].file == (
+        "src/pepforge/geometry.py"
+    )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/pepforge/data/reference.yaml",
+        "src/pepforge/notes.txt",
+        "src/pepforge/module",
+        "src/pepforge/module.pyc",
+        "src/pepforge/module.py.bak",
+        "src/pepforge/.py",
+        "src/pepforge/module.PY",
+    ],
+)
+def test_a_mutated_file_must_be_a_python_file(path: str) -> None:
+    """Le chemin est bien dans `src/` : seule l'extension le fait refuser."""
+    with pytest.raises(em.CatalogueError, match=r"extension \.py attendue"):
+        _catalogue(_mutant(file=path))
+
+
+@pytest.mark.parametrize(
+    ("relative", "cause"),
+    [
+        ("tests/Test_demo.py", "CASE"),
+        ("Tests/test_demo.py", "CASE"),
+        ("src/pepforge/__init__.py", "OUTSIDE"),
+        ("tests/../tests/test_demo.py", "OUTSIDE"),
+    ],
+)
+def test_resolve_inside_names_the_real_cause(demo: Path, relative: str, cause: str) -> None:
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.resolve_inside(demo, em.PurePosixPath(relative), "tests")
+    assert refusal.value.cause is em.PathCause[cause]
+
+
+def test_resolve_inside_names_a_symlink_as_such(demo: Path, tmp_path: Path) -> None:
+    outside = tmp_path / "outside_test.py"
+    outside.write_text("def test_x():\n    assert True\n", encoding="utf-8")
+    _symlink(demo / "tests" / "test_link.py", outside)
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.resolve_inside(demo, em.PurePosixPath("tests/test_link.py"), "tests")
+    assert refusal.value.cause is em.PathCause.SYMLINK
+
+
+def test_a_missing_file_is_not_mistaken_for_a_case_difference(demo: Path) -> None:
+    """Fichier absent sans variante de casse : chemin rendu, l'appelant le dit absent."""
+    path = em.resolve_inside(demo, em.PurePosixPath("tests/test_absent.py"), "tests")
+    assert not path.exists()
+
+
+@pytest.mark.parametrize(
+    ("target", "cause"),
+    [("tests/test_absent.py", "ABSENT"), ("tests/Test_demo.py", "CASE")],
+)
+def test_pytest_refusals_name_their_real_cause(
+    demo: Path, tmp_path: Path, target: str, cause: str
+) -> None:
+    copy = em.make_copy(demo, tmp_path / "copy")
+    plugins = em.write_guard(tmp_path)
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.run_pytest(copy, [target], plugins=plugins, timeout=60)
+    assert refusal.value.cause is em.PathCause[cause]
+    assert not (plugins / "report.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("nodeid", "expected"),
+    [
+        ("tests/Test_demo.py::test_strict_bound", "différence de casse"),
+        ("tests/test_absent.py::test_strict_bound", "fichier de tests absent [absent]"),
+        ("tests/test_demo.py::test_nowhere", "« test_nowhere » absent de tests/test_demo.py"),
+    ],
+)
+def test_a_stale_designated_test_names_its_real_cause(
+    demo: Path, nodeid: str, expected: str
+) -> None:
+    (problem,) = em.check_sync(_catalogue(_mutant(tests=[nodeid])), demo)
+    assert problem.startswith(f"T-01 : test désigné introuvable {nodeid} : ")
+    assert expected in problem
+
+
+@pytest.mark.parametrize(
+    ("file", "cause"),
+    [("src/Pepforge/__init__.py", "CASE"), ("src/pepforge/absent.py", "ABSENT")],
+)
+def test_applying_a_mutant_names_its_real_cause(
+    demo: Path, tmp_path: Path, file: str, cause: str
+) -> None:
+    copy = em.make_copy(demo, tmp_path / "copy")
+    mutant = _catalogue(_mutant(file=file)).mutants[0]
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.apply_mutant(copy, mutant)
+    assert refusal.value.cause is em.PathCause[cause]
+    assert (copy / "src" / "pepforge" / "__init__.py").read_text(encoding="utf-8") == (DEMO_SOURCE)

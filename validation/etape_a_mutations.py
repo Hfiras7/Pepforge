@@ -100,6 +100,25 @@ class IsolationError(RuntimeError):
     """Les tests n'ont pas exécuté le code de la copie : campagne arrêtée."""
 
 
+class PathCause(StrEnum):
+    """Cause exacte d'un refus de chemin (le refus ne dépend jamais du message)."""
+
+    ABSENT = "absent"
+    CASE = "casse"
+    SYMLINK = "lien symbolique"
+    REDIRECT = "redirection"
+    OUTSIDE = "hors du périmètre"
+    EXTENSION = "extension"
+
+
+class PathRefusalError(IsolationError):
+    """Chemin refusé, avec sa cause : absent, casse, lien, redirection, périmètre, extension."""
+
+    def __init__(self, cause: PathCause, message: str) -> None:
+        super().__init__(f"{message} [{cause.value}]")
+        self.cause = cause
+
+
 class IntegrityError(RuntimeError):
     """Le dépôt réel a changé pendant l'exécution."""
 
@@ -182,7 +201,7 @@ def relative_path(value: str, base: str, suffix: str, where: str) -> PurePosixPa
         raise CatalogueError(f"{where} : composante vide, '.' ou '..' interdite ({value!r})")
     if parts[0] != base or len(parts) < 2:
         raise CatalogueError(f"{where} : chemin hors de {base}/ ({value!r})")
-    if not value.endswith(suffix):
+    if PurePosixPath(parts[-1]).suffix != suffix:
         raise CatalogueError(f"{where} : extension {suffix} attendue ({value!r})")
     return PurePosixPath(value)
 
@@ -203,32 +222,104 @@ def target_file(value: str, where: str) -> PurePosixPath:
     return file
 
 
-def resolve_inside(root: Path, relative: PurePosixPath, base: str) -> Path:
-    """Chemin résolu, strictement dans `root/base/`, sans lien symbolique sur le trajet.
+def _is_link(path: Path) -> bool:
+    """Lien symbolique, ou point de jonction Windows (`is_junction`, Python 3.12 et plus)."""
+    junction = getattr(path, "is_junction", None)
+    return path.is_symlink() or (junction is not None and bool(junction()))
 
-    La comparaison du chemin résolu avec le chemin lexical refuse tout lien
-    symbolique, qu'il vise l'intérieur ou l'extérieur de la copie.
+
+def resolve_inside(root: Path, relative: PurePosixPath, base: str) -> Path:
+    """Chemin strictement dans `root/base/`, parcouru composante par composante.
+
+    Chaque refus nomme sa cause réelle (`PathRefusalError.cause`) :
+
+    - hors du périmètre : composante `.` ou `..`, ou chemin hors de `root/base/` ;
+    - différence de casse : la composante n'existe pas telle quelle, mais une entrée
+      de même nom à la casse près existe (sous Windows, elle serait sinon ouverte) ;
+    - lien symbolique ou jonction sur une composante, même vers l'intérieur de la copie ;
+    - redirection : le chemin résolu diffère encore du chemin lexical (dernier filet).
+
+    Un chemin dont une composante n'existe pas, sans variante de casse, est retourné
+    tel quel : l'appelant le déclare absent.
     """
     top = root.resolve()
+    if any(part in {"", ".", ".."} for part in relative.parts) or relative.is_absolute():
+        raise PathRefusalError(PathCause.OUTSIDE, f"{relative} : hors de la copie {root}/{base}")
     lexical = top.joinpath(*relative.parts)
-    resolved = lexical.resolve()
-    if resolved != lexical:
-        raise IsolationError(f"{relative} : lien symbolique sur le trajet, hors de la copie {root}")
-    if top / base not in resolved.parents:
-        raise IsolationError(f"{relative} : hors de la copie {root}/{base}")
-    return resolved
+    head = relative.parts[0] if relative.parts else ""
+    if head != base and head.casefold() == base.casefold():
+        raise PathRefusalError(
+            PathCause.CASE,
+            f"{relative} : différence de casse, « {head} » écrit, « {base} » attendu",
+        )
+    if top / base not in lexical.parents:
+        raise PathRefusalError(PathCause.OUTSIDE, f"{relative} : hors de la copie {root}/{base}")
+    current = top
+    for part in relative.parts:
+        entries = {entry.name for entry in current.iterdir()} if current.is_dir() else set()
+        if part not in entries:
+            variants = sorted(name for name in entries if name.casefold() == part.casefold())
+            if variants:
+                raise PathRefusalError(
+                    PathCause.CASE,
+                    f"{relative} : différence de casse, « {part} » écrit, « {variants[0]} » présent",
+                )
+            return lexical
+        current = current / part
+        if _is_link(current):
+            raise PathRefusalError(
+                PathCause.SYMLINK,
+                f"{relative} : lien symbolique sur « {current.relative_to(top).as_posix()} »",
+            )
+    if lexical.resolve() != lexical:
+        raise PathRefusalError(
+            PathCause.REDIRECT, f"{relative} : redirection du système de fichiers ({lexical})"
+        )
+    return lexical
 
 
 def results_path(path: Path, root: Path = REPO) -> Path:
-    """Fichier de résultats autorisé : un `.yaml` directement dans `validation/results/`."""
-    directory = (root / "validation" / "results").resolve()
-    candidate = path if path.is_absolute() else Path.cwd() / path
-    if candidate.is_symlink():
-        raise IsolationError(f"{path} : lien symbolique refusé pour les résultats")
-    resolved = candidate.resolve()
-    if resolved.parent != directory or resolved.suffix != ".yaml":
-        raise IsolationError(f"{path} : résultats hors de {directory} ou non .yaml")
-    return resolved
+    """Fichier de résultats autorisé : un `.yaml` directement dans `validation/results/`.
+
+    Aucun lien symbolique ni jonction n'est admis sur la racine du dépôt, sur
+    `validation/`, sur `validation/results/` ni sur le fichier ; le chemin est comparé
+    lexicalement, puis après résolution.
+    """
+    top = Path(os.path.abspath(root))
+    directory = top / "validation" / "results"
+    for component in (top, top / "validation", directory):
+        if _is_link(component):
+            raise PathRefusalError(
+                PathCause.SYMLINK, f"{component} : lien symbolique refusé pour les résultats"
+            )
+    if not directory.is_dir():
+        raise PathRefusalError(PathCause.ABSENT, f"{directory} : répertoire des résultats absent")
+    candidate = Path(os.path.abspath(path))
+    if candidate.parent != directory:
+        cause = (
+            PathCause.CASE
+            if str(candidate.parent).casefold() == str(directory).casefold()
+            else PathCause.OUTSIDE
+        )
+        raise PathRefusalError(cause, f"{path} : résultats hors de {directory}")
+    if candidate.suffix != ".yaml":
+        raise PathRefusalError(PathCause.EXTENSION, f"{path} : extension .yaml attendue")
+    if _is_link(candidate):
+        raise PathRefusalError(
+            PathCause.SYMLINK, f"{path} : lien symbolique refusé pour les résultats"
+        )
+    if candidate.resolve() != directory.resolve() / candidate.name:
+        raise PathRefusalError(PathCause.REDIRECT, f"{path} : redirection du système de fichiers")
+    return candidate
+
+
+def write_results(document: Mapping[str, Any], path: Path, root: Path = REPO) -> Path:
+    """Écrit les résultats après contrôle du chemin ; rien n'est écrit si le chemin est refusé."""
+    output = results_path(path, root)
+    output.write_text(
+        yaml.safe_dump(dict(document), allow_unicode=True, sort_keys=False), encoding=ENCODING
+    )
+    return output
 
 
 # --- Catalogue --------------------------------------------------------------------
@@ -286,7 +377,7 @@ def _mutant(entry: Any, index: int) -> Mutant:
     if not isinstance(mutant.replacement, str) or mutant.replacement == mutant.original:
         raise CatalogueError(f"{where} : le remplacement doit différer du texte d'origine")
     try:
-        relative_path(mutant.file, "src", ".py" if mutant.file.endswith(".py") else "", where)
+        relative_path(mutant.file, "src", ".py", where)
     except CatalogueError as error:
         raise CatalogueError(f"{error} ; seuls les fichiers de src/ sont mutables") from None
     return mutant
@@ -348,17 +439,21 @@ def write_source(file: Path, text: str, newline: str) -> None:
     file.write_bytes(text.replace("\n", newline).encode(ENCODING))
 
 
-def _test_exists(root: Path, nodeid: str) -> bool:
-    """Le fichier existe et définit la fonction de test (ou la classe) nommée."""
+def _test_problem(root: Path, nodeid: str) -> str | None:
+    """Motif réel pour lequel le test désigné est introuvable, ou `None` s'il existe.
+
+    Le motif distingue chemin invalide, casse, lien symbolique, périmètre, fichier
+    absent et fonction (ou classe) absente du fichier.
+    """
     _, _, rest = nodeid.partition("::")
     try:
         file = resolve_inside(root, target_file(nodeid, "test désigné"), "tests")
-    except (CatalogueError, IsolationError):
-        return False
+    except (CatalogueError, IsolationError) as error:
+        return str(error)
     if not file.is_file():
-        return False
+        return f"fichier de tests absent [{PathCause.ABSENT.value}]"
     if not rest:
-        return True
+        return None
     names = rest.split("[", 1)[0].split("::")
     tree = ast.parse(file.read_text(encoding=ENCODING))
     scope: list[ast.stmt] = list(tree.body)
@@ -373,9 +468,14 @@ def _test_exists(root: Path, nodeid: str) -> bool:
             None,
         )
         if found is None:
-            return False
+            return f"« {name} » absent de {file.relative_to(root.resolve()).as_posix()}"
         scope = list(found.body) if isinstance(found, ast.ClassDef) else []
-    return True
+    return None
+
+
+def _test_exists(root: Path, nodeid: str) -> bool:
+    """Le fichier existe et définit la fonction de test (ou la classe) nommée."""
+    return _test_problem(root, nodeid) is None
 
 
 def check_sync(catalogue: Catalogue, root: Path = REPO) -> list[str]:
@@ -388,7 +488,9 @@ def check_sync(catalogue: Catalogue, root: Path = REPO) -> list[str]:
             problems.append(f"sous-ensemble : {error}")
             continue
         if not resolved.is_file():
-            problems.append(f"sous-ensemble : fichier de tests absent {path}")
+            problems.append(
+                f"sous-ensemble : fichier de tests absent {path} [{PathCause.ABSENT.value}]"
+            )
     for mutant in catalogue.mutants:
         try:
             file = resolve_inside(root, PurePosixPath(mutant.file), "src")
@@ -396,14 +498,17 @@ def check_sync(catalogue: Catalogue, root: Path = REPO) -> list[str]:
             problems.append(f"{mutant.id} : {error}")
             continue
         if not file.is_file():
-            problems.append(f"{mutant.id} : fichier absent {mutant.file}")
+            problems.append(
+                f"{mutant.id} : fichier absent {mutant.file} [{PathCause.ABSENT.value}]"
+            )
             continue
         count = read_source(file)[0].count(mutant.original)
         if count != 1:
             problems.append(f"{mutant.id} : texte d'origine trouvé {count} fois dans {mutant.file}")
         for nodeid in mutant.tests:
-            if not _test_exists(root, nodeid):
-                problems.append(f"{mutant.id} : test désigné introuvable {nodeid}")
+            problem = _test_problem(root, nodeid)
+            if problem is not None:
+                problems.append(f"{mutant.id} : test désigné introuvable {nodeid} : {problem}")
     return problems
 
 
@@ -494,10 +599,12 @@ def make_copy(root: Path, destination: Path) -> Path:
 
 def apply_mutant(copy: Path, mutant: Mutant) -> None:
     """Applique le défaut dans la copie, jamais ailleurs."""
+    lexical = resolve_inside(copy, PurePosixPath(mutant.file), "src")
     file = (copy / mutant.file).resolve()
     if copy.resolve() / "src" not in file.parents:
         raise IsolationError(f"{mutant.id} : {file} hors de la copie {copy}")
-    resolve_inside(copy, PurePosixPath(mutant.file), "src")
+    if not lexical.is_file():
+        raise PathRefusalError(PathCause.ABSENT, f"{mutant.id} : fichier absent {mutant.file}")
     text, newline = read_source(file)
     count = text.count(mutant.original)
     if count != 1:
@@ -627,7 +734,9 @@ def run_pytest(
         except CatalogueError as error:
             raise IsolationError(str(error)) from None
         if not resolve_inside(copy, relative, "tests").is_file():
-            raise IsolationError(f"{target} : fichier de tests absent de la copie {copy}")
+            raise PathRefusalError(
+                PathCause.ABSENT, f"{target} : fichier de tests absent de la copie {copy}"
+            )
     report = plugins / "report.json"
     report.unlink(missing_ok=True)
     env = environment(copy, plugins, report, package)
@@ -849,7 +958,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         output = results_path(args.results)
-    except IsolationError as error:
+    except PathRefusalError as error:
         print(f"refusé : {error}")
         return 2
     catalogue = load_catalogue(args.catalogue)
@@ -869,9 +978,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     available = frozenset({"network"}) if args.network else frozenset()
     results = campaign(catalogue, timeout=args.timeout, available=available)
     document = results_document(results, REPO, time.monotonic() - start)
-    output.write_text(
-        yaml.safe_dump(document, allow_unicode=True, sort_keys=False), encoding=ENCODING
-    )
+    write_results(document, output)
     for r in results:
         print(f"{r.id:12s} {r.outcome.value:17s} {r.detail}")
     print(f"{document['detected']}/{len(results)} défauts détectés par leur test désigné")

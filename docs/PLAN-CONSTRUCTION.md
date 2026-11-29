@@ -268,6 +268,7 @@ flowchart LR
 - [x] Issues : `killed` seulement sur assertion ou échec explicite de pytest d'un test désigné ; `killed_elsewhere`, `crashed`, `invalid` (import, syntaxe, collecte : jamais détecté), `timeout`, `survived`, `equivalent` et `not_evaluable` (jamais exécutés ni comptés).
 - [x] Catalogue `validation/data/etape_a_mutants.yaml` vide à l'étape A4.1 ; couverture des résultats exigée seulement à l'étape A4.3 ; test de synchronisation dans la CI ordinaire.
 - [x] Interruption (exception, `SIGKILL` sous POSIX) sans modification du dépôt ; `src/` identique octet pour octet à `5c90a11`.
+- [x] Isolation des chemins (revues de Firas du 29 novembre 2026, 12 h 46 et 13 h 02 UTC) : tests désignés, sous-ensemble et cibles pytest strictement dans `tests/`, fichiers mutés strictement dans `src/` avec l'extension `.py` ; chemins absolus, `..`, barres obliques inverses et liens symboliques refusés ; résultats seulement dans `validation/results/*.yaml`, sans lien sur la racine, `validation/`, `validation/results/` ni le fichier ; chaque refus nomme sa cause réelle (`PathCause` : absent, casse, lien symbolique, redirection, hors du périmètre, extension).
 - [ ] Revue finale de Firas avant fusion.
 
 ---
