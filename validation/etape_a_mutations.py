@@ -36,11 +36,14 @@ import argparse
 import ast
 import contextlib
 import dataclasses
+import errno
 import hashlib
 import json
 import os
 import re
 import shutil
+import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -223,9 +226,22 @@ def target_file(value: str, where: str) -> PurePosixPath:
 
 
 def _is_link(path: Path) -> bool:
-    """Lien symbolique, ou point de jonction Windows (`is_junction`, Python 3.12 et plus)."""
-    junction = getattr(path, "is_junction", None)
-    return path.is_symlink() or (junction is not None and bool(junction()))
+    """Lien symbolique, jonction ou tout autre point de réanalyse Windows.
+
+    Le contrôle lit l'entrée elle-même (`os.lstat`, sans suivre de lien) :
+    `S_ISLNK` pour un lien symbolique POSIX ou Windows, et, sous Windows,
+    l'attribut `FILE_ATTRIBUTE_REPARSE_POINT` de `st_file_attributes`, présent
+    depuis Python 3.5. Il ne dépend donc pas de `Path.is_junction`, absent de
+    Python 3.11. Tout point de réanalyse est refusé, jonction ou non : un refus
+    de trop est sûr, une redirection acceptée ne l'est pas. Une entrée absente
+    n'est pas un lien.
+    """
+    try:
+        info = os.lstat(path)
+    except FileNotFoundError:
+        return False
+    attributes: int = getattr(info, "st_file_attributes", 0)
+    return stat.S_ISLNK(info.st_mode) or bool(attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
 def resolve_inside(root: Path, relative: PurePosixPath, base: str) -> Path:
@@ -315,12 +331,128 @@ def results_path(path: Path, root: Path = REPO) -> Path:
     return candidate
 
 
+# Ouverture par descripteurs de répertoire, sans suivre aucun lien (POSIX).
+_O_NOFOLLOW: int = getattr(os, "O_NOFOLLOW", 0)
+_O_DIRECTORY: int = getattr(os, "O_DIRECTORY", 0)
+SECURE_DIR_FD = os.open in os.supports_dir_fd and bool(_O_NOFOLLOW) and bool(_O_DIRECTORY)
+
+
+def _open_file(name: str | Path, flags: int, create: bool, dir_fd: int | None) -> tuple[int, bool]:
+    """Ouvre `name` ; avec `create`, le crée d'abord en exclusif. Retourne (fd, créé)."""
+    if create:
+        try:
+            return os.open(name, flags | os.O_CREAT | os.O_EXCL, 0o644, dir_fd=dir_fd), True
+        except FileExistsError:
+            pass
+    return os.open(name, flags, dir_fd=dir_fd), False
+
+
+def _open_by_dir_fd(top: Path, parts: Sequence[str], flags: int, create: bool) -> tuple[int, bool]:
+    """Chaque composante est ouverte relativement à la précédente, avec `O_NOFOLLOW`."""
+    nofollow = _O_NOFOLLOW
+    directory = os.open(top, os.O_RDONLY | _O_DIRECTORY | nofollow)
+    try:
+        for part in parts[:-1]:
+            child = os.open(part, os.O_RDONLY | _O_DIRECTORY | nofollow, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        return _open_file(parts[-1], flags | nofollow, create, directory)
+    finally:
+        os.close(directory)
+
+
+def _verify_opened(fd: int, top: Path, parts: Sequence[str]) -> None:
+    """L'objet ouvert est un fichier ordinaire, et c'est bien celui du chemin contrôlé.
+
+    Relu après l'ouverture : aucune composante (racine comprise) n'est devenue un
+    lien ou un point de réanalyse, et le descripteur désigne le même fichier que
+    l'entrée lue sans suivre de lien (`os.path.samestat`).
+    """
+    path = top.joinpath(*parts)
+    for depth in range(len(parts) + 1):
+        component = top.joinpath(*parts[:depth])
+        if _is_link(component):
+            raise PathRefusalError(
+                PathCause.SYMLINK, f"{component} : lien apparu entre le contrôle et l'ouverture"
+            )
+    opened = os.fstat(fd)
+    if not stat.S_ISREG(opened.st_mode):
+        raise PathRefusalError(PathCause.REDIRECT, f"{path} : l'objet ouvert n'est pas un fichier")
+    try:
+        same = os.path.samestat(opened, os.lstat(path))
+    except FileNotFoundError:
+        same = False
+    if not same:
+        raise PathRefusalError(
+            PathCause.REDIRECT, f"{path} : l'objet ouvert n'est pas le fichier contrôlé"
+        )
+
+
+def open_confined(
+    top: Path,
+    parts: Sequence[str],
+    flags: int,
+    *,
+    create: bool,
+    secure_dirs: bool | None = None,
+) -> int:
+    """Ouvre `top/parts…` contre un remplacement survenu après le contrôle du chemin.
+
+    POSIX (`secure_dirs`) : ouverture composante par composante par descripteurs
+    de répertoire et `O_NOFOLLOW` ; un lien apparu entre-temps fait échouer
+    l'ouverture, et rien n'est créé hors du répertoire réellement ouvert.
+    Windows (ni `dir_fd` ni `O_NOFOLLOW`) : ouverture ordinaire, puis vérification
+    de l'objet ouvert (`_verify_opened`) avant toute lecture ou écriture. Limite : si
+    une composante a été remplacée par une jonction juste avant l'ouverture, un
+    fichier vide peut avoir été créé à l'extérieur ; il est signalé dans le refus,
+    jamais écrit ni supprimé. Le fichier n'est jamais tronqué à l'ouverture.
+    """
+    if secure_dirs is None:
+        secure_dirs = SECURE_DIR_FD
+    path = top.joinpath(*parts)
+    flags |= getattr(os, "O_BINARY", 0)
+    try:
+        if secure_dirs:
+            fd, created = _open_by_dir_fd(top, parts, flags, create)
+        else:
+            fd, created = _open_file(path, flags, create, None)
+    except FileNotFoundError:
+        raise PathRefusalError(PathCause.ABSENT, f"{path} : absent à l'ouverture") from None
+    except OSError as error:
+        if error.errno in {errno.ELOOP, errno.ENOTDIR, errno.EMLINK}:
+            raise PathRefusalError(
+                PathCause.SYMLINK, f"{path} : lien apparu entre le contrôle et l'ouverture"
+            ) from None
+        raise
+    try:
+        _verify_opened(fd, top, parts)
+    except PathRefusalError as refusal:
+        os.close(fd)
+        if created:
+            raise PathRefusalError(
+                refusal.cause,
+                f"{path} : ouverture refusée ; fichier vide créé par l'ouverture, "
+                f"conservé pour examen : {os.path.realpath(path)}",
+            ) from None
+        raise
+    return fd
+
+
 def write_results(document: Mapping[str, Any], path: Path, root: Path = REPO) -> Path:
-    """Écrit les résultats après contrôle du chemin ; rien n'est écrit si le chemin est refusé."""
+    """Écrit les résultats après contrôle du chemin ; rien n'est écrit si le chemin est refusé.
+
+    Le fichier est ouvert par `open_confined`, puis tronqué et écrit par son
+    descripteur : un remplacement du chemin après le contrôle ne redirige pas
+    l'écriture.
+    """
     output = results_path(path, root)
-    output.write_text(
-        yaml.safe_dump(dict(document), allow_unicode=True, sort_keys=False), encoding=ENCODING
-    )
+    top = Path(os.path.abspath(root))
+    fd = open_confined(top, ["validation", "results", output.name], os.O_WRONLY, create=True)
+    with os.fdopen(fd, "wb") as handle:
+        handle.truncate()
+        handle.write(
+            yaml.safe_dump(dict(document), allow_unicode=True, sort_keys=False).encode(ENCODING)
+        )
     return output
 
 
@@ -427,18 +559,19 @@ def read_source(file: Path) -> tuple[str, str]:
     fichier LF en CRLF). Les textes du catalogue s'écrivent avec `\\n` et se comparent
     au texte normalisé ; des fins de ligne mixtes sont refusées.
     """
-    raw = file.read_bytes().decode(ENCODING)
+    return decode_source(file.read_bytes(), file)
+
+
+def decode_source(data: bytes, where: Path) -> tuple[str, str]:
+    """Décodage UTF-8 et fin de ligne d'origine (voir `read_source`)."""
+    file = where
+    raw = data.decode(ENCODING)
     crlf = raw.count("\r\n")
     if crlf and crlf != raw.count("\n"):
         raise CatalogueError(f"{file} : fins de ligne mixtes (CRLF et LF)")
     if crlf:
         return raw.replace("\r\n", "\n"), "\r\n"
     return raw, "\n"
-
-
-def write_source(file: Path, text: str, newline: str) -> None:
-    """Écrit `text` avec la fin de ligne d'origine, octet pour octet en UTF-8."""
-    file.write_bytes(text.replace("\n", newline).encode(ENCODING))
 
 
 def _test_problem(root: Path, nodeid: str) -> str | None:
@@ -607,13 +740,20 @@ def apply_mutant(copy: Path, mutant: Mutant) -> None:
         raise IsolationError(f"{mutant.id} : {file} hors de la copie {copy}")
     if not lexical.is_file():
         raise PathRefusalError(PathCause.ABSENT, f"{mutant.id} : fichier absent {mutant.file}")
-    text, newline = read_source(file)
-    count = text.count(mutant.original)
-    if count != 1:
-        raise CatalogueError(
-            f"{mutant.id} : texte d'origine trouvé {count} fois dans {mutant.file}"
-        )
-    write_source(file, text.replace(mutant.original, mutant.replacement), newline)
+    # Lecture et écriture par un seul descripteur, ouvert sans suivre de lien et
+    # vérifié : un remplacement du fichier après le contrôle n'est jamais écrit.
+    fd = open_confined(copy.resolve(), PurePosixPath(mutant.file).parts, os.O_RDWR, create=False)
+    with os.fdopen(fd, "r+b") as handle:
+        text, newline = decode_source(handle.read(), lexical)
+        count = text.count(mutant.original)
+        if count != 1:
+            raise CatalogueError(
+                f"{mutant.id} : texte d'origine trouvé {count} fois dans {mutant.file}"
+            )
+        mutated = text.replace(mutant.original, mutant.replacement)
+        handle.seek(0)
+        handle.truncate()
+        handle.write(mutated.replace("\n", newline).encode(ENCODING))
 
 
 # --- Greffon pytest exécuté dans le processus des tests ---------------------------
@@ -829,6 +969,151 @@ def classify(designated: RunReport, subset: RunReport | None) -> tuple[Outcome, 
     return Outcome.SURVIVED, ()
 
 
+# --- Répertoires de travail : identification et nettoyage après interruption -------
+
+WORKSPACE_PREFIX = "pepforge_etape_a_"
+WORKSPACE_MARKER = "etape_a_workspace.json"
+WORKSPACE_LOCK = "etape_a_workspace.lock"
+WORKSPACE_TOOL = "pepforge-etape-a-mutations"
+
+
+def _lock(fd: int) -> bool:
+    """Verrou exclusif non bloquant ; libéré par le système à la mort du processus."""
+    os.lseek(fd, 0, os.SEEK_SET)
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return False
+    return True
+
+
+def _unlock(fd: int) -> None:
+    os.lseek(fd, 0, os.SEEK_SET)
+    if sys.platform == "win32":
+        import msvcrt
+
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(fd, fcntl.LOCK_UN)
+
+
+@contextlib.contextmanager
+def workspace(temp_root: Path | None = None) -> Iterator[Path]:
+    """Répertoire de travail d'une campagne, identifiable et verrouillé tant qu'elle vit.
+
+    Ordre : création (`mkdtemp`, préfixe `WORKSPACE_PREFIX`), verrou exclusif sur
+    `WORKSPACE_LOCK`, puis seulement le marqueur `WORKSPACE_MARKER` (outil, pid,
+    machine, date). Un marqueur présent prouve donc que le verrou a été pris. À la
+    sortie, normale ou par exception, le marqueur est retiré avant la libération du
+    verrou, puis le répertoire est supprimé. Après un `SIGKILL`, le système libère
+    le verrou : le répertoire reste, marqué et déverrouillé, donc reconnaissable par
+    `clean_stale_workspaces`.
+    """
+    base = Path(tempfile.mkdtemp(prefix=WORKSPACE_PREFIX, dir=temp_root))
+    lock = os.open(base / WORKSPACE_LOCK, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0))
+    locked = False
+    try:
+        os.write(lock, b"0")
+        locked = _lock(lock)
+        if not locked:
+            raise IsolationError(f"{base} : verrou du répertoire de travail indisponible")
+        marker = {
+            "tool": WORKSPACE_TOOL,
+            "pid": os.getpid(),
+            "host": socket.gethostname(),
+            "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
+        (base / WORKSPACE_MARKER).write_text(json.dumps(marker), encoding=ENCODING)
+        yield base
+    finally:
+        (base / WORKSPACE_MARKER).unlink(missing_ok=True)
+        if locked:
+            _unlock(lock)
+        os.close(lock)
+        shutil.rmtree(base)
+
+
+@dataclasses.dataclass(frozen=True)
+class Leftovers:
+    """Répertoires laissés par une campagne interrompue : supprimés, ou conservés et motivés."""
+
+    removed: tuple[Path, ...]
+    kept: tuple[tuple[Path, str], ...]
+
+
+def _stale_reason(entry: Path) -> str | None:
+    """`None` si `entry` est un répertoire abandonné supprimable, sinon le motif de le garder.
+
+    Le verrou reste pris pendant la décision ; le marqueur est relu une fois le
+    verrou obtenu (un propriétaire qui termine retire le marqueur avant de libérer
+    son verrou). Aucun répertoire n'est jamais repris par une autre instance :
+    abandonné une fois, il le reste.
+    """
+    if _is_link(entry) or not entry.is_dir():
+        return "pas un répertoire ordinaire"
+    marker = entry / WORKSPACE_MARKER
+    lock_path = entry / WORKSPACE_LOCK
+    if _is_link(marker) or _is_link(lock_path):
+        return "marqueur ou verrou remplacé par un lien"
+    try:
+        data = json.loads(marker.read_text(encoding=ENCODING))
+    except (OSError, ValueError):
+        return "marqueur absent ou illisible (instance en démarrage ou répertoire inconnu)"
+    if not isinstance(data, dict) or data.get("tool") != WORKSPACE_TOOL:
+        return "marqueur d'un autre outil"
+    if data.get("host") != socket.gethostname():
+        return f"créé sur une autre machine ({data.get('host')!r}) : verrou non vérifiable"
+    try:
+        lock = os.open(lock_path, os.O_RDWR | getattr(os, "O_BINARY", 0))
+    except OSError:
+        return "verrou inaccessible"
+    try:
+        if not _lock(lock):
+            return f"instance active (pid {data.get('pid')})"
+        if not marker.is_file():
+            _unlock(lock)
+            return "instance en cours de fermeture"
+        _unlock(lock)
+    finally:
+        os.close(lock)
+    return None
+
+
+def clean_stale_workspaces(temp_root: Path | None = None) -> Leftovers:
+    """Supprime les répertoires de travail abandonnés ; ne touche à rien d'autre.
+
+    Seuls les répertoires `WORKSPACE_PREFIX*` directement sous `temp_root` (par
+    défaut le répertoire temporaire du système) sont examinés. Un répertoire n'est
+    supprimé que s'il porte un marqueur valide de cet outil, créé sur cette
+    machine, et que son verrou est libre : son propriétaire est mort. Tout autre
+    répertoire est conservé et rapporté avec son motif.
+    """
+    top = Path(temp_root) if temp_root is not None else Path(tempfile.gettempdir())
+    removed: list[Path] = []
+    kept: list[tuple[Path, str]] = []
+    for entry in sorted(top.glob(f"{WORKSPACE_PREFIX}*")):
+        reason = _stale_reason(entry)
+        if reason is not None:
+            kept.append((entry, reason))
+            continue
+        try:
+            shutil.rmtree(entry)
+        except OSError as error:
+            kept.append((entry, f"suppression incomplète : {error}"))
+        else:
+            removed.append(entry)
+    return Leftovers(tuple(removed), tuple(kept))
+
+
 def run_mutant(
     mutant: Mutant,
     pristine: Path,
@@ -838,14 +1123,16 @@ def run_mutant(
     timeout: float,
     available: frozenset[str] = frozenset(),
     package: str = PACKAGE,
+    scratch: Path | None = None,
 ) -> MutantResult:
+    """Un défaut dans une copie neuve, créée sous `scratch` (le répertoire de la campagne)."""
     if mutant.equivalent is not None:
         return MutantResult(mutant.id, Outcome.EQUIVALENT, mutant.equivalent)
     missing = sorted(set(mutant.requires) - available)
     if missing:
         return MutantResult(mutant.id, Outcome.NOT_EVALUABLE, f"ressource absente : {missing}")
     start = time.monotonic()
-    with tempfile.TemporaryDirectory(prefix=f"etape_a_{mutant.id}_") as work:
+    with tempfile.TemporaryDirectory(prefix=f"etape_a_{mutant.id}_", dir=scratch) as work:
         copy = Path(work)
         for name in COPIED:
             source = pristine / name
@@ -892,11 +1179,22 @@ def campaign(
     timeout: float = 120.0,
     available: frozenset[str] = frozenset(),
     package: str = PACKAGE,
+    temp_root: Path | None = None,
 ) -> list[MutantResult]:
-    """Exécute tout le catalogue dans des copies isolées ; le dépôt réel est contrôlé."""
+    """Exécute tout le catalogue dans des copies isolées ; le dépôt réel est contrôlé.
+
+    Au lancement, les répertoires laissés par une campagne interrompue sont
+    supprimés s'ils sont reconnus abandonnés, et conservés sinon ; chacun est
+    affiché (`clean_stale_workspaces`). Toutes les copies de la campagne vivent
+    ensuite sous un seul répertoire de travail verrouillé (`workspace`).
+    """
+    leftovers = clean_stale_workspaces(temp_root)
+    for path in leftovers.removed:
+        print(f"copie d'une campagne interrompue supprimée : {path}")
+    for path, reason in leftovers.kept:
+        print(f"répertoire conservé : {path} ({reason})")
     results: list[MutantResult] = []
-    with guarded(root), tempfile.TemporaryDirectory(prefix="etape_a_") as work:
-        base = Path(work)
+    with guarded(root), workspace(temp_root) as base:
         (base / "plugins").mkdir()
         plugins = write_guard(base / "plugins")
         pristine = make_copy(root, base / "pristine")
@@ -920,6 +1218,7 @@ def campaign(
                     timeout=timeout,
                     available=available,
                     package=package,
+                    scratch=base,
                 )
             )
     return results

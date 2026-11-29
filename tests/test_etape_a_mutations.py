@@ -15,12 +15,14 @@ import os
 import re
 import shutil
 import signal
+import socket
+import stat
 import subprocess
 import sys
 import textwrap
 import time
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
@@ -328,10 +330,22 @@ def test_every_file_and_process_access_names_utf8() -> None:
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
         and node.func.attr in {"read_text", "write_text", "run", "open"}
+        and ast.unparse(node.func) != "os.open"  # descripteur brut, sans texte
     ]
     assert len(calls) >= 6
     for name, call in calls:
         assert "encoding" in {k.arg for k in call.keywords}, (name, call.lineno)
+    # Les descripteurs ne sont jamais ouverts en mode texte : octets seulement,
+    # encodés ou décodés explicitement en UTF-8.
+    fdopens = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and ast.unparse(node.func) == "os.fdopen"
+    ]
+    assert len(fdopens) >= 2
+    for call in fdopens:
+        mode = call.args[1]
+        assert isinstance(mode, ast.Constant) and "b" in str(mode.value), call.lineno
     codecs = [
         node
         for node in ast.walk(tree)
@@ -419,16 +433,19 @@ def test_a_killed_campaign_leaves_the_repository_intact(tmp_path: Path) -> None:
     env = dict(os.environ, TMPDIR=str(temp))
     process = subprocess.Popen([sys.executable, "-c", script], env=env, start_new_session=True)
     deadline = time.monotonic() + 30
-    while not any(p.name.startswith("etape_a_SLOW_") for p in temp.iterdir()):
+    while not any(temp.glob(f"{em.WORKSPACE_PREFIX}*/etape_a_SLOW_*")):
         assert time.monotonic() < deadline, "le défaut n'a pas démarré"
         time.sleep(0.05)
     time.sleep(1.0)  # pytest tourne dans la copie mutée
     os.killpg(process.pid, signal.SIGKILL)
     process.wait(timeout=10)
     assert em.snapshot(repo) == before
-    leftovers = [p.name for p in temp.iterdir()]
-    assert leftovers  # un SIGKILL empêche le nettoyage : copies restées dans le temporaire
-    shutil.rmtree(temp)
+    (leftover,) = temp.iterdir()  # un SIGKILL empêche le nettoyage : un seul répertoire
+    assert leftover.name.startswith(em.WORKSPACE_PREFIX)
+    assert (leftover / em.WORKSPACE_MARKER).is_file()  # identifiable
+    # Au lancement suivant, il est reconnu abandonné (verrou libre) et supprimé.
+    assert em.clean_stale_workspaces(temp) == em.Leftovers((leftover,), ())
+    assert list(temp.iterdir()) == []
 
 
 # --- Origine du code exécuté --------------------------------------------------------
@@ -1079,3 +1096,350 @@ def test_applying_a_mutant_names_its_real_cause(
         em.apply_mutant(copy, mutant)
     assert refusal.value.cause is em.PathCause[cause]
     assert (copy / "src" / "pepforge" / "__init__.py").read_text(encoding="utf-8") == (DEMO_SOURCE)
+
+
+# --- Audit final de la PR #11 : jonctions, TOCTOU, interruptions ----------------------
+
+
+def _junction(link: Path, target: Path) -> None:
+    """Jonction Windows (`mklink /J`, sans privilège) ; ailleurs, test sauté et signalé."""
+    if sys.platform != "win32":
+        pytest.skip("jonctions : Windows seulement")
+    created = subprocess.run(
+        ["cmd", "/c", "mklink", "/J", str(link), str(target)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    if created.returncode != 0 or not link.exists():
+        pytest.skip(f"jonction impossible ici : {created.stdout} {created.stderr}")
+
+
+def test_a_reparse_point_is_a_link_without_is_junction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La détection lit l'attribut de réanalyse, jamais `Path.is_junction` (absent en 3.11)."""
+
+    def forbidden(self: Path) -> bool:
+        raise AssertionError("Path.is_junction ne doit pas être utilisé")
+
+    monkeypatch.setattr(Path, "is_junction", forbidden, raising=False)
+    junction = SimpleNamespace(
+        st_mode=stat.S_IFDIR | 0o755, st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+    plain = SimpleNamespace(st_mode=stat.S_IFDIR | 0o755, st_file_attributes=0)
+    monkeypatch.setattr(em.os, "lstat", lambda path: junction)
+    assert em._is_link(tmp_path)
+    monkeypatch.setattr(em.os, "lstat", lambda path: plain)
+    assert not em._is_link(tmp_path)
+
+
+def test_link_detection_on_real_entries(tmp_path: Path) -> None:
+    (tmp_path / "dir").mkdir()
+    (tmp_path / "file").write_text("x", encoding="utf-8")
+    assert not em._is_link(tmp_path / "dir")
+    assert not em._is_link(tmp_path / "file")
+    assert not em._is_link(tmp_path / "absent")
+    _symlink(tmp_path / "link", tmp_path / "dir")
+    assert em._is_link(tmp_path / "link")
+
+
+def _junction_scenario(tmp_path: Path, linked: str) -> tuple[Path, Path]:
+    """Racine du dépôt et cible extérieure, la composante `linked` étant une jonction."""
+    outside = tmp_path / "outside"
+    root = tmp_path / "repo"
+    if linked == "results":
+        outside.mkdir()
+        (outside / "etape_a_mutations.yaml").write_text("témoin: 1\n", encoding="utf-8")
+        (root / "validation").mkdir(parents=True)
+        _junction(root / "validation" / "results", outside)
+    elif linked == "validation":
+        (outside / "results").mkdir(parents=True)
+        (outside / "results" / "etape_a_mutations.yaml").write_text("témoin: 1\n", encoding="utf-8")
+        root.mkdir()
+        _junction(root / "validation", outside)
+    else:
+        (outside / "validation" / "results").mkdir(parents=True)
+        witness = outside / "validation" / "results" / "etape_a_mutations.yaml"
+        witness.write_text("témoin: 1\n", encoding="utf-8")
+        _junction(root, outside)
+    return root, outside
+
+
+@pytest.mark.parametrize("linked", ["results", "validation", "root"])
+def test_a_junction_on_a_results_component_is_refused(tmp_path: Path, linked: str) -> None:
+    """Windows (3.11 compris) : cible extérieure, jonction, tentative, refus, contenu intact."""
+    root, outside = _junction_scenario(tmp_path, linked)
+    before = _tree_state(outside)
+    target = root / "validation" / "results" / "etape_a_mutations.yaml"
+    with pytest.raises(em.PathRefusalError, match="lien symbolique") as refusal:
+        em.results_path(target, root)
+    assert refusal.value.cause is em.PathCause.SYMLINK
+    for name in ("etape_a_mutations.yaml", "nouveau.yaml"):
+        with pytest.raises(em.PathRefusalError):
+            em.write_results({"mutants": []}, root / "validation" / "results" / name, root)
+    assert _tree_state(outside) == before
+
+
+def test_a_junction_on_the_tests_directory_is_refused(tmp_path: Path) -> None:
+    repo = _make_repo(tmp_path / "real")
+    fake = tmp_path / "fake"
+    fake.mkdir()
+    _junction(fake / "tests", repo / "tests")
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.resolve_inside(fake, em.PurePosixPath("tests/test_demo.py"), "tests")
+    assert refusal.value.cause is em.PathCause.SYMLINK
+
+
+def _secure_modes() -> list[Any]:
+    return [
+        pytest.param(
+            True,
+            id="dir_fd",
+            marks=pytest.mark.skipif(not em.SECURE_DIR_FD, reason="dir_fd et O_NOFOLLOW absents"),
+        ),
+        pytest.param(False, id="verification"),
+    ]
+
+
+def _results_repo(tmp_path: Path) -> tuple[Path, Path]:
+    root = tmp_path / "repo"
+    (root / "validation" / "results").mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "témoin.yaml").write_text("témoin: 1\n", encoding="utf-8")
+    return root, outside
+
+
+@pytest.mark.parametrize("secure", _secure_modes())
+def test_writing_the_results_works_in_both_modes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
+) -> None:
+    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    root, _ = _results_repo(tmp_path)
+    target = root / "validation" / "results" / "etape_a_mutations.yaml"
+    target.write_text("ancien contenu bien plus long que le nouveau\n" * 20, encoding="utf-8")
+    em.write_results({"mutants": []}, target, root)
+    assert yaml.safe_load(target.read_text(encoding="utf-8")) == {"mutants": []}
+
+
+@pytest.mark.parametrize("secure", _secure_modes())
+def test_a_results_directory_swapped_after_the_check_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
+) -> None:
+    """TOCTOU : `validation/results/` remplacé par un lien entre le contrôle et l'ouverture."""
+    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    root, outside = _results_repo(tmp_path)
+    results = root / "validation" / "results"
+    real_check = em.results_path
+
+    def check_then_swap(path: Path, root: Path = em.REPO) -> Path:
+        checked: Path = real_check(path, root)
+        results.rename(results.with_name("results_old"))
+        _symlink(results, outside)
+        return checked
+
+    monkeypatch.setattr(em, "results_path", check_then_swap)
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.write_results({"mutants": []}, results / "etape_a_mutations.yaml", root)
+    assert refusal.value.cause is em.PathCause.SYMLINK
+    assert (outside / "témoin.yaml").read_text(encoding="utf-8") == "témoin: 1\n"
+    created = outside / "etape_a_mutations.yaml"
+    if secure:
+        assert sorted(p.name for p in outside.iterdir()) == ["témoin.yaml"]
+    else:
+        # Limite documentée du mode sans dir_fd (Windows) : un fichier vide a pu être
+        # créé par l'ouverture ; il est nommé dans le refus et rien n'y est écrit.
+        assert not created.exists() or created.read_bytes() == b""
+        if created.exists():
+            assert "fichier vide créé" in str(refusal.value)
+
+
+@pytest.mark.parametrize("secure", _secure_modes())
+def test_a_results_file_swapped_after_the_check_is_never_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
+) -> None:
+    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    root, outside = _results_repo(tmp_path)
+    target = root / "validation" / "results" / "etape_a_mutations.yaml"
+    real_check = em.results_path
+
+    def check_then_swap(path: Path, root: Path = em.REPO) -> Path:
+        checked: Path = real_check(path, root)
+        _symlink(target, outside / "témoin.yaml")
+        return checked
+
+    monkeypatch.setattr(em, "results_path", check_then_swap)
+    with pytest.raises(em.PathRefusalError):
+        em.write_results({"mutants": []}, target, root)
+    assert _tree_state(outside) == {"témoin.yaml": "témoin: 1\n".encode()}
+
+
+@pytest.mark.parametrize("secure", _secure_modes())
+def test_a_mutated_file_swapped_after_the_check_is_never_written(
+    demo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
+) -> None:
+    """TOCTOU dans `apply_mutant` : le fichier devient un lien vers l'extérieur."""
+    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    copy = em.make_copy(demo, tmp_path / "copy")
+    outside = tmp_path / "outside.py"
+    outside.write_text(DEMO_SOURCE, encoding="utf-8")
+    victim = copy / "src" / "pepforge" / "__init__.py"
+    real_open = em.open_confined
+
+    def swap_then_open(top: Path, parts: Any, flags: int, **kw: Any) -> int:
+        # Tous les contrôles de chemin sont passés : le remplacement survient juste
+        # avant l'ouverture.
+        victim.unlink()
+        _symlink(victim, outside)
+        fd: int = real_open(top, parts, flags, **kw)
+        return fd
+
+    mutant = _catalogue(_mutant()).mutants[0]
+    monkeypatch.setattr(em, "open_confined", swap_then_open)
+    with pytest.raises(em.PathRefusalError) as refusal:
+        em.apply_mutant(copy, mutant)
+    assert refusal.value.cause in {em.PathCause.SYMLINK, em.PathCause.REDIRECT}
+    assert outside.read_text(encoding="utf-8") == DEMO_SOURCE
+
+
+@pytest.mark.parametrize("secure", _secure_modes())
+def test_a_mutant_is_applied_in_both_modes(
+    demo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, secure: bool
+) -> None:
+    monkeypatch.setattr(em, "SECURE_DIR_FD", secure)
+    copy = em.make_copy(demo, tmp_path / "copy")
+    em.apply_mutant(copy, _catalogue(_mutant()).mutants[0])
+    text = (copy / "src" / "pepforge" / "__init__.py").read_text(encoding="utf-8")
+    assert "abs(deviation) >= bound" in text
+    assert text == DEMO_SOURCE.replace("abs(deviation) > bound", "abs(deviation) >= bound")
+
+
+def _abandoned(temp: Path, name: str, **marker: Any) -> Path:
+    """Répertoire laissé par une instance morte : marqueur et verrou, verrou libre."""
+    entry = temp / f"{em.WORKSPACE_PREFIX}{name}"
+    entry.mkdir()
+    data = {"tool": em.WORKSPACE_TOOL, "pid": 1, "host": socket.gethostname()} | marker
+    (entry / em.WORKSPACE_MARKER).write_text(json.dumps(data), encoding="utf-8")
+    (entry / em.WORKSPACE_LOCK).write_bytes(b"0")
+    (entry / "pristine").mkdir()
+    return entry
+
+
+def test_a_workspace_is_marked_locked_and_removed(tmp_path: Path) -> None:
+    with em.workspace(tmp_path) as base:
+        assert base.parent == tmp_path and base.name.startswith(em.WORKSPACE_PREFIX)
+        marker = json.loads((base / em.WORKSPACE_MARKER).read_text(encoding="utf-8"))
+        assert marker["tool"] == em.WORKSPACE_TOOL and marker["pid"] == os.getpid()
+        assert marker["host"] == socket.gethostname()
+    assert list(tmp_path.iterdir()) == []
+    with pytest.raises(RuntimeError), em.workspace(tmp_path):
+        raise RuntimeError("interruption")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_an_active_workspace_is_never_cleaned(tmp_path: Path) -> None:
+    with em.workspace(tmp_path) as base:
+        leftovers = em.clean_stale_workspaces(tmp_path)
+        assert leftovers.removed == ()
+        ((path, reason),) = leftovers.kept
+        assert path == base and reason.startswith("instance active")
+        assert (base / em.WORKSPACE_MARKER).is_file()
+
+
+def test_the_workspace_of_a_killed_process_is_cleaned_on_next_launch(tmp_path: Path) -> None:
+    """Processus tué (SIGKILL sous POSIX, TerminateProcess sous Windows) : verrou libéré."""
+    script = textwrap.dedent(
+        f"""
+        import sys, time
+        from pathlib import Path
+        sys.path.insert(0, {str(EXECUTOR.parent)!r})
+        import etape_a_mutations as em
+        with em.workspace(Path({str(tmp_path)!r})) as base:
+            print(base, flush=True)
+            time.sleep(120)
+        """
+    )
+    process = subprocess.Popen(
+        [sys.executable, "-c", script], stdout=subprocess.PIPE, text=True, encoding="utf-8"
+    )
+    assert process.stdout is not None
+    base = Path(process.stdout.readline().strip())
+    assert em.clean_stale_workspaces(tmp_path).kept[0][0] == base  # encore vivant
+    process.kill()
+    process.wait(timeout=30)
+    process.stdout.close()
+    assert base.is_dir() and (base / em.WORKSPACE_MARKER).is_file()
+    assert em.clean_stale_workspaces(tmp_path) == em.Leftovers((base,), ())
+    assert not base.exists()
+
+
+def test_unrecognised_directories_are_kept(tmp_path: Path) -> None:
+    temp = tmp_path / "tmp"
+    temp.mkdir()
+    unmarked = temp / f"{em.WORKSPACE_PREFIX}starting"
+    unmarked.mkdir()
+    foreign = _abandoned(temp, "foreign", tool="autre-outil")
+    remote = _abandoned(temp, "remote", host="autre-machine")
+    unrelated = temp / "etape_a_ancien"
+    unrelated.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "témoin").write_text("x", encoding="utf-8")
+    stale = _abandoned(temp, "stale")
+    _symlink(temp / f"{em.WORKSPACE_PREFIX}link", outside)
+    leftovers = em.clean_stale_workspaces(temp)
+    assert leftovers.removed == (stale,)
+    reasons = {path.name: reason for path, reason in leftovers.kept}
+    assert reasons == {
+        unmarked.name: "marqueur absent ou illisible (instance en démarrage ou répertoire inconnu)",
+        foreign.name: "marqueur d'un autre outil",
+        remote.name: "créé sur une autre machine ('autre-machine') : verrou non vérifiable",
+        f"{em.WORKSPACE_PREFIX}link": "pas un répertoire ordinaire",
+    }
+    for kept in (unmarked, foreign, remote, unrelated):
+        assert kept.is_dir()
+    assert _tree_state(outside) == {"témoin": b"x"}
+
+
+def test_a_campaign_cleans_abandoned_workspaces_first(
+    demo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    temp = tmp_path / "tmp"
+    temp.mkdir()
+    stale = _abandoned(temp, "stale")
+    (result,) = _run(demo, _mutant(), temp_root=temp)
+    assert result.outcome is em.Outcome.KILLED
+    assert f"copie d'une campagne interrompue supprimée : {stale}" in capsys.readouterr().out
+    assert list(temp.iterdir()) == []
+
+
+def test_verify_opened_detects_a_replaced_file(tmp_path: Path) -> None:
+    """Le descripteur ouvert doit désigner le fichier présent au chemin contrôlé."""
+    (tmp_path / "d").mkdir()
+    target = tmp_path / "d" / "f.yaml"
+    target.write_text("a\n", encoding="utf-8")
+    other = tmp_path / "d" / "g.yaml"
+    other.write_text("b\n", encoding="utf-8")
+    fd = os.open(target, os.O_RDONLY)
+    try:
+        em._verify_opened(fd, tmp_path, ["d", "f.yaml"])  # même fichier : accepté
+        os.replace(other, target)
+        with pytest.raises(em.PathRefusalError) as refusal:
+            em._verify_opened(fd, tmp_path, ["d", "f.yaml"])
+        assert refusal.value.cause is em.PathCause.REDIRECT
+    finally:
+        os.close(fd)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="os.open refuse un répertoire")
+def test_verify_opened_refuses_a_directory(tmp_path: Path) -> None:
+    (tmp_path / "d").mkdir()
+    fd = os.open(tmp_path / "d", os.O_RDONLY)
+    try:
+        with pytest.raises(em.PathRefusalError, match="n'est pas un fichier"):
+            em._verify_opened(fd, tmp_path, ["d"])
+    finally:
+        os.close(fd)
