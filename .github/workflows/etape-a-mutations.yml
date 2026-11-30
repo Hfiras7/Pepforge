@@ -71,6 +71,9 @@ jobs:
         run: |
           pip install -e ".[dev]" "pytest==9.1.1" "gemmi==0.7.5" "PyYAML==6.0.3"
           python --version
+          # Liste complète des paquets installés, dans le journal et dans l'artifact
+          # (remarque 2 de Firas, A4.4b) : R, L et W restent comparables au besoin.
+          pip freeze | tee "$RUNNER_TEMP/pip-freeze.txt"
           if [ "${{ steps.exact.outcome }}" != "success" ]; then
             echo "ÉCART : Python 3.13.18 indisponible sur ce runner, version installée : $(python --version)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
@@ -112,4 +115,5 @@ jobs:
             ${{ runner.temp }}/console.txt
             ${{ runner.temp }}/integrite-avant.txt
             ${{ runner.temp }}/integrite-apres.txt
+            ${{ runner.temp }}/pip-freeze.txt
           if-no-files-found: warn
