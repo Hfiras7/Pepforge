@@ -1,0 +1,1384 @@
+provenance:
+  python: 3.13.18
+  gemmi: 0.7.5
+  commit: 6ddc8e7c6b6f498df17093436dc4a95ff9767a80
+  expected_table: validation/data/etape_b_selection_expected.yaml
+  expected_table_sha256: 7eeb6d5fea97948516135b9a0ae5cf7e798db232da7b2c00f9d9fcd3af31dcf8
+  files:
+  - file: 1KV0.cif
+    source: tests/data/structures/reference/1KV0.cif.gz
+    sha256: 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+  - file: 1KV0.pdb
+    source: tests/data/structures/reference/1KV0.pdb.gz
+    sha256: 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+  - file: 1G1Z.cif
+    source: tests/data/structures/reference/1G1Z.cif.gz
+    sha256: 91a3b682e50962f9477ac4d116e42ee01428d9d9de4883e9c3aea990228ec298
+  - file: 1AS5.cif
+    source: https://raw.githubusercontent.com/biopython/biopython/biopython-188/Tests/PDB/1AS5.cif
+    sha256: 7c8ac6e93244679a8651369269bdd587a73d1a4ffb7aa4bfa8b8be8795c40c04
+  - file: 6WQA.cif
+    source: tests/data/structures/reference/6WQA.cif.gz
+    sha256: 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f
+  - file: 7DDO.pdb
+    source: tests/data/structures/reference/7DDO.pdb.gz
+    sha256: d6f4f7bacd3a8c8d21c4ec9d2543d74887a38fe469fd9840f8b9275f4039dd50
+  - file: capped_peptide.cif
+    source: tests/data/structures/capped_peptide.cif
+    sha256: 76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee
+  - file: capped_peptide.pdb
+    source: tests/data/structures/capped_peptide.pdb
+    sha256: 9fb54606b05ed3ba04c564390d0f91234b55fa10cae1ba067c1d737535d599ed
+checks:
+- check: 39 cas dans la table
+  ok: true
+  detail: 39
+- check: '1KV0.cif : empreinte du contenu'
+  ok: true
+  detail: 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+- check: '1KV0.pdb : empreinte du contenu'
+  ok: true
+  detail: 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+- check: '1G1Z.cif : empreinte du contenu'
+  ok: true
+  detail: 91a3b682e50962f9477ac4d116e42ee01428d9d9de4883e9c3aea990228ec298
+- check: '1AS5.cif : empreinte du contenu'
+  ok: true
+  detail: 7c8ac6e93244679a8651369269bdd587a73d1a4ffb7aa4bfa8b8be8795c40c04
+- check: '6WQA.cif : empreinte du contenu'
+  ok: true
+  detail: 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f
+- check: '7DDO.pdb : empreinte du contenu'
+  ok: true
+  detail: d6f4f7bacd3a8c8d21c4ec9d2543d74887a38fe469fd9840f8b9275f4039dd50
+- check: 'capped_peptide.cif : empreinte du contenu'
+  ok: true
+  detail: 76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee
+- check: 'capped_peptide.pdb : empreinte du contenu'
+  ok: true
+  detail: 9fb54606b05ed3ba04c564390d0f91234b55fa10cae1ba067c1d737535d599ed
+- check: 'B-1 : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s))
+    : conformations alternatives non résolues (4 résidu(s)) : B:LEU8, B:PRO9, B:HIS10, B:ASN11 ; choisir
+    une étiquette par résidu ou par chaîne (`a'
+- check: 'B-1 : motif « non résolues »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s)) : conformations
+    alternatives non résolues (4 résidu(s)) : B:LEU8, B:PRO9, B:HIS10, B:ASN11 ; choisir une étiquette
+    par résidu ou par chaîne (`altlocs`)'
+- check: 'B-1 : motif « B:LEU8, B:PRO9, B:HIS10, B:ASN11 »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s)) : conformations
+    alternatives non résolues (4 résidu(s)) : B:LEU8, B:PRO9, B:HIS10, B:ASN11 ; choisir une étiquette
+    par résidu ou par chaîne (`altlocs`)'
+- check: 'B-1 : before'
+  ok: true
+  detail: &id001
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+- check: 'B-2 : issue accepted'
+  ok: true
+  detail: 'accepted — '
+- check: 'B-2 : retained_atoms'
+  ok: true
+  detail: 33
+- check: 'B-2 : retained_occupancy'
+  ok: true
+  detail: &id004
+  - 0.5
+- check: 'B-2 : before'
+  ok: true
+  detail: &id003
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+- check: 'B-2 : jonctions bloquantes'
+  ok: true
+  detail: &id002 []
+- check: 'B-2 : B:PRO9–B:HIS10 normal'
+  ok: true
+  detail: normal
+- check: 'B-2 : B:PRO9–B:HIS10 C–N 1.327 Å'
+  ok: true
+  detail: 1.327
+- check: 'B-3 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/1KV0.cif.gz, chaîne B : extraction refusée
+    (1 motif(s)) : jonction B:PRO9–B:HIS10 : géométrie atypical (cis_non_imide : ω = -1.4° (B:HIS10) :
+    cis devant un acide aminé standard non imide) '
+- check: 'B-3 : retained_atoms'
+  ok: true
+  detail: 33
+- check: 'B-3 : retained_occupancy'
+  ok: true
+  detail: &id008
+  - 0.5
+- check: 'B-3 : causes'
+  ok: true
+  detail: &id006
+  - junction_geometry
+- check: 'B-3 : before'
+  ok: true
+  detail: &id007
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+- check: 'B-3 : jonctions bloquantes'
+  ok: true
+  detail: &id005
+  - B:PRO9–B:HIS10
+- check: 'B-3 : B:PRO9–B:HIS10 atypical'
+  ok: true
+  detail: atypical
+- check: 'B-3 : B:PRO9–B:HIS10 C–N 1.33 Å'
+  ok: true
+  detail: 1.33
+- check: 'B-4 : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s))
+    : mélange de conformations non déclaré sur B:PRO9–B:HIS10 (A puis B) ; à déclarer dans `mixed_conformations`
+    pour l''admettre'
+- check: 'B-4 : motif « mélange de conformations non déclaré sur B:PRO9–B:HIS10 »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s)) : mélange de conformations
+    non déclaré sur B:PRO9–B:HIS10 (A puis B) ; à déclarer dans `mixed_conformations` pour l''admettre'
+- check: 'B-5 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/1KV0.cif.gz, chaîne B : extraction refusée
+    (2 motif(s)) : jonction B:PRO9 → B:HIS10 : break_undeclared (géométrie : C–N 2.436 Å > 1.8 Å ; en-tête
+    : aucun résidu déclaré non observé entre l'
+- check: 'B-5 : retained_atoms'
+  ok: true
+  detail: 33
+- check: 'B-5 : mixed_reported'
+  ok: true
+  detail: &id010
+  - B:PRO9–B:HIS10
+- check: 'B-5 : causes'
+  ok: true
+  detail: &id009
+  - break_undeclared
+  - possible_bond_undeclared
+- check: 'B-5 : B:PRO9–B:HIS10 beyond_bond_window'
+  ok: true
+  detail: beyond_bond_window
+- check: 'B-5 : B:PRO9–B:HIS10 C–N 2.436 Å'
+  ok: true
+  detail: 2.436
+- check: 'B-6 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/1KV0.cif.gz, chaîne B : extraction refusée
+    (3 motif(s)) : jonction B:PRO9 → B:HIS10 : break_undeclared (géométrie : C–N 1.843 Å > 1.8 Å ; en-tête
+    : aucun résidu déclaré non observé entre l'
+- check: 'B-6 : retained_atoms'
+  ok: true
+  detail: 33
+- check: 'B-6 : mixed_reported'
+  ok: true
+  detail: &id012
+  - B:PRO9–B:HIS10
+- check: 'B-6 : causes'
+  ok: true
+  detail: &id011
+  - break_undeclared
+  - junction_geometry
+  - possible_bond_undeclared
+- check: 'B-6 : B:PRO9–B:HIS10 ambiguous_distance'
+  ok: true
+  detail: ambiguous_distance
+- check: 'B-6 : B:PRO9–B:HIS10 C–N 1.843 Å'
+  ok: true
+  detail: 1.843
+- check: 'B-7 : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s))
+    : conformations alternatives non résolues (2 résidu(s)) : B:LEU8, B:ASN11 ; choisir une étiquette
+    par résidu ou par chaîne (`altlocs`)'
+- check: 'B-7 : motif « non résolues (2 résidu(s)) : B:LEU8, B:ASN11 »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s)) : conformations
+    alternatives non résolues (2 résidu(s)) : B:LEU8, B:ASN11 ; choisir une étiquette par résidu ou par
+    chaîne (`altlocs`)'
+- check: 'B-8 : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — tests/data/structures/reference/1KV0.cif.gz : sélection refusée (4 motif(s))
+    : conformation C absente de B:LEU8 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli
+    ; conformation C absente de B:PRO9 (choix'
+- check: 'B-8 : motif « conformation C absente de B:LEU8 »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (4 motif(s)) : conformation
+    C absente de B:LEU8 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C absente de B:PRO9 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C ab'
+- check: 'B-8 : motif « conformation C absente de B:PRO9 »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (4 motif(s)) : conformation
+    C absente de B:LEU8 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C absente de B:PRO9 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C ab'
+- check: 'B-8 : motif « conformation C absente de B:HIS10 »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (4 motif(s)) : conformation
+    C absente de B:LEU8 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C absente de B:PRO9 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C ab'
+- check: 'B-8 : motif « conformation C absente de B:ASN11 »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (4 motif(s)) : conformation
+    C absente de B:LEU8 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C absente de B:PRO9 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C ab'
+- check: 'B-8 : motif « aucun repli »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (4 motif(s)) : conformation
+    C absente de B:LEU8 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C absente de B:PRO9 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C ab'
+- check: 'B-9a : issue accepted'
+  ok: true
+  detail: 'accepted — '
+- check: 'B-9a : identique à B-2'
+  ok: true
+  detail: aucune différence
+- check: 'B-9b : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/1KV0.pdb.gz, chaîne B : extraction refusée
+    (1 motif(s)) : jonction B:PRO9–B:HIS10 : géométrie atypical (cis_non_imide : ω = -1.4° (B:HIS10) :
+    cis devant un acide aminé standard non imide) '
+- check: 'B-9b : identique à B-3'
+  ok: true
+  detail: aucune différence
+- check: 'B-10 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/1KV0.cif.gz, chaîne A : extraction refusée
+    (2 motif(s)) : jonction A:PRO9–A:HIS10 : géométrie atypical (cis_non_imide : ω = -9.8° (A:HIS10) :
+    cis devant un acide aminé standard non imide) '
+- check: 'B-10 : retained_atoms'
+  ok: true
+  detail: 0
+- check: 'B-10 : causes'
+  ok: true
+  detail: &id014
+  - junction_geometry
+- check: 'B-10 : jonctions bloquantes'
+  ok: true
+  detail: &id013
+  - A:PRO9–A:HIS10
+  - A:ILE38–A:VAL39
+- check: 'B-10 : chaîne B ni filtrée ni refusée'
+  ok: true
+  detail: &id015
+    atoms: 591
+    identical: true
+    altloc_atoms: 66
+- check: 'W-1 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/6WQA.cif.gz, chaîne A : extraction refusée
+    (5 motif(s)) : jonction A:ALA1043 → A:ASP1060 : break_undeclared (géométrie : C–N 14.081 Å > 1.8 Å
+    ; en-tête : aucun résidu déclaré non observé e'
+- check: 'W-1 : retained_atoms'
+  ok: true
+  detail: 49
+- check: 'W-1 : causes'
+  ok: true
+  detail: &id016
+  - break_undeclared
+  - possible_bond_undeclared
+- check: 'W-1 : A:ALA1043–A:ASP1060 beyond_bond_window'
+  ok: true
+  detail: beyond_bond_window
+- check: 'W-2 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/6WQA.cif.gz, chaîne A : extraction refusée
+    (5 motif(s)) : jonction A:ALA1043 → A:ASP1060 : break_undeclared (géométrie : C–N 14.081 Å > 1.8 Å
+    ; en-tête : aucun résidu déclaré non observé e'
+- check: 'W-2 : identique à W-1'
+  ok: true
+  detail: aucune différence
+- check: 'W-2 : distance A:GLY5–A:SER6 exclue (atome à altloc)'
+  ok: true
+  detail: &id017
+  - A:SER6:N
+- check: 'W-2 : distance A:CYS28–A:TRP29 exclue (atome à altloc)'
+  ok: true
+  detail: &id018
+  - A:TRP29:N
+- check: 'W-2 : distance A:TRP29–A:ALA30 exclue (atome à altloc)'
+  ok: true
+  detail: &id019
+  - A:TRP29:C
+- check: 'W-2 : distance A:PHE79–A:ILE80 exclue (atome à altloc)'
+  ok: true
+  detail: &id020
+  - A:ILE80:N
+- check: 'W-2 : distance A:ILE80–A:ALA81 exclue (atome à altloc)'
+  ok: true
+  detail: &id021
+  - A:ILE80:C
+- check: 'W-2 : distance A:LYS153–A:ASN154 exclue (atome à altloc)'
+  ok: true
+  detail: &id022
+  - A:ASN154:N
+- check: 'W-2 : distance A:ASN154–A:HIS155 exclue (atome à altloc)'
+  ok: true
+  detail: &id023
+  - A:ASN154:C
+- check: 'W-2 : distance A:HIS278–A:THR279 exclue (atome à altloc)'
+  ok: true
+  detail: &id024
+  - A:THR279:N
+- check: 'W-2 : distance A:THR279–A:ASN280 exclue (atome à altloc)'
+  ok: true
+  detail: &id025
+  - A:THR279:C
+- check: 'W-3 : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — tests/data/structures/reference/6WQA.cif.gz : sélection refusée (1 motif(s))
+    : conformations alternatives non résolues (6 résidu(s)) : A:SER6, A:SER7, A:TRP29, A:ILE80, A:ASN154,
+    A:THR279 ; choisir une étiquette par rési'
+- check: 'W-3 : motif « non résolues (6 résidu(s)) »'
+  ok: true
+  detail: 'tests/data/structures/reference/6WQA.cif.gz : sélection refusée (1 motif(s)) : conformations
+    alternatives non résolues (6 résidu(s)) : A:SER6, A:SER7, A:TRP29, A:ILE80, A:ASN154, A:THR279 ; choisir
+    une étiquette par résidu ou par chaîne (`altlocs`)'
+- check: 'D-1 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/7DDO.pdb.gz, chaîne A : extraction refusée
+    (3 motif(s)) : modification covalente A:NAG902 liée à la chaîne (A:ASN546:ND2–A:NAG902:C1 (covalent))
+    : non représentable dans le peptide, jamais'
+- check: 'D-1 : retained_atoms'
+  ok: true
+  detail: 7
+- check: 'D-1 : causes'
+  ok: true
+  detail: &id026
+  - side_chain_modification
+- check: 'P-1a : issue accepted'
+  ok: true
+  detail: 'accepted — '
+- check: 'P-1a : retained_atoms'
+  ok: true
+  detail: 1
+- check: 'P-1a : retained_occupancy'
+  ok: true
+  detail: &id027
+  - 0.6
+- check: 'P-1a : A:ACE0–A:ALA1 terminal_cap'
+  ok: true
+  detail: terminal_cap
+- check: 'P-1a : A:CYS4–A:NH25 terminal_cap'
+  ok: true
+  detail: terminal_cap
+- check: 'P-1b : issue accepted'
+  ok: true
+  detail: 'accepted — '
+- check: 'P-1b : retained_atoms'
+  ok: true
+  detail: 1
+- check: 'P-1b : retained_occupancy'
+  ok: true
+  detail: &id028
+  - 0.4
+- check: 'P-1b : A:ACE0–A:ALA1 terminal_cap'
+  ok: true
+  detail: terminal_cap
+- check: 'P-1b : A:CYS4–A:NH25 terminal_cap'
+  ok: true
+  detail: terminal_cap
+- check: 'P-1c : issue accepted'
+  ok: true
+  detail: 'accepted — '
+- check: 'P-1c : identique à P-1a'
+  ok: true
+  detail: aucune différence
+- check: 'P-1d : issue accepted'
+  ok: true
+  detail: 'accepted — '
+- check: 'P-1d : identique à P-1b'
+  ok: true
+  detail: aucune différence
+- check: 'P-2 : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — tests/data/structures/capped_peptide.cif : sélection refusée (1 motif(s))
+    : conformations alternatives non résolues (1 résidu(s)) : A:ALA1 ; choisir une étiquette par résidu
+    ou par chaîne (`altlocs`)'
+- check: 'P-2 : motif « non résolues (1 résidu(s)) : A:ALA1 »'
+  ok: true
+  detail: 'tests/data/structures/capped_peptide.cif : sélection refusée (1 motif(s)) : conformations alternatives
+    non résolues (1 résidu(s)) : A:ALA1 ; choisir une étiquette par résidu ou par chaîne (`altlocs`)'
+- check: 'P-2 : extraction directe accepted (changement P-2)'
+  ok: true
+  detail: accepted
+- check: 'M-1 : issue missing_decision'
+  ok: true
+  detail: 'missing_decision — Bloc `structure_selection` incomplet : modèle de la structure'
+- check: 'M-1 : motif « modèle de la structure »'
+  ok: true
+  detail: 'Bloc `structure_selection` incomplet : modèle de la structure'
+- check: 'M-2 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/1G1Z.cif.gz, chaîne A : extraction refusée
+    (1 motif(s)) : résidu modifié A:HYP6 dans la chaîne : absent de la bibliothèque'
+- check: 'M-2 : causes'
+  ok: true
+  detail: &id030
+  - modified_residue
+- check: 'M-2 : jonctions bloquantes'
+  ok: true
+  detail: &id029 []
+- check: 'M-2 : A:LEU12–A:PRO13 cis_imide'
+  ok: true
+  detail: cis_imide
+- check: 'M-3 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — tests/data/structures/reference/1G1Z.cif.gz, chaîne A : extraction refusée
+    (2 motif(s)) : résidu modifié A:HYP6 dans la chaîne : absent de la bibliothèque ; jonction A:ASP1–A:ASP2
+    : géométrie atypical (omega_twisted : ω '
+- check: 'M-3 : causes'
+  ok: true
+  detail: &id032
+  - junction_geometry
+  - modified_residue
+- check: 'M-3 : jonctions bloquantes'
+  ok: true
+  detail: &id031
+  - A:ASP1–A:ASP2
+- check: 'M-3 : A:ASP1–A:ASP2 atypical'
+  ok: true
+  detail: atypical
+- check: 'M-3 : A:LEU12–A:PRO13 cis_imide'
+  ok: true
+  detail: cis_imide
+- check: 'M-4 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — 1AS5.cif, chaîne A : extraction refusée (7 motif(s)) : résidu modifié
+    A:HYP2 dans la chaîne : absent de la bibliothèque ; résidu modifié A:HYP3 dans la chaîne : absent
+    de la bibliothèque ; résidu modifié A:HYP14 dans la '
+- check: 'M-4 : jonctions bloquantes'
+  ok: true
+  detail: &id033
+  - A:HYP2–A:HYP3
+  - A:CYS16–A:SER17
+  - A:SER17–A:SER18
+  - A:CYS22–A:GLN23
+- check: 'M-5 : issue extraction_refused'
+  ok: true
+  detail: 'extraction_refused — 1AS5.cif, chaîne A : extraction refusée (6 motif(s)) : résidu modifié
+    A:HYP2 dans la chaîne : absent de la bibliothèque ; résidu modifié A:HYP3 dans la chaîne : absent
+    de la bibliothèque ; résidu modifié A:HYP14 dans la '
+- check: 'M-5 : jonctions bloquantes'
+  ok: true
+  detail: &id034
+  - A:HYP2–A:HYP3
+  - A:TYR13–A:HYP14
+  - A:CYS16–A:SER17
+- check: 'M-6 : issue format_refused'
+  ok: true
+  detail: 'format_refused — tests/data/structures/reference/1G1Z.cif.gz : modèle 19 absent ; modèles présents
+    : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]'
+- check: 'M-6 : motif « modèle 19 absent »'
+  ok: true
+  detail: 'tests/data/structures/reference/1G1Z.cif.gz : modèle 19 absent ; modèles présents : [1, 2,
+    3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]'
+- check: 'M-7 : issue accepted'
+  ok: true
+  detail: 'accepted — '
+- check: 'M-7 : identique à B-2'
+  ok: true
+  detail: aucune différence
+- check: 'M-8 : issue format_refused'
+  ok: true
+  detail: 'format_refused — tests/data/structures/reference/1KV0.cif.gz : modèle 2 absent ; modèles présents
+    : [1]'
+- check: 'M-8 : motif « modèle 2 absent »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : modèle 2 absent ; modèles présents : [1]'
+- check: 'M-8 : motif « modèles présents : [1] »'
+  ok: true
+  detail: 'tests/data/structures/reference/1KV0.cif.gz : modèle 2 absent ; modèles présents : [1]'
+- check: 'H-1 : issue accepted'
+  ok: true
+  detail: 'accepted — '
+- check: 'H-1 : identique à B-2'
+  ok: true
+  detail: aucune différence
+- check: 'H-2 : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — H-2/1KV0.cif : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : 40e234d1abd1232ea39ee333e3e7197fe5ab717fb27b2b0c2a8a4cbbdba28d78) ; révision incha'
+- check: 'H-2 : motif « SHA-256 du contenu différent »'
+  ok: true
+  detail: 'H-2/1KV0.cif : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : 40e234d1abd1232ea39ee333e3e7197fe5ab717fb27b2b0c2a8a4cbbdba28d78) ; révision inchangée
+    (5 (1.4, 2024-10-30))'
+- check: 'H-2 : motif « révision inchangée (5 (1.4, 2024-10-30)) »'
+  ok: true
+  detail: 'H-2/1KV0.cif : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : 40e234d1abd1232ea39ee333e3e7197fe5ab717fb27b2b0c2a8a4cbbdba28d78) ; révision inchangée
+    (5 (1.4, 2024-10-30))'
+- check: 'H-3 : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — H-3/1KV0.cif : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : c95fe95fdb88d96dd810a923fb34dd0c734666914bdb008a12b428aa7ddfaca7) ; révision chang'
+- check: 'H-3 : motif « SHA-256 du contenu différent »'
+  ok: true
+  detail: 'H-3/1KV0.cif : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : c95fe95fdb88d96dd810a923fb34dd0c734666914bdb008a12b428aa7ddfaca7) ; révision changée (configuration
+    : 5 (1.4, 2024-10-30) ; fichier : 6 (1.5, 2026-12-01))'
+- check: 'H-3 : motif « révision changée (configuration : 5 (1.4, 2024-10-30) ; fichier : 6 (1.5, 2026-12-01))
+    »'
+  ok: true
+  detail: 'H-3/1KV0.cif : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : c95fe95fdb88d96dd810a923fb34dd0c734666914bdb008a12b428aa7ddfaca7) ; révision changée (configuration
+    : 5 (1.4, 2024-10-30) ; fichier : 6 (1.5, 2026-12-01))'
+- check: 'H-4a : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — H-4a/1KV0.pdb : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 0e1b0d30a397e2d7894ed333aabd319c702927dc4c798ca94cb29e7f86db7748) ; révision inch'
+- check: 'H-4a : motif « SHA-256 du contenu différent »'
+  ok: true
+  detail: 'H-4a/1KV0.pdb : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 0e1b0d30a397e2d7894ed333aabd319c702927dc4c798ca94cb29e7f86db7748) ; révision inchangée
+    (5 (30-OCT-24))'
+- check: 'H-4a : motif « révision inchangée (5 (30-OCT-24)) »'
+  ok: true
+  detail: 'H-4a/1KV0.pdb : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 0e1b0d30a397e2d7894ed333aabd319c702927dc4c798ca94cb29e7f86db7748) ; révision inchangée
+    (5 (30-OCT-24))'
+- check: 'H-4b : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — H-4b/1KV0.pdb : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 5819cf06bfe4eb98179ef20995c6d857ce47f16acf390fb9f6317ff4e15aca28) ; révision chan'
+- check: 'H-4b : motif « SHA-256 du contenu différent »'
+  ok: true
+  detail: 'H-4b/1KV0.pdb : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 5819cf06bfe4eb98179ef20995c6d857ce47f16acf390fb9f6317ff4e15aca28) ; révision changée (configuration
+    : 5 (30-OCT-24) ; fichier : 6 (01-DEC-26))'
+- check: 'H-4b : motif « révision changée (configuration : 5 (30-OCT-24) ; fichier : 6 (01-DEC-26)) »'
+  ok: true
+  detail: 'H-4b/1KV0.pdb : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 5819cf06bfe4eb98179ef20995c6d857ce47f16acf390fb9f6317ff4e15aca28) ; révision changée (configuration
+    : 5 (30-OCT-24) ; fichier : 6 (01-DEC-26))'
+- check: 'H-5a : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — H-5a/6WQA.cif : SHA-256 du contenu différent (configuration : 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f
+    ; fichier : 18753741d187d93dcd6b156b5ef679f9232175986f8825a7e0f7f80a8af13774) ; révision non '
+- check: 'H-5a : motif « SHA-256 du contenu différent »'
+  ok: true
+  detail: 'H-5a/6WQA.cif : SHA-256 du contenu différent (configuration : 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f
+    ; fichier : 18753741d187d93dcd6b156b5ef679f9232175986f8825a7e0f7f80a8af13774) ; révision non déclarée
+    (ni dans la configuration ni dans le fichier)'
+- check: 'H-5a : motif « révision non déclarée »'
+  ok: true
+  detail: 'H-5a/6WQA.cif : SHA-256 du contenu différent (configuration : 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f
+    ; fichier : 18753741d187d93dcd6b156b5ef679f9232175986f8825a7e0f7f80a8af13774) ; révision non déclarée
+    (ni dans la configuration ni dans le fichier)'
+- check: 'H-5b : issue selection_refused'
+  ok: true
+  detail: 'selection_refused — H-5b/capped_peptide.cif : SHA-256 du contenu différent (configuration :
+    76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee ; fichier : 612c297146428e56ff89345f78871f0971ced7f12d40bec611c794bf69752ec0)
+    ; rév'
+- check: 'H-5b : motif « SHA-256 du contenu différent »'
+  ok: true
+  detail: 'H-5b/capped_peptide.cif : SHA-256 du contenu différent (configuration : 76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee
+    ; fichier : 612c297146428e56ff89345f78871f0971ced7f12d40bec611c794bf69752ec0) ; révision non déclarée
+    (ni dans la configuration ni dans le fichier)'
+- check: 'H-5b : motif « révision non déclarée »'
+  ok: true
+  detail: 'H-5b/capped_peptide.cif : SHA-256 du contenu différent (configuration : 76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee
+    ; fichier : 612c297146428e56ff89345f78871f0971ced7f12d40bec611c794bf69752ec0) ; révision non déclarée
+    (ni dans la configuration ni dans le fichier)'
+- check: 'C-1 : issue missing_decision'
+  ok: true
+  detail: missing_decision — sélection dans la structure (bloc structure_selection); moteur de simulation;
+    champ de force; modèle d'eau; objectif (peptide libre ou complexe peptide–récepteur); pH de référence
+- check: 'C-1 : motif « sélection dans la structure (bloc structure_selection) »'
+  ok: true
+  detail: sélection dans la structure (bloc structure_selection); moteur de simulation; champ de force;
+    modèle d'eau; objectif (peptide libre ou complexe peptide–récepteur); pH de référence
+- check: 'C-2 : issue missing_decision'
+  ok: true
+  detail: 'missing_decision — Bloc `structure_selection` incomplet : chaîne(s) du peptide'
+- check: 'C-2 : motif « chaîne(s) du peptide »'
+  ok: true
+  detail: 'Bloc `structure_selection` incomplet : chaîne(s) du peptide'
+- check: 'C-3 : bloc invalide refusé (« Clés inconnues dans `structure_selection` »)'
+  ok: true
+  detail: 'Clés inconnues dans `structure_selection` : [''chain''] (clés possibles : sha256, revision,
+    model, chains, decisions, altlocs, mixed_conformations)'
+- check: 'C-3 : bloc invalide refusé (« étiquette d''altloc invalide »)'
+  ok: true
+  detail: 'sélection : étiquette d''altloc invalide 1 pour ''B'' (un caractère, sans espace)'
+- check: 'C-3 : issue configuration_error'
+  ok: true
+  detail: 2
+- check: 'C-4 : B-2 relu sans perte, même Peptide et même rapport'
+  ok: true
+  detail: &id035
+    case: B-2
+    same_config: true
+    same_result: true
+    outcome: accepted
+- check: 'C-4 : P-1a relu sans perte, même Peptide et même rapport'
+  ok: true
+  detail: &id036
+    case: P-1a
+    same_config: true
+    same_result: true
+    outcome: accepted
+- check: 'C-4 : M-3 relu sans perte, même Peptide et même rapport'
+  ok: true
+  detail: &id037
+    case: M-3
+    same_config: true
+    same_result: true
+    outcome: refused
+- check: 'C-4 : issue accepted'
+  ok: true
+  detail: 3
+cases:
+- id: B-1
+  source: mesuré + règle
+  outcome: selection_refused
+  message: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s)) : conformations
+    alternatives non résolues (4 résidu(s)) : B:LEU8, B:PRO9, B:HIS10, B:ASN11 ; choisir une étiquette
+    par résidu ou par chaîne (`altlocs`)'
+  before: *id001
+  refusal_text: '<fichier> : sélection refusée (1 motif(s)) : conformations alternatives non résolues
+    (4 résidu(s)) : B:LEU8, B:PRO9, B:HIS10, B:ASN11 ; choisir une étiquette par résidu ou par chaîne
+    (`altlocs`)'
+- id: B-2
+  source: mesuré
+  outcome: accepted
+  peptides:
+  - VAL-ARG-ASP-GLY-TYR-ILE-ALA-LEU-PRO-HIS-ASN-CYS-ALA-TYR-GLY-CYS-LEU-ASN-ASN-GLU-TYR-CYS-ASN-ASN-LEU-CYS-THR-LYS-ASP-GLY-ALA-LYS-ILE-GLY-TYR-CYS-ASN-ILE-VAL-GLY-LYS-TYR-GLY-ASN-ALA-CYS-TRP-CYS-ILE-GLN-LEU-PRO-ASP-ASN-VAL-PRO-ILE-ARG-VAL-PRO-GLY-ARG-CYS-HIS-PRO-ALA
+  junctions: {}
+  blocking: *id002
+  causes: []
+  refusals: []
+  before: *id003
+  retained_atoms: 33
+  retained_occupancy: *id004
+  mixed_reported: []
+- id: B-3
+  source: mesuré
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/1KV0.cif.gz, chaîne B : extraction refusée (1 motif(s)) :
+    jonction B:PRO9–B:HIS10 : géométrie atypical (cis_non_imide : ω = -1.4° (B:HIS10) : cis devant un
+    acide aminé standard non imide) ; décision accept_geometry possible'
+  junctions:
+    B:PRO9–B:HIS10: atypical
+  blocking: *id005
+  causes: *id006
+  refusals:
+  - 'jonction B:PRO9–B:HIS10 : géométrie atypical (cis_non_imide : ω = -1.4° (B:HIS10) : cis devant un
+    acide aminé standard non imide) ; décision accept_geometry possible'
+  peptides: []
+  before: *id007
+  retained_atoms: 33
+  retained_occupancy: *id008
+  mixed_reported: []
+  refusal_text: '<fichier>, chaîne B : extraction refusée (1 motif(s)) : jonction B:PRO9–B:HIS10 : géométrie
+    atypical (cis_non_imide : ω = -1.4° (B:HIS10) : cis devant un acide aminé standard non imide) ; décision
+    accept_geometry possible'
+- id: B-4
+  source: règle
+  outcome: selection_refused
+  message: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s)) : mélange de
+    conformations non déclaré sur B:PRO9–B:HIS10 (A puis B) ; à déclarer dans `mixed_conformations` pour
+    l''admettre'
+  before:
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+  refusal_text: '<fichier> : sélection refusée (1 motif(s)) : mélange de conformations non déclaré sur
+    B:PRO9–B:HIS10 (A puis B) ; à déclarer dans `mixed_conformations` pour l''admettre'
+- id: B-5
+  source: mesuré + règle
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/1KV0.cif.gz, chaîne B : extraction refusée (2 motif(s)) :
+    jonction B:PRO9 → B:HIS10 : break_undeclared (géométrie : C–N 2.436 Å > 1.8 Å ; en-tête : aucun résidu
+    déclaré non observé entre les deux) ; contact covalent possible dans la chaîne, sans liaison déclarée
+    : B:PRO9:CA–B:HIS10:N à 1.78 Å (aucune liaison déclarée ; 1.78 Å ≤ 1.92 Å (somme des rayons covalents
+    + 0.45 Å) : liaison possible, non prouvée) ; décision explicite requise (contacts: {B:PRO9–B:HIS10:
+    not_bonded}), ou liaison à déclarer dans le fichier'
+  junctions:
+    B:PRO9–B:HIS10: beyond_bond_window
+  blocking: []
+  causes: *id009
+  refusals:
+  - 'jonction B:PRO9 → B:HIS10 : break_undeclared (géométrie : C–N 2.436 Å > 1.8 Å ; en-tête : aucun résidu
+    déclaré non observé entre les deux)'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : B:PRO9:CA–B:HIS10:N à 1.78 Å (aucune
+    liaison déclarée ; 1.78 Å ≤ 1.92 Å (somme des rayons covalents + 0.45 Å) : liaison possible, non prouvée)
+    ; décision explicite requise (contacts: {B:PRO9–B:HIS10: not_bonded}), ou liaison à déclarer dans
+    le fichier'
+  peptides: []
+  before:
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+  retained_atoms: 33
+  retained_occupancy:
+  - 0.5
+  mixed_reported: *id010
+  refusal_text: '<fichier>, chaîne B : extraction refusée (2 motif(s)) : jonction B:PRO9 → B:HIS10 : break_undeclared
+    (géométrie : C–N 2.436 Å > 1.8 Å ; en-tête : aucun résidu déclaré non observé entre les deux) ; contact
+    covalent possible dans la chaîne, sans liaison déclarée : B:PRO9:CA–B:HIS10:N à 1.78 Å (aucune liaison
+    déclarée ; 1.78 Å ≤ 1.92 Å (somme des rayons covalents + 0.45 Å) : liaison possible, non prouvée)
+    ; décision explicite requise (contacts: {B:PRO9–B:HIS10: not_bonded}), ou liaison à déclarer dans
+    le fichier'
+- id: B-6
+  source: mesuré + règle
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/1KV0.cif.gz, chaîne B : extraction refusée (3 motif(s)) :
+    jonction B:PRO9 → B:HIS10 : break_undeclared (géométrie : C–N 1.843 Å > 1.8 Å ; en-tête : aucun résidu
+    déclaré non observé entre les deux) ; contact covalent possible dans la chaîne, sans liaison déclarée
+    : B:PRO9:O–B:HIS10:N à 0.96 Å (aucune liaison déclarée ; 0.96 Å ≤ 1.82 Å (somme des rayons covalents
+    + 0.45 Å) : liaison possible, non prouvée) ; décision explicite requise (contacts: {B:PRO9–B:HIS10:
+    not_bonded}), ou liaison à déclarer dans le fichier ; jonction B:PRO9–B:HIS10 : géométrie ambiguous_distance
+    (ambiguous_distance : C–N de 1.843 Å entre le seuil du module 3 (1.8 Å) et la borne covalente C–N
+    (1.92 Å) : distance ambiguë ; mesures brutes gardées, aucune classée) ; aucune décision ne lève ce
+    cas'
+  junctions:
+    B:PRO9–B:HIS10: ambiguous_distance
+  blocking:
+  - B:PRO9–B:HIS10
+  causes: *id011
+  refusals:
+  - 'jonction B:PRO9 → B:HIS10 : break_undeclared (géométrie : C–N 1.843 Å > 1.8 Å ; en-tête : aucun résidu
+    déclaré non observé entre les deux)'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : B:PRO9:O–B:HIS10:N à 0.96 Å (aucune
+    liaison déclarée ; 0.96 Å ≤ 1.82 Å (somme des rayons covalents + 0.45 Å) : liaison possible, non prouvée)
+    ; décision explicite requise (contacts: {B:PRO9–B:HIS10: not_bonded}), ou liaison à déclarer dans
+    le fichier'
+  - 'jonction B:PRO9–B:HIS10 : géométrie ambiguous_distance (ambiguous_distance : C–N de 1.843 Å entre
+    le seuil du module 3 (1.8 Å) et la borne covalente C–N (1.92 Å) : distance ambiguë ; mesures brutes
+    gardées, aucune classée) ; aucune décision ne lève ce cas'
+  peptides: []
+  before:
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+  retained_atoms: 33
+  retained_occupancy:
+  - 0.5
+  mixed_reported: *id012
+  refusal_text: '<fichier>, chaîne B : extraction refusée (3 motif(s)) : jonction B:PRO9 → B:HIS10 : break_undeclared
+    (géométrie : C–N 1.843 Å > 1.8 Å ; en-tête : aucun résidu déclaré non observé entre les deux) ; contact
+    covalent possible dans la chaîne, sans liaison déclarée : B:PRO9:O–B:HIS10:N à 0.96 Å (aucune liaison
+    déclarée ; 0.96 Å ≤ 1.82 Å (somme des rayons covalents + 0.45 Å) : liaison possible, non prouvée)
+    ; décision explicite requise (contacts: {B:PRO9–B:HIS10: not_bonded}), ou liaison à déclarer dans
+    le fichier ; jonction B:PRO9–B:HIS10 : géométrie ambiguous_distance (ambiguous_distance : C–N de 1.843
+    Å entre le seuil du module 3 (1.8 Å) et la borne covalente C–N (1.92 Å) : distance ambiguë ; mesures
+    brutes gardées, aucune classée) ; aucune décision ne lève ce cas'
+- id: B-7
+  source: règle
+  outcome: selection_refused
+  message: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (1 motif(s)) : conformations
+    alternatives non résolues (2 résidu(s)) : B:LEU8, B:ASN11 ; choisir une étiquette par résidu ou par
+    chaîne (`altlocs`)'
+  before:
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+  refusal_text: '<fichier> : sélection refusée (1 motif(s)) : conformations alternatives non résolues
+    (2 résidu(s)) : B:LEU8, B:ASN11 ; choisir une étiquette par résidu ou par chaîne (`altlocs`)'
+- id: B-8
+  source: règle
+  outcome: selection_refused
+  message: 'tests/data/structures/reference/1KV0.cif.gz : sélection refusée (4 motif(s)) : conformation
+    C absente de B:LEU8 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C absente de B:PRO9 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C absente de B:HIS10 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation
+    C absente de B:ASN11 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli'
+  before:
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+  refusal_text: '<fichier> : sélection refusée (4 motif(s)) : conformation C absente de B:LEU8 (choix
+    par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation C absente de B:PRO9 (choix
+    par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation C absente de B:HIS10 (choix
+    par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformation C absente de B:ASN11 (choix
+    par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli'
+- id: B-9a
+  source: mesuré
+  outcome: accepted
+  peptides:
+  - VAL-ARG-ASP-GLY-TYR-ILE-ALA-LEU-PRO-HIS-ASN-CYS-ALA-TYR-GLY-CYS-LEU-ASN-ASN-GLU-TYR-CYS-ASN-ASN-LEU-CYS-THR-LYS-ASP-GLY-ALA-LYS-ILE-GLY-TYR-CYS-ASN-ILE-VAL-GLY-LYS-TYR-GLY-ASN-ALA-CYS-TRP-CYS-ILE-GLN-LEU-PRO-ASP-ASN-VAL-PRO-ILE-ARG-VAL-PRO-GLY-ARG-CYS-HIS-PRO-ALA
+  junctions: {}
+  blocking: []
+  causes: []
+  refusals: []
+  before:
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+  retained_atoms: 33
+  retained_occupancy:
+  - 0.5
+  mixed_reported: []
+- id: B-9b
+  source: mesuré
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/1KV0.pdb.gz, chaîne B : extraction refusée (1 motif(s)) :
+    jonction B:PRO9–B:HIS10 : géométrie atypical (cis_non_imide : ω = -1.4° (B:HIS10) : cis devant un
+    acide aminé standard non imide) ; décision accept_geometry possible'
+  junctions:
+    B:PRO9–B:HIS10: atypical
+  blocking:
+  - B:PRO9–B:HIS10
+  causes:
+  - junction_geometry
+  refusals:
+  - 'jonction B:PRO9–B:HIS10 : géométrie atypical (cis_non_imide : ω = -1.4° (B:HIS10) : cis devant un
+    acide aminé standard non imide) ; décision accept_geometry possible'
+  peptides: []
+  before:
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+  retained_atoms: 33
+  retained_occupancy:
+  - 0.5
+  mixed_reported: []
+  refusal_text: '<fichier>, chaîne B : extraction refusée (1 motif(s)) : jonction B:PRO9–B:HIS10 : géométrie
+    atypical (cis_non_imide : ω = -1.4° (B:HIS10) : cis devant un acide aminé standard non imide) ; décision
+    accept_geometry possible'
+- id: B-10
+  source: mesuré + règle
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/1KV0.cif.gz, chaîne A : extraction refusée (2 motif(s)) :
+    jonction A:PRO9–A:HIS10 : géométrie atypical (cis_non_imide : ω = -9.8° (A:HIS10) : cis devant un
+    acide aminé standard non imide) ; décision accept_geometry possible ; jonction A:ILE38–A:VAL39 : géométrie
+    atypical (atypical_measure : 108.131 contre 117.2 ± 2.2 (general, ca_c_n) : écart de -4.12 σ ; atypical_measure
+    : 137.258 contre 121.7 ± 2.5 (general, c_n_ca) : écart de +6.22 σ) ; décision accept_geometry possible'
+  junctions:
+    A:PRO9–A:HIS10: atypical
+    A:ILE38–A:VAL39: atypical
+  blocking: *id013
+  causes: *id014
+  refusals:
+  - 'jonction A:PRO9–A:HIS10 : géométrie atypical (cis_non_imide : ω = -9.8° (A:HIS10) : cis devant un
+    acide aminé standard non imide) ; décision accept_geometry possible'
+  - 'jonction A:ILE38–A:VAL39 : géométrie atypical (atypical_measure : 108.131 contre 117.2 ± 2.2 (general,
+    ca_c_n) : écart de -4.12 σ ; atypical_measure : 137.258 contre 121.7 ± 2.5 (general, c_n_ca) : écart
+    de +6.22 σ) ; décision accept_geometry possible'
+  peptides: []
+  retained_atoms: 0
+  retained_occupancy: []
+  mixed_reported: []
+  before: {}
+  refusal_text: '<fichier>, chaîne A : extraction refusée (2 motif(s)) : jonction A:PRO9–A:HIS10 : géométrie
+    atypical (cis_non_imide : ω = -9.8° (A:HIS10) : cis devant un acide aminé standard non imide) ; décision
+    accept_geometry possible ; jonction A:ILE38–A:VAL39 : géométrie atypical (atypical_measure : 108.131
+    contre 117.2 ± 2.2 (general, ca_c_n) : écart de -4.12 σ ; atypical_measure : 137.258 contre 121.7
+    ± 2.5 (general, c_n_ca) : écart de +6.22 σ) ; décision accept_geometry possible'
+  other_chain: *id015
+- id: W-1
+  source: mesuré
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/6WQA.cif.gz, chaîne A : extraction refusée (5 motif(s)) :
+    jonction A:ALA1043 → A:ASP1060 : break_undeclared (géométrie : C–N 14.081 Å > 1.8 Å ; en-tête : aucun
+    résidu déclaré non observé entre les deux) ; contact covalent possible dans la chaîne, sans liaison
+    déclarée : A:CYS71:SG–A:CYS159:SG à 2.03 Å (aucune liaison déclarée ; 2.03 Å ≤ 2.55 Å (somme des rayons
+    covalents + 0.45 Å) : liaison possible, non prouvée) ; décision explicite requise (contacts: {A:CYS71–A:CYS159:
+    not_bonded}), ou liaison à déclarer dans le fichier ; contact covalent possible dans la chaîne, sans
+    liaison déclarée : A:CYS74:SG–A:CYS146:SG à 2.02 Å (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme
+    des rayons covalents + 0.45 Å) : liaison possible, non prouvée) ; décision explicite requise (contacts:
+    {A:CYS74–A:CYS146: not_bonded}), ou liaison à déclarer dans le fichier ...'
+  junctions:
+    A:ALA1043–A:ASP1060: beyond_bond_window
+  blocking: []
+  causes: *id016
+  refusals:
+  - 'jonction A:ALA1043 → A:ASP1060 : break_undeclared (géométrie : C–N 14.081 Å > 1.8 Å ; en-tête : aucun
+    résidu déclaré non observé entre les deux)'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS71:SG–A:CYS159:SG à 2.03 Å
+    (aucune liaison déclarée ; 2.03 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison possible,
+    non prouvée) ; décision explicite requise (contacts: {A:CYS71–A:CYS159: not_bonded}), ou liaison à
+    déclarer dans le fichier'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS74:SG–A:CYS146:SG à 2.02 Å
+    (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison possible,
+    non prouvée) ; décision explicite requise (contacts: {A:CYS74–A:CYS146: not_bonded}), ou liaison à
+    déclarer dans le fichier'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS77:SG–A:CYS166:SG à 2.02 Å
+    (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison possible,
+    non prouvée) ; décision explicite requise (contacts: {A:CYS77–A:CYS166: not_bonded}), ou liaison à
+    déclarer dans le fichier'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS259:SG–A:CYS262:SG à 2.02
+    Å (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison possible,
+    non prouvée) ; décision explicite requise (contacts: {A:CYS259–A:CYS262: not_bonded}), ou liaison
+    à déclarer dans le fichier'
+  peptides: []
+  before:
+    A:
+      A:ALA1043–A:ASP1060: beyond_bond_window
+  retained_atoms: 49
+  retained_occupancy:
+  - 0.5
+  mixed_reported: []
+  refusal_text: '<fichier>, chaîne A : extraction refusée (5 motif(s)) : jonction A:ALA1043 → A:ASP1060
+    : break_undeclared (géométrie : C–N 14.081 Å > 1.8 Å ; en-tête : aucun résidu déclaré non observé
+    entre les deux) ; contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS71:SG–A:CYS159:SG
+    à 2.03 Å (aucune liaison déclarée ; 2.03 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison
+    possible, non prouvée) ; décision explicite requise (contacts: {A:CYS71–A:CYS159: not_bonded}), ou
+    liaison à déclarer dans le fichier ; contact covalent possible dans la chaîne, sans liaison déclarée
+    : A:CYS74:SG–A:CYS146:SG à 2.02 Å (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme des rayons covalents
+    + 0.45 Å) : liaison possible, non prouvée) ; décision explicite requise (contacts: {A:CYS74–A:CYS146:
+    not_bonded}), ou liaison à déclarer dans le fichier ...'
+- id: W-2
+  source: mesuré
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/6WQA.cif.gz, chaîne A : extraction refusée (5 motif(s)) :
+    jonction A:ALA1043 → A:ASP1060 : break_undeclared (géométrie : C–N 14.081 Å > 1.8 Å ; en-tête : aucun
+    résidu déclaré non observé entre les deux) ; contact covalent possible dans la chaîne, sans liaison
+    déclarée : A:CYS71:SG–A:CYS159:SG à 2.03 Å (aucune liaison déclarée ; 2.03 Å ≤ 2.55 Å (somme des rayons
+    covalents + 0.45 Å) : liaison possible, non prouvée) ; décision explicite requise (contacts: {A:CYS71–A:CYS159:
+    not_bonded}), ou liaison à déclarer dans le fichier ; contact covalent possible dans la chaîne, sans
+    liaison déclarée : A:CYS74:SG–A:CYS146:SG à 2.02 Å (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme
+    des rayons covalents + 0.45 Å) : liaison possible, non prouvée) ; décision explicite requise (contacts:
+    {A:CYS74–A:CYS146: not_bonded}), ou liaison à déclarer dans le fichier ...'
+  junctions:
+    A:ALA1043–A:ASP1060: beyond_bond_window
+  blocking: []
+  causes:
+  - break_undeclared
+  - possible_bond_undeclared
+  refusals:
+  - 'jonction A:ALA1043 → A:ASP1060 : break_undeclared (géométrie : C–N 14.081 Å > 1.8 Å ; en-tête : aucun
+    résidu déclaré non observé entre les deux)'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS71:SG–A:CYS159:SG à 2.03 Å
+    (aucune liaison déclarée ; 2.03 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison possible,
+    non prouvée) ; décision explicite requise (contacts: {A:CYS71–A:CYS159: not_bonded}), ou liaison à
+    déclarer dans le fichier'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS74:SG–A:CYS146:SG à 2.02 Å
+    (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison possible,
+    non prouvée) ; décision explicite requise (contacts: {A:CYS74–A:CYS146: not_bonded}), ou liaison à
+    déclarer dans le fichier'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS77:SG–A:CYS166:SG à 2.02 Å
+    (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison possible,
+    non prouvée) ; décision explicite requise (contacts: {A:CYS77–A:CYS166: not_bonded}), ou liaison à
+    déclarer dans le fichier'
+  - 'contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS259:SG–A:CYS262:SG à 2.02
+    Å (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison possible,
+    non prouvée) ; décision explicite requise (contacts: {A:CYS259–A:CYS262: not_bonded}), ou liaison
+    à déclarer dans le fichier'
+  peptides: []
+  before:
+    A:
+      A:ALA1043–A:ASP1060: beyond_bond_window
+  retained_atoms: 49
+  retained_occupancy:
+  - 0.5
+  mixed_reported: []
+  refusal_text: '<fichier>, chaîne A : extraction refusée (5 motif(s)) : jonction A:ALA1043 → A:ASP1060
+    : break_undeclared (géométrie : C–N 14.081 Å > 1.8 Å ; en-tête : aucun résidu déclaré non observé
+    entre les deux) ; contact covalent possible dans la chaîne, sans liaison déclarée : A:CYS71:SG–A:CYS159:SG
+    à 2.03 Å (aucune liaison déclarée ; 2.03 Å ≤ 2.55 Å (somme des rayons covalents + 0.45 Å) : liaison
+    possible, non prouvée) ; décision explicite requise (contacts: {A:CYS71–A:CYS159: not_bonded}), ou
+    liaison à déclarer dans le fichier ; contact covalent possible dans la chaîne, sans liaison déclarée
+    : A:CYS74:SG–A:CYS146:SG à 2.02 Å (aucune liaison déclarée ; 2.02 Å ≤ 2.55 Å (somme des rayons covalents
+    + 0.45 Å) : liaison possible, non prouvée) ; décision explicite requise (contacts: {A:CYS74–A:CYS146:
+    not_bonded}), ou liaison à déclarer dans le fichier ...'
+  excluded_altloc_atoms:
+    A:GLY5–A:SER6: *id017
+    A:CYS28–A:TRP29: *id018
+    A:TRP29–A:ALA30: *id019
+    A:PHE79–A:ILE80: *id020
+    A:ILE80–A:ALA81: *id021
+    A:LYS153–A:ASN154: *id022
+    A:ASN154–A:HIS155: *id023
+    A:HIS278–A:THR279: *id024
+    A:THR279–A:ASN280: *id025
+- id: W-3
+  source: règle
+  outcome: selection_refused
+  message: 'tests/data/structures/reference/6WQA.cif.gz : sélection refusée (1 motif(s)) : conformations
+    alternatives non résolues (6 résidu(s)) : A:SER6, A:SER7, A:TRP29, A:ILE80, A:ASN154, A:THR279 ; choisir
+    une étiquette par résidu ou par chaîne (`altlocs`)'
+  before:
+    A:
+      A:ALA1043–A:ASP1060: beyond_bond_window
+  refusal_text: '<fichier> : sélection refusée (1 motif(s)) : conformations alternatives non résolues
+    (6 résidu(s)) : A:SER6, A:SER7, A:TRP29, A:ILE80, A:ASN154, A:THR279 ; choisir une étiquette par résidu
+    ou par chaîne (`altlocs`)'
+- id: D-1
+  source: mesuré
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/7DDO.pdb.gz, chaîne A : extraction refusée (3 motif(s)) :
+    modification covalente A:NAG902 liée à la chaîne (A:ASN546:ND2–A:NAG902:C1 (covalent)) : non représentable
+    dans le peptide, jamais retirée en silence ; modification covalente A:NAG903 liée à la chaîne (A:ASN90:ND2–A:NAG903:C1
+    (covalent)) : non représentable dans le peptide, jamais retirée en silence ; modification covalente
+    A:NAG904 liée à la chaîne (A:ASN53:ND2–A:NAG904:C1 (covalent)) : non représentable dans le peptide,
+    jamais retirée en silence'
+  junctions: {}
+  blocking: []
+  causes: *id026
+  refusals:
+  - 'modification covalente A:NAG902 liée à la chaîne (A:ASN546:ND2–A:NAG902:C1 (covalent)) : non représentable
+    dans le peptide, jamais retirée en silence'
+  - 'modification covalente A:NAG903 liée à la chaîne (A:ASN90:ND2–A:NAG903:C1 (covalent)) : non représentable
+    dans le peptide, jamais retirée en silence'
+  - 'modification covalente A:NAG904 liée à la chaîne (A:ASN53:ND2–A:NAG904:C1 (covalent)) : non représentable
+    dans le peptide, jamais retirée en silence'
+  peptides: []
+  before:
+    A: {}
+  retained_atoms: 7
+  retained_occupancy:
+  - 0.5
+  mixed_reported: []
+  refusal_text: '<fichier>, chaîne A : extraction refusée (3 motif(s)) : modification covalente A:NAG902
+    liée à la chaîne (A:ASN546:ND2–A:NAG902:C1 (covalent)) : non représentable dans le peptide, jamais
+    retirée en silence ; modification covalente A:NAG903 liée à la chaîne (A:ASN90:ND2–A:NAG903:C1 (covalent))
+    : non représentable dans le peptide, jamais retirée en silence ; modification covalente A:NAG904 liée
+    à la chaîne (A:ASN53:ND2–A:NAG904:C1 (covalent)) : non représentable dans le peptide, jamais retirée
+    en silence'
+- id: P-1a
+  source: mesuré
+  outcome: accepted
+  peptides:
+  - ALA-CYS-GLY-GLY-CYS
+  junctions:
+    A:ACE0–A:ALA1: terminal_cap
+    A:CYS4–A:NH25: terminal_cap
+  blocking: []
+  causes: []
+  refusals: []
+  before:
+    A:
+      A:ACE0–A:ALA1: terminal_cap
+      A:CYS4–A:NH25: terminal_cap
+  retained_atoms: 1
+  retained_occupancy: *id027
+  mixed_reported: []
+- id: P-1b
+  source: mesuré
+  outcome: accepted
+  peptides:
+  - ALA-CYS-GLY-GLY-CYS
+  junctions:
+    A:ACE0–A:ALA1: terminal_cap
+    A:CYS4–A:NH25: terminal_cap
+  blocking: []
+  causes: []
+  refusals: []
+  before:
+    A:
+      A:ACE0–A:ALA1: terminal_cap
+      A:CYS4–A:NH25: terminal_cap
+  retained_atoms: 1
+  retained_occupancy: *id028
+  mixed_reported: []
+- id: P-1c
+  source: mesuré
+  outcome: accepted
+  peptides:
+  - ALA-CYS-GLY-GLY-CYS
+  junctions:
+    A:ACE0–A:ALA1: terminal_cap
+    A:CYS4–A:NH25: terminal_cap
+  blocking: []
+  causes: []
+  refusals: []
+  before:
+    A:
+      A:ACE0–A:ALA1: terminal_cap
+      A:CYS4–A:NH25: terminal_cap
+  retained_atoms: 1
+  retained_occupancy:
+  - 0.6
+  mixed_reported: []
+- id: P-1d
+  source: règle
+  outcome: accepted
+  peptides:
+  - ALA-CYS-GLY-GLY-CYS
+  junctions:
+    A:ACE0–A:ALA1: terminal_cap
+    A:CYS4–A:NH25: terminal_cap
+  blocking: []
+  causes: []
+  refusals: []
+  before:
+    A:
+      A:ACE0–A:ALA1: terminal_cap
+      A:CYS4–A:NH25: terminal_cap
+  retained_atoms: 1
+  retained_occupancy:
+  - 0.4
+  mixed_reported: []
+- id: P-2
+  source: règle
+  outcome: selection_refused
+  message: 'tests/data/structures/capped_peptide.cif : sélection refusée (1 motif(s)) : conformations
+    alternatives non résolues (1 résidu(s)) : A:ALA1 ; choisir une étiquette par résidu ou par chaîne
+    (`altlocs`)'
+  before:
+    A:
+      A:ACE0–A:ALA1: terminal_cap
+      A:CYS4–A:NH25: terminal_cap
+  refusal_text: '<fichier> : sélection refusée (1 motif(s)) : conformations alternatives non résolues
+    (1 résidu(s)) : A:ALA1 ; choisir une étiquette par résidu ou par chaîne (`altlocs`)'
+  direct_extraction: accepted
+- id: M-1
+  source: règle
+  outcome: missing_decision
+  message: 'Bloc `structure_selection` incomplet : modèle de la structure'
+  before: {}
+  refusal_text: 'Bloc `structure_selection` incomplet : modèle de la structure'
+- id: M-2
+  source: mesuré
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/1G1Z.cif.gz, chaîne A : extraction refusée (1 motif(s)) :
+    résidu modifié A:HYP6 dans la chaîne : absent de la bibliothèque'
+  junctions:
+    A:LYS5–A:HYP6: not_assessable
+    A:HYP6–A:TYR7: not_assessable
+    A:LEU12–A:PRO13: cis_imide
+    A:LEU32–A:NH233: terminal_cap
+  blocking: *id029
+  causes: *id030
+  refusals:
+  - 'résidu modifié A:HYP6 dans la chaîne : absent de la bibliothèque'
+  peptides: []
+  retained_atoms: 0
+  retained_occupancy: []
+  mixed_reported: []
+  before: {}
+  refusal_text: '<fichier>, chaîne A : extraction refusée (1 motif(s)) : résidu modifié A:HYP6 dans la
+    chaîne : absent de la bibliothèque'
+- id: M-3
+  source: mesuré
+  outcome: extraction_refused
+  message: 'tests/data/structures/reference/1G1Z.cif.gz, chaîne A : extraction refusée (2 motif(s)) :
+    résidu modifié A:HYP6 dans la chaîne : absent de la bibliothèque ; jonction A:ASP1–A:ASP2 : géométrie
+    atypical (omega_twisted : ω = 147.8° entre 30.0° et 150.0° : jonction tordue) ; décision accept_geometry
+    possible'
+  junctions:
+    A:ASP1–A:ASP2: atypical
+    A:LYS5–A:HYP6: not_assessable
+    A:HYP6–A:TYR7: not_assessable
+    A:LEU12–A:PRO13: cis_imide
+    A:LEU32–A:NH233: terminal_cap
+  blocking: *id031
+  causes: *id032
+  refusals:
+  - 'résidu modifié A:HYP6 dans la chaîne : absent de la bibliothèque'
+  - 'jonction A:ASP1–A:ASP2 : géométrie atypical (omega_twisted : ω = 147.8° entre 30.0° et 150.0° : jonction
+    tordue) ; décision accept_geometry possible'
+  peptides: []
+  retained_atoms: 0
+  retained_occupancy: []
+  mixed_reported: []
+  before: {}
+  refusal_text: '<fichier>, chaîne A : extraction refusée (2 motif(s)) : résidu modifié A:HYP6 dans la
+    chaîne : absent de la bibliothèque ; jonction A:ASP1–A:ASP2 : géométrie atypical (omega_twisted :
+    ω = 147.8° entre 30.0° et 150.0° : jonction tordue) ; décision accept_geometry possible'
+- id: M-4
+  source: mesuré
+  outcome: extraction_refused
+  message: '1AS5.cif, chaîne A : extraction refusée (7 motif(s)) : résidu modifié A:HYP2 dans la chaîne
+    : absent de la bibliothèque ; résidu modifié A:HYP3 dans la chaîne : absent de la bibliothèque ; résidu
+    modifié A:HYP14 dans la chaîne : absent de la bibliothèque ...'
+  junctions:
+    A:HIS1–A:HYP2: not_assessable
+    A:HYP2–A:HYP3: atypical
+    A:HYP3–A:CYS4: not_assessable
+    A:TYR13–A:HYP14: not_assessable
+    A:HYP14–A:GLY15: not_assessable
+    A:CYS16–A:SER17: atypical
+    A:SER17–A:SER18: atypical
+    A:CYS22–A:GLN23: atypical
+    A:ARG24–A:NH225: terminal_cap
+  blocking: *id033
+  causes:
+  - junction_geometry
+  - modified_residue
+  refusals:
+  - 'résidu modifié A:HYP2 dans la chaîne : absent de la bibliothèque'
+  - 'résidu modifié A:HYP3 dans la chaîne : absent de la bibliothèque'
+  - 'résidu modifié A:HYP14 dans la chaîne : absent de la bibliothèque'
+  - 'jonction A:HYP2–A:HYP3 : géométrie atypical (omega_twisted : ω = 133.9° entre 30.0° et 150.0° : jonction
+    tordue) ; décision accept_geometry possible'
+  - 'jonction A:CYS16–A:SER17 : géométrie atypical (omega_twisted : ω = -108.7° entre 30.0° et 150.0°
+    : jonction tordue) ; décision accept_geometry possible'
+  - 'jonction A:SER17–A:SER18 : géométrie atypical (omega_twisted : ω = 149.8° entre 30.0° et 150.0° :
+    jonction tordue) ; décision accept_geometry possible'
+  - 'jonction A:CYS22–A:GLN23 : géométrie atypical (omega_twisted : ω = 131.8° entre 30.0° et 150.0° :
+    jonction tordue) ; décision accept_geometry possible'
+  peptides: []
+  retained_atoms: 0
+  retained_occupancy: []
+  mixed_reported: []
+  before: {}
+  refusal_text: '<fichier>, chaîne A : extraction refusée (7 motif(s)) : résidu modifié A:HYP2 dans la
+    chaîne : absent de la bibliothèque ; résidu modifié A:HYP3 dans la chaîne : absent de la bibliothèque
+    ; résidu modifié A:HYP14 dans la chaîne : absent de la bibliothèque ...'
+- id: M-5
+  source: mesuré
+  outcome: extraction_refused
+  message: '1AS5.cif, chaîne A : extraction refusée (6 motif(s)) : résidu modifié A:HYP2 dans la chaîne
+    : absent de la bibliothèque ; résidu modifié A:HYP3 dans la chaîne : absent de la bibliothèque ; résidu
+    modifié A:HYP14 dans la chaîne : absent de la bibliothèque ...'
+  junctions:
+    A:HIS1–A:HYP2: not_assessable
+    A:HYP2–A:HYP3: atypical
+    A:HYP3–A:CYS4: not_assessable
+    A:TYR13–A:HYP14: atypical
+    A:HYP14–A:GLY15: not_assessable
+    A:CYS16–A:SER17: atypical
+    A:ARG24–A:NH225: terminal_cap
+  blocking: *id034
+  causes:
+  - junction_geometry
+  - modified_residue
+  refusals:
+  - 'résidu modifié A:HYP2 dans la chaîne : absent de la bibliothèque'
+  - 'résidu modifié A:HYP3 dans la chaîne : absent de la bibliothèque'
+  - 'résidu modifié A:HYP14 dans la chaîne : absent de la bibliothèque'
+  - 'jonction A:HYP2–A:HYP3 : géométrie atypical (omega_twisted : ω = 130.8° entre 30.0° et 150.0° : jonction
+    tordue) ; décision accept_geometry possible'
+  - 'jonction A:TYR13–A:HYP14 : géométrie atypical (omega_twisted : ω = 137.1° entre 30.0° et 150.0° :
+    jonction tordue) ; décision accept_geometry possible'
+  - 'jonction A:CYS16–A:SER17 : géométrie atypical (omega_twisted : ω = -107.9° entre 30.0° et 150.0°
+    : jonction tordue) ; décision accept_geometry possible'
+  peptides: []
+  retained_atoms: 0
+  retained_occupancy: []
+  mixed_reported: []
+  before: {}
+  refusal_text: '<fichier>, chaîne A : extraction refusée (6 motif(s)) : résidu modifié A:HYP2 dans la
+    chaîne : absent de la bibliothèque ; résidu modifié A:HYP3 dans la chaîne : absent de la bibliothèque
+    ; résidu modifié A:HYP14 dans la chaîne : absent de la bibliothèque ...'
+- id: M-6
+  source: règle
+  outcome: format_refused
+  message: 'tests/data/structures/reference/1G1Z.cif.gz : modèle 19 absent ; modèles présents : [1, 2,
+    3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]'
+  before: {}
+  refusal_text: '<fichier> : modèle 19 absent ; modèles présents : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    12, 13, 14, 15, 16, 17, 18]'
+- id: M-7
+  source: règle (lecture mesurée)
+  outcome: accepted
+  peptides:
+  - VAL-ARG-ASP-GLY-TYR-ILE-ALA-LEU-PRO-HIS-ASN-CYS-ALA-TYR-GLY-CYS-LEU-ASN-ASN-GLU-TYR-CYS-ASN-ASN-LEU-CYS-THR-LYS-ASP-GLY-ALA-LYS-ILE-GLY-TYR-CYS-ASN-ILE-VAL-GLY-LYS-TYR-GLY-ASN-ALA-CYS-TRP-CYS-ILE-GLN-LEU-PRO-ASP-ASN-VAL-PRO-ILE-ARG-VAL-PRO-GLY-ARG-CYS-HIS-PRO-ALA
+  junctions: {}
+  blocking: []
+  causes: []
+  refusals: []
+  before:
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+  retained_atoms: 33
+  retained_occupancy:
+  - 0.5
+  mixed_reported: []
+- id: M-8
+  source: règle
+  outcome: format_refused
+  message: 'tests/data/structures/reference/1KV0.cif.gz : modèle 2 absent ; modèles présents : [1]'
+  before: {}
+  refusal_text: '<fichier> : modèle 2 absent ; modèles présents : [1]'
+- id: H-1
+  source: règle
+  outcome: accepted
+  peptides:
+  - VAL-ARG-ASP-GLY-TYR-ILE-ALA-LEU-PRO-HIS-ASN-CYS-ALA-TYR-GLY-CYS-LEU-ASN-ASN-GLU-TYR-CYS-ASN-ASN-LEU-CYS-THR-LYS-ASP-GLY-ALA-LYS-ILE-GLY-TYR-CYS-ASN-ILE-VAL-GLY-LYS-TYR-GLY-ASN-ALA-CYS-TRP-CYS-ILE-GLN-LEU-PRO-ASP-ASN-VAL-PRO-ILE-ARG-VAL-PRO-GLY-ARG-CYS-HIS-PRO-ALA
+  junctions: {}
+  blocking: []
+  causes: []
+  refusals: []
+  before:
+    B:
+      B:PRO9–B:HIS10: ambiguous_conformations
+  retained_atoms: 33
+  retained_occupancy:
+  - 0.5
+  mixed_reported: []
+- id: H-2
+  source: règle
+  outcome: selection_refused
+  message: 'H-2/1KV0.cif : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : 40e234d1abd1232ea39ee333e3e7197fe5ab717fb27b2b0c2a8a4cbbdba28d78) ; révision inchangée
+    (5 (1.4, 2024-10-30))'
+  before: {}
+  refusal_text: '<fichier> : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : 40e234d1abd1232ea39ee333e3e7197fe5ab717fb27b2b0c2a8a4cbbdba28d78) ; révision inchangée
+    (5 (1.4, 2024-10-30))'
+- id: H-3
+  source: règle
+  outcome: selection_refused
+  message: 'H-3/1KV0.cif : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : c95fe95fdb88d96dd810a923fb34dd0c734666914bdb008a12b428aa7ddfaca7) ; révision changée (configuration
+    : 5 (1.4, 2024-10-30) ; fichier : 6 (1.5, 2026-12-01))'
+  before: {}
+  refusal_text: '<fichier> : SHA-256 du contenu différent (configuration : 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    ; fichier : c95fe95fdb88d96dd810a923fb34dd0c734666914bdb008a12b428aa7ddfaca7) ; révision changée (configuration
+    : 5 (1.4, 2024-10-30) ; fichier : 6 (1.5, 2026-12-01))'
+- id: H-4a
+  source: règle
+  outcome: selection_refused
+  message: 'H-4a/1KV0.pdb : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 0e1b0d30a397e2d7894ed333aabd319c702927dc4c798ca94cb29e7f86db7748) ; révision inchangée
+    (5 (30-OCT-24))'
+  before: {}
+  refusal_text: '<fichier> : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 0e1b0d30a397e2d7894ed333aabd319c702927dc4c798ca94cb29e7f86db7748) ; révision inchangée
+    (5 (30-OCT-24))'
+- id: H-4b
+  source: règle
+  outcome: selection_refused
+  message: 'H-4b/1KV0.pdb : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 5819cf06bfe4eb98179ef20995c6d857ce47f16acf390fb9f6317ff4e15aca28) ; révision changée (configuration
+    : 5 (30-OCT-24) ; fichier : 6 (01-DEC-26))'
+  before: {}
+  refusal_text: '<fichier> : SHA-256 du contenu différent (configuration : 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    ; fichier : 5819cf06bfe4eb98179ef20995c6d857ce47f16acf390fb9f6317ff4e15aca28) ; révision changée (configuration
+    : 5 (30-OCT-24) ; fichier : 6 (01-DEC-26))'
+- id: H-5a
+  source: règle
+  outcome: selection_refused
+  message: 'H-5a/6WQA.cif : SHA-256 du contenu différent (configuration : 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f
+    ; fichier : 18753741d187d93dcd6b156b5ef679f9232175986f8825a7e0f7f80a8af13774) ; révision non déclarée
+    (ni dans la configuration ni dans le fichier)'
+  before: {}
+  refusal_text: '<fichier> : SHA-256 du contenu différent (configuration : 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f
+    ; fichier : 18753741d187d93dcd6b156b5ef679f9232175986f8825a7e0f7f80a8af13774) ; révision non déclarée
+    (ni dans la configuration ni dans le fichier)'
+- id: H-5b
+  source: règle
+  outcome: selection_refused
+  message: 'H-5b/capped_peptide.cif : SHA-256 du contenu différent (configuration : 76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee
+    ; fichier : 612c297146428e56ff89345f78871f0971ced7f12d40bec611c794bf69752ec0) ; révision non déclarée
+    (ni dans la configuration ni dans le fichier)'
+  before: {}
+  refusal_text: '<fichier> : SHA-256 du contenu différent (configuration : 76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee
+    ; fichier : 612c297146428e56ff89345f78871f0971ced7f12d40bec611c794bf69752ec0) ; révision non déclarée
+    (ni dans la configuration ni dans le fichier)'
+- id: C-1
+  source: règle
+  outcome: missing_decision
+  message: sélection dans la structure (bloc structure_selection); moteur de simulation; champ de force;
+    modèle d'eau; objectif (peptide libre ou complexe peptide–récepteur); pH de référence
+- id: C-2
+  source: règle
+  outcome: missing_decision
+  message: 'Bloc `structure_selection` incomplet : chaîne(s) du peptide'
+  before: {}
+  refusal_text: 'Bloc `structure_selection` incomplet : chaîne(s) du peptide'
+- id: C-3
+  source: règle
+  outcome: configuration_error
+  blocks:
+  - expected: Clés inconnues dans `structure_selection`
+    message: 'Clés inconnues dans `structure_selection` : [''chain''] (clés possibles : sha256, revision,
+      model, chains, decisions, altlocs, mixed_conformations)'
+  - expected: étiquette d'altloc invalide
+    message: 'sélection : étiquette d''altloc invalide 1 pour ''B'' (un caractère, sans espace)'
+- id: C-4
+  source: règle
+  outcome: accepted
+  round_trip:
+  - *id035
+  - *id036
+  - *id037
+summary:
+  cases: 39
+  rule_cases: 25
+  checks: 149
+  failed: []
