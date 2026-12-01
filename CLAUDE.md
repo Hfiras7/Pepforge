@@ -39,6 +39,7 @@ Assistant scientifique et technique du projet **PepForge** (*Universal Peptide D
   - un arrêt par une garde de `src/` le classe `crashed` (règle de la première frame dans la copie) ;
   - tout défaut non tué est présenté à Firas, sans test écrit ni équivalence déclarée avant son accord ;
   - une empreinte de `src/` différente sous Windows vient des fins de ligne CRLF du checkout.
+- **Géométrie des jonctions** (étape A, [bilan](docs/bilans/etape-a-geometrie-jonctions.md)) : une jonction douteuse bloque l'extraction par défaut ; `accept_geometry` la lève sans jamais changer son statut, et n'est jamais permise pour `overlap` ni `ambiguous_distance`. Aucune conformation alternative n'est choisie (`ambiguous_conformations`), aucune occupation n'est une preuve. HYP, MSE, N-méthylés et aza-β³ sont `not_assessable` (ω seul jugé pour HYP) faute de référence publiée. L'extraction ne lit qu'un modèle, choisi explicitement : d'autres modèles RMN peuvent porter des jonctions bloquantes supplémentaires.
 - **Centre métallique** : ne jamais mélanger champ de force protéique CHARMM et paramètres métalliques AMBER dans un même système. Soit des paramètres compatibles CHARMM, soit tout le système marqué au format AMBER lu par NAMD, comme préparation distincte et vérifiée.
 
 ## Décisions encore ouvertes
@@ -114,6 +115,7 @@ pepforge inspect fichier.cif --chain A --junction "A:LYS457–A:PRO458=accept_ge
 python validation/etape_a_mutations.py --check-only   # synchronisation du catalogue des défauts injectés de l'étape A
 python validation/etape_a_mutations.py                # campagne locale (copie isolée, dépôt réel jamais écrit)
 python validation/etape_a_mutations.py --compare A.yaml B.yaml   # comparaison défaut par défaut (0 identiques, 1 bloquant, 3 à présenter)
+python validation/etape_a_junctions.py         # étape A5 : chaque jonction de chaque modèle contre la table attendue (réseau pour les fichiers Biopython)
 # Campagne Linux et Windows : workflow manuel .github/workflows/etape-a-mutations.yml (workflow_dispatch)
 ```
 
