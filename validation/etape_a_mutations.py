@@ -1684,7 +1684,18 @@ def detection_line(detected: int, results: Sequence[MutantResult]) -> str:
 
 # --- Comparaison de deux fichiers de résultats (A4.4, arbitrages Q-A44-1 à Q-A44-10) ---
 
-_ESCAPE = re.compile(r"\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})")
+_ESCAPE = re.compile(r"\\(\\|[tnr]|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})")
+_SIMPLE_ESCAPES = {"\\": "\\", "t": "\t", "n": "\n", "r": "\r"}
+
+
+def _unescape(match: re.Match[str]) -> str:
+    """Une séquence de pytest (`unicode_escape`) : `\\\\` est une barre oblique littérale."""
+    code = match.group(1)
+    if code in _SIMPLE_ESCAPES:
+        return _SIMPLE_ESCAPES[code]
+    return chr(int(code[1:], 16))
+
+
 _COMPARED_SETS = ("failing", "guarded")
 _REPORTED_HEADER = ("commit", "platform", "platform_detail", "versions")
 
@@ -1694,14 +1705,16 @@ def normalize_nodeid(nodeid: str) -> str:
 
     Le chemin (avant le premier `::`) prend le séparateur `/` ; dans la partie
     paramétrée (entre crochets), les échappements de pytest (`\\xe9`, `\\u03c9`,
-    `\\U0001d70e`) sont décodés, puis le texte est mis en forme NFC. Un même cas
+    `\\U0001d70e`, `\\t`) sont décodés en une seule passe de gauche à droite, où
+    `\\\\` est une barre oblique inverse littérale (remarque 1 de Firas, A4.4b) : elle
+    n'ouvre jamais d'échappement. Le texte est ensuite mis en forme NFC. Un même cas
     s'écrit ainsi pareil sous Linux et sous Windows, échappé ou non.
     """
     path, sep, rest = nodeid.partition("::")
     path = path.replace("\\", "/")
     head, bracket, params = rest.partition("[")
     if bracket:
-        params = _ESCAPE.sub(lambda m: chr(int(m.group(1)[1:], 16)), params)
+        params = _ESCAPE.sub(_unescape, params)
     return unicodedata.normalize("NFC", path + sep + head + bracket + params)
 
 

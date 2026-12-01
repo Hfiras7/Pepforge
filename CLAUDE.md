@@ -34,6 +34,11 @@ Assistant scientifique et technique du projet **PepForge** (*Universal Peptide D
 - **Fichiers CHARMM** : un `.str` est un *stream file* portant topologie **et** paramètres, jamais des coordonnées. Les coordonnées sont dans le `.pdb` ou le `.crd`.
 - **Sortie de CGenFF** : elle décrit une **molécule isolée**, pas un résidu de chaîne. Pour intégrer un résidu aza-β³, il faut en tirer un `RESI` ou un `PRES` avec ses atomes de liaison, puis ajuster les charges pour obtenir une charge entière compatible avec les résidus CHARMM36m voisins. Les pénalités CGenFF sont conservées et reportées.
 - **Aucune erreur silencieuse** (exigence de Firas, section 17 de l'architecture) : un code de retour nul ne prouve rien. Méthode obligatoire, l'**inventaire attendu contre fichier produit** — construire l'inventaire depuis le `Peptide` et le `ParameterSet`, relire le fichier réellement produit, comparer terme à terme. Tout avertissement d'un outil externe fait échouer l'étape, sauf exception versionnée, motivée et reportée dans le rapport. Les motifs d'échec de `ExternalTool` se construisent en provoquant les erreurs sur l'outil installé, jamais d'avance. Pièges principaux : résidu ignoré par `psfgen`, coordonnées devinées, patch non appliqué, pont disulfure absent, **terme CMAP omis**, dièdre capté par une entrée à jokers, paramètres 1-4 par défaut, charge non entière. Le niveau de vérification se choisit dans `PrepConfig.validation_level` (0 conformité des fichiers, 1 cohérence numérique, 2 structurale, 3 énergétique, 4 expérimental) et **tout contrôle du niveau demandé qui n'a pas été exécuté est rapporté en échec** (`pepforge.checks.levels.audit`), jamais passé sous silence.
+- **Défauts injectés** (étape A4, [ARCHITECTURE.md, section 7.5](docs/ARCHITECTURE.md#75-défauts-injectés-de-létape-a)) :
+  - un défaut n'est `killed` que si un test désigné échoue sur une assertion ;
+  - un arrêt par une garde de `src/` le classe `crashed` (règle de la première frame dans la copie) ;
+  - tout défaut non tué est présenté à Firas, sans test écrit ni équivalence déclarée avant son accord ;
+  - une empreinte de `src/` différente sous Windows vient des fins de ligne CRLF du checkout.
 - **Centre métallique** : ne jamais mélanger champ de force protéique CHARMM et paramètres métalliques AMBER dans un même système. Soit des paramètres compatibles CHARMM, soit tout le système marqué au format AMBER lu par NAMD, comme préparation distincte et vérifiée.
 
 ## Décisions encore ouvertes
@@ -106,6 +111,10 @@ python validation/module03_structures.py      # validation du module 3 (réseau,
 pepforge inspect fichier.cif --chain A --component A:DOT101=exclude_as_unbound --contact "A:CYS2–A:CYS5=not_bonded"   # décisions de l'étape C
 python validation/etape_c_connectivity.py     # validation de l'étape C (liaisons covalentes, réseau)
 pepforge inspect fichier.cif --chain A --junction "A:LYS457–A:PRO458=accept_geometry"   # étape A3 : accepter une géométrie bloquante (jamais overlap ni ambiguous_distance)
+python validation/etape_a_mutations.py --check-only   # synchronisation du catalogue des défauts injectés de l'étape A
+python validation/etape_a_mutations.py                # campagne locale (copie isolée, dépôt réel jamais écrit)
+python validation/etape_a_mutations.py --compare A.yaml B.yaml   # comparaison défaut par défaut (0 identiques, 1 bloquant, 3 à présenter)
+# Campagne Linux et Windows : workflow manuel .github/workflows/etape-a-mutations.yml (workflow_dispatch)
 ```
 
 ## Méthode de travail imposée (Firas, 27 novembre 2026)

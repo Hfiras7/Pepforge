@@ -2649,3 +2649,34 @@ def test_the_dispatch_workflow_is_manual_read_only_and_pinned_to_the_reference()
         assert f'"{name}=={versions[name]}"' in install
     campaign = next(s for s in job["steps"] if s.get("name") == "Campagne")["run"]
     assert "--timeout" not in campaign and "--network" not in campaign
+    # Remarque 2 de Firas (A4.4b) : `pip freeze` dans le journal (tee) et dans l'artifact.
+    assert 'pip freeze | tee "$RUNNER_TEMP/pip-freeze.txt"' in install
+    upload = next(
+        s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/upload-artifact")
+    )
+    assert "${{ runner.temp }}/pip-freeze.txt" in upload["with"]["path"].splitlines()
+
+
+@pytest.mark.parametrize(
+    ("written", "value"),
+    [
+        ("tests/t.py::test_x[a\\\\xe9b]", "tests/t.py::test_x[a\\xe9b]"),
+        ("tests/t.py::test_x[\\\\u03c9]", "tests/t.py::test_x[\\u03c9]"),
+        ("tests/t.py::test_x[\\\\\\xe9]", "tests/t.py::test_x[\\é]"),
+        ("tests/t.py::test_x[C:\\\\tmp]", "tests/t.py::test_x[C:\\tmp]"),
+        ("tests/t.py::test_x[a\\tb]", "tests/t.py::test_x[a\tb]"),  # tabulation écrite par pytest
+    ],
+)
+def test_a_literal_backslash_written_by_pytest_is_never_decoded_as_an_escape(
+    written: str, value: str
+) -> None:
+    """Remarque 1 de Firas (29 novembre 2026, 22 h 13 UTC), corrigée en A4.4b.
+
+    pytest écrit une barre oblique inverse littérale « \\\\ » : `a\\\\xe9b` désigne le
+    texte `a\\xe9b` (quatre caractères après `a`), jamais `a\\éb`. Ce cas ne se produit
+    pas avec le catalogue actuel (aucun « \\\\ » dans les trois fichiers de résultats),
+    mais la normalisation doit le traiter juste.
+    """
+    assert em.normalize_nodeid(written) == value
+    escaped_e = "tests/t.py::test_x[a\\xe9b]"  # « aéb » écrit par pytest
+    assert em.normalize_nodeid("tests/t.py::test_x[a\\\\xe9b]") != em.normalize_nodeid(escaped_e)

@@ -477,6 +477,82 @@ Le modèle [`.github/pull_request_template.md`](../.github/pull_request_template
 4. la provenance de toute nouvelle donnée scientifique ;
 5. la CI verte : `ruff`, `mypy --strict`, `pytest` sur Python 3.11, 3.12 et 3.13.
 
+### 7.5 Défauts injectés de l'étape A
+
+Pour savoir si les tests de l'étape A (A1 à A3 : données de géométrie, `io/junction_geometry.py`, intégration à l'extraction) détectent vraiment une erreur, on injecte des défauts un à un et on vérifie que les tests échouent. Cela a été fait aux étapes A4.1 à A4.4, qui n'ont modifié aucun module de `src/`.
+
+**Fichiers**
+
+| Fichier | Rôle |
+|---|---|
+| `validation/etape_a_mutations.py` | Exécuteur : campagne, `--check-only`, `--compare` |
+| `validation/data/etape_a_mutants.yaml` | Catalogue manuel des défauts : 111 entrées, dont 108 exécutables et 3 équivalents justifiés |
+| `validation/results/etape_a_mutations.yaml` | Résultats de référence R (Linux local) |
+| `validation/results/etape_a_mutations_linux_ci.yaml` | Résultats L (Linux, CI) |
+| `validation/results/etape_a_mutations_windows.yaml` | Résultats W (Windows, CI) |
+| `validation/results/etape_a_mutations_comparaisons.md` | Sorties de `--compare` et synthèse R/L/W |
+| `.github/workflows/etape-a-mutations.yml` | Workflow lancé à la main seulement (`workflow_dispatch`), sous Linux et Windows |
+
+**Principe** (arbitrages Q-A4-1 à Q-A4-9 et Q-A42-1 à Q-A42-9 de Firas)
+
+- Chaque défaut s'exécute dans une **copie isolée** de `src/`, `tests/` et `pyproject.toml`. Le dépôt réel n'est jamais écrit : l'empreinte SHA-256 de `src/` et `git status` sont relevés avant et après, et tout écart lève `IntegrityError`.
+- Chaque défaut a ses **tests désignés d'avance** dans le catalogue, plus un sous-ensemble de fichiers de tests relancé quand aucun test désigné n'échoue.
+- Seul fichier de données mutable : `structure_geometry.yaml` (`MUTABLE_DATA`).
+
+**Huit issues**
+
+| Issue | Sens |
+|---|---|
+| `killed` | Un test désigné échoue sur une assertion, ou sur un échec explicite de pytest. C'est la seule issue comptée comme une détection. |
+| `killed_elsewhere` | Seul un test du sous-ensemble échoue ainsi. |
+| `crashed` | Les seuls échecs sont d'autres exceptions, ou des arrêts par une garde du code. |
+| `invalid` | Erreur d'import, de syntaxe ou de collecte, ou YAML muté illisible. |
+| `timeout` | Le délai de 120 s par défaut est dépassé. |
+| `survived` | Aucun échec. |
+| `equivalent` | Défaut équivalent, avec une justification écrite. Jamais exécuté. |
+| `not_evaluable` | Une ressource manque, par exemple le réseau. Jamais exécuté. |
+
+Le bilan de la console ne compte au dénominateur que les défauts exécutés, par exemple « 108/108 exécutés (3 équivalents non exécutés) ». Tout défaut non tué est présenté à Firas sans correction automatique (Q-A4-9).
+
+**Règle de garde**, approuvée par Firas (`67a0e48`)
+
+- On remonte le traceback d'une assertion depuis la frame la plus interne, en ignorant les frames hors de la copie (pytest, dépendances). C'est la **première frame dans la copie** qui décide.
+  - Dans `src/` : c'est une garde du code, et l'issue est `crashed`, avec le libellé « arrêté par une garde du code ».
+  - Dans `tests/` : c'est une détection.
+  - Aucune frame dans la copie : ce n'est jamais une détection.
+- Le champ `guarded` nomme chaque test arrêté par une garde, même sur un défaut `killed`. F2-28 est le seul cas, validé par Firas.
+
+**Dépendances tierces**
+
+- Le champ `third_party` nomme tout échec dont le traceback traverse gemmi ou PyYAML.
+- Limite : seules les frames Python sont visibles. Une exception levée dans le code compilé de gemmi n'apparaît que par la frame Python qui l'appelle.
+
+**Comparaison** (`--compare A B`, étape A4.4, Q-A44-5)
+
+- **Codes de sortie** :
+
+  | Code | Sens |
+  |---|---|
+  | 0 | identiques |
+  | 1 | écart bloquant : issue différente, défaut présent d'un seul côté, ou motif différent d'un défaut non exécuté |
+  | 3 | écarts à présenter seulement : `failing`, `guarded`, `killed_elsewhere` ou `third_party` différents, à issue égale |
+  | 2 | fichier illisible |
+
+- Les durées, le commit et la plateforme ne sont jamais comparés. Une version différente est signalée.
+- Les identifiants de tests sont normalisés avant d'être comparés :
+  - le chemin prend le séparateur `/` ;
+  - dans la partie paramétrée, les échappements de pytest sont décodés en une seule passe : `\\` est une barre oblique littérale, puis `\t`, `\n`, `\r`, `\xNN`, `\uNNNN` et `\UNNNNNNNN` ;
+  - le texte est ensuite mis en forme NFC.
+
+**Résultats de A4.4** (29 novembre 2026) : R, L et W donnent la même issue pour les 111 défauts (108 `killed`, 3 `equivalent`). La seule garde est F2-28, et il n'y a aucune traversée tierce. Le seul écart est la version de Python sous Windows (3.13.17), accepté par Firas.
+
+**Cause connue d'une empreinte de `src/` différente : les fins de ligne CRLF sous Windows**
+
+- Le checkout de GitHub sous Windows convertit les fins de ligne en CRLF, car `.gitattributes` ne fixe que `tests/data/** -text`.
+- L'empreinte de `src/` relevée sous Windows (`c5497c7b…`) diffère donc de celle de Linux (`174202ab…`) pour un même commit. C'est la seule différence : extraire localement `src/` de `d76584a` avec `core.autocrlf=true` redonne exactement `c5497c7b…`.
+- La comparaison qui compte est celle d'**avant contre après sur un même système**. Elle était identique sous Linux comme sous Windows.
+- Élargir `.gitattributes` est une décision distincte, non prise.
+
 ---
 
 ## 8. Modifier un module isolément
@@ -1282,7 +1358,7 @@ Elle s'obtient par des règles simples, appliquées dès maintenant plutôt que 
 
 ### 19.5 Comment on s'assure que c'est vrai
 
-**La CI tourne sur les deux systèmes** (`.github/workflows/tests.yml`) : Linux sur les trois versions de Python prises en charge, Windows sur la plus ancienne et la plus récente, là où les écarts de portabilité se voient. La portabilité est ainsi **vérifiée à chaque poussée**, et non supposée. C'est la même logique que la matrice de dépendances : une règle qui n'est pas exécutée n'est pas une règle.
+**La CI tourne sur les deux systèmes** (`.github/workflows/tests.yml`) : Linux sur les trois versions de Python prises en charge, Windows sur la plus ancienne et la plus récente, là où les écarts de portabilité se voient. La portabilité est ainsi **vérifiée à chaque poussée**, et non supposée. C'est la même logique que la matrice de dépendances : une règle qui n'est pas exécutée n'est pas une règle. S'y ajoute un workflow lancé à la main, `.github/workflows/etape-a-mutations.yml` : il rejoue sur les deux systèmes la campagne des défauts injectés de l'étape A, puis les résultats sont comparés défaut par défaut ([section 7.5](#75-défauts-injectés-de-létape-a)). Une empreinte de `src/` relevée sous Windows diffère de celle de Linux par les seules fins de ligne CRLF (même section).
 
 L'empaquetage proprement dit est une étape tardive du plan (étape 15), après que la chaîne fonctionne de bout en bout : empaqueter un outil incomplet n'apporte rien, alors que tester sur les deux systèmes dès maintenant évite d'accumuler des dettes de portabilité.
 
