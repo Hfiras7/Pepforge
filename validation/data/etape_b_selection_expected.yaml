@@ -113,7 +113,11 @@ cases:
     retained_atoms: 33
     junctions: {"B:PRO9–B:HIS10": beyond_bond_window}
     distance: {"B:PRO9–B:HIS10": 2.436}
-    causes: [break_undeclared]
+    # Erreur de recopie corrigée le 1er décembre 2026 (décision de Firas, 13 h 49 et
+    # 13 h 51 UTC) : la transcription avait omis possible_bond_undeclared, déjà mesuré par
+    # la simulation de B0 (sim.json) ;
+    # PRO9:CA–HIS10:N à 1,78 Å entre deux conformations qui n'ont jamais coexisté.
+    causes: [break_undeclared, possible_bond_undeclared]
   - id: B-6
     source: mesuré + règle
     file: 1KV0.cif
@@ -126,7 +130,11 @@ cases:
     retained_atoms: 33
     junctions: {"B:PRO9–B:HIS10": ambiguous_distance}
     distance: {"B:PRO9–B:HIS10": 1.843}
-    causes: [break_undeclared, junction_geometry]
+    # Fait nouveau (1er décembre 2026), et non correction de recopie : la simulation de B0
+    # n'avait jamais calculé les contacts covalents de ce cas. Le code de B2 mesure
+    # PRO9:O–HIS10:N à 0,96 Å entre deux conformations qui n'ont jamais coexisté, d'où
+    # possible_bond_undeclared (décision de Firas, 13 h 51 UTC).
+    causes: [break_undeclared, junction_geometry, possible_bond_undeclared]
   - id: B-7
     source: règle
     file: 1KV0.cif
@@ -189,7 +197,24 @@ cases:
     model: 1
     altlocs: {A: B}
     outcome: extraction_refused
+    # « Identique à W-1 » : comparaison complète (issue, texte des refus, statuts de toutes les
+    # jonctions, constatations, causes, atomes retenus). Seules sont exclues, nommément, les
+    # distances C–N qui impliquent un atome à altloc (C du premier résidu ou N du second) et
+    # qui diffèrent entre les conformations A et B (décision de Firas, 1er décembre 2026,
+    # 13 h 51 UTC). Toute autre différence, distance comprise, reste un échec. A:SER6–A:SER7
+    # et A:SER7–A:VAL8 impliquent aussi des atomes à altloc, mais leurs distances sont
+    # identiques entre A et B : elles restent comparées.
     same_as: W-1
+    same_as_distances_excluded:
+      - "A:GLY5–A:SER6"
+      - "A:CYS28–A:TRP29"
+      - "A:TRP29–A:ALA30"
+      - "A:PHE79–A:ILE80"
+      - "A:ILE80–A:ALA81"
+      - "A:LYS153–A:ASN154"
+      - "A:ASN154–A:HIS155"
+      - "A:HIS278–A:THR279"
+      - "A:THR279–A:ASN280"
   - id: W-3
     source: règle
     file: 6WQA.cif
