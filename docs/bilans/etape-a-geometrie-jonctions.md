@@ -4,7 +4,7 @@
 >
 > À ne pas confondre avec la fonction future « A5 : scan de positions » du tableau aza-β³ de [ARCHITECTURE.md](../ARCHITECTURE.md) (section 10). Ici, A0 à A5 désignent les sous-étapes de l'étape A du plan.
 
-**Statut final proposé : TERMINÉ ET VALIDÉ**, à confirmer par Firas à la revue de ce bilan (règle Q-A5-11 du cadrage A5 : ce statut demande que la validation A5 passe **et** que Firas l'approuve). Jusqu'à son approbation, le statut en vigueur est **TERMINÉ MAIS NON VALIDÉ**. La validation A5 passe : 252 contrôles, aucun échec (section 6).
+**Statut final : TERMINÉ ET VALIDÉ** (1er décembre 2026). Approuvé par Firas le 1er décembre 2026 à 11 h 36 UTC, à la revue de ce bilan, au titre de la règle Q-A5-11 du cadrage A5 : la validation A5 a réussi (252 contrôles, aucun échec, section 6) et Firas l'a approuvée.
 
 ---
 
@@ -108,7 +108,7 @@ La table A5.0 a été mesurée hors dépôt avec le code de `main` (Python 3.13.
 
 ### 6.2 Structures
 
-- 12 fichiers lisibles de la suite de tests de Biopython 1.88, aux mêmes URL et empreintes que la validation du module 3 (2BEG.pdb et 2n0n_M1.pdb sont refusés à la lecture, NUMMDL incohérent, comme au module 3).
+- 14 fichiers de la suite de tests de Biopython 1.88, dont 12 lisibles, aux mêmes URL et empreintes que la validation du module 3 (2BEG.pdb et 2n0n_M1.pdb sont refusés à la lecture, NUMMDL incohérent, comme au module 3).
 - 4 entrées cis de la PDB, en mmCIF et en PDB, téléchargées de `files.rcsb.org` le 1er décembre 2026 (10 h 57 UTC) et versionnées (`gzip -n -9`, SHA-256 et révision dans le README) :
   - **1ORC** : A:PHE58–A:PRO59 `cis_imide` (ω −0,65°), non bloquant, C–N–CA jugé contre la référence cis-Pro ;
   - **1NLS** : trois cis non-imides `atypical`, bloquants, dont THR120–HIS121 à C–N–CA +13,8σ (référence trans signalée) ;
@@ -162,7 +162,7 @@ La table A5.0 a été mesurée hors dépôt avec le code de `main` (Python 3.13.
 
 ## 8. Statut final
 
-**Proposé : TERMINÉ ET VALIDÉ**, à confirmer par Firas à la revue de cette PR. En vigueur jusque-là : **TERMINÉ MAIS NON VALIDÉ**.
+**TERMINÉ ET VALIDÉ** (1er décembre 2026). Approuvé par Firas le 1er décembre 2026 à 11 h 36 UTC, à la revue de la PR #18, au titre de la règle Q-A5-11 (validation A5 réussie et approbation de Firas).
 
 Justification :
 
