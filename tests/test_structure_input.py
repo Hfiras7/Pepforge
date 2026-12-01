@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from tests.contracts import assert_stage_contract
 
+from contracts import assert_stage_contract
 from pepforge.cli.main import main
 from pepforge.config import REVISION_UNDECLARED as CONFIG_UNDECLARED
 from pepforge.config import PrepConfig, StructureSelection
