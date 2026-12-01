@@ -32,7 +32,10 @@ Ce qu'il fait, sans aucune décision (extraction par défaut, ni `accept_geometr
    1NLS, `capped_peptide`) : mêmes jonctions, statuts, constatations et caractère bloquant ;
    l'écart maximal des mesures est reporté, et tout écart non nul fait échouer la
    comparaison pour être expliqué (Q-A5-8 : aucune tolérance fixée d'avance).
-5. Il vérifie que `src/` n'a pas changé (empreinte `tree_digest` de A4).
+5. Il vérifie que le code de l'étape A n'a pas changé : SHA-256 de chacun des fichiers de
+   `src/` dont dépend la géométrie des jonctions (`STEP_A_SOURCES`). Jusqu'à B1, le contrôle
+   portait sur tout `src/` (`tree_digest` de A4) ; il a été restreint le 1er décembre 2026,
+   sur décision de Firas, pour ne plus échouer quand un autre module évolue.
 
 Les résultats sont écrits dans `validation/results/etape_a_junctions.yaml` : provenance
 (URL ou chemin, SHA-256, versions de Python, gemmi et Biopython, commit), compte par statut,
@@ -56,7 +59,6 @@ from typing import Any
 import Bio
 import module03_structures as m3
 import yaml
-from etape_a_mutations import tree_digest
 
 from pepforge.exceptions import ExtractionRefusedError, PepForgeError, StructureError
 from pepforge.io import ExtractionReport, extract_peptides, read_structure
@@ -71,9 +73,28 @@ OUTPUT = ROOT / "validation" / "results" / "etape_a_junctions.yaml"
 STRUCTURES = ROOT / "tests" / "data" / "structures"
 REFERENCE = STRUCTURES / "reference"
 
-# Empreinte de src/ sur main à 3bf4bb1 (A4.3, A4.4b) : A5 ne modifie pas src/. Sous Windows,
-# un checkout en CRLF donne une autre empreinte (ARCHITECTURE.md, section 19.5).
-SRC_DIGEST = "174202abc7b6faba24a06b3ab5a847e55edceee2d1ca949027bf4c6f68c6a194"
+# Code de l'étape A : SHA-256 de chaque fichier sur main à dcfc00f (étape A close), identiques
+# depuis 5c90a11 (tree_digest de src/ alors égal à 174202ab…c6a194). Les autres fichiers de
+# src/ peuvent évoluer sans faire échouer cette validation (décision de Firas du 1er décembre
+# 2026, après B1). Sous Windows, un checkout en CRLF donne d'autres empreintes
+# (ARCHITECTURE.md, section 19.5).
+STEP_A_SOURCES: dict[str, str] = {
+    "pepforge/io/junction_geometry.py": (
+        "f213d115e09a181d8476e2810e471f29525fde3ef293b85e9f8e92793439637a"
+    ),
+    "pepforge/io/peptide_extraction.py": (
+        "f03a867497df654e5599d9ef398723719f1257fdabe81a0acdb56fa21bba3c2d"
+    ),
+    "pepforge/io/connectivity.py": (
+        "d29fae64599dbff6d7072e57d5b63a3f63b85ee081558790e109cea09b65d6bb"
+    ),
+    "pepforge/residues/structure_components.py": (
+        "60ff18a3fb407a6348e57b6d34fdea4959e9476bde929f3f79b061d1af12819f"
+    ),
+    "pepforge/residues/data/structure_geometry.yaml": (
+        "73c0e9eb82fb9136d52fa6210ac6766c43b58126bf452565b0cbc50e02baeae2"
+    ),
+}
 
 # Structures cis de A5 : SHA-256 du fichier décompressé (README de reference/, téléchargement
 # canonique de https://files.rcsb.org/download/<fichier> le 1er décembre 2026, 10 h 57 UTC).
@@ -170,6 +191,16 @@ UNREADABLE = ("2BEG.pdb", "2n0n_M1.pdb")
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def step_a_sources_changed(src: Path) -> list[str]:
+    """Fichiers de `STEP_A_SOURCES` absents ou dont le SHA-256 diffère, dans l'ordre déclaré."""
+    changed = []
+    for relative, expected in STEP_A_SOURCES.items():
+        path = src / relative
+        if not path.is_file() or _sha256(path.read_bytes()) != expected:
+            changed.append(relative)
+    return changed
 
 
 def _check(checks: list[dict[str, Any]], name: str, ok: bool, detail: str) -> None:
@@ -588,8 +619,9 @@ def main() -> int:
     compare_to_table(actual, expected, checks)
     check_explicit(actual, checks)
     report["cross_format"] = cross_format(actual, checks)
-    digest = tree_digest(ROOT / "src")
-    _check(checks, "src/ inchangé (tree_digest)", digest == SRC_DIGEST, digest)
+    changed = step_a_sources_changed(ROOT / "src")
+    detail = "modifiés : " + ", ".join(changed) if changed else f"{len(STEP_A_SOURCES)} fichiers"
+    _check(checks, "code de l'étape A inchangé (SHA-256 par fichier)", not changed, detail)
 
     totals: Counter[str] = Counter()
     for e in actual:

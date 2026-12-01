@@ -399,6 +399,7 @@ flowchart LR
 - [x] Mélange déclaré admis seulement entre deux choix par résidu d'étiquettes différentes ; sinon décision sans objet.
 - [x] Aller-retour YAML sans perte (forme du cas C-4) ; les décisions par chaîne relues par `ChainDecisions.from_dict` sans perte.
 - [x] 24 tests (`tests/test_structure_selection.py`) ; 11 défauts injectés dans `config.py`, tous détectés ; suite complète, `ruff`, `mypy --strict`.
+- [x] Validation de l'étape A toujours à 252/252 : son contrôle « `src/` inchangé », qui échouait depuis B1, porte désormais sur les seuls fichiers de l'étape A (SHA-256 de chacun), décision de Firas du 1er décembre 2026.
 - [ ] Revue de Firas avant fusion.
 
 ---
