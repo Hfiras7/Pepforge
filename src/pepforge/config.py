@@ -8,6 +8,8 @@ avant de pouvoir lancer une préparation.
 
 from __future__ import annotations
 
+import re
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from enum import IntEnum, StrEnum
 from pathlib import Path
@@ -104,6 +106,226 @@ class SolvationSpec:
         return [label for key, label in labels.items() if getattr(self, key) is None]
 
 
+REVISION_UNDECLARED = "undeclared"
+"""Valeur de `StructureSelection.revision` quand le fichier ne déclare aucune révision.
+
+Écrite explicitement : une révision absente n'est jamais un champ vide qu'on laisse passer
+(précision de Firas du 1er décembre 2026, cadrage de l'étape B, Q-B2).
+"""
+
+_SHA256 = re.compile(r"[0-9a-f]{64}")
+_CHAIN = re.compile(r"[^\s:–]+")
+_RESIDUE = re.compile(
+    r"(?P<chain>[^\s:–]+):(?P<name>[A-Za-z0-9]{1,5}?)(?P<number>-?\d+)(?P<icode>[A-Za-z]?)"
+)
+_LABEL = re.compile(r"[^\s]")
+_SELECTION_KEYS = (
+    "sha256",
+    "revision",
+    "model",
+    "chains",
+    "decisions",
+    "altlocs",
+    "mixed_conformations",
+)
+
+
+def _residue_chain(key: str) -> str | None:
+    """Chaîne d'un identifiant de résidu `B:PRO9` (ou `A:GLY3A`) ; None si ce n'en est pas un."""
+    match = _RESIDUE.fullmatch(key)
+    return match.group("chain") if match else None
+
+
+@dataclass(frozen=True)
+class StructureSelection:
+    """Ce qu'on prend dans une structure importée : décisions écrites, jamais supposées.
+
+    Étape B (cadrage accepté par Firas le 1er décembre 2026, Q-B1 à Q-B11). Le bloc
+    fige le fichier (`sha256`, `revision`), le modèle, les chaînes du peptide, les
+    décisions d'extraction par chaîne et le choix des conformations alternatives.
+    Aucune valeur par défaut : un champ absent est une décision manquante
+    (`missing_decisions`). B1 ne fait que décrire et valider la forme du bloc ;
+    la lecture du fichier et l'application des choix relèvent de B2.
+    """
+
+    sha256: str | None = None
+    """Empreinte SHA-256 du fichier lu (64 chiffres hexadécimaux, minuscules)."""
+
+    revision: str | None = None
+    """Dernière révision déclarée par le fichier (mmCIF : `_pdbx_audit_revision_history` ;
+    PDB : `REVDAT`), ou `REVISION_UNDECLARED` si le fichier n'en déclare aucune."""
+
+    model: int | None = None
+    """Modèle lu, toujours déclaré : `1` pour un fichier à modèle unique (Q-B3)."""
+
+    chains: tuple[str, ...] = ()
+    """Chaînes du peptide. Seuls les altlocs de ces chaînes doivent être résolus ; ceux des
+    autres chaînes ne sont ni filtrés ni refusés (table B0, section 2 bis)."""
+
+    decisions: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    """Décisions d'extraction par chaîne, sous la forme YAML de `ChainDecisions`
+    (`{A: {breaks: split}}`). Leur contenu est validé par `io` à l'application (B2) :
+    `config` ne dépend que d'`exceptions`."""
+
+    altlocs: Mapping[str, str] = field(default_factory=dict)
+    """Conformation choisie : par résidu (`{"B:PRO9": "A"}`) ou par chaîne (`{"B": "A"}`),
+    jamais les deux pour une même chaîne. Jamais déduite de l'occupation (Q-B5)."""
+
+    mixed_conformations: tuple[str, ...] = ()
+    """Jonctions déclarées comme mêlant deux conformations (`B:PRO9–B:HIS10`). Sans cette
+    déclaration, un tel mélange est refusé ; avec elle, il est signalé (précision de Firas)."""
+
+    def __post_init__(self) -> None:
+        if self.sha256 is not None and (
+            not isinstance(self.sha256, str) or not _SHA256.fullmatch(self.sha256)
+        ):
+            raise ConfigurationError(
+                f"sélection : SHA-256 invalide {self.sha256!r} "
+                "(64 chiffres hexadécimaux minuscules)"
+            )
+        if self.revision is not None and (
+            not isinstance(self.revision, str) or not self.revision.strip()
+        ):
+            raise ConfigurationError(
+                f"sélection : révision invalide {self.revision!r} "
+                f"(texte non vide, ou {REVISION_UNDECLARED!r} si le fichier n'en déclare aucune)"
+            )
+        if self.model is not None and (
+            isinstance(self.model, bool) or not isinstance(self.model, int) or self.model < 1
+        ):
+            raise ConfigurationError(
+                f"sélection : modèle invalide {self.model!r} (entier à partir de 1)"
+            )
+        self._check_chains()
+        self._check_decisions()
+        self._check_altlocs()
+        self._check_mixed()
+
+    def _check_chains(self) -> None:
+        for chain in self.chains:
+            if not isinstance(chain, str) or not _CHAIN.fullmatch(chain):
+                raise ConfigurationError(f"sélection : identifiant de chaîne invalide {chain!r}")
+        duplicates = sorted({c for c in self.chains if self.chains.count(c) > 1})
+        if duplicates:
+            raise ConfigurationError(f"sélection : chaîne(s) en double {duplicates}")
+
+    def _check_decisions(self) -> None:
+        for chain, values in self.decisions.items():
+            if chain not in self.chains:
+                raise ConfigurationError(
+                    f"sélection : décisions pour la chaîne {chain!r}, qui n'est pas sélectionnée "
+                    f"(chaînes : {list(self.chains)}) ; décision sans objet"
+                )
+            if not isinstance(values, Mapping):
+                raise ConfigurationError(
+                    f"sélection : les décisions de la chaîne {chain} doivent être un dictionnaire"
+                )
+
+    def _check_altlocs(self) -> None:
+        chain_form: set[str] = set()
+        residue_form: set[str] = set()
+        for key, label in self.altlocs.items():
+            if not isinstance(label, str) or not _LABEL.fullmatch(label):
+                raise ConfigurationError(
+                    f"sélection : étiquette d'altloc invalide {label!r} pour {key!r} "
+                    "(un caractère, sans espace)"
+                )
+            if not isinstance(key, str):
+                raise ConfigurationError(f"sélection : clé d'altloc invalide {key!r}")
+            chain = key if _CHAIN.fullmatch(key) else _residue_chain(key)
+            if chain is None:
+                raise ConfigurationError(
+                    f"sélection : clé d'altloc invalide {key!r} "
+                    "(chaîne `B` ou résidu `B:PRO9`, code d'insertion compris)"
+                )
+            if chain not in self.chains:
+                raise ConfigurationError(
+                    f"sélection : choix d'altloc {key!r} dans la chaîne {chain!r}, qui n'est pas "
+                    f"sélectionnée (chaînes : {list(self.chains)}) ; décision sans objet. "
+                    "Les altlocs des autres chaînes ne sont ni filtrés ni refusés"
+                )
+            (chain_form if key == chain else residue_form).add(chain)
+        both = sorted(chain_form & residue_form)
+        if both:
+            raise ConfigurationError(
+                f"sélection : chaîne(s) {both} choisies à la fois par chaîne et par résidu ; "
+                "une seule forme par chaîne"
+            )
+
+    def _check_mixed(self) -> None:
+        for junction in self.mixed_conformations:
+            parts = junction.split("–") if isinstance(junction, str) else []
+            if len(parts) != 2 or any(_residue_chain(p) is None for p in parts):
+                raise ConfigurationError(
+                    f"sélection : jonction de mélange invalide {junction!r} "
+                    "(forme `B:PRO9–B:HIS10`, tiret demi-cadratin)"
+                )
+            labels = [self.altlocs.get(p) for p in parts]
+            if None in labels or labels[0] == labels[1]:
+                raise ConfigurationError(
+                    f"sélection : mélange déclaré sur {junction}, mais ses deux résidus n'ont pas "
+                    f"chacun un choix par résidu, d'étiquettes différentes ({labels}) ; "
+                    "décision sans objet"
+                )
+        duplicates = sorted(
+            {j for j in self.mixed_conformations if self.mixed_conformations.count(j) > 1}
+        )
+        if duplicates:
+            raise ConfigurationError(f"sélection : jonction(s) de mélange en double {duplicates}")
+
+    def missing_decisions(self) -> list[str]:
+        """Décisions encore à prendre dans le bloc."""
+        missing = []
+        if self.sha256 is None:
+            missing.append("empreinte SHA-256 de la structure")
+        if self.revision is None:
+            missing.append("révision de la structure (ou « undeclared »)")
+        if self.model is None:
+            missing.append("modèle de la structure")
+        if not self.chains:
+            missing.append("chaîne(s) du peptide")
+        return missing
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "sha256": self.sha256,
+            "revision": self.revision,
+            "model": self.model,
+            "chains": list(self.chains),
+            "decisions": {c: dict(v) for c, v in self.decisions.items()},
+            "altlocs": dict(self.altlocs),
+            "mixed_conformations": list(self.mixed_conformations),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> StructureSelection:
+        """Bloc lu d'une configuration ; une clé inconnue est refusée, jamais ignorée."""
+        if not isinstance(data, Mapping):
+            raise ConfigurationError("`structure_selection` doit être un dictionnaire")
+        unknown = sorted(set(data) - set(_SELECTION_KEYS))
+        if unknown:
+            raise ConfigurationError(
+                f"Clés inconnues dans `structure_selection` : {unknown} "
+                f"(clés possibles : {', '.join(_SELECTION_KEYS)})"
+            )
+        values = dict(data)
+        for key in ("chains", "mixed_conformations"):
+            if values.get(key) is None:
+                values[key] = ()
+            elif isinstance(values[key], str) or not isinstance(values[key], list | tuple):
+                raise ConfigurationError(f"`structure_selection.{key}` doit être une liste")
+            else:
+                values[key] = tuple(values[key])
+        for key in ("decisions", "altlocs"):
+            if values.get(key) is None:
+                values[key] = {}
+            elif not isinstance(values[key], Mapping):
+                raise ConfigurationError(f"`structure_selection.{key}` doit être un dictionnaire")
+            else:
+                values[key] = {str(k): v for k, v in values[key].items()}
+        return cls(**values)
+
+
 @dataclass
 class PrepConfig:
     """Paramètres d'une préparation, sérialisables en YAML pour la reproductibilité."""
@@ -117,6 +339,9 @@ class PrepConfig:
     """
 
     input_structure: str | None = None
+    structure_selection: StructureSelection | None = None
+    """Ce qu'on prend dans `input_structure` (étape B) : obligatoire dès qu'une structure est
+    donnée, refusé sans elle. `input_structure` garde la source (Q-B1)."""
     engine: Engine | None = None
     forcefield: str | None = None
     water_model: str | None = None
@@ -147,6 +372,10 @@ class PrepConfig:
     notes: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if self.structure_selection is not None and self.input_structure is None:
+            raise ConfigurationError(
+                "`structure_selection` donné sans `input_structure` : sélection sans structure"
+            )
         if self.sequence_notation is not None and self.sequence_notation not in SEQUENCE_NOTATIONS:
             raise ConfigurationError(
                 f"Mode de lecture inconnu : {self.sequence_notation!r} "
@@ -158,6 +387,11 @@ class PrepConfig:
         missing: list[str] = []
         if self.sequence is None and self.input_structure is None:
             missing.append("entrée (séquence ou structure 3D)")
+        if self.input_structure is not None:
+            if self.structure_selection is None:
+                missing.append("sélection dans la structure (bloc structure_selection)")
+            else:
+                missing.extend(self.structure_selection.missing_decisions())
         if self.sequence is not None and self.sequence_notation is None:
             missing.append("mode de lecture de la séquence (code à une lettre ou à trois lettres)")
         if self.engine is None:
@@ -185,6 +419,9 @@ class PrepConfig:
         data["engine"] = self.engine.value if self.engine else None
         data["goal"] = self.goal.value if self.goal else None
         data["validation_level"] = int(self.validation_level)
+        data["structure_selection"] = (
+            None if self.structure_selection is None else self.structure_selection.to_dict()
+        )
         return data
 
     @classmethod
@@ -206,6 +443,10 @@ class PrepConfig:
             if not isinstance(values["protonation"], dict):
                 raise ConfigurationError("`protonation` doit être un dictionnaire")
             values["protonation"] = {str(k): v for k, v in values["protonation"].items()}
+            if values.get("structure_selection") is not None:
+                values["structure_selection"] = StructureSelection.from_dict(
+                    values["structure_selection"]
+                )
             if "solvation" in values:
                 solvation = values["solvation"] or {}
                 if not isinstance(solvation, dict):

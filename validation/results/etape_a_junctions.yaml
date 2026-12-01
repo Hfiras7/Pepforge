@@ -2,7 +2,7 @@ provenance:
   python: 3.13.18
   gemmi: 0.7.5
   biopython: '1.88'
-  commit: e186ed7ba98f0956f97a5cbda542e23fb4e5211b
+  commit: c8466ba45d861c454c4dfa147769c7aa7b5e0876
   expected_table: validation/data/etape_a_junctions_expected.yaml
   files:
   - file: 1A8O.pdb
@@ -866,9 +866,9 @@ checks:
 - check: 'capped_peptide : PDB = mmCIF (jonctions, statuts, constatations, blocage, mesures)'
   ok: true
   detail: 6 / 6 jonctions, 0 différence(s), 26 mesures, Δ max C–N 0.0000 Å, Δ max angles et ω 0.0000°
-- check: src/ inchangé (tree_digest)
+- check: code de l'étape A inchangé (SHA-256 par fichier)
   ok: true
-  detail: 174202abc7b6faba24a06b3ab5a847e55edceee2d1ca949027bf4c6f68c6a194
+  detail: 5 fichiers
 cross_format:
 - entry: 1A8O
   junctions_pdb_vs_mmcif:

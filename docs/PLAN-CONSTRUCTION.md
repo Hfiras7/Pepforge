@@ -380,6 +380,30 @@ flowchart LR
 
 ---
 
+## Étape B — Sélection dans une structure importée (`structure_selection`)
+
+**Statut : EN COURS.** Complément du module 3, après l'étape A (ordre C, A, B fixé par Firas le 27 novembre 2026). Cadrage accepté par Firas le 1er décembre 2026 (12 h 01 UTC), recommandations Q-B1 à Q-B11 et trois précisions (mélange de conformations refusé sauf déclaration, forme par chaîne refusée dès qu'un résidu n'a pas l'étiquette demandée, révision inscrite et rapportée dans un refus d'empreinte). Table attendue B0 acceptée le 1er décembre 2026 (12 h 05 UTC), avec cinq précisions : 39 cas numérotés, règle des chaînes sélectionnées, refus marqués « règle » à obtenir réellement en B3, changement de comportement P-2 documenté, cas « un seul résidu sans l'étiquette demandée » obligatoire dans les tests de B2.
+
+**Objectif** : faire de la sélection dans une structure importée (empreinte, révision, modèle, chaînes, décisions d'extraction, conformations alternatives) une décision écrite dans `PrepConfig`, pour qu'une préparation partie d'un fichier se relance depuis le seul YAML (règle 8). Reprend trois points laissés par l'étape A : altloc non résolu (1KV0 B), choix du modèle RMN, conformations alternatives résolues à la sortie de la sélection.
+
+**Changement du plan (Q-B4, accepté par Firas)** : le choix des conformations alternatives est appliqué dès B2, par un filtre journalisé avant l'extraction, pour que la géométrie de A3 soit jugée sur la conformation retenue. Le `StructureModifier` « résolution des conformations alternatives » de l'étape 5 se réduit donc à ce qui reste de la reconstruction. Le contrôle formel « conformations alternatives résolues » reste à l'étape 4 et devra concorder avec B.
+
+**Sous-étapes** : B0 (table attendue, hors dépôt, acceptée), **B1 (bloc `StructureSelection` dans `PrepConfig`, cette PR)**, B2 (`StructureInputStage`, application, CLI), B3 (validation `validation/etape_b_selection.py`, défauts injectés, bilan). Chacune présentée à Firas avant fusion.
+
+**Critères d'acceptation de B1**
+
+- [x] `StructureSelection` dans `config.py`, champ `PrepConfig.structure_selection` ; `input_structure` inchangé ; matrice de dépendances inchangée (`config` ne dépend que d'`exceptions`).
+- [x] Aucun choix implicite : SHA-256, révision (ou `undeclared`), modèle et chaînes sont des décisions manquantes tant qu'ils sont absents (cas C-1 et C-2 de B0) ; un bloc sans structure est refusé.
+- [x] Clé inconnue, étiquette non textuelle ou de plus d'un caractère, SHA-256, modèle ou identifiant invalides : `ConfigurationError` (cas C-3).
+- [x] Règle des chaînes sélectionnées : choix d'altloc ou décision visant une chaîne non sélectionnée refusés ; forme par chaîne et forme par résidu exclusives pour une même chaîne.
+- [x] Mélange déclaré admis seulement entre deux choix par résidu d'étiquettes différentes ; sinon décision sans objet.
+- [x] Aller-retour YAML sans perte (forme du cas C-4) ; les décisions par chaîne relues par `ChainDecisions.from_dict` sans perte.
+- [x] 24 tests (`tests/test_structure_selection.py`) ; 11 défauts injectés dans `config.py`, tous détectés ; suite complète, `ruff`, `mypy --strict`.
+- [x] Validation de l'étape A toujours à 252/252 : son contrôle « `src/` inchangé », qui échouait depuis B1, porte désormais sur les seuls fichiers de l'étape A (SHA-256 de chacun), décision de Firas du 1er décembre 2026.
+- [ ] Revue de Firas avant fusion.
+
+---
+
 ## Étape 4 — Contrôles de structure
 
 **Objectif** : disposer de tous les contrôles de la section « Structure » de la checklist 04, applicables à n'importe quelle `Structure`.
@@ -409,7 +433,7 @@ flowchart LR
 
 **Modules** : `build`, `tools` (si l'outil est externe).
 
-**Livrables** : un `StructureBuilder`, des `StructureModifier` (sélection de chaîne, résolution des conformations alternatives, ajout d'atomes manquants, ajout des hydrogènes, mutation), étapes du pipeline correspondantes.
+**Livrables** : un `StructureBuilder`, des `StructureModifier` (sélection de chaîne, résolution des conformations alternatives, ajout d'atomes manquants, ajout des hydrogènes, mutation), étapes du pipeline correspondantes. *Depuis l'étape B (Q-B4, accepté par Firas le 1er décembre 2026), le choix des conformations alternatives et la sélection de chaîne d'une structure importée sont faits par l'étape B ; il ne reste à l'étape 5 que la reconstruction.*
 
 **Critères d'acceptation**
 

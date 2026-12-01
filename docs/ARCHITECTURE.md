@@ -114,7 +114,7 @@ Les flèches indiquent « importe ». Toutes les couches peuvent importer `excep
 |---|---|---|
 | `exceptions` | Hiérarchie d'exceptions dédiées (`PepForgeError` et dérivées) | en place |
 | `core` | Représentation interne : `Peptide`, `Residue`, `Terminus`, `Structure`, `Atom` | `Peptide` en place, `Structure` minimale |
-| `config` | `PrepConfig`, `SolvationSpec`, `Engine`, `SimulationGoal` ; YAML aller-retour | en place |
+| `config` | `PrepConfig`, `SolvationSpec`, `StructureSelection` (étape B1), `Engine`, `SimulationGoal` ; YAML aller-retour | en place |
 | `tools` | `ExternalTool` : exécutable externe, version, détection d'échec dans la sortie | en place |
 | `residues` | Bibliothèque de résidus et d'extrémités chargée depuis `residues/data/*.yaml`, avec provenance | acides aminés standards et extrémités usuelles |
 | `checks` | Contrôles qualité : fonctions pures `sortie d'étape → CheckResult` | socle + 2 contrôles sur `Peptide` |
@@ -252,6 +252,7 @@ Pour chaque module : ce qu'il reçoit, ce qu'il rend, les erreurs qu'il lève, e
 - **Erreurs** : `ConfigurationError` (clé inconnue, valeur invalide, décision manquante via `require_complete()`).
 - **Garantie** : le YAML écrit par le rapport suffit à relancer la préparation (règle 8).
 - **Étape 2** : champ `protonation` (site → état imposé, `"N"`, `"C"` ou une position), vide par défaut, ce qui ne suppose rien. Il est indispensable pour une histidine neutre, dont le pKa ne départage pas les tautomères.
+- **Étape B1** (cadrage accepté par Firas le 1er décembre 2026, Q-B1 à Q-B11) : champ `structure_selection` (`StructureSelection`), obligatoire dès que `input_structure` est donné et refusé sans lui ; `input_structure` garde la source. Le bloc porte `sha256` (64 chiffres hexadécimaux), `revision` (dernière révision déclarée par le fichier, ou `undeclared`, écrit explicitement), `model` (toujours déclaré, `1` pour un modèle unique), `chains` (chaînes du peptide), `decisions` (forme YAML de `ChainDecisions`, validée par `io` à l'application, puisque `config` ne dépend que d'`exceptions`), `altlocs` (choix par résidu `B:PRO9` ou par chaîne `B`, jamais les deux pour une même chaîne, jamais déduit de l'occupation) et `mixed_conformations` (jonctions déclarées comme mêlant deux conformations, admises seulement si leurs deux résidus ont chacun un choix par résidu d'étiquettes différentes). Seuls les altlocs des chaînes sélectionnées se choisissent : un choix ou une décision visant une autre chaîne est refusé (décision sans objet), et les altlocs des autres chaînes ne sont ni filtrés ni refusés. Chaque champ absent est une décision manquante de `missing_decisions()`. B1 ne lit aucun fichier : la vérification de l'empreinte, de la révision et du modèle, l'application des choix et les refus « non résolu » et « mélange » relèvent de B2.
 
 ### 5.3 `tools` — exécutables externes
 
@@ -573,7 +574,7 @@ Les défauts injectés (section 7.5) montrent que les tests détectent une erreu
 - **Tous les modèles** (Q-A5-5) : chaque modèle de chaque fichier est évalué. L'extraction, elle, ne lit toujours qu'un modèle choisi explicitement.
 - **Deux niveaux d'attente** : la table de données, jonction par jonction ; et des attentes recopiées à la main de la table approuvée dans le script (critère du modèle 1 : 9 jonctions bloquantes, 14 occurrences ; jonctions bloquantes de chaque modèle de 1AS5 et de 1G1Z ; jonctions nommées des entrées cis ; compte global par statut).
 - **PDB contre mmCIF** (Q-A5-8) : identité stricte des jonctions, statuts, constatations et caractère bloquant ; tout écart de mesure non nul fait échouer le contrôle, pour être expliqué, au lieu d'être couvert par une tolérance.
-- **Provenance** : fichiers de Biopython aux mêmes URL et empreintes que `validation/module03_structures.py` ; structures cis vérifiées par SHA-256 avant usage ; versions de Python, gemmi et Biopython, et commit, inscrits dans les résultats ; `src/` vérifié par `tree_digest`.
+- **Provenance** : fichiers de Biopython aux mêmes URL et empreintes que `validation/module03_structures.py` ; structures cis vérifiées par SHA-256 avant usage ; versions de Python, gemmi et Biopython, et commit, inscrits dans les résultats ; `src/` vérifié par `tree_digest` jusqu'à B1, puis, depuis le 1er décembre 2026 (décision de Firas), seuls les fichiers de l'étape A (`junction_geometry.py`, `peptide_extraction.py`, `connectivity.py`, `structure_components.py`, `structure_geometry.yaml`) par SHA-256 de chacun, pour que l'évolution d'un autre module ne fasse plus échouer la validation.
 
 **Résultat** (1er décembre 2026, Python 3.13.18, gemmi 0.7.5) : 252 contrôles, aucun échec, 7 164 jonctions. Neuf défauts injectés dans la validation elle-même ont tous été détectés.
 
