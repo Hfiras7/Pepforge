@@ -26,7 +26,7 @@ Sous-étapes et livraison, chacune autorisée séparément par Firas :
 | A4.4a | Workflow manuel Linux et Windows, `--compare` | #14 | `d76584a` |
 | A4.4b | Résultats Linux et Windows, comparaisons, documentation | #15 | `3bf4bb1` |
 | A5a | Validation sur structures réelles (`validation/etape_a_junctions.py`) | #16 | `83b6835` |
-| A5b | Ce bilan, plan, architecture, `CLAUDE.md` | cette PR | — |
+| A5b | Ce bilan, plan, architecture, `CLAUDE.md` | #18 | `dcfc00f` |
 
 Modules de `src/` touchés pendant l'étape : `residues` (A1), `io` (A2, A3), `cli` (A3). Depuis A4, `src/` n'a plus changé : son empreinte `tree_digest` vaut `174202ab…c6a194` de `5c90a11` à `83b6835`.
 
@@ -166,7 +166,7 @@ La table A5.0 a été mesurée hors dépôt avec le code de `main` (Python 3.13.
 
 Justification :
 
-- les cinq sous-étapes sont fusionnées après la revue de Firas, sauf ce bilan ;
+- les cinq sous-étapes sont fusionnées après la revue de Firas ;
 - les défauts injectés sont tous détectés, sous Linux et sous Windows ;
 - la validation sur structures réelles reproduit à l'identique une table attendue écrite et approuvée avant le code, modèle par modèle, sans aucun écart et sans aucune modification de `src/` ;
 - les limitations sont écrites en section 7, aucune n'est masquée.
