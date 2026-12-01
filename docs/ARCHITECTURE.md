@@ -553,6 +553,30 @@ Le bilan de la console ne compte au dénominateur que les défauts exécutés, p
 - La comparaison qui compte est celle d'**avant contre après sur un même système**. Elle était identique sous Linux comme sous Windows.
 - Élargir `.gitattributes` est une décision distincte, non prise.
 
+### 7.6 Validation de l'étape A sur structures réelles
+
+Les défauts injectés (section 7.5) montrent que les tests détectent une erreur. Ils ne disent pas si les statuts de A2, appliqués par l'extraction de A3, sont **les bons sur des structures réelles**. C'est l'objet de l'étape A5 (cadrage accepté par Firas le 1er décembre 2026), qui n'a modifié aucun module de `src/`. Bilan : [docs/bilans/etape-a-geometrie-jonctions.md](bilans/etape-a-geometrie-jonctions.md).
+
+**Fichiers**
+
+| Fichier | Rôle |
+|---|---|
+| `validation/etape_a_junctions.py` | Validation : chaque jonction de chaque modèle comparée à la table attendue |
+| `validation/data/etape_a_junctions_expected.yaml` | Table attendue A5.0, approuvée par Firas le 1er décembre 2026 (11 h 06 UTC) avant tout code ; construite une fois depuis la mesure approuvée, jamais régénérée depuis le code |
+| `validation/results/etape_a_junctions.yaml` | Résultats : provenance, compte par statut, chaque jonction non `normal` avec ses mesures, ses constatations et son caractère bloquant |
+| `tests/data/structures/reference/{1ORC,1G1Z,1KV0,1NLS}.{cif,pdb}.gz` | Structures cis téléchargées de `files.rcsb.org` le 1er décembre 2026, `gzip -n -9` ; SHA-256 et révision dans le README |
+| `tests/test_etape_a_reference_structures.py` | Tests hors réseau sur ces structures, non désignés dans le catalogue des défauts injectés |
+
+**Principe**
+
+- **Table écrite avant le code** (Q-A5-6) : mesure hors dépôt avec le code de `main`, relue contre la table de décision de A2, présentée et approuvée. Un écart entre la validation et la table arrête le travail : il est présenté, jamais corrigé en modifiant une attente.
+- **Tous les modèles** (Q-A5-5) : chaque modèle de chaque fichier est évalué. L'extraction, elle, ne lit toujours qu'un modèle choisi explicitement.
+- **Deux niveaux d'attente** : la table de données, jonction par jonction ; et des attentes recopiées à la main de la table approuvée dans le script (critère du modèle 1 : 9 jonctions bloquantes, 14 occurrences ; jonctions bloquantes de chaque modèle de 1AS5 et de 1G1Z ; jonctions nommées des entrées cis ; compte global par statut).
+- **PDB contre mmCIF** (Q-A5-8) : identité stricte des jonctions, statuts, constatations et caractère bloquant ; tout écart de mesure non nul fait échouer le contrôle, pour être expliqué, au lieu d'être couvert par une tolérance.
+- **Provenance** : fichiers de Biopython aux mêmes URL et empreintes que `validation/module03_structures.py` ; structures cis vérifiées par SHA-256 avant usage ; versions de Python, gemmi et Biopython, et commit, inscrits dans les résultats ; `src/` vérifié par `tree_digest`.
+
+**Résultat** (1er décembre 2026, Python 3.13.18, gemmi 0.7.5) : 252 contrôles, aucun échec, 7 164 jonctions. Neuf défauts injectés dans la validation elle-même ont tous été détectés.
+
 ---
 
 ## 8. Modifier un module isolément
