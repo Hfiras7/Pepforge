@@ -39,9 +39,11 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from pepforge.core.structure import (
+    REVISION_UNDECLARED,
     STRUCTURE_DECLARED_MODEL_COUNT,
     STRUCTURE_FORMAT,
     STRUCTURE_MODEL_COUNT,
+    STRUCTURE_REVISION,
     STRUCTURE_SHA256,
     Atom,
     ConnectionKind,
@@ -157,6 +159,7 @@ def parse_structure(
         STRUCTURE_FORMAT: structure_format.value,
         STRUCTURE_SHA256: retrieved.sha256,
         STRUCTURE_MODEL_COUNT: str(len(parsed.models)),
+        STRUCTURE_REVISION: parsed.revision or REVISION_UNDECLARED,
     }
     if parsed.declared_model_count is not None:
         metadata[STRUCTURE_DECLARED_MODEL_COUNT] = str(parsed.declared_model_count)
@@ -182,6 +185,7 @@ def parse_structure(
         **retrieved.provenance(),
         format=structure_format.value,
         format_from_extension=by_extension.value if by_extension else None,
+        revision=parsed.revision or REVISION_UNDECLARED,
         model=chosen,
         model_count=len(parsed.models),
         atoms=len(atoms),
@@ -196,6 +200,18 @@ def parse_structure(
         reader=f"gemmi {GEMMI_VERSION}",
     )
     return structure
+
+
+def declared_revision(retrieved: RetrievedFile, fmt: StructureFormat | str | None = None) -> str:
+    """Dernière révision déclarée par le fichier, sans choisir de modèle (étape B).
+
+    Sert au refus d'une empreinte différente : il dit si la révision a changé, même
+    quand le modèle demandé n'existe plus dans le nouveau fichier.
+    """
+    text = decode_text(retrieved.content, retrieved.origin)
+    structure_format = resolve_format(text, retrieved.name, retrieved.origin, fmt)
+    parsed = READERS[structure_format](text, retrieved.origin)
+    return parsed.revision or REVISION_UNDECLARED
 
 
 def read_structure(

@@ -107,3 +107,17 @@ class ExtractionRefusedError(StructureError):
     def __init__(self, message: str, report: object) -> None:
         super().__init__(message)
         self.report = report
+
+
+class SelectionRefusedError(StructureError):
+    """La sélection déclarée (`structure_selection`, étape B) ne s'applique pas au fichier.
+
+    Empreinte ou révision différente, modèle absent, conformation alternative non
+    résolue ou absente, mélange de conformations non déclaré, décision sans objet,
+    microhétérogénéité. Tous les motifs trouvés sont portés par `reasons`, chacun
+    nommé : aucun n'est corrigé ni contourné.
+    """
+
+    def __init__(self, message: str, reasons: tuple[str, ...] = ()) -> None:
+        super().__init__(message)
+        self.reasons = reasons

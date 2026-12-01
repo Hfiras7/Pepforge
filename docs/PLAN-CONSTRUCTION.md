@@ -388,7 +388,7 @@ flowchart LR
 
 **Changement du plan (Q-B4, accepté par Firas)** : le choix des conformations alternatives est appliqué dès B2, par un filtre journalisé avant l'extraction, pour que la géométrie de A3 soit jugée sur la conformation retenue. Le `StructureModifier` « résolution des conformations alternatives » de l'étape 5 se réduit donc à ce qui reste de la reconstruction. Le contrôle formel « conformations alternatives résolues » reste à l'étape 4 et devra concorder avec B.
 
-**Sous-étapes** : B0 (table attendue, hors dépôt, acceptée), **B1 (bloc `StructureSelection` dans `PrepConfig`, cette PR)**, B2 (`StructureInputStage`, application, CLI), B3 (validation `validation/etape_b_selection.py`, défauts injectés, bilan). Chacune présentée à Firas avant fusion.
+**Sous-étapes** : B0 (table attendue, hors dépôt, acceptée), B1 (bloc `StructureSelection` dans `PrepConfig`, PR #19, fusionnée : `156c1c3`), **B2 (`StructureInputStage`, application, CLI, cette PR)**, B3 (validation `validation/etape_b_selection.py`, défauts injectés, bilan). Chacune présentée à Firas avant fusion.
 
 **Critères d'acceptation de B1**
 
@@ -400,6 +400,18 @@ flowchart LR
 - [x] Aller-retour YAML sans perte (forme du cas C-4) ; les décisions par chaîne relues par `ChainDecisions.from_dict` sans perte.
 - [x] 24 tests (`tests/test_structure_selection.py`) ; 11 défauts injectés dans `config.py`, tous détectés ; suite complète, `ruff`, `mypy --strict`.
 - [x] Validation de l'étape A toujours à 252/252 : son contrôle « `src/` inchangé », qui échouait depuis B1, porte désormais sur les seuls fichiers de l'étape A (SHA-256 de chacun), décision de Firas du 1er décembre 2026.
+- [x] Revue de Firas avant fusion (acceptée le 1er décembre 2026, 12 h 38 UTC).
+
+**Critères d'acceptation de B2** (consignes de Firas du 1er décembre 2026, 12 h 38 UTC : filtre dans un nouveau module de `io`, aucun des cinq fichiers de l'étape A modifié)
+
+- [x] Révision lue dans le fichier : dernière ligne de `_pdbx_audit_revision_history` (mmCIF, `5 (1.4, 2024-10-30)`) ou plus grand `REVDAT` (PDB, `5 (30-OCT-24)`), `undeclared` sinon ; inscrite dans `Structure.metadata` et au journal de lecture.
+- [x] `io/altloc_selection.py` (nouveau module) : choix par résidu ou par chaîne ; refus nommés « non résolu » (tous les résidus nommés), étiquette absente (aucun repli, y compris un seul résidu), mélange non déclaré, décision sans objet, microhétérogénéité ; étiquette effacée, étiquette d'origine et occupation gardées ; altlocs des chaînes non sélectionnées intacts ; sortie vérifiée sans altloc.
+- [x] `StructureInputStage` : bloc complet, SHA-256 (le refus dit si la révision a changé, est inchangée ou non déclarée), modèle déclaré, révision, statut des jonctions avant la sélection, filtre, extraction existante avec les décisions par chaîne. La préparation se relance depuis le seul YAML (cas C-4).
+- [x] CLI : `--altloc`, `--mixed`, `--write-selection`, `--selection` ; sans ces options, `inspect` garde son comportement du module 3.
+- [x] Cas « un seul résidu sans l'étiquette demandée » sur un fichier synthétique (précision 5 de B0).
+- [x] P-2 documenté dans `ARCHITECTURE.md` (section 5.7), avec sa cause (Q-B7).
+- [x] Les cinq fichiers de l'étape A inchangés (validation A5 : 252/252) ; catalogue des défauts injectés synchronisé (111 défauts).
+- [x] 38 tests (`tests/test_structure_input.py`) ; 18 défauts injectés dans le code de B2, tous détectés ; suite complète, `ruff`, `mypy --strict`.
 - [ ] Revue de Firas avant fusion.
 
 ---

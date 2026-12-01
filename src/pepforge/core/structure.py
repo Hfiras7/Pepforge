@@ -36,6 +36,14 @@ STRUCTURE_MODEL_COUNT = "structure_model_count"
 STRUCTURE_DECLARED_MODEL_COUNT = "structure_declared_model_count"
 """Clé de `Structure.metadata` : nombre de modèles annoncé par l'en-tête (`NUMMDL`), s'il existe."""
 
+STRUCTURE_REVISION = "structure_revision"
+"""Clé de `Structure.metadata` : dernière révision déclarée par le fichier (étape B), ou
+`REVISION_UNDECLARED` s'il n'en déclare aucune."""
+
+REVISION_UNDECLARED = "undeclared"
+"""Révision d'un fichier qui n'en déclare aucune : écrite telle quelle, jamais laissée vide.
+Même valeur que `pepforge.config.REVISION_UNDECLARED` (vérifié par les tests)."""
+
 
 @dataclass(frozen=True, order=True)
 class ResidueId:
