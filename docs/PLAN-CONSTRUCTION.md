@@ -406,12 +406,12 @@ flowchart LR
 
 - [x] Révision lue dans le fichier : dernière ligne de `_pdbx_audit_revision_history` (mmCIF, `5 (1.4, 2024-10-30)`) ou plus grand `REVDAT` (PDB, `5 (30-OCT-24)`), `undeclared` sinon ; inscrite dans `Structure.metadata` et au journal de lecture.
 - [x] `io/altloc_selection.py` (nouveau module) : choix par résidu ou par chaîne ; refus nommés « non résolu » (tous les résidus nommés), étiquette absente (aucun repli, y compris un seul résidu), mélange non déclaré, décision sans objet, microhétérogénéité ; étiquette effacée, étiquette d'origine et occupation gardées ; altlocs des chaînes non sélectionnées intacts ; sortie vérifiée sans altloc.
-- [x] `StructureInputStage` : bloc complet, SHA-256 (le refus dit si la révision a changé, est inchangée ou non déclarée), modèle déclaré, révision, statut des jonctions avant la sélection, filtre, extraction existante avec les décisions par chaîne. La préparation se relance depuis le seul YAML (cas C-4).
+- [x] `StructureInputStage` : bloc complet, SHA-256 du contenu décompressé (décision de Firas du 1er décembre 2026 ; l'empreinte d'un `.gz` n'est que journalisée ; même contenu recompressé à un autre niveau accepté, contenu modifié refusé ; le refus dit si la révision a changé, est inchangée ou non déclarée), modèle déclaré, révision, statut des jonctions avant la sélection, filtre, extraction existante avec les décisions par chaîne. La préparation se relance depuis le seul YAML (cas C-4).
 - [x] CLI : `--altloc`, `--mixed`, `--write-selection`, `--selection` ; sans ces options, `inspect` garde son comportement du module 3.
 - [x] Cas « un seul résidu sans l'étiquette demandée » sur un fichier synthétique (précision 5 de B0).
 - [x] P-2 documenté dans `ARCHITECTURE.md` (section 5.7), avec sa cause (Q-B7).
 - [x] Les cinq fichiers de l'étape A inchangés (validation A5 : 252/252) ; catalogue des défauts injectés synchronisé (111 défauts).
-- [x] 38 tests (`tests/test_structure_input.py`) ; 18 défauts injectés dans le code de B2, tous détectés ; suite complète, `ruff`, `mypy --strict`.
+- [x] 41 tests (`tests/test_structure_input.py`) ; 21 défauts injectés dans le code de B2, tous détectés ; suite complète, `ruff`, `mypy --strict`.
 - [ ] Revue de Firas avant fusion.
 
 ---

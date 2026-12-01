@@ -46,7 +46,9 @@ MIX = "B:PRO9–B:HIS10"
 
 
 def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """Empreinte du contenu décompressé : celle que le bloc contrôle (Firas, 1er décembre 2026)."""
+    content = path.read_bytes()
+    return hashlib.sha256(gzip.decompress(content) if path.suffix == ".gz" else content).hexdigest()
 
 
 def _read(path: Path, model: int | None = None) -> Structure:
@@ -407,9 +409,50 @@ def test_a_different_file_is_refused_and_says_whether_the_revision_changed(
     original = _config(source, revision, ("A",))
     copy = _modified_copy(source, tmp_path, insert)
     config = PrepConfig(input_structure=str(copy), structure_selection=original.structure_selection)
-    with pytest.raises(SelectionRefusedError, match="SHA-256 différent") as refused:
+    with pytest.raises(SelectionRefusedError, match="SHA-256 du contenu différent") as refused:
         _run(config, tmp_path)
     assert message in str(refused.value)
+
+
+def test_the_block_pins_the_decompressed_content_as_in_the_readme_and_b0() -> None:
+    """L'empreinte du bloc est celle du README de `reference/` et de la table B0."""
+    assert _sha(KV0_CIF) == "207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd"
+    retrieved = load_local_file(KV0_CIF)
+    assert retrieved.content_sha256 == _sha(KV0_CIF)
+    assert retrieved.sha256 == hashlib.sha256(KV0_CIF.read_bytes()).hexdigest() != _sha(KV0_CIF)
+
+
+def test_recompressed_content_is_accepted_and_modified_content_refused(tmp_path: Path) -> None:
+    """Demande de Firas : le même contenu, recompressé avec un autre niveau, est accepté ;
+    l'empreinte du `.gz` n'est journalisée qu'à titre d'information. Un contenu modifié
+    est refusé."""
+    config = _config(KV0_CIF, "5 (1.4, 2024-10-30)", ("B",), altlocs={"B": "B"})
+    content = gzip.decompress(KV0_CIF.read_bytes())
+    recompressed = tmp_path / "1KV0.cif.gz"
+    recompressed.write_bytes(gzip.compress(content, compresslevel=1, mtime=0))
+    assert recompressed.read_bytes() != KV0_CIF.read_bytes()
+    assert config.structure_selection is not None
+    same = PrepConfig(
+        input_structure=str(recompressed), structure_selection=config.structure_selection
+    )
+    journal = Journal()
+    result = _run(same, tmp_path, journal)
+    assert _junction_status(result.results["B"].report, MIX) is S.NORMAL
+    provenance = journal.entries[0].parameters
+    assert provenance["content_sha256"] == _sha(KV0_CIF)
+    assert provenance["sha256"] == hashlib.sha256(recompressed.read_bytes()).hexdigest()
+    (summary,) = [e for e in journal.entries if e.action == "structure_input"]
+    assert summary.parameters["sha256"] == _sha(KV0_CIF)
+    assert summary.parameters["received_sha256"] == provenance["sha256"]
+    modified = tmp_path / "modified" / "1KV0.cif.gz"
+    modified.parent.mkdir()
+    text = content.decode()
+    modified.write_bytes(gzip.compress(_shift_first_coordinate(text).encode(), compresslevel=9))
+    other = PrepConfig(
+        input_structure=str(modified), structure_selection=config.structure_selection
+    )
+    with pytest.raises(SelectionRefusedError, match="SHA-256 du contenu différent"):
+        _run(other, tmp_path)
 
 
 def test_a_wrong_declared_revision_with_the_same_file_is_refused(tmp_path: Path) -> None:
@@ -468,6 +511,19 @@ def test_cli_write_selection_and_selection_give_the_same_report(
         return [line for line in text.splitlines() if "retrieved_at" not in line]
 
     assert stable(first) == stable(second)
+
+
+def test_cli_writes_the_decompressed_fingerprint_of_a_gz(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    block = tmp_path / "selection.yaml"
+    args = ["inspect", str(KV0_CIF), "--chain", "B", "--model", "1", "--altloc", "B=B"]
+    assert main([*args, "--write-selection", str(block)]) == 0
+    capsys.readouterr()
+    written = PrepConfig.from_yaml(block).structure_selection
+    assert written is not None
+    assert written.sha256 == "207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd"
+    assert written.revision == "5 (1.4, 2024-10-30)"
 
 
 def test_cli_refuses_implicit_choices_and_mixed_sources(

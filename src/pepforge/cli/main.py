@@ -278,7 +278,7 @@ def _selection_from_options(
         )
     decisions = _cli_decisions(args)
     selection = StructureSelection(
-        sha256=retrieved.sha256,
+        sha256=retrieved.content_sha256,
         revision=declared_revision(retrieved, args.format),
         model=args.model,
         chains=(args.chain,),

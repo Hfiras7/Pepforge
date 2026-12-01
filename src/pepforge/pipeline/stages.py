@@ -175,7 +175,8 @@ class StructureInputStage:
     Dans l'ordre, chaque écart étant un refus nommé (`SelectionRefusedError`) :
 
     1. bloc `structure_selection` complet (`missing_decisions()` vide) ;
-    2. empreinte SHA-256 du fichier reçu ; un écart dit si la révision a changé ;
+    2. empreinte SHA-256 du contenu, après décompression (celle d'un `.gz` n'est que
+       journalisée) ; un écart dit si la révision a changé ;
     3. modèle déclaré, lu tel quel (jamais de premier modèle par défaut), puis révision ;
     4. statut des jonctions avant la sélection, inscrit au journal pour les chaînes
        sélectionnées qui ont des conformations alternatives ;
@@ -231,7 +232,8 @@ class StructureInputStage:
             "structure_input",
             "entrée par une structure, selon la sélection déclarée dans la configuration",
             source=retrieved.origin,
-            sha256=retrieved.sha256,
+            sha256=retrieved.content_sha256,
+            received_sha256=retrieved.sha256,
             revision=found,
             model=selection.model,
             chains=list(selection.chains),
@@ -243,7 +245,9 @@ class StructureInputStage:
 
     @staticmethod
     def _check_fingerprint(retrieved: RetrievedFile, selection: StructureSelection) -> None:
-        if retrieved.sha256 == selection.sha256:
+        # Contrôle sur le contenu décompressé, jamais sur les octets d'un .gz (Firas,
+        # 1er décembre 2026) : un même contenu recompressé autrement est le même fichier.
+        if retrieved.content_sha256 == selection.sha256:
             return
         assert selection.revision is not None
         try:
@@ -251,8 +255,8 @@ class StructureInputStage:
         except PepForgeError as exc:
             note = f"révision illisible ({exc})"
         raise SelectionRefusedError(
-            f"{retrieved.origin} : SHA-256 différent (configuration : {selection.sha256} ; "
-            f"fichier : {retrieved.sha256}) ; {note}",
+            f"{retrieved.origin} : SHA-256 du contenu différent (configuration : "
+            f"{selection.sha256} ; fichier : {retrieved.content_sha256}) ; {note}",
             ("SHA-256 différent",),
         )
 

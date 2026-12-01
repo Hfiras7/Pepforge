@@ -105,6 +105,15 @@ class RetrievedFile:
     content_type: str | None = None
     """Type de contenu annoncé par le serveur (mode `url`)."""
 
+    @property
+    def content_sha256(self) -> str:
+        """Empreinte SHA-256 du contenu lu, après décompression (étape B, décision de Firas
+        du 1er décembre 2026) : c'est elle que `structure_selection.sha256` contrôle, pour
+        qu'un même contenu recompressé autrement soit reconnu. Égale à `sha256` pour un
+        fichier non compressé ; l'empreinte des octets reçus reste journalisée pour
+        information."""
+        return hashlib.sha256(self.content).hexdigest()
+
     def provenance(self) -> dict[str, object]:
         """Ce que le journal enregistre de l'origine du fichier."""
         record: dict[str, object] = {
@@ -112,6 +121,7 @@ class RetrievedFile:
             "origin": self.origin,
             "name": self.name,
             "sha256": self.sha256,
+            "content_sha256": self.content_sha256,
             "size_bytes": self.size,
             "retrieved_at": self.retrieved_at,
             "gzip": self.compressed,
