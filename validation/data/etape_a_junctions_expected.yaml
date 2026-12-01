@@ -1,0 +1,4131 @@
+# Généré une fois depuis les mesures A5.0 approuvées ; ne pas régénérer depuis le code.
+description: 'Table attendue de l''étape A5 (A5.0), approuvée par Firas le 1er décembre 2026 (11 h 06
+  UTC). Pour chaque fichier, chaque modèle et chaque chaîne : nombre de jonctions évaluées, compte par
+  statut, et chaque jonction non normal avec son statut, le statut de chaque conformation, ses constatations
+  (conformation:type:mesure) et son caractère bloquant par défaut. Toute jonction absente de non_normal
+  est attendue normal, sans constatation et non bloquante. model: null = fichier à un seul modèle.'
+source:
+  measured_with:
+    main: 3bf4bb1ea7647e5cadf01b7e6be21ed49e172d80
+    python: 3.13.18
+    gemmi: 0.7.5
+  measurements:
+  - mesure_3.13.18.json (A5.0, 1er décembre 2026)
+  - mesure_rcsb_3.13.18.json (A5.0 définitive, 1er décembre 2026)
+  document: table-attendue-A5.0.md (version définitive)
+entries:
+- file: 1A8O.cif
+  model: null
+  chain: A
+  junctions: 69
+  counts:
+    normal: 63
+    not_assessable: 6
+  non_normal:
+    A:MSE151–A:ASP152:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:TRP184–A:MSE185:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:MSE185–A:THR186:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:GLU213–A:MSE214:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:MSE214–A:MSE215:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:MSE215–A:THR216:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+- file: 1A8O.pdb
+  model: null
+  chain: A
+  junctions: 69
+  counts:
+    normal: 63
+    not_assessable: 6
+  non_normal:
+    A:MSE151–A:ASP152:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:TRP184–A:MSE185:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:MSE185–A:THR186:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:GLU213–A:MSE214:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:MSE214–A:MSE215:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+    A:MSE215–A:THR216:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:measure_not_assessable:omega
+      blocking: false
+- file: 1AS5.cif
+  model: 1
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 4
+    normal: 15
+    not_assessable: 4
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:SER17–A:SER18:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS22–A:GLN23:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 2
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 5
+    normal: 15
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS21–A:CYS22:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS22–A:GLN23:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 3
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 6
+    normal: 14
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS10–A:ARG11:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:GLY15–A:CYS16:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:SER20–A:CYS21:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 4
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 4
+    normal: 16
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS22–A:GLN23:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 5
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 4
+    normal: 16
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:SER17–A:SER18:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 6
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 6
+    normal: 14
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:ARG12–A:TYR13:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:SER17–A:SER18:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS22–A:GLN23:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:ca_c_n
+      - -:atypical_measure:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 7
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 5
+    normal: 15
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS10–A:ARG11:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS22–A:GLN23:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 8
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 3
+    normal: 17
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 9
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 5
+    normal: 15
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:SER17–A:SER18:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS22–A:GLN23:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 10
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 3
+    normal: 17
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 11
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 4
+    normal: 16
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:SER20–A:CYS21:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 12
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 5
+    normal: 15
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU6–A:TYR7:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS22–A:GLN23:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:ca_c_n
+      - -:atypical_measure:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 13
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 5
+    normal: 15
+    not_assessable: 3
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:SER17–A:SER18:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS22–A:GLN23:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:ca_c_n
+      - -:atypical_measure:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1AS5.cif
+  model: 14
+  chain: A
+  junctions: 24
+  counts:
+    atypical: 4
+    normal: 15
+    not_assessable: 4
+    terminal_cap: 1
+  non_normal:
+    A:HIS1–A:HYP2:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP2–A:HYP3:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:omega_twisted:omega
+      blocking: true
+    A:HYP3–A:CYS4:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:TYR13–A:HYP14:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP14–A:GLY15:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:CYS16–A:SER17:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:SER20–A:CYS21:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:CYS22–A:GLN23:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:ARG24–A:NH225:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 1
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 2
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 3
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 4
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 5
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 6
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 7
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 8
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 9
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 10
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 11
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 12
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 13
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 14
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 15
+  chain: A
+  junctions: 32
+  counts:
+    atypical: 1
+    cis_imide: 1
+    normal: 27
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:ASP1–A:ASP2:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 16
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 17
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.cif
+  model: 18
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 1
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 2
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 3
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 4
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 5
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 6
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 7
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 8
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 9
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 10
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 11
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 12
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 13
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 14
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 15
+  chain: A
+  junctions: 32
+  counts:
+    atypical: 1
+    cis_imide: 1
+    normal: 27
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:ASP1–A:ASP2:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 16
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 17
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1G1Z.pdb
+  model: 18
+  chain: A
+  junctions: 32
+  counts:
+    cis_imide: 1
+    normal: 28
+    not_assessable: 2
+    terminal_cap: 1
+  non_normal:
+    A:LYS5–A:HYP6:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:HYP6–A:TYR7:
+      status: not_assessable
+      conformations:
+        '-': not_assessable
+      findings:
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      blocking: false
+    A:LEU12–A:PRO13:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+    A:LEU32–A:NH233:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: 1KV0.cif
+  model: null
+  chain: A
+  junctions: 65
+  counts:
+    atypical: 2
+    normal: 63
+  non_normal:
+    A:PRO9–A:HIS10:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:cis_non_imide:omega
+      blocking: true
+    A:ILE38–A:VAL39:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      - -:atypical_measure:ca_c_n
+      blocking: true
+- file: 1KV0.cif
+  model: null
+  chain: B
+  junctions: 65
+  counts:
+    ambiguous_conformations: 1
+    normal: 64
+  non_normal:
+    B:PRO9–B:HIS10:
+      status: ambiguous_conformations
+      conformations:
+        A: atypical
+        B: normal
+      findings:
+      - '*:ambiguous_conformations:-'
+      - A:cis_non_imide:omega
+      blocking: true
+- file: 1KV0.pdb
+  model: null
+  chain: A
+  junctions: 65
+  counts:
+    atypical: 2
+    normal: 63
+  non_normal:
+    A:PRO9–A:HIS10:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:cis_non_imide:omega
+      blocking: true
+    A:ILE38–A:VAL39:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      - -:atypical_measure:ca_c_n
+      blocking: true
+- file: 1KV0.pdb
+  model: null
+  chain: B
+  junctions: 65
+  counts:
+    ambiguous_conformations: 1
+    normal: 64
+  non_normal:
+    B:PRO9–B:HIS10:
+      status: ambiguous_conformations
+      conformations:
+        A: atypical
+        B: normal
+      findings:
+      - '*:ambiguous_conformations:-'
+      - A:cis_non_imide:omega
+      blocking: true
+- file: 1LCD.cif
+  model: 1
+  chain: B
+  not_peptide: 'Chaîne B : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH'
+- file: 1LCD.cif
+  model: 1
+  chain: C
+  not_peptide: 'Chaîne C : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH, NA'
+- file: 1LCD.cif
+  model: 1
+  chain: A
+  junctions: 50
+  counts:
+    normal: 50
+  non_normal: {}
+- file: 1LCD.cif
+  model: 2
+  chain: B
+  not_peptide: 'Chaîne B : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH'
+- file: 1LCD.cif
+  model: 2
+  chain: C
+  not_peptide: 'Chaîne C : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH, NA'
+- file: 1LCD.cif
+  model: 2
+  chain: A
+  junctions: 50
+  counts:
+    normal: 50
+  non_normal: {}
+- file: 1LCD.cif
+  model: 3
+  chain: B
+  not_peptide: 'Chaîne B : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH'
+- file: 1LCD.cif
+  model: 3
+  chain: C
+  not_peptide: 'Chaîne C : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH, NA'
+- file: 1LCD.cif
+  model: 3
+  chain: A
+  junctions: 50
+  counts:
+    normal: 50
+  non_normal: {}
+- file: 1LCD.pdb
+  model: 1
+  chain: B
+  not_peptide: 'Chaîne B : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH'
+- file: 1LCD.pdb
+  model: 1
+  chain: C
+  not_peptide: 'Chaîne C : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH, NA'
+- file: 1LCD.pdb
+  model: 1
+  chain: A
+  junctions: 50
+  counts:
+    normal: 50
+  non_normal: {}
+- file: 1LCD.pdb
+  model: 2
+  chain: B
+  not_peptide: 'Chaîne B : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH'
+- file: 1LCD.pdb
+  model: 2
+  chain: C
+  not_peptide: 'Chaîne C : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH, NA'
+- file: 1LCD.pdb
+  model: 2
+  chain: A
+  junctions: 50
+  counts:
+    normal: 50
+  non_normal: {}
+- file: 1LCD.pdb
+  model: 3
+  chain: B
+  not_peptide: 'Chaîne B : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH'
+- file: 1LCD.pdb
+  model: 3
+  chain: C
+  not_peptide: 'Chaîne C : aucun acide aminé (ni N, CA, C, ni groupe terminal) ; chaîne non peptidique,
+    composants : DA, DC, DG, DT, HOH, NA'
+- file: 1LCD.pdb
+  model: 3
+  chain: A
+  junctions: 50
+  counts:
+    normal: 50
+  non_normal: {}
+- file: 1NLS.cif
+  model: null
+  chain: A
+  junctions: 236
+  counts:
+    atypical: 3
+    normal: 233
+  non_normal:
+    A:THR120–A:HIS121:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      - -:atypical_measure:ca_c_n
+      - -:cis_non_imide:omega
+      blocking: true
+    A:HIS121–A:GLU122:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:cis_non_imide:omega
+      blocking: true
+    A:ALA207–A:ASP208:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:cis_non_imide:omega
+      blocking: true
+- file: 1NLS.pdb
+  model: null
+  chain: A
+  junctions: 236
+  counts:
+    atypical: 3
+    normal: 233
+  non_normal:
+    A:THR120–A:HIS121:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      - -:atypical_measure:ca_c_n
+      - -:cis_non_imide:omega
+      blocking: true
+    A:HIS121–A:GLU122:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:cis_non_imide:omega
+      blocking: true
+    A:ALA207–A:ASP208:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:cis_non_imide:omega
+      blocking: true
+- file: 1ORC.cif
+  model: null
+  chain: A
+  junctions: 63
+  counts:
+    cis_imide: 1
+    normal: 62
+  non_normal:
+    A:PHE58–A:PRO59:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+- file: 1ORC.pdb
+  model: null
+  chain: A
+  junctions: 63
+  counts:
+    cis_imide: 1
+    normal: 62
+  non_normal:
+    A:PHE58–A:PRO59:
+      status: cis_imide
+      conformations:
+        '-': cis_imide
+      findings:
+      - -:cis_imide:omega
+      blocking: false
+- file: 2BEG.cif
+  model: 1
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 1
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 1
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 1
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 1
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 2
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 2
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 2
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 2
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 2
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 3
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 3
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 3
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 3
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 3
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 4
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 4
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 4
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 4
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 4
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 5
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 5
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 5
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 5
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 5
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 6
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 6
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 6
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 6
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 6
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 7
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 7
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 7
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 7
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 7
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 8
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 8
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 8
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 8
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 8
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 9
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 9
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 9
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 9
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 9
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 10
+  chain: A
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 10
+  chain: B
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 10
+  chain: C
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 10
+  chain: D
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2BEG.cif
+  model: 10
+  chain: E
+  junctions: 25
+  counts:
+    normal: 25
+  non_normal: {}
+- file: 2XHE.cif
+  model: null
+  chain: A
+  junctions: 566
+  counts:
+    atypical: 5
+    beyond_bond_window: 1
+    normal: 560
+  non_normal:
+    A:LYS457–A:PRO458:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      blocking: true
+    A:MET468–A:PRO469:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      blocking: true
+    A:LYS509–A:GLU561:
+      status: beyond_bond_window
+      conformations:
+        '-': beyond_bond_window
+      findings:
+      - -:beyond_bond_window:c_n
+      blocking: false
+    A:LYS564–A:PRO565:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      blocking: true
+    A:SER590–A:GLY591:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:LYS616–A:ALA617:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      blocking: true
+- file: 2XHE.cif
+  model: null
+  chain: B
+  junctions: 219
+  counts:
+    beyond_bond_window: 2
+    normal: 217
+  non_normal:
+    B:GLN15–B:PRO39:
+      status: beyond_bond_window
+      conformations:
+        '-': beyond_bond_window
+      findings:
+      - -:beyond_bond_window:c_n
+      blocking: false
+    B:GLY192–B:ASN210:
+      status: beyond_bond_window
+      conformations:
+        '-': beyond_bond_window
+      findings:
+      - -:beyond_bond_window:c_n
+      blocking: false
+- file: 2XHE.pdb
+  model: null
+  chain: A
+  junctions: 566
+  counts:
+    atypical: 5
+    beyond_bond_window: 1
+    normal: 560
+  non_normal:
+    A:LYS457–A:PRO458:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      blocking: true
+    A:MET468–A:PRO469:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      blocking: true
+    A:LYS509–A:GLU561:
+      status: beyond_bond_window
+      conformations:
+        '-': beyond_bond_window
+      findings:
+      - -:beyond_bond_window:c_n
+      blocking: false
+    A:LYS564–A:PRO565:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n_ca
+      blocking: true
+    A:SER590–A:GLY591:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:omega_twisted:omega
+      blocking: true
+    A:LYS616–A:ALA617:
+      status: atypical
+      conformations:
+        '-': atypical
+      findings:
+      - -:atypical_measure:c_n
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      blocking: true
+- file: 2XHE.pdb
+  model: null
+  chain: B
+  junctions: 219
+  counts:
+    beyond_bond_window: 2
+    normal: 217
+  non_normal:
+    B:GLN15–B:PRO39:
+      status: beyond_bond_window
+      conformations:
+        '-': beyond_bond_window
+      findings:
+      - -:beyond_bond_window:c_n
+      blocking: false
+    B:GLY192–B:ASN210:
+      status: beyond_bond_window
+      conformations:
+        '-': beyond_bond_window
+      findings:
+      - -:beyond_bond_window:c_n
+      blocking: false
+- file: 4CUP.cif
+  model: null
+  chain: A
+  junctions: 114
+  counts:
+    normal: 114
+  non_normal: {}
+- file: 4ZHL.cif
+  model: null
+  chain: U
+  junctions: 246
+  counts:
+    normal: 246
+  non_normal: {}
+- file: 4ZHL.cif
+  model: null
+  chain: P
+  junctions: 9
+  counts:
+    normal: 9
+  non_normal: {}
+- file: 6WQA.cif
+  model: null
+  chain: A
+  junctions: 390
+  counts:
+    beyond_bond_window: 1
+    normal: 389
+  non_normal:
+    A:ALA1043–A:ASP1060:
+      status: beyond_bond_window
+      conformations:
+        '-': beyond_bond_window
+      findings:
+      - -:beyond_bond_window:c_n
+      blocking: false
+- file: 7DDO.pdb
+  model: null
+  chain: A
+  junctions: 596
+  counts:
+    normal: 596
+  non_normal: {}
+- file: 7DDO.pdb
+  model: null
+  chain: C
+  junctions: 193
+  counts:
+    normal: 193
+  non_normal: {}
+- file: capped_peptide.cif
+  model: null
+  chain: A
+  junctions: 6
+  counts:
+    normal: 4
+    terminal_cap: 2
+  non_normal:
+    A:ACE0–A:ALA1:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:ca_c_n
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+    A:CYS4–A:NH25:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+- file: capped_peptide.pdb
+  model: null
+  chain: A
+  junctions: 6
+  counts:
+    normal: 4
+    terminal_cap: 2
+  non_normal:
+    A:ACE0–A:ALA1:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:ca_c_n
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:c_n_ca
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
+    A:CYS4–A:NH25:
+      status: terminal_cap
+      conformations:
+        '-': terminal_cap
+      findings:
+      - -:measure_insufficient_data:c_n_ca
+      - -:measure_insufficient_data:omega
+      - -:measure_not_assessable:c_n
+      - -:measure_not_assessable:ca_c_n
+      - -:measure_not_assessable:o_c_n
+      - -:terminal_cap:-
+      blocking: false
