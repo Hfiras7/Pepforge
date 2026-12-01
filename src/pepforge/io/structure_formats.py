@@ -176,6 +176,11 @@ class ParsedFile:
     """Paires de numéros de série déclarées par CONECT (PDB), à rattacher aux atomes du
     modèle lu (`resolve_conect`) : un numéro de série vaut pour un modèle."""
 
+    revision: str | None = None
+    """Dernière révision déclarée par le fichier (étape B) : `5 (1.4, 2024-10-30)` en mmCIF
+    (`_pdbx_audit_revision_history`), `5 (30-OCT-24)` en PDB (`REVDAT`) ; `None` si le
+    fichier n'en déclare aucune."""
+
 
 def _strict_float(text: str, what: str, where: str) -> float:
     value = text.strip()
@@ -700,6 +705,56 @@ def _unobserved_atoms_mmcif(
     return {k: tuple(v) for k, v in found.items()}
 
 
+# --- Révision déclarée (étape B) ----------------------------------------------------------
+
+
+def _revision_pdb(text: str, origin: str) -> str | None:
+    """Révision la plus récente des enregistrements `REVDAT` (colonnes 8-10 et 14-22).
+
+    Les lignes de continuation (colonnes 11-12) répètent le numéro et la date : seule
+    compte la plus grande révision. Un numéro ou une date illisibles sont refusés.
+    """
+    latest: tuple[int, str] | None = None
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.startswith("REVDAT"):
+            continue
+        where = f"{origin}, ligne {number}"
+        padded = line.ljust(80)
+        modification = _strict_int(padded[7:10], "numéro de révision (REVDAT)", where)
+        date = padded[13:22].strip()
+        if not re.fullmatch(r"\d{2}-[A-Z]{3}-\d{2}", date):
+            raise StructureFormatError(f"{where} : date de révision (REVDAT) illisible : {date!r}")
+        if latest is None or modification > latest[0]:
+            latest = (modification, date)
+    return None if latest is None else f"{latest[0]} ({latest[1]})"
+
+
+def _revision_mmcif(block: gemmi.cif.Block, origin: str) -> str | None:
+    """Ligne de plus grand `ordinal` de `_pdbx_audit_revision_history`, ou `None` sans table."""
+    prefix = "_pdbx_audit_revision_history."
+    tags = ("ordinal", "major_revision", "minor_revision", "revision_date")
+    table = block.find(prefix, list(tags))
+    if len(table) == 0:
+        if len(block.find_values(prefix + "ordinal")) > 0:
+            raise StructureFormatError(
+                f"{origin} : table _pdbx_audit_revision_history incomplète "
+                f"(colonnes attendues : {', '.join(tags)})"
+            )
+        return None
+    latest: tuple[int, str] | None = None
+    for row in table:
+        ordinal_text, major, minor, date = (gemmi.cif.as_string(row[i]) for i in range(4))
+        where = f"{origin}, _pdbx_audit_revision_history"
+        ordinal = _strict_int(ordinal_text, "ordinal de révision", where)
+        if not (major.isdigit() and minor.isdigit() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", date)):
+            raise StructureFormatError(
+                f"{where} : révision {ordinal} illisible ({major!r}, {minor!r}, {date!r})"
+            )
+        if latest is None or ordinal > latest[0]:
+            latest = (ordinal, f"{ordinal} ({major}.{minor}, {date})")
+    return None if latest is None else latest[1]
+
+
 # --- Lecteurs et écrivains inscrits au registre -------------------------------------------
 
 
@@ -722,6 +777,7 @@ def read_pdb(text: str, origin: str) -> ParsedFile:
         declared_model_count=declared,
         atoms_without_element=no_element,
         atoms_without_occupancy=no_occupancy,
+        revision=_revision_pdb(text, origin),
     )
 
 
@@ -751,6 +807,7 @@ def read_mmcif(text: str, origin: str) -> ParsedFile:
         declared_model_count=None,
         atoms_without_element=no_element,
         atoms_without_occupancy=no_occupancy,
+        revision=_revision_mmcif(block, origin),
     )
 
 

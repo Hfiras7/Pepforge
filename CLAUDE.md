@@ -72,7 +72,7 @@ Malgré ces choix, le code garde moteur, champ de force et objectif **configurab
 | `src/pepforge/config.py` | `PrepConfig`, `SolvationSpec` : choix de l'utilisateur, sans valeur par défaut |
 | `src/pepforge/tools/` | `ExternalTool` (exécutables externes) et `QuantumTool` (ORCA, Psi4) : module feuille |
 | `src/pepforge/checks/` | Contrôles qualité appliqués à la sortie de chaque étape |
-| `src/pepforge/io/` | Séquences ; structures PDB et mmCIF par fichier local ou URL (gemmi, confiné à `io/structure_formats.py`), inventaire ; liaisons déclarées et possibles (`io/connectivity.py`, étape C) ; SMILES, MOL/SDF à venir |
+| `src/pepforge/io/` | Séquences ; structures PDB et mmCIF par fichier local ou URL (gemmi, confiné à `io/structure_formats.py`), inventaire ; liaisons déclarées et possibles (`io/connectivity.py`, étape C) ; choix des conformations alternatives (`io/altloc_selection.py`, étape B) ; SMILES, MOL/SDF à venir |
 | `src/pepforge/residues/` | Bibliothèque de résidus versionnée, avec la provenance de chaque donnée (`residues/data/`) |
 | `src/pepforge/build/` | Construction et correction 3D, conformes à `StructureBuilder` / `StructureModifier` |
 | `src/pepforge/forcefields/` | Adaptateurs de champ de force, tous conformes à `ForceFieldAdapter` |
@@ -115,6 +115,8 @@ pepforge inspect fichier.cif --chain A --junction "A:LYS457–A:PRO458=accept_ge
 python validation/etape_a_mutations.py --check-only   # synchronisation du catalogue des défauts injectés de l'étape A
 python validation/etape_a_mutations.py                # campagne locale (copie isolée, dépôt réel jamais écrit)
 python validation/etape_a_mutations.py --compare A.yaml B.yaml   # comparaison défaut par défaut (0 identiques, 1 bloquant, 3 à présenter)
+pepforge inspect fichier.cif --chain B --model 1 --altloc B=B --write-selection selection.yaml   # étape B : choix d'altloc écrit en YAML
+pepforge inspect fichier.cif --selection selection.yaml   # même résultat depuis le bloc structure_selection
 python validation/etape_a_junctions.py         # étape A5 : chaque jonction de chaque modèle contre la table attendue (réseau pour les fichiers Biopython)
 # Campagne Linux et Windows : workflow manuel .github/workflows/etape-a-mutations.yml (workflow_dispatch)
 ```

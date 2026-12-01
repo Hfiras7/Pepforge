@@ -5,11 +5,12 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 import yaml
 
 from pepforge import __version__
-from pepforge.config import PrepConfig
+from pepforge.config import PrepConfig, StructureSelection
 from pepforge.core import C_TERMINUS_DEFAULTED, N_TERMINUS_DEFAULTED, Peptide
 from pepforge.exceptions import (
     ConfigurationError,
@@ -30,10 +31,11 @@ from pepforge.io.peptide_extraction import (
     ExtractionReport,
     extract_peptides,
 )
-from pepforge.io.retrieval import DownloadLimits
+from pepforge.io.retrieval import DownloadLimits, RetrievedFile, download_file, load_local_file
 from pepforge.io.sequence import SequenceNotation, format_sequence, parse_sequence
-from pepforge.io.structure import read_structure, read_structure_url
+from pepforge.io.structure import declared_revision, read_structure, read_structure_url
 from pepforge.io.structure_inventory import inventory
+from pepforge.pipeline import StageContext, StructureInput, StructureInputStage
 from pepforge.report.journal import Journal
 
 _NOTATION_CHOICES: dict[str, SequenceNotation] = {
@@ -196,8 +198,176 @@ def _named(values: Sequence[str] | None, option: str) -> dict[str, str]:
     return named
 
 
+def _limits(args: argparse.Namespace) -> DownloadLimits:
+    return DownloadLimits(
+        timeout_s=args.timeout,
+        max_bytes=int(args.max_mb * 1024 * 1024),
+        allow_http=args.allow_http,
+    )
+
+
+def _cli_decisions(args: argparse.Namespace) -> ExtractionDecisions:
+    """Décisions d'extraction des options ; sans --chain, aucune extraction à décider."""
+    decisions = ExtractionDecisions()
+    if args.chain:
+        decisions = ExtractionDecisions.from_dict(
+            {
+                "breaks": args.breaks,
+                "unobserved_termini": args.unobserved_termini,
+                "components": _named(args.component, "--component"),
+                "contacts": _named(args.contact, "--contact"),
+                "junctions": _named(args.junction, "--junction"),
+            },
+            "décisions de la ligne de commande",
+        )
+    return decisions
+
+
+def _decision_options_used(args: argparse.Namespace) -> bool:
+    return bool(
+        args.component
+        or args.contact
+        or args.junction
+        or args.breaks != Decision.REJECT.value
+        or args.unobserved_termini != Decision.REJECT.value
+    )
+
+
+def _peptides_summary(peptides: Sequence[Peptide]) -> list[dict[str, object]]:
+    return [
+        {
+            "segment": peptide.metadata.get(STRUCTURE_SEGMENT),
+            "résidus": "-".join(residue.code for residue in peptide.residues),
+            "extrémité_N": peptide.n_terminus.label,
+            "extrémité_C": peptide.c_terminus.label,
+            "ponts_disulfure": [list(link.positions) for link in peptide.links],
+            "géométries_acceptées": peptide.metadata.get(STRUCTURE_GEOMETRY_ACCEPTED),
+            "avertissements": _termini_warnings(peptide),
+        }
+        for peptide in peptides
+    ]
+
+
+def _print_report(report: dict[str, object]) -> None:
+    print(yaml.safe_dump(report, allow_unicode=True, sort_keys=False, width=1000), end="")
+
+
+def _retrieve(args: argparse.Namespace, fallback: str | None = None) -> tuple[RetrievedFile, str]:
+    """Fichier désigné par la ligne de commande (chemin ou --url), sinon par la configuration."""
+    if args.url:
+        return download_file(args.url, _limits(args)), args.url
+    source = args.path or fallback
+    if not source:
+        raise SequenceParseError("Indiquer un fichier, ou une adresse avec --url")
+    if source.startswith(("https://", "http://")):
+        return download_file(source, _limits(args)), source
+    return load_local_file(source, max_bytes=int(args.max_mb * 1024 * 1024)), source
+
+
+_SELECTION_ONLY_OPTIONS = ("model", "chain", "altloc", "mixed", "write_selection")
+
+
+def _selection_from_options(
+    args: argparse.Namespace, retrieved: RetrievedFile, source: str
+) -> PrepConfig:
+    """Bloc `structure_selection` issu des options : mêmes objets que le YAML (Q-B9)."""
+    if not args.chain or args.model is None:
+        raise ConfigurationError(
+            "--altloc, --mixed et --write-selection demandent --chain et --model, "
+            "explicitement : aucune chaîne ni aucun modèle n'est pris par défaut"
+        )
+    decisions = _cli_decisions(args)
+    selection = StructureSelection(
+        sha256=retrieved.content_sha256,
+        revision=declared_revision(retrieved, args.format),
+        model=args.model,
+        chains=(args.chain,),
+        decisions={} if decisions == ExtractionDecisions() else {args.chain: decisions.to_dict()},
+        altlocs=_named(args.altloc, "--altloc"),
+        mixed_conformations=tuple(args.mixed or ()),
+    )
+    return PrepConfig(input_structure=source, structure_selection=selection)
+
+
+def _selection_from_file(args: argparse.Namespace) -> PrepConfig:
+    used = [f"--{o.replace('_', '-')}" for o in _SELECTION_ONLY_OPTIONS if getattr(args, o)]
+    if args.model is not None and "--model" not in used:
+        used.append("--model")
+    if _decision_options_used(args):
+        used.append("décisions d'extraction")
+    if used:
+        raise ConfigurationError(
+            f"--selection donne déjà toute la sélection : {', '.join(used)} en plus est refusé"
+        )
+    config = PrepConfig.from_yaml(Path(args.selection))
+    if config.structure_selection is None:
+        raise ConfigurationError(f"{args.selection} : aucun bloc `structure_selection`")
+    return config
+
+
+def _write_selection(config: PrepConfig, path: str) -> None:
+    assert config.structure_selection is not None
+    block = {
+        "input_structure": config.input_structure,
+        "structure_selection": config.structure_selection.to_dict(),
+    }
+    Path(path).write_text(
+        yaml.safe_dump(block, allow_unicode=True, sort_keys=False), encoding="utf-8"
+    )
+
+
+def _selection_summary(result: StructureInput, config: PrepConfig) -> dict[str, object]:
+    assert config.structure_selection is not None
+    chosen = result.selection
+    return {
+        "bloc": config.structure_selection.to_dict(),
+        "conformations_choisies": dict(chosen.choices),
+        "conformations_présentes": {k: list(v) for k, v in chosen.available.items()},
+        "atomes_retenus": len(chosen.retained),
+        "atomes_écartés": chosen.discarded_atoms,
+        "mélanges_déclarés": list(chosen.mixed_conformations),
+        "liaisons_retirées": list(chosen.connections_dropped),
+        "jonctions_avant_sélection": result.before_selection,
+    }
+
+
+def _inspect_with_selection(args: argparse.Namespace) -> int:
+    """Étape B2 : la sélection vient du YAML (--selection) ou des options, même chemin."""
+    if args.selection:
+        config = _selection_from_file(args)
+        retrieved, _ = _retrieve(args, config.input_structure)
+    else:
+        retrieved, source = _retrieve(args)
+        config = _selection_from_options(args, retrieved, source)
+    journal = Journal()
+    context = StageContext(config=config, workdir=Path.cwd(), journal=journal)
+    report: dict[str, object] = {}
+    try:
+        result = StructureInputStage(limits=_limits(args)).run(retrieved, context)
+    except ExtractionRefusedError as exc:
+        if args.write_selection:
+            _write_selection(config, args.write_selection)
+        if isinstance(exc.report, ExtractionReport):
+            report["extraction"] = _extraction_summary(exc.report)
+            _print_report(report)
+        raise
+    if args.write_selection:
+        _write_selection(config, args.write_selection)
+    report["provenance"] = dict(journal.entries[0].parameters)
+    report["sélection"] = _selection_summary(result, config)
+    report["inventaire_après_sélection"] = inventory(result.structure).to_dict()
+    report["extraction"] = {
+        chain: _extraction_summary(r.report) for chain, r in result.results.items()
+    }
+    report["peptides"] = _peptides_summary(result.peptides)
+    _print_report(report)
+    return 0
+
+
 def _cmd_inspect(args: argparse.Namespace) -> int:
     """Importe une structure (fichier ou URL), sans la modifier, et affiche son inventaire."""
+    if args.selection or args.altloc or args.mixed or args.write_selection:
+        return _inspect_with_selection(args)
     journal = Journal()
     if args.url:
         limits = DownloadLimits(
@@ -217,16 +387,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
         "inventaire": inventory(structure).to_dict(),
     }
     if args.chain:
-        decisions = ExtractionDecisions.from_dict(
-            {
-                "breaks": args.breaks,
-                "unobserved_termini": args.unobserved_termini,
-                "components": _named(args.component, "--component"),
-                "contacts": _named(args.contact, "--contact"),
-                "junctions": _named(args.junction, "--junction"),
-            },
-            "décisions de la ligne de commande",
-        )
+        decisions = _cli_decisions(args)
         try:
             result = extract_peptides(structure, args.chain, journal=journal, decisions=decisions)
         except ExtractionRefusedError as exc:
@@ -237,18 +398,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
                 )
             raise
         report["extraction"] = _extraction_summary(result.report)
-        report["peptides"] = [
-            {
-                "segment": peptide.metadata.get(STRUCTURE_SEGMENT),
-                "résidus": "-".join(residue.code for residue in peptide.residues),
-                "extrémité_N": peptide.n_terminus.label,
-                "extrémité_C": peptide.c_terminus.label,
-                "ponts_disulfure": [list(link.positions) for link in peptide.links],
-                "géométries_acceptées": peptide.metadata.get(STRUCTURE_GEOMETRY_ACCEPTED),
-                "avertissements": _termini_warnings(peptide),
-            }
-            for peptide in result.peptides
-        ]
+        report["peptides"] = _peptides_summary(result.peptides)
     print(yaml.safe_dump(report, allow_unicode=True, sort_keys=False, width=1000), end="")
     return 0
 
@@ -331,6 +481,31 @@ def build_parser() -> argparse.ArgumentParser:
         f"'A:LYS457–A:PRO458=accept_geometry' (décisions : "
         f"{', '.join(d.value for d in GEOMETRY_DECISIONS)}) ; répétable ; jamais possible "
         "sur overlap ni ambiguous_distance",
+    )
+    p_inspect.add_argument(
+        "--altloc",
+        action="append",
+        metavar="CIBLE=ÉTIQUETTE",
+        help="conformation alternative choisie (étape B), par résidu ('B:PRO9=A') ou par "
+        "chaîne ('B=A') ; répétable ; demande --chain et --model ; jamais de choix par défaut",
+    )
+    p_inspect.add_argument(
+        "--mixed",
+        action="append",
+        metavar="PAIRE",
+        help="mélange de conformations déclaré sur une jonction, par exemple "
+        "'B:PRO9–B:HIS10' ; répétable ; refusé s'il n'existe pas",
+    )
+    p_inspect.add_argument(
+        "--write-selection",
+        metavar="FICHIER",
+        help="écrire le bloc structure_selection issu des options (YAML, relu par --selection)",
+    )
+    p_inspect.add_argument(
+        "--selection",
+        metavar="FICHIER",
+        help="appliquer le bloc structure_selection d'un fichier YAML (seul, sans --chain, "
+        "--model, --altloc ni décision)",
     )
     p_inspect.add_argument(
         "--timeout", type=float, default=DownloadLimits.timeout_s, help="délai réseau (s)"

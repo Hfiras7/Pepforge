@@ -123,6 +123,7 @@ La table A5.0 a été mesurée hors dépôt avec le code de `main` (Python 3.13.
 - **Autres modèles RMN** : les jonctions bloquantes de chacun des 14 modèles de 1AS5 et des 18 modèles de 1G1Z sont comparées à l'identique.
 - **PDB contre mmCIF** pour 1A8O, 2XHE, 1LCD, 1ORC, 1G1Z, 1KV0, 1NLS et `capped_peptide` : mêmes jonctions, statuts, constatations et caractère bloquant ; écart maximal des mesures nul (0,0000 Å et 0,0000°).
 - `src/` inchangé.
+- **Depuis B1** (décision de Firas du 1er décembre 2026) : le contrôle porte sur les cinq fichiers de l'étape A (`junction_geometry.py`, `peptide_extraction.py`, `connectivity.py`, `structure_components.py`, `structure_geometry.yaml`, SHA-256 de chacun) et non plus sur tout `src/` ; les résultats ont été régénérés sur `c8466ba` avec les mêmes 252 contrôles.
 
 ### 6.4 Statuts couverts par une structure réelle
 

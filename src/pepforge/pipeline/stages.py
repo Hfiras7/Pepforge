@@ -2,12 +2,24 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Any
 
+from pepforge.config import StructureSelection
 from pepforge.core.peptide import Peptide
 from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, ProtonationResult
-from pepforge.exceptions import ConfigurationError
+from pepforge.core.structure import REVISION_UNDECLARED, STRUCTURE_REVISION, Structure
+from pepforge.exceptions import ConfigurationError, PepForgeError, SelectionRefusedError
+from pepforge.io.altloc_selection import AltlocSelection, select_altlocs
+from pepforge.io.peptide_extraction import (
+    ChainDecisions,
+    ExtractionResult,
+    analyze_chain,
+    extract_chains,
+)
+from pepforge.io.retrieval import DownloadLimits, RetrievedFile, download_file, load_local_file
 from pepforge.io.sequence import SEQUENCE_NOTATION, SequenceNotation, parse_sequence
+from pepforge.io.structure import declared_revision, parse_structure
 from pepforge.pipeline.stage import StageContext
 from pepforge.residues.library import ResidueLibrary
 from pepforge.residues.protonation import (
@@ -111,3 +123,165 @@ class ProtonationStage:
                 "impose_protonation", "état imposé par la configuration", site=site, state=state
             )
         return peptide
+
+
+# --- Étape B2 : entrée par une structure, sélection déclarée dans la configuration ---------
+
+_URL_SCHEMES = ("https://", "http://")
+
+
+def retrieve_input_structure(source: str, limits: DownloadLimits | None = None) -> RetrievedFile:
+    """Fichier désigné par `PrepConfig.input_structure` : URL (téléchargement contrôlé) ou
+    chemin local. Une adresse `http://` reste refusée sans `limits.allow_http`."""
+    if source.startswith(_URL_SCHEMES):
+        return download_file(source, limits)
+    if limits is None:
+        return load_local_file(source)
+    return load_local_file(source, max_bytes=limits.max_bytes)
+
+
+def _revision_note(expected: str, found: str) -> str:
+    if expected == found == REVISION_UNDECLARED:
+        return "révision non déclarée (ni dans la configuration ni dans le fichier)"
+    if expected == found:
+        return f"révision inchangée ({found})"
+    return f"révision changée (configuration : {expected} ; fichier : {found})"
+
+
+@dataclass(frozen=True)
+class StructureInput:
+    """Sortie de `StructureInputStage` : structure sélectionnée, provenance et extraction."""
+
+    structure: Structure
+    """Structure après le choix des conformations alternatives (chaînes sélectionnées)."""
+
+    selection: AltlocSelection
+    results: dict[str, ExtractionResult]
+    """Chaîne → peptide(s) et rapport d'extraction, dans l'ordre de `chains`."""
+
+    before_selection: dict[str, dict[str, Any]] = field(default_factory=dict)
+    """Chaîne à conformations alternatives → statut géométrique des jonctions **avant** la
+    sélection (hors `normal`) : le statut d'origine reste lisible dans le rapport."""
+
+    @property
+    def peptides(self) -> tuple[Peptide, ...]:
+        return tuple(p for result in self.results.values() for p in result.peptides)
+
+
+@dataclass
+class StructureInputStage:
+    """Étape 1 (mode structure) : fichier + `structure_selection` → peptide(s) extrait(s).
+
+    Dans l'ordre, chaque écart étant un refus nommé (`SelectionRefusedError`) :
+
+    1. bloc `structure_selection` complet (`missing_decisions()` vide) ;
+    2. empreinte SHA-256 du contenu, après décompression (celle d'un `.gz` n'est que
+       journalisée) ; un écart dit si la révision a changé ;
+    3. modèle déclaré, lu tel quel (jamais de premier modèle par défaut), puis révision ;
+    4. statut des jonctions avant la sélection, inscrit au journal pour les chaînes
+       sélectionnées qui ont des conformations alternatives ;
+    5. choix des altlocs (`pepforge.io.altloc_selection`), filtre journalisé ;
+    6. extraction existante, avec les décisions par chaîne du bloc.
+
+    `data` est le fichier déjà obtenu, ou `None` pour l'obtenir depuis
+    `PrepConfig.input_structure` : la préparation se relance depuis le seul YAML.
+    """
+
+    limits: DownloadLimits | None = None
+    name: str = "input.structure"
+
+    def run(self, data: RetrievedFile | None, context: StageContext) -> StructureInput:
+        config = context.config
+        selection = config.structure_selection
+        if config.input_structure is None or selection is None:
+            raise ConfigurationError(
+                "Entrée par structure : `input_structure` et `structure_selection` sont "
+                "obligatoires (décisions manquantes : "
+                + "; ".join(config.missing_decisions())
+                + ")"
+            )
+        missing = selection.missing_decisions()
+        if missing:
+            raise ConfigurationError("Bloc `structure_selection` incomplet : " + "; ".join(missing))
+        retrieved = data or retrieve_input_structure(config.input_structure, self.limits)
+        self._check_fingerprint(retrieved, selection)
+        structure = parse_structure(retrieved, journal=context.journal, model=selection.model)
+        found = structure.metadata[STRUCTURE_REVISION]
+        if found != selection.revision:
+            raise SelectionRefusedError(
+                f"{retrieved.origin} : même SHA-256, mais révision déclarée "
+                f"{selection.revision!r} et révision du fichier {found!r} : configuration "
+                "à corriger",
+                ("révision différente",),
+            )
+        before = self._before_selection(structure, selection, context)
+        chosen = select_altlocs(
+            structure,
+            selection.chains,
+            selection.altlocs,
+            selection.mixed_conformations,
+            journal=context.journal,
+        )
+        results = extract_chains(
+            chosen.structure,
+            selection.chains,
+            journal=context.journal,
+            decisions=ChainDecisions.from_dict(selection.decisions),
+        )
+        context.journal.record(
+            "structure_input",
+            "entrée par une structure, selon la sélection déclarée dans la configuration",
+            source=retrieved.origin,
+            sha256=retrieved.content_sha256,
+            received_sha256=retrieved.sha256,
+            revision=found,
+            model=selection.model,
+            chains=list(selection.chains),
+            altloc_choices=dict(chosen.choices),
+            mixed_conformations=list(chosen.mixed_conformations),
+            peptides=sum(len(r.peptides) for r in results.values()),
+        )
+        return StructureInput(chosen.structure, chosen, results, before)
+
+    @staticmethod
+    def _check_fingerprint(retrieved: RetrievedFile, selection: StructureSelection) -> None:
+        # Contrôle sur le contenu décompressé, jamais sur les octets d'un .gz (Firas,
+        # 1er décembre 2026) : un même contenu recompressé autrement est le même fichier.
+        if retrieved.content_sha256 == selection.sha256:
+            return
+        assert selection.revision is not None
+        try:
+            note = _revision_note(selection.revision, declared_revision(retrieved))
+        except PepForgeError as exc:
+            note = f"révision illisible ({exc})"
+        raise SelectionRefusedError(
+            f"{retrieved.origin} : SHA-256 du contenu différent (configuration : "
+            f"{selection.sha256} ; fichier : {retrieved.content_sha256}) ; {note}",
+            ("SHA-256 différent",),
+        )
+
+    @staticmethod
+    def _before_selection(
+        structure: Structure, selection: StructureSelection, context: StageContext
+    ) -> dict[str, dict[str, Any]]:
+        before: dict[str, dict[str, Any]] = {}
+        for chain in selection.chains:
+            if not any(a.alt_loc for a in structure.atoms if a.chain_id == chain):
+                continue
+            try:
+                report = analyze_chain(structure, chain)
+            except PepForgeError as exc:
+                before[chain] = {"analysis_refused": str(exc)}
+                continue
+            before[chain] = {
+                j.label(): j.geometry_status.value
+                for j in report.junctions
+                if j.geometry_status is not None and j.geometry_status.value != "normal"
+            }
+        if before:
+            context.journal.record(
+                "structure_selection_before",
+                "statut des jonctions avant le choix des conformations alternatives",
+                junctions=before,
+            )
+        return before
