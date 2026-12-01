@@ -130,6 +130,15 @@ Règles contraignantes :
 5. **Un module n'est jamais validé au motif que son code s'exécute sans erreur.**
 6. Ne pas anticiper les modules futurs ; ne pas modifier l'architecture sans justifier et documenter ; ne jamais inventer un résultat de test ou de validation ; ne masquer aucune limitation.
 
+## Sous-agents du dépôt
+
+Deux sous-agents sont définis dans [`.claude/agents/`](.claude/agents/), sur un modèle moins coûteux, pour des tâches délimitées qui ne renvoient qu'un résumé :
+
+- **`verificateur`** (lecture seule) : contrôle la cohérence d'un livrable (comptes, SHA-256, `src/` inchangé, critères du plan cochés, versions) et rend au plus 10 lignes d'écarts. Il ne corrige rien.
+- **`redacteur-doc`** : met à jour `docs/ARCHITECTURE.md`, `CLAUDE.md`, `docs/PLAN-CONSTRUCTION.md` et `docs/bilans/` à partir d'un résumé fourni, sans toucher à `src/`, `tests/` ni `validation/`.
+
+Les décisions scientifiques et les règles de conception restent à l'agent principal et à Firas : aucun sous-agent n'en prend.
+
 ## Format de réponse pour une tâche de développement
 
 1. Reformuler brièvement la tâche et nommer les modules touchés.
