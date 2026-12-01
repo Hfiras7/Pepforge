@@ -1,0 +1,442 @@
+# Table attendue de l'étape B (B0), transcrite cas par cas AVANT l'exécution de la validation.
+#
+# Source : table B0 acceptée par Firas le 1er décembre 2026 (12 h 05 UTC), 39 cas numérotés,
+# fichier /mnt/project-files/etape-b/b0/table-attendue-B0.md. La colonne `source` reprend celle
+# de B0 : « mesuré » (simulation du filtre avec le code de main), « règle » (écrit d'après le
+# cadrage accepté, à obtenir réellement ici), « mesuré + règle ».
+#
+# Une attente ne se corrige jamais pour faire passer la validation : un écart est présenté.
+# SHA-256 : contenu décompressé (décision de Firas du 1er décembre 2026, B2).
+
+files:
+  1KV0.cif:
+    path: tests/data/structures/reference/1KV0.cif.gz
+    sha256: 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+    revision: 5 (1.4, 2024-10-30)
+  1KV0.pdb:
+    path: tests/data/structures/reference/1KV0.pdb.gz
+    sha256: 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+    revision: 5 (30-OCT-24)
+  1G1Z.cif:
+    path: tests/data/structures/reference/1G1Z.cif.gz
+    sha256: 91a3b682e50962f9477ac4d116e42ee01428d9d9de4883e9c3aea990228ec298
+    revision: 4 (1.3, 2022-02-23)
+  1AS5.cif:
+    url: https://raw.githubusercontent.com/biopython/biopython/biopython-188/Tests/PDB/1AS5.cif
+    sha256: 7c8ac6e93244679a8651369269bdd587a73d1a4ffb7aa4bfa8b8be8795c40c04
+    revision: undeclared
+  6WQA.cif:
+    path: tests/data/structures/reference/6WQA.cif.gz
+    sha256: 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f
+    revision: undeclared
+  7DDO.pdb:
+    path: tests/data/structures/reference/7DDO.pdb.gz
+    sha256: d6f4f7bacd3a8c8d21c4ec9d2543d74887a38fe469fd9840f8b9275f4039dd50
+    revision: 2 (16-FEB-22)
+  capped_peptide.cif:
+    path: tests/data/structures/capped_peptide.cif
+    sha256: 76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee
+    revision: undeclared
+  capped_peptide.pdb:
+    path: tests/data/structures/capped_peptide.pdb
+    sha256: 9fb54606b05ed3ba04c564390d0f91234b55fa10cae1ba067c1d737535d599ed
+    revision: undeclared
+
+# Champs d'un cas :
+#   file, chains, model, altlocs, mixed : le bloc structure_selection (sha256 et revision
+#     viennent de `files`) ; `drop` retire des clés du bloc (cas M-1, C-2) ;
+#   modification : `coordinate` (une coordonnée changée de 0,001 Å) ou `revision` (une
+#     révision ajoutée), sur une copie temporaire, jamais versionnée ;
+#   outcome : accepted, selection_refused, extraction_refused, format_refused,
+#     missing_decision, configuration_error ;
+#   refusal_contains : fragments du message de refus ; retained_atoms, retained_occupancy ;
+#   causes : motifs de refus d'extraction (catégories de validation/module03_structures.py) ;
+#   junctions : statut géométrique attendu ; blocking : liste exacte des jonctions bloquantes ;
+#   distance : C–N au millième d'Å ; mixed_reported ; before : statut avant la sélection ;
+#   same_as : résultat identique à un autre cas ; other_chain_intact ; direct_extraction.
+
+cases:
+  # --- Section 2 : altlocs de 1KV0 chaîne B -------------------------------------------------
+  - id: B-1
+    source: mesuré + règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {}
+    outcome: selection_refused
+    refusal_contains: ["non résolues", "B:LEU8, B:PRO9, B:HIS10, B:ASN11"]
+    before: {B: {"B:PRO9–B:HIS10": ambiguous_conformations}}
+  - id: B-2
+    source: mesuré
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {B: B}
+    outcome: accepted
+    retained_atoms: 33
+    retained_occupancy: [0.5]
+    junctions: {"B:PRO9–B:HIS10": normal}
+    distance: {"B:PRO9–B:HIS10": 1.327}
+    blocking: []
+    before: {B: {"B:PRO9–B:HIS10": ambiguous_conformations}}
+  - id: B-3
+    source: mesuré
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {B: A}
+    outcome: extraction_refused
+    retained_atoms: 33
+    retained_occupancy: [0.5]
+    junctions: {"B:PRO9–B:HIS10": atypical}
+    distance: {"B:PRO9–B:HIS10": 1.330}
+    blocking: ["B:PRO9–B:HIS10"]
+    causes: [junction_geometry]
+    before: {B: {"B:PRO9–B:HIS10": ambiguous_conformations}}
+  - id: B-4
+    source: règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {"B:LEU8": A, "B:PRO9": A, "B:HIS10": B, "B:ASN11": B}
+    outcome: selection_refused
+    refusal_contains: ["mélange de conformations non déclaré sur B:PRO9–B:HIS10"]
+  - id: B-5
+    source: mesuré + règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {"B:LEU8": A, "B:PRO9": A, "B:HIS10": B, "B:ASN11": B}
+    mixed: ["B:PRO9–B:HIS10"]
+    outcome: extraction_refused
+    mixed_reported: ["B:PRO9–B:HIS10"]
+    retained_atoms: 33
+    junctions: {"B:PRO9–B:HIS10": beyond_bond_window}
+    distance: {"B:PRO9–B:HIS10": 2.436}
+    # Erreur de recopie corrigée le 1er décembre 2026 (décision de Firas, 13 h 49 et
+    # 13 h 51 UTC) : la transcription avait omis possible_bond_undeclared, déjà mesuré par
+    # la simulation de B0 (sim.json) ;
+    # PRO9:CA–HIS10:N à 1,78 Å entre deux conformations qui n'ont jamais coexisté.
+    causes: [break_undeclared, possible_bond_undeclared]
+  - id: B-6
+    source: mesuré + règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {"B:LEU8": B, "B:PRO9": B, "B:HIS10": A, "B:ASN11": A}
+    mixed: ["B:PRO9–B:HIS10"]
+    outcome: extraction_refused
+    mixed_reported: ["B:PRO9–B:HIS10"]
+    retained_atoms: 33
+    junctions: {"B:PRO9–B:HIS10": ambiguous_distance}
+    distance: {"B:PRO9–B:HIS10": 1.843}
+    # Fait nouveau (1er décembre 2026), et non correction de recopie : la simulation de B0
+    # n'avait jamais calculé les contacts covalents de ce cas. Le code de B2 mesure
+    # PRO9:O–HIS10:N à 0,96 Å entre deux conformations qui n'ont jamais coexisté, d'où
+    # possible_bond_undeclared (décision de Firas, 13 h 51 UTC).
+    causes: [break_undeclared, junction_geometry, possible_bond_undeclared]
+  - id: B-7
+    source: règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {"B:PRO9": A, "B:HIS10": A}
+    outcome: selection_refused
+    refusal_contains: ["non résolues (2 résidu(s)) : B:LEU8, B:ASN11"]
+  - id: B-8
+    source: règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {B: C}
+    outcome: selection_refused
+    refusal_contains: ["conformation C absente de B:LEU8", "conformation C absente de B:PRO9", "conformation C absente de B:HIS10", "conformation C absente de B:ASN11", "aucun repli"]
+  - id: B-9a
+    source: mesuré
+    file: 1KV0.pdb
+    chains: [B]
+    model: 1
+    altlocs: {B: B}
+    outcome: accepted
+    same_as: B-2
+  - id: B-9b
+    source: mesuré
+    file: 1KV0.pdb
+    chains: [B]
+    model: 1
+    altlocs: {B: A}
+    outcome: extraction_refused
+    same_as: B-3
+  - id: B-10
+    source: mesuré + règle
+    file: 1KV0.cif
+    chains: [A]
+    model: 1
+    altlocs: {}
+    outcome: extraction_refused
+    retained_atoms: 0
+    causes: [junction_geometry]
+    blocking: ["A:PRO9–A:HIS10", "A:ILE38–A:VAL39"]
+    other_chain_intact: B
+
+  # --- Section 3 : autres fichiers à altlocs -------------------------------------------------
+  - id: W-1
+    source: mesuré
+    file: 6WQA.cif
+    chains: [A]
+    model: 1
+    altlocs: {A: A}
+    outcome: extraction_refused
+    retained_atoms: 49
+    causes: [break_undeclared, possible_bond_undeclared]
+    junctions: {"A:ALA1043–A:ASP1060": beyond_bond_window}
+  - id: W-2
+    source: mesuré
+    file: 6WQA.cif
+    chains: [A]
+    model: 1
+    altlocs: {A: B}
+    outcome: extraction_refused
+    # « Identique à W-1 » : comparaison complète (issue, texte des refus, statuts de toutes les
+    # jonctions, constatations, causes, atomes retenus). Seules sont exclues, nommément, les
+    # distances C–N qui impliquent un atome à altloc (C du premier résidu ou N du second) et
+    # qui diffèrent entre les conformations A et B (décision de Firas, 1er décembre 2026,
+    # 13 h 51 UTC). Toute autre différence, distance comprise, reste un échec. A:SER6–A:SER7
+    # et A:SER7–A:VAL8 impliquent aussi des atomes à altloc, mais leurs distances sont
+    # identiques entre A et B : elles restent comparées.
+    same_as: W-1
+    same_as_distances_excluded:
+      - "A:GLY5–A:SER6"
+      - "A:CYS28–A:TRP29"
+      - "A:TRP29–A:ALA30"
+      - "A:PHE79–A:ILE80"
+      - "A:ILE80–A:ALA81"
+      - "A:LYS153–A:ASN154"
+      - "A:ASN154–A:HIS155"
+      - "A:HIS278–A:THR279"
+      - "A:THR279–A:ASN280"
+  - id: W-3
+    source: règle
+    file: 6WQA.cif
+    chains: [A]
+    model: 1
+    altlocs: {}
+    outcome: selection_refused
+    refusal_contains: ["non résolues (6 résidu(s))"]
+  - id: D-1
+    source: mesuré
+    file: 7DDO.pdb
+    chains: [A]
+    model: 1
+    altlocs: {A: A}
+    outcome: extraction_refused
+    retained_atoms: 7
+    causes: [side_chain_modification]
+  - id: P-1a
+    source: mesuré
+    file: capped_peptide.cif
+    chains: [A]
+    model: 1
+    altlocs: {A: A}
+    outcome: accepted
+    retained_atoms: 1
+    retained_occupancy: [0.6]
+    junctions: {"A:ACE0–A:ALA1": terminal_cap, "A:CYS4–A:NH25": terminal_cap}
+  - id: P-1b
+    source: mesuré
+    file: capped_peptide.cif
+    chains: [A]
+    model: 1
+    altlocs: {A: B}
+    outcome: accepted
+    retained_atoms: 1
+    retained_occupancy: [0.4]
+    junctions: {"A:ACE0–A:ALA1": terminal_cap, "A:CYS4–A:NH25": terminal_cap}
+  - id: P-1c
+    source: mesuré
+    file: capped_peptide.pdb
+    chains: [A]
+    model: 1
+    altlocs: {A: A}
+    outcome: accepted
+    same_as: P-1a
+  - id: P-1d
+    source: règle
+    file: capped_peptide.pdb
+    chains: [A]
+    model: 1
+    altlocs: {A: B}
+    outcome: accepted
+    same_as: P-1b
+  - id: P-2
+    source: règle
+    file: capped_peptide.cif
+    chains: [A]
+    model: 1
+    altlocs: {}
+    outcome: selection_refused
+    refusal_contains: ["non résolues (1 résidu(s)) : A:ALA1"]
+    direct_extraction: accepted
+
+  # --- Section 4 : modèles RMN ---------------------------------------------------------------
+  - id: M-1
+    source: règle
+    file: 1G1Z.cif
+    chains: [A]
+    model: 1
+    drop: [model]
+    outcome: missing_decision
+    refusal_contains: ["modèle de la structure"]
+  - id: M-2
+    source: mesuré
+    file: 1G1Z.cif
+    chains: [A]
+    model: 1
+    altlocs: {}
+    outcome: extraction_refused
+    blocking: []
+    junctions: {"A:LEU12–A:PRO13": cis_imide}
+    causes: [modified_residue]
+  - id: M-3
+    source: mesuré
+    file: 1G1Z.cif
+    chains: [A]
+    model: 15
+    altlocs: {}
+    outcome: extraction_refused
+    blocking: ["A:ASP1–A:ASP2"]
+    junctions: {"A:ASP1–A:ASP2": atypical, "A:LEU12–A:PRO13": cis_imide}
+    causes: [junction_geometry, modified_residue]
+  - id: M-4
+    source: mesuré
+    file: 1AS5.cif
+    chains: [A]
+    model: 1
+    altlocs: {}
+    outcome: extraction_refused
+    blocking: ["A:HYP2–A:HYP3", "A:CYS16–A:SER17", "A:SER17–A:SER18", "A:CYS22–A:GLN23"]
+  - id: M-5
+    source: mesuré
+    file: 1AS5.cif
+    chains: [A]
+    model: 8
+    altlocs: {}
+    outcome: extraction_refused
+    blocking: ["A:HYP2–A:HYP3", "A:TYR13–A:HYP14", "A:CYS16–A:SER17"]
+  - id: M-6
+    source: règle
+    file: 1G1Z.cif
+    chains: [A]
+    model: 19
+    altlocs: {}
+    outcome: format_refused
+    refusal_contains: ["modèle 19 absent"]
+  - id: M-7
+    source: règle (lecture mesurée)
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {B: B}
+    outcome: accepted
+    same_as: B-2
+  - id: M-8
+    source: règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 2
+    altlocs: {B: B}
+    outcome: format_refused
+    refusal_contains: ["modèle 2 absent", "modèles présents : [1]"]
+
+  # --- Section 5 : provenance et configuration -----------------------------------------------
+  - id: H-1
+    source: règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {B: B}
+    outcome: accepted
+    same_as: B-2
+  - id: H-2
+    source: règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {B: B}
+    modification: coordinate
+    outcome: selection_refused
+    refusal_contains: ["SHA-256 du contenu différent", "révision inchangée (5 (1.4, 2024-10-30))"]
+  - id: H-3
+    source: règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {B: B}
+    modification: revision
+    outcome: selection_refused
+    refusal_contains: ["SHA-256 du contenu différent", "révision changée (configuration : 5 (1.4, 2024-10-30) ; fichier : 6 (1.5, 2026-12-01))"]
+  - id: H-4a
+    source: règle
+    file: 1KV0.pdb
+    chains: [B]
+    model: 1
+    altlocs: {B: B}
+    modification: coordinate
+    outcome: selection_refused
+    refusal_contains: ["SHA-256 du contenu différent", "révision inchangée (5 (30-OCT-24))"]
+  - id: H-4b
+    source: règle
+    file: 1KV0.pdb
+    chains: [B]
+    model: 1
+    altlocs: {B: B}
+    modification: revision
+    outcome: selection_refused
+    refusal_contains: ["SHA-256 du contenu différent", "révision changée (configuration : 5 (30-OCT-24) ; fichier : 6 (01-DEC-26))"]
+  - id: H-5a
+    source: règle
+    file: 6WQA.cif
+    chains: [A]
+    model: 1
+    altlocs: {A: A}
+    modification: coordinate
+    outcome: selection_refused
+    refusal_contains: ["SHA-256 du contenu différent", "révision non déclarée"]
+  - id: H-5b
+    source: règle
+    file: capped_peptide.cif
+    chains: [A]
+    model: 1
+    altlocs: {A: A}
+    modification: coordinate
+    outcome: selection_refused
+    refusal_contains: ["SHA-256 du contenu différent", "révision non déclarée"]
+  - id: C-1
+    source: règle
+    file: 1KV0.cif
+    no_selection: true
+    outcome: missing_decision
+    refusal_contains: ["sélection dans la structure (bloc structure_selection)"]
+  - id: C-2
+    source: règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {}
+    drop: [chains, altlocs]
+    outcome: missing_decision
+    refusal_contains: ["chaîne(s) du peptide"]
+  - id: C-3
+    source: règle
+    file: 1KV0.cif
+    chains: [B]
+    model: 1
+    altlocs: {B: B}
+    invalid_blocks:
+      - {extra_key: {chain: [B]}, contains: "Clés inconnues dans `structure_selection`"}
+      - {altlocs: {B: 1}, contains: "étiquette d'altloc invalide"}
+    outcome: configuration_error
+  - id: C-4
+    source: règle
+    round_trip: [B-2, P-1a, M-3]
+    outcome: accepted

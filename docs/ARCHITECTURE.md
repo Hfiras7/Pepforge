@@ -581,6 +581,24 @@ Les défauts injectés (section 7.5) montrent que les tests détectent une erreu
 
 **Résultat** (1er décembre 2026, Python 3.13.18, gemmi 0.7.5) : 252 contrôles, aucun échec, 7 164 jonctions. Neuf défauts injectés dans la validation elle-même ont tous été détectés.
 
+### 7.7 Validation de l'étape B (sélection dans une structure importée)
+
+L'étape B3 vérifie que la sélection (`StructureInputStage`, section 5.11) donne, sur des fichiers réels, le résultat de la table B0 acceptée par Firas avant tout code. Elle ne modifie aucun module de `src/`. Bilan : [docs/bilans/etape-b-selection-structure.md](bilans/etape-b-selection-structure.md).
+
+| Fichier | Rôle |
+|---|---|
+| `validation/etape_b_selection.py` | Chacun des 39 cas passe par `StructureInputStage` (ou par la configuration pour C-1 à C-4) et est comparé à la table |
+| `validation/data/etape_b_selection_expected.yaml` | Transcription de B0, versionnée avant la première exécution ; colonne `source` (mesuré, règle, mesuré + règle) ; seules modifications : les trois écarts tranchés par Firas |
+| `validation/results/etape_b_selection.yaml` | Résultats : provenance (versions, commit, SHA-256 de la table et des fichiers), contrôles, résultat de chaque cas |
+
+**Principe**
+
+- **Les refus « règle » sont obtenus, jamais recopiés** : le script ne contient aucun motif de refus attendu, seulement la table.
+- **Cas `same_as`** : comparaison complète (issue, texte des refus sans le nom du fichier, statuts de toutes les jonctions, constatations, causes, distances, atomes et occupations retenus, statut d'avant la sélection). Seule exception, W-2 : neuf distances C–N impliquant un atome à altloc, nommées dans la table (`same_as_distances_excluded`), chacune vérifiée sur le fichier d'origine (décision de Firas, 1er décembre 2026).
+- **Fichiers** : SHA-256 du contenu décompressé vérifié avant usage ; les `.gz` versionnés sont lus tels quels, 1AS5 est téléchargé (Biopython 1.88).
+
+**Résultat** (1er décembre 2026, Python 3.13.18, gemmi 0.7.5) : 149 contrôles, aucun échec. Sur 15 défauts injectés dans `src/`, 13 sont détectés par la validation ; les deux autres (révision ignorée, décision sans objet ignorée), qu'aucun cas de B0 n'exerce, sont détectés par les tests unitaires.
+
 ---
 
 ## 8. Modifier un module isolément

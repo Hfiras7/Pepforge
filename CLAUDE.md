@@ -40,6 +40,7 @@ Assistant scientifique et technique du projet **PepForge** (*Universal Peptide D
   - tout défaut non tué est présenté à Firas, sans test écrit ni équivalence déclarée avant son accord ;
   - une empreinte de `src/` différente sous Windows vient des fins de ligne CRLF du checkout.
 - **Géométrie des jonctions** (étape A, [bilan](docs/bilans/etape-a-geometrie-jonctions.md)) : une jonction douteuse bloque l'extraction par défaut ; `accept_geometry` la lève sans jamais changer son statut, et n'est jamais permise pour `overlap` ni `ambiguous_distance`. Aucune conformation alternative n'est choisie (`ambiguous_conformations`), aucune occupation n'est une preuve. HYP, MSE, N-méthylés et aza-β³ sont `not_assessable` (ω seul jugé pour HYP) faute de référence publiée. L'extraction ne lit qu'un modèle, choisi explicitement : d'autres modèles RMN peuvent porter des jonctions bloquantes supplémentaires.
+- **Sélection dans une structure importée** (étape B, [bilan](docs/bilans/etape-b-selection-structure.md)) : le bloc `structure_selection` porte le SHA-256 du **contenu décompressé** (celui d'un `.gz` n'est que journalisé), la révision, le modèle, les chaînes, les décisions et les choix d'altloc. Aucun repli : ni premier modèle, ni étiquette `A`, ni occupation. Un altloc ouvert dans une chaîne sélectionnée est refusé, même si l'extraction directe l'accepte (P-2) ; un mélange de conformations sur une jonction doit être déclaré.
 - **Centre métallique** : ne jamais mélanger champ de force protéique CHARMM et paramètres métalliques AMBER dans un même système. Soit des paramètres compatibles CHARMM, soit tout le système marqué au format AMBER lu par NAMD, comme préparation distincte et vérifiée.
 
 ## Décisions encore ouvertes
@@ -118,6 +119,7 @@ python validation/etape_a_mutations.py --compare A.yaml B.yaml   # comparaison d
 pepforge inspect fichier.cif --chain B --model 1 --altloc B=B --write-selection selection.yaml   # étape B : choix d'altloc écrit en YAML
 pepforge inspect fichier.cif --selection selection.yaml   # même résultat depuis le bloc structure_selection
 python validation/etape_a_junctions.py         # étape A5 : chaque jonction de chaque modèle contre la table attendue (réseau pour les fichiers Biopython)
+python validation/etape_b_selection.py         # étape B3 : les 39 cas de la table B0 (réseau pour 1AS5)
 # Campagne Linux et Windows : workflow manuel .github/workflows/etape-a-mutations.yml (workflow_dispatch)
 ```
 
