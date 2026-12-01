@@ -2,7 +2,7 @@
 
 > Complément du module 3 ([PLAN-CONSTRUCTION.md](../PLAN-CONSTRUCTION.md), « Étape B »). Bilan établi le 1er décembre 2026 (sous-étape B3), sur la branche partie de `main` à `e847846` (fusion de B2, PR #20). Ordre des compléments fixé par Firas le 27 novembre 2026 : C, A, puis B (ce bilan).
 
-**Statut proposé : TERMINÉ ET VALIDÉ.** **Statut en vigueur : TERMINÉ MAIS NON VALIDÉ**, jusqu'à l'approbation de Firas à la revue de ce bilan.
+**Statut final : TERMINÉ ET VALIDÉ** (1er décembre 2026). Approuvé par Firas le 1er décembre 2026 à 14 h 09 UTC, à la revue de ce bilan (PR #21).
 
 ---
 
@@ -18,7 +18,7 @@ Sous-étapes, chacune autorisée et revue séparément par Firas :
 | B0 | Table attendue de 39 cas, hors dépôt, acceptée le 1er décembre 2026 (12 h 05 UTC) avec cinq précisions | — | — |
 | B1 | Bloc `StructureSelection` dans `PrepConfig` | #19 | `156c1c3` |
 | B2 | `io/altloc_selection.py`, `StructureInputStage`, révision lue, CLI | #20 | `e847846` |
-| B3 | Validation `validation/etape_b_selection.py`, défauts injectés, ce bilan | cette PR | — |
+| B3 | Validation `validation/etape_b_selection.py`, défauts injectés, ce bilan | #21 | à la fusion |
 
 Modules de `src/` touchés : `config` (B1), `core`, `exceptions`, `io`, `pipeline`, `cli` (B2). B3 ne modifie aucun fichier de `src/` ni de `tests/`.
 
@@ -203,7 +203,7 @@ Les fichiers de résultats ne différaient que par le commit et des chemins temp
 
 ## 8. Statut final
 
-**Statut proposé : TERMINÉ ET VALIDÉ.**
+**TERMINÉ ET VALIDÉ** (1er décembre 2026). Approuvé par Firas le 1er décembre 2026 à 14 h 09 UTC, à la revue de la PR #21.
 
 Justification :
 
@@ -214,4 +214,6 @@ Justification :
 - les validations du module 3, de l'étape C et de l'étape A sont inchangées ;
 - les limitations sont écrites en section 7, et aucune n'est masquée.
 
-**Statut en vigueur : TERMINÉ MAIS NON VALIDÉ**, jusqu'à l'approbation de Firas. Après ce bilan, le travail s'arrête et attend son instruction.
+Suite facultative, proposée par Firas pour plus tard : ajouter à la validation deux cas qui exercent D10 (révision déclarée fausse, fichier inchangé) et D13 (décision sans objet), pour qu'elle couvre les 15 défauts.
+
+Après ce bilan, le travail s'arrête et attend l'instruction de Firas.

@@ -382,13 +382,13 @@ flowchart LR
 
 ## Étape B — Sélection dans une structure importée (`structure_selection`)
 
-**Statut : TERMINÉ MAIS NON VALIDÉ** (statut proposé TERMINÉ ET VALIDÉ, en attente de l'approbation de Firas ; [bilan](bilans/etape-b-selection-structure.md)). Complément du module 3, après l'étape A (ordre C, A, B fixé par Firas le 27 novembre 2026). Cadrage accepté par Firas le 1er décembre 2026 (12 h 01 UTC), recommandations Q-B1 à Q-B11 et trois précisions (mélange de conformations refusé sauf déclaration, forme par chaîne refusée dès qu'un résidu n'a pas l'étiquette demandée, révision inscrite et rapportée dans un refus d'empreinte). Table attendue B0 acceptée le 1er décembre 2026 (12 h 05 UTC), avec cinq précisions : 39 cas numérotés, règle des chaînes sélectionnées, refus marqués « règle » à obtenir réellement en B3, changement de comportement P-2 documenté, cas « un seul résidu sans l'étiquette demandée » obligatoire dans les tests de B2.
+**Statut : TERMINÉ ET VALIDÉ** (1er décembre 2026). Approuvé par Firas le 1er décembre 2026 à 14 h 09 UTC ; [bilan](bilans/etape-b-selection-structure.md). Complément du module 3, après l'étape A (ordre C, A, B fixé par Firas le 27 novembre 2026). Cadrage accepté par Firas le 1er décembre 2026 (12 h 01 UTC), recommandations Q-B1 à Q-B11 et trois précisions (mélange de conformations refusé sauf déclaration, forme par chaîne refusée dès qu'un résidu n'a pas l'étiquette demandée, révision inscrite et rapportée dans un refus d'empreinte). Table attendue B0 acceptée le 1er décembre 2026 (12 h 05 UTC), avec cinq précisions : 39 cas numérotés, règle des chaînes sélectionnées, refus marqués « règle » à obtenir réellement en B3, changement de comportement P-2 documenté, cas « un seul résidu sans l'étiquette demandée » obligatoire dans les tests de B2.
 
 **Objectif** : faire de la sélection dans une structure importée (empreinte, révision, modèle, chaînes, décisions d'extraction, conformations alternatives) une décision écrite dans `PrepConfig`, pour qu'une préparation partie d'un fichier se relance depuis le seul YAML (règle 8). Reprend trois points laissés par l'étape A : altloc non résolu (1KV0 B), choix du modèle RMN, conformations alternatives résolues à la sortie de la sélection.
 
 **Changement du plan (Q-B4, accepté par Firas)** : le choix des conformations alternatives est appliqué dès B2, par un filtre journalisé avant l'extraction, pour que la géométrie de A3 soit jugée sur la conformation retenue. Le `StructureModifier` « résolution des conformations alternatives » de l'étape 5 se réduit donc à ce qui reste de la reconstruction. Le contrôle formel « conformations alternatives résolues » reste à l'étape 4 et devra concorder avec B.
 
-**Sous-étapes** : B0 (table attendue, hors dépôt, acceptée), B1 (bloc `StructureSelection` dans `PrepConfig`, PR #19, fusionnée : `156c1c3`), B2 (`StructureInputStage`, application, CLI, PR #20, fusionnée : `e847846`), **B3 (validation `validation/etape_b_selection.py`, défauts injectés, bilan, cette PR)**. Chacune présentée à Firas avant fusion.
+**Sous-étapes** : B0 (table attendue, hors dépôt, acceptée), B1 (bloc `StructureSelection` dans `PrepConfig`, PR #19, fusionnée : `156c1c3`), B2 (`StructureInputStage`, application, CLI, PR #20, fusionnée : `e847846`), B3 (validation `validation/etape_b_selection.py`, défauts injectés, bilan, PR #21). Chacune présentée à Firas avant fusion.
 
 **Critères d'acceptation de B1**
 
@@ -421,7 +421,7 @@ flowchart LR
 - [x] Défauts injectés sur la sélection : 15, dont les cinq demandés (non résolu accepté, mélange non déclaré accepté, choix par l'occupation, SHA-256 du `.gz`, chaîne non sélectionnée filtrée) ; 13 détectés par la validation, D10 et D13 (absents de B0) détectés par les tests unitaires.
 - [x] Validations du module 3 (157/157), de l'étape C (339/339) et de l'étape A (252/252) inchangées.
 - [x] Bilan `docs/bilans/etape-b-selection-structure.md` : limitations du cadrage, P-2, changement du plan Q-B4 ; `ARCHITECTURE.md` (section 7.7) et `CLAUDE.md` à jour.
-- [ ] Revue de Firas avant fusion, et approbation du statut proposé.
+- [x] Revue de Firas avant fusion, et approbation du statut (1er décembre 2026, 14 h 09 UTC).
 
 ---
 
