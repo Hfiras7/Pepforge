@@ -1,0 +1,108 @@
+data_XTSL
+_entry.id XTSL
+
+_cell.entry_id XTSL
+_cell.length_a 1
+_cell.length_b 1
+_cell.length_c 1
+_cell.angle_alpha 90
+_cell.angle_beta 90
+_cell.angle_gamma 90
+
+_symmetry.entry_id XTSL
+_symmetry.space_group_name_H-M 'P 1'
+
+loop_
+_entity.id
+_entity.type
+A polymer
+
+loop_
+_entity_poly.entity_id
+_entity_poly.type
+_entity_poly.pdbx_strand_id
+_entity_poly.pdbx_seq_one_letter_code
+A polypeptide(L) A ?
+
+
+
+loop_
+_chem_comp.id
+_chem_comp.type
+ACE .
+ALA .
+CYS .
+GLY .
+ILE .
+NH2 .
+THR .
+
+loop_
+_struct_asym.id
+_struct_asym.entity_id
+Axp A
+
+
+
+loop_
+_atom_type.symbol
+C
+N
+O
+S
+
+
+loop_
+_atom_site.group_PDB
+_atom_site.id
+_atom_site.type_symbol
+_atom_site.label_atom_id
+_atom_site.label_alt_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.label_entity_id
+_atom_site.label_seq_id
+_atom_site.pdbx_PDB_ins_code
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.occupancy
+_atom_site.B_iso_or_equiv
+_atom_site.pdbx_formal_charge
+_atom_site.auth_seq_id
+_atom_site.auth_asym_id
+_atom_site.pdbx_PDB_model_num
+HETATM 1 C C . ACE Axp A . ? -0.702 -0.568 0.984 1 10 ? 0 A 1
+HETATM 2 O O . ACE Axp A . ? -0.18 -1.113 1.927 1 10 ? 0 A 1
+HETATM 3 C CH3 . ACE Axp A . ? -2.205 -0.509 0.882 1 10 ? 0 A 1
+ATOM 4 N N . ALA Axp A . ? -0 -0 0 1 10 ? 1 A 1
+ATOM 5 C CA . ALA Axp A . ? 1.468 0 -0 1 10 ? 1 A 1
+ATOM 6 C C . ALA Axp A . ? 1.971 1.419 -0 1 10 ? 1 A 1
+ATOM 7 O O . ALA Axp A . ? 1.541 2.214 -0.8 1 10 ? 1 A 1
+ATOM 8 C CB . ALA Axp A . ? 1.977 -0.721 -1.249 1 10 ? 1 A 1
+ATOM 9 N N . CYS Axp A . ? 2.895 1.739 0.91 1 10 ? 2 A 1
+ATOM 10 C CA . CYS Axp A . ? 3.454 3.095 0.999 1 10 ? 2 A 1
+ATOM 11 C C . CYS Axp A . ? 4.943 3.036 0.78 1 10 ? 2 A 1
+ATOM 12 O O . CYS Axp A . ? 5.616 2.25 1.401 1 10 ? 2 A 1
+ATOM 13 C CB . CYS Axp A . ? 3.163 3.677 2.381 1 10 ? 2 A 1
+ATOM 14 S SG . CYS Axp A . ? 1.37 3.746 2.645 1 10 ? 2 A 1
+ATOM 15 N N . THR Axp A . ? 5.463 3.881 -0.115 1 10 ? 3 A 1
+ATOM 16 C CA . THR Axp A . ? 6.903 3.908 -0.406 1 10 ? 3 A 1
+ATOM 17 C C . THR Axp A . ? 7.451 5.276 -0.092 1 10 ? 3 A 1
+ATOM 18 O O . THR Axp A . ? 6.904 6.261 -0.525 1 10 ? 3 A 1
+ATOM 19 C CB . THR Axp A . ? 7.129 3.594 -1.885 1 10 ? 3 A 1
+ATOM 20 O OG1 . THR Axp A . ? 6.463 4.57 -2.687 1 10 ? 3 A 1
+ATOM 21 C CG2 . THR Axp A . ? 6.571 2.205 -2.204 1 10 ? 3 A 1
+ATOM 22 N N . ILE Axp A . ? 8.546 5.335 0.671 1 10 ? 4 A 1
+ATOM 23 C CA . ILE Axp A . ? 9.163 6.616 1.037 1 10 ? 4 A 1
+ATOM 24 C C . ILE Axp A . ? 10.578 6.658 0.523 1 10 ? 4 A 1
+ATOM 25 O O . ILE Axp A . ? 11.337 5.743 0.738 1 10 ? 4 A 1
+ATOM 26 C CB . ILE Axp A . ? 9.167 6.762 2.559 1 10 ? 4 A 1
+ATOM 27 C CG1 . ILE Axp A . ? 7.73 6.721 3.081 1 10 ? 4 A 1
+ATOM 28 C CG2 . ILE Axp A . ? 9.809 8.097 2.942 1 10 ? 4 A 1
+ATOM 29 C CD1 . ILE Axp A . ? 7.734 6.867 4.603 1 10 ? 4 A 1
+ATOM 30 N N . GLY Axp A . ? 10.92 7.739 -0.163 1 10 ? 5 A 1
+ATOM 31 C CA . GLY Axp A . ? 12.266 7.919 -0.726 1 10 ? 5 A 1
+ATOM 32 C C . GLY Axp A . ? 12.893 9.157 -0.14 1 10 ? 5 A 1
+ATOM 33 O O . GLY Axp A . ? 12.284 10.201 -0.135 1 10 ? 5 A 1
+HETATM 34 N N . NH2 Axp A . ? 14.127 9.039 0.36 1 10 ? 6 A 1

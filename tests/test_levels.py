@@ -38,9 +38,20 @@ def test_level_zero_is_entirely_about_file_conformity() -> None:
 
 
 def test_level_zero_controls_are_available_except_geometry() -> None:
-    """Tout le niveau 0 est outillé aujourd'hui, sauf la géométrie (étape 4)."""
+    """Tout le niveau 0 est outillé aujourd'hui, sauf la géométrie et les contrôles de M4.2.
+
+    Depuis M4.1, le catalogue porte aussi les contrôles de structure de M4.2, encore non
+    outillés : ils sont rapportés « pas encore implémenté », donc en échec dans l'audit.
+    """
     missing = {c.control_id for c in unavailable(ValidationLevel.FILE_CONFORMITY)}
-    assert missing == {"structure.geometry"}
+    assert missing == {
+        "structure.geometry",
+        "structure.altlocs_resolved",
+        "structure.missing_heavy_atoms",
+        "structure.terminal_caps",
+        "structure.chirality",
+        "structure.hydrogens",
+    }
 
 
 def test_a_requested_but_unexecuted_control_fails() -> None:

@@ -31,6 +31,14 @@ class Status(StrEnum):
     FAIL = "fail"
     """Contrôle en échec : le pipeline s'arrête."""
 
+    NOT_VERIFIED = "not_verified"
+    """Contrôle **exécuté** qui n'a rien pu juger, faute de référence publiée (jonction
+    `not_assessable`, par exemple). Distinct de `WARN` et jamais compté comme réussi :
+    l'interface montre trois états, réussi, échoué et non vérifié (sections 18.9 et 21).
+    Il ne bloque pas l'étape à lui seul ; son poids selon le niveau demandé est appliqué
+    par `pepforge.checks.levels.audit`. Un contrôle **non exécuté** reste un `FAIL`
+    (règle inchangée, arbitrage Q-M4-1 de Firas, 2 décembre 2026)."""
+
 
 @dataclass(frozen=True)
 class CheckResult:
@@ -66,3 +74,8 @@ def run_checks(checks: Iterable[Check[T_contra]], subject: T_contra) -> list[Che
 def failures(results: Iterable[CheckResult]) -> list[CheckResult]:
     """Résultats en échec, dans l'ordre d'exécution."""
     return [result for result in results if result.status is Status.FAIL]
+
+
+def not_verified(results: Iterable[CheckResult]) -> list[CheckResult]:
+    """Résultats « non vérifié », dans l'ordre d'exécution : jamais comptés comme réussis."""
+    return [result for result in results if result.status is Status.NOT_VERIFIED]

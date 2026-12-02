@@ -7,7 +7,9 @@ même façon :
 1. exécution de l'étape ;
 2. exécution de tous les contrôles déclarés pour sa sortie ;
 3. conservation des résultats dans le contexte (pour le rapport) ;
-4. arrêt par `QualityCheckError` si un contrôle est en échec.
+4. arrêt par `QualityCheckError` si un contrôle est en échec. Un résultat « non
+   vérifié » (`Status.NOT_VERIFIED`) n'arrête pas l'étape : il est journalisé, et son
+   poids selon le niveau demandé relève de `pepforge.checks.levels.audit`.
 
 Une étape ne connaît ni l'étape précédente ni la suivante : seuls les types
 échangés les relient. C'est ce qui permet de modifier ou remplacer un module
@@ -65,12 +67,14 @@ def run_stage(
     results = run_checks(checks, output)
     context.check_results[stage.name] = results
     warnings = [r.check_id for r in results if r.status is Status.WARN]
+    unverified = [r.check_id for r in results if r.status is Status.NOT_VERIFIED]
     context.journal.record(
         "stage_completed",
         "fin d'étape et contrôles associés",
         stage=stage.name,
         checks=len(results),
         warnings=warnings,
+        not_verified=unverified,
     )
     failed = failures(results)
     if failed:

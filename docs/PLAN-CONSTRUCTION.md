@@ -444,6 +444,18 @@ flowchart LR
 
 **Revue** : Firas relit les seuils et leurs sources.
 
+**Découpage décidé (Firas, 2 décembre 2026, Q-M4-9)** : M4.0 hors dépôt (sources, entrées du CCD, table attendue, acceptée le 2 décembre 2026 à 14 h 55 UTC), puis une PR par étape, chacune présentée avant fusion : M4.1 socle, M4.2 contrôles de structure, M4.3 contrôles de fin de script, M4.4 validation et bilan. Cadrage, arbitrages et table attendue : fichiers de travail du module 4 (`cadrage-module-04.md`, `m4.0/`).
+
+**M4.1 — Socle** (en cours, PR non fusionnée)
+
+- [x] `Status.NOT_VERIFIED`, distinct de `WARN`, jamais compté comme réussi ; un contrôle non exécuté reste `FAIL` (Q-M4-1).
+- [x] Poids selon le niveau dans `audit()` (`Control.not_verified_fails_from`) : non bloquant aux niveaux 0 et 1, `FAIL` à partir du niveau 2 sans décision explicite (Q-M4-3).
+- [x] Traduction de `not_assessable` dans `pipeline` (`structure.junction_assessment`, `STRUCTURE_INPUT_CHECKS`), matrice de dépendances inchangée (Q-M4-2).
+- [x] Décision par jonction `structure_selection.accept_not_assessable`, justification obligatoire, décision sans objet refusée, statut inchangé, rapportée dans l'audit.
+- [x] Catalogue : les cinq contrôles de M4.2 inscrits, rapportés « pas encore implémenté » d'ici là.
+- [x] `capped_peptide` gardé tel quel et documenté (Cα D involontaire, cas `FAIL` de chiralité) ; `capped_l_peptide`, en L partout, ajouté pour le cas `PASS`, chiralité mesurée avant usage (`tests/data/structures/README.md`).
+- [x] Validations du module 3 et des étapes A, B et C : mêmes verdicts.
+
 ---
 
 ## Étape 5 — Construction et correction 3D 🔒

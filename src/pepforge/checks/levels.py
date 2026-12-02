@@ -45,6 +45,14 @@ class Control:
 
     checklist_item: str | None = None
 
+    not_verified_fails_from: ValidationLevel | None = None
+    """Niveau à partir duquel un résultat « non vérifié » sans décision explicite devient un
+    échec dans l'audit (`None` : il reste « non vérifié » à tout niveau)."""
+
+
+UNDECIDED_DETAIL = "non_décidées"
+"""Clé des détails d'un résultat « non vérifié » : éléments non jugés **sans** décision
+explicite (séparés par « ; »). Vide ou absente : chaque élément a sa décision justifiée."""
 
 CONTROLS: tuple[Control, ...] = (
     # Niveau 0 : conformité des fichiers. Tous portés par `checks.inventory.compare`,
@@ -100,6 +108,61 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "nombre de termes CMAP, aucun omis silencieusement",
         available=True,
+    ),
+    # Module 4 (contrôles de structure), arbitrage de Firas du 2 décembre 2026. Une
+    # jonction `not_assessable` (HYP, MSE, N-méthylés, aza-β³ : aucune référence publiée)
+    # est « non vérifiée » aux niveaux 0 et 1 ; à partir du niveau 2, elle est un échec,
+    # sauf décision explicite et justifiée (`structure_selection.accept_not_assessable`),
+    # ou jugement par 11D (`geometry.vs_quantum_fragment`, pas encore disponible).
+    Control(
+        "structure.junction_assessment",
+        ValidationLevel.FILE_CONFORMITY,
+        "chaque jonction jugée contre une référence publiée",
+        available=True,
+        checklist_item="structure.junction_geometry",
+        not_verified_fails_from=ValidationLevel.STRUCTURAL_COHERENCE,
+    ),
+    # Déclarés au catalogue en M4.1, écrits en M4.2 : d'ici là, l'audit les rapporte en
+    # échec « pas encore implémenté », jamais en silence.
+    Control(
+        "structure.altlocs_resolved",
+        ValidationLevel.FILE_CONFORMITY,
+        "conformations alternatives résolues dans les chaînes sélectionnées",
+        available=False,
+        pending_step="4 (M4.2, contrôles de structure)",
+        checklist_item="structure.altlocs",
+    ),
+    Control(
+        "structure.missing_heavy_atoms",
+        ValidationLevel.FILE_CONFORMITY,
+        "aucun atome lourd manquant, d'après le dictionnaire des composants de la wwPDB",
+        available=False,
+        pending_step="4 (M4.2, contrôles de structure)",
+        checklist_item="structure.missing_atoms",
+    ),
+    Control(
+        "structure.terminal_caps",
+        ValidationLevel.FILE_CONFORMITY,
+        "extrémités jugées sur les atomes du groupe terminal, pas sur son nom",
+        available=False,
+        pending_step="4 (M4.2, contrôles de structure)",
+        checklist_item="structure.termini",
+    ),
+    Control(
+        "structure.chirality",
+        ValidationLevel.FILE_CONFORMITY,
+        "configuration des centres chiraux conforme au dictionnaire des composants",
+        available=False,
+        pending_step="4 (M4.2, contrôles de structure)",
+        checklist_item="structure.stereochemistry",
+    ),
+    Control(
+        "structure.hydrogens",
+        ValidationLevel.FILE_CONFORMITY,
+        "hydrogènes présents et cohérents avec le pH retenu",
+        available=False,
+        pending_step="4 (M4.2, contrôles de structure ; jugés après l'étape 5)",
+        checklist_item="structure.hydrogens_ph",
     ),
     Control(
         "structure.geometry",
@@ -216,13 +279,18 @@ def audit(level: ValidationLevel, produced: Iterable[CheckResult]) -> list[Check
 
     Les deux derniers cas sont le cœur du mécanisme : demander un niveau et ne
     pas l'obtenir est une erreur, pas un silence.
+
+    Un résultat « non vérifié » (`Status.NOT_VERIFIED`) n'est jamais rendu comme
+    réussi. Si son contrôle a un `not_verified_fails_from` atteint par `level`, et
+    qu'un élément n'a pas de décision explicite (`UNDECIDED_DETAIL`), il devient un
+    `FAIL` ; sinon il reste « non vérifié », décisions comprises dans ses détails.
     """
     by_id = {result.check_id: result for result in produced}
     results: list[CheckResult] = []
     for control in requested(level):
         existing = by_id.get(control.control_id)
         if existing is not None:
-            results.append(existing)
+            results.append(_weigh_not_verified(control, level, existing))
             continue
         if not control.available:
             reason = (
@@ -246,3 +314,29 @@ def audit(level: ValidationLevel, produced: Iterable[CheckResult]) -> list[Check
             )
         )
     return results
+
+
+def _weigh_not_verified(
+    control: Control, level: ValidationLevel, result: CheckResult
+) -> CheckResult:
+    """Poids d'un résultat « non vérifié » selon le niveau demandé (arbitrage Q-M4-3)."""
+    threshold = control.not_verified_fails_from
+    if result.status is not Status.NOT_VERIFIED or threshold is None or level < threshold:
+        return result
+    undecided = result.details.get(UNDECIDED_DETAIL, "")
+    if not undecided:
+        return result
+    return CheckResult(
+        check_id=result.check_id,
+        status=Status.FAIL,
+        message=(
+            f"niveau {int(level)} — {control.label} : non vérifié sans décision explicite "
+            f"à partir du niveau {int(threshold)} ({undecided})"
+        ),
+        checklist_item=result.checklist_item,
+        details={
+            **result.details,
+            "niveau_demandé": str(int(level)),
+            "non_vérifié_échoue_dès": str(int(threshold)),
+        },
+    )
