@@ -17,8 +17,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from tests.contracts import assert_stage_contract
 
+from contracts import assert_stage_contract
 from pepforge.build import HydrogenPlacer, ResidueSite, StructureModifier, place_by_internal
 from pepforge.checks import Status, audit
 from pepforge.config import (
