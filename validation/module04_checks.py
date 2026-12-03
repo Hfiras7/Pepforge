@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import hashlib
 import platform
-import subprocess
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -38,6 +37,7 @@ from typing import Any
 
 import etape_b_selection as b
 import yaml
+from provenance import git_output, modified_paths
 
 from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS, CheckResult, Status, run_checks
 from pepforge.checks.levels import ALL_GOALS, ALL_ROUTES, CONTROLS, audit, level_verdict
@@ -127,13 +127,7 @@ def _text_sha256(path: Path) -> str:
 
 
 def _git(*args: str) -> str | None:
-    try:
-        result = subprocess.run(
-            ["git", *args], cwd=ROOT, capture_output=True, text=True, check=False
-        )
-    except FileNotFoundError:
-        return None
-    return result.stdout.strip() if result.returncode == 0 else None
+    return git_output(ROOT, *args)
 
 
 def _split(text: str) -> list[str]:
@@ -692,9 +686,7 @@ def main() -> int:
             "pyyaml": yaml.__version__,
             "commit": _git("rev-parse", "HEAD"),
             # Arbre de travail modifié : le commit seul ne suffit pas à reproduire.
-            "working_tree_modified": sorted(
-                line[3:] for line in (_git("status", "--porcelain") or "").splitlines()
-            ),
+            "working_tree_modified": modified_paths(_git("status", "--porcelain") or ""),
             "expected_table": EXPECTED_TABLE.relative_to(ROOT).as_posix(),
             "expected_table_sha256": _text_sha256(EXPECTED_TABLE),
         },

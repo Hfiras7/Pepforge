@@ -561,6 +561,29 @@ flowchart LR
 
 **Revue** : inspection visuelle d'au moins une structure par peptide de référence (PyMOL ou VMD), consignée dans la PR.
 
+### M5.1 — Hydrogènes et extrémités (lancée par Firas le 3 décembre 2026, 22 h 17 UTC)
+
+**Statut : TERMINÉE** (PR #27 acceptée par Firas le 3 décembre 2026 à 23 h 06 UTC, avec quatre points réglés avant la fusion : noms H1, H2, H3 cités dans le code de reduce, source de chaque longueur X–H, Q-M5.0-10, provenance de `validation/module04_checks.py`). L'étape 5 continue avec M5.2 (constructeur), qui ne commence pas sans instruction de Firas.
+
+Cadrage accepté le 3 décembre 2026 (17 h 35 UTC, Q-M5-1 à Q-M5-9) ; M5.0 (sources, table attendue) acceptée à 22 h 17 UTC avec les décisions Q-M5.0-1 à Q-M5.0-9. Q-M5.0-10 : Firas autorise les trois hôtes (PMC, doi.org, iupac.qmul.ac.uk ; carte du 3 décembre 2026, 23 h 07 UTC) ; aucune valeur n'est écrite avant lecture (Williams 2018, Engh et Huber, IUPAC 1970).
+
+**Correction de M5.0** : M5.0 affirmait que reduce nomme les H du NH3+ N-terminal « H, H2, H3 ». C'est faux : le plan « nt-amide » de `StdResH.cpp` (SHA-256 c6b6eb75…, lignes 119 à 121, drapeau USENEWNAMES) écrit H1, H2, H3, comme le module 3. Firas a retenu H1, H2, H3.
+
+**Livrables** : `residues/data/hydrogens.yaml` (convention « noyau », longueurs X–H de reduce, règles des groupes que le CCD ne décrit pas en chaîne, retraits par état du module 2, refus) ; `residues/data/ccd_hydrogens.yaml`, table dérivée des 25 CIF par `validation/ccd_hydrogens.py` ; `residues.hydrogens` (`residue_roles`, `expected_hydrogens`) ; `build.hydrogens.HydrogenPlacer` (`StructureModifier`) ; `pipeline.HydrogenStage` et le contrôle `structure.hydrogens` (`HYDROGEN_CHECKS`), jugé par cette étape et retiré de l'étape d'entrée (`STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS`), si bien que l'audit n'en reçoit qu'un résultat.
+
+**Critères d'acceptation**
+
+- [x] Inventaire attendu égal à la table de M5.0, comptée à la main : 12 peptides de référence, `capped_l_peptide` (36) et Ac-GGG-NHMe (16, Q-M5.0-8) ; tous les états du module 2 ont une règle (test).
+- [x] H amide sur la bissectrice extérieure de C(i−1)–N–Cα (Q-M5-1), aucun sur l'azote de Pro et HYP ; direction du CCD et longueur du jeu « noyau » (Q-M5.0-2 b), longueur du CCD rapportée quand elle diffère ; NH3+ N-terminal tétraédrique décalé (Q-M5.0-3), noms H1, H2, H3 (décision de Firas, reduce `StdResH.cpp` lignes 119 à 121) ; Lys neutre sans HZ3, journalisé (Q-M5.0-4) ; Arg neutre refusée (Q-M5.0-5) ; H d'aldéhyde d'ACE retiré par règle (Q-M5.0-6). Chaque règle est relue sur la structure produite par un test géométrique.
+- [x] H du fichier retirés puis replacés, écart rapporté par résidu (Q-M5-5 b) ; dièdre des groupes qui tournent repris du CCD, sans optimisation, écrit dans le contrôle (limitation).
+- [x] Contrôle `structure.hydrogens` : `PASS` sur `capped_l_peptide` et sur H-ACTIG-OH (pH 2, 7,4, 12) ; `FAIL` sur H manquant, H en trop, longueur fausse, H plus proche d'un autre atome lourd.
+- [x] Chaque longueur X–H des données porte sa source : « code de reduce (StdResH.cpp, dist_nuclear, SHA-256), Williams 2018 non lu », avec la ligne du plan de reduce ; rien n'est présenté comme tiré de Williams 2018 (test).
+- [x] Défauts injectés : 41 sur 41 tués par une assertion d'un test désigné (16 dans les données, 25 dans `src/`, dont 8 ajoutés après la revue de code et 1 après la revue de Firas).
+- [x] `validation/module04_checks.py` : premier chemin de `working_tree_modified` tronqué, corrigé (`validation/provenance.py`, test) ; 248/248, seule la provenance change.
+- [x] Validations inchangées : module 3 157/157, étape C 339/339, étape A 252/252, étape B 149/149, catalogue A4 synchronisé (111), module 04 248/248, table `ccd_components` conforme.
+
+**Limitations** : un seul peptide par préparation (complexe : étape 12) ; `structure.clashes_intrachain` reste `NOT_VERIFIED` (Q-M5.0-1 : aucun seuil avant la lecture de Williams 2018) ; longueurs tirées du code de reduce, Williams 2018 non lu ; aucun constructeur encore (M5.2) : les peptides de référence ne sont vérifiés que par l'inventaire attendu, pas sur une structure construite ; aucun fichier réel versionné et extractible ne porte d'hydrogènes (l'écart fichier / placés est testé sur une structure modifiée).
+
 ---
 
 ## Étape 6 — Adaptateur CHARMM36m

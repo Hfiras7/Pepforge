@@ -6,6 +6,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from pepforge.build.hydrogens import HydrogenPlacement, HydrogenPlacer, ResidueSite
 from pepforge.config import StructureSelection
 from pepforge.core.peptide import Peptide
 from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, ProtonationResult
@@ -16,10 +17,12 @@ from pepforge.exceptions import (
     PepForgeError,
     RefusalCategory,
     SelectionRefusedError,
+    StructureError,
 )
 from pepforge.io.altloc_selection import AltlocSelection, select_altlocs
 from pepforge.io.junction_geometry import JunctionGeometryStatus
 from pepforge.io.peptide_extraction import (
+    STRUCTURE_RESIDUES,
     ChainDecisions,
     ExtractionResult,
     Junction,
@@ -30,6 +33,7 @@ from pepforge.io.retrieval import DownloadLimits, RetrievedFile, download_file, 
 from pepforge.io.sequence import SEQUENCE_NOTATION, SequenceNotation, parse_sequence
 from pepforge.io.structure import declared_revision, parse_structure
 from pepforge.pipeline.stage import StageContext
+from pepforge.residues.hydrogens import CAP_COMPONENTS, residue_roles
 from pepforge.residues.library import ResidueLibrary
 from pepforge.residues.protonation import (
     IonizableGroupTable,
@@ -369,3 +373,112 @@ class StructureInputStage:
                 junctions=before,
             )
         return before
+
+
+# --- Module 5, M5.1 : hydrogènes ---------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class HydrogenInput:
+    """Entrée de `HydrogenStage` : structure sélectionnée et protonation de son peptide."""
+
+    structure_input: StructureInput
+    protonation: ProtonationResult
+
+
+@dataclass(frozen=True)
+class HydrogenOutput:
+    """Sortie de `HydrogenStage` : structure hydrogénée, sites et compte rendu par résidu."""
+
+    structure: Structure
+    sites: tuple[ResidueSite, ...]
+    placement: HydrogenPlacement
+    protonation: ProtonationResult
+
+
+def hydrogen_sites(
+    structure_input: StructureInput, protonation: ProtonationResult
+) -> tuple[ResidueSite, ...]:
+    """Résidus du peptide extrait, groupes terminaux compris, avec leur rôle.
+
+    Un seul peptide par préparation : plusieurs peptides (complexe, chaîne scindée) relèvent
+    de l'étape 12 (limitation du module 4). Le peptide protoné doit être celui de la structure.
+    """
+    peptides = structure_input.peptides
+    if len(peptides) != 1:
+        raise ConfigurationError(
+            f"hydrogènes : {len(peptides)} peptides extraits ; un seul par préparation avant "
+            "l'étape 12"
+        )
+    peptide = peptides[0]
+    protonated = protonation.peptide
+    same = (
+        [r.code for r in protonated.residues] == [r.code for r in peptide.residues]
+        and protonated.n_terminus.key == peptide.n_terminus.key
+        and protonated.c_terminus.key == peptide.c_terminus.key
+        and protonated.links == peptide.links
+    )
+    if not same:
+        raise ConfigurationError(
+            "hydrogènes : la protonation ne porte pas sur le peptide extrait de la structure "
+            "(résidus, extrémités ou liaisons différents)"
+        )
+    labels = peptide.metadata[STRUCTURE_RESIDUES].split(",")
+    chain_residues = next(iter(structure_input.results.values())).report.residues
+    roles = residue_roles(protonation)
+    first_index = chain_residues.index(labels[0])
+    last_index = chain_residues.index(labels[-1])
+    site_labels = list(labels)
+    if peptide.n_terminus.key in CAP_COMPONENTS:
+        if first_index == 0:
+            raise StructureError(
+                f"{labels[0]} : groupe terminal {peptide.n_terminus.key} déclaré, "
+                "absent de la chaîne"
+            )
+        site_labels.insert(0, chain_residues[first_index - 1])
+    if peptide.c_terminus.key in CAP_COMPONENTS:
+        if last_index + 1 >= len(chain_residues):
+            raise StructureError(
+                f"{labels[-1]} : groupe terminal {peptide.c_terminus.key} déclaré, "
+                "absent de la chaîne"
+            )
+        site_labels.append(chain_residues[last_index + 1])
+    sites: list[ResidueSite] = []
+    for index, (label, role) in enumerate(zip(site_labels, roles, strict=True)):
+        if role.cap:
+            _check_cap(structure_input.structure, label, role.comp_id)
+        previous = site_labels[index - 1] if index > 0 else None
+        sites.append(ResidueSite(label, role, previous))
+    return tuple(sites)
+
+
+def _check_cap(structure: Structure, label: str, comp_id: str) -> None:
+    names = {a.residue_name for a in structure.atoms if a.residue_id.label() == label}
+    if names != {comp_id}:
+        raise StructureError(f"{label} : groupe terminal attendu {comp_id}, lu {sorted(names)}")
+
+
+@dataclass
+class HydrogenStage:
+    """Étape 5 (M5.1) : hydrogènes du peptide selon la protonation du module 2.
+
+    Les hydrogènes du fichier sont retirés puis replacés (Q-M5-5), et l'écart est rapporté
+    par résidu ; convention « noyau » (Q-M5.0-1). Un état refusé (Arg neutre), une extrémité
+    sans état chimique décidé ou un composant hors CCD versionné lèvent une erreur nommée.
+    """
+
+    name: str = "build.hydrogens"
+
+    def run(self, data: HydrogenInput, context: StageContext) -> HydrogenOutput:
+        try:
+            sites = hydrogen_sites(data.structure_input, data.protonation)
+            placement = HydrogenPlacer(sites).place(data.structure_input.structure, context.journal)
+        except PepForgeError as error:
+            context.journal.record(
+                "hydrogens_refused",
+                "hydrogènes non placés",
+                error=str(error),
+                error_type=type(error).__name__,
+            )
+            raise
+        return HydrogenOutput(placement.structure, sites, placement, data.protonation)
