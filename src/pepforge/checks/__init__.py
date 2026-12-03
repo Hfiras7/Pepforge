@@ -18,6 +18,8 @@ from pepforge.checks.inventory import (
 from pepforge.checks.levels import (
     ALL_ROUTES,
     CONTROLS,
+    OUTSIDE_CATALOGUE_DETAIL,
+    OUTSIDE_CATALOGUE_NOTE,
     STRUCTURE_3D_ONLY,
     UNDECIDED_DETAIL,
     Control,
@@ -34,6 +36,8 @@ __all__ = [
     "ALL_ROUTES",
     "CHARGE_TOLERANCE",
     "CONTROLS",
+    "OUTSIDE_CATALOGUE_DETAIL",
+    "OUTSIDE_CATALOGUE_NOTE",
     "PEPTIDE_CHECKS",
     "PROTONATION_CHECKS",
     "STRUCTURE_3D_ONLY",

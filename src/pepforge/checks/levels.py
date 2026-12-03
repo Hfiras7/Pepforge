@@ -77,6 +77,12 @@ class Control:
             )
 
 
+OUTSIDE_CATALOGUE_NOTE = "hors catalogue, non pris en compte dans le verdict"
+"""Mention portée par un `FAIL` hors catalogue placé en tête de l'audit (M4.2a)."""
+
+OUTSIDE_CATALOGUE_DETAIL = "hors_catalogue"
+"""Clé des détails qui marque ce `FAIL` hors catalogue."""
+
 UNDECIDED_DETAIL = "non_décidées"
 """Clé des détails d'un résultat « non vérifié » : éléments non jugés **sans** décision
 explicite (séparés par « ; »). Vide : chaque élément a sa décision justifiée. Absente : les
@@ -456,7 +462,10 @@ def audit(
     obligatoire : l'applicabilité d'un contrôle se lit dans la configuration et dans
     `Control.routes`, jamais dans l'absence d'un résultat.
 
-    Retourne un résultat par contrôle exigé :
+    Retourne d'abord, **en tête**, chaque `FAIL` produit sous un identifiant absent du
+    catalogue (contrôle d'étape tel que `protonation.*`), recopié avec la mention « hors
+    catalogue, non pris en compte dans le verdict » (`OUTSIDE_CATALOGUE_DETAIL`) ; puis un
+    résultat par contrôle exigé :
 
     - pour un contrôle qui ne s'applique pas à `route` : `NOT_APPLICABLE` s'il n'a rien
       produit, ou un `FAIL` « incohérent » si un résultat a été produit malgré tout ;
@@ -475,10 +484,24 @@ def audit(
     `FAIL` ; sinon il reste « non vérifié », décisions comprises dans ses détails.
     """
     _check_route(route, allow_none=False)
+    produced = tuple(produced)
     by_id: dict[str, list[CheckResult]] = {}
     for result in produced:
         by_id.setdefault(result.check_id, []).append(result)
-    results: list[CheckResult] = []
+    catalogue = {control.control_id for control in CONTROLS}
+    # Précision de Firas (3 décembre 2026) : un échec hors catalogue ne décide pas du
+    # verdict, mais il ne se perd jamais au milieu du rapport.
+    results: list[CheckResult] = [
+        CheckResult(
+            check_id=result.check_id,
+            status=Status.FAIL,
+            message=f"{result.message} — {OUTSIDE_CATALOGUE_NOTE}",
+            checklist_item=result.checklist_item,
+            details={**result.details, OUTSIDE_CATALOGUE_DETAIL: OUTSIDE_CATALOGUE_NOTE},
+        )
+        for result in produced
+        if result.check_id not in catalogue and result.status is Status.FAIL
+    ]
     for control in requested(level):
         found = by_id.get(control.control_id, [])
         if len(found) > 1:
@@ -544,26 +567,33 @@ def audit(
 class LevelVerdict:
     """Verdict d'un niveau demandé, avec le décompte complet de l'audit.
 
-    Règle (Firas, 3 décembre 2026) : **un niveau est atteint si et seulement si tous les
-    contrôles applicables à la voie sont `PASS`**. Un contrôle `NOT_APPLICABLE` n'est jamais
-    compté réussi, mais il ne bloque pas le niveau ; son nombre est toujours affiché, pour qu'il
-    ne disparaisse pas du décompte. Conséquence de la lecture littérale : un `WARN` ou un
-    `NOT_VERIFIED` applicable suffit à rendre le niveau non atteint, même quand il ne bloque
-    pas l'étape (`run_stage`). Un niveau sans aucun contrôle applicable n'est jamais atteint.
+    Règle (Firas, 3 décembre 2026, précision avant fusion de M4.2a) : **un niveau est atteint
+    si et seulement si chaque contrôle applicable à la voie est `PASS` ou `WARN`**. Un
+    `NOT_VERIFIED` ou un `FAIL` applicable le rend non atteint, y compris au niveau 0. Un
+    contrôle `NOT_APPLICABLE` n'est jamais compté réussi, mais il ne bloque pas le niveau ; son
+    nombre est toujours affiché. Un niveau sans aucun contrôle applicable n'est jamais atteint.
+
+    « Niveau non atteint » et « bloqué » sont deux constats distincts : le niveau est
+    **bloqué** (`blocked`) quand l'audit compte au moins un `FAIL` applicable, ce qui
+    correspond à une étape arrêtée par `run_stage` ou à un contrôle manquant. Un
+    `NOT_VERIFIED` qui reste « non vérifié » (niveaux 0 et 1, ou décision explicite) rend le
+    niveau non atteint **sans** bloquer ni l'étape ni l'audit.
 
     Le verdict porte sur les contrôles **du catalogue** exigés par le niveau. Les résultats
     produits sous un autre identifiant (contrôles d'étape tels que `peptide.*` ou
     `protonation.*`) ne le décident pas, mais ne disparaissent pas : ils sont conservés dans
-    `outside_catalogue` et leur nombre, dont celui des non réussis, est affiché.
+    `outside_catalogue` et comptés dans le message ; un `FAIL` hors catalogue figure en tête
+    de l'audit (`OUTSIDE_CATALOGUE_NOTE`).
 
-    `reached` et `counts` sont calculés depuis `results`, jamais stockés à part : un verdict
-    ne peut pas contredire ses propres résultats.
+    `reached`, `blocked` et `counts` sont calculés depuis `results`, jamais stockés à part :
+    un verdict ne peut pas contredire ses propres résultats.
     """
 
     level: ValidationLevel
     route: InputRoute
     results: tuple[CheckResult, ...]
-    """Sortie complète de `audit`, un résultat par contrôle exigé."""
+    """Résultats de `audit` pour les contrôles exigés, un par contrôle (sans les `FAIL` hors
+    catalogue placés en tête de l'audit, qui sont dans `outside_catalogue`)."""
 
     outside_catalogue: tuple[CheckResult, ...] = ()
     """Résultats produits dont l'identifiant n'est pas un contrôle du catalogue."""
@@ -581,24 +611,40 @@ class LevelVerdict:
 
     @property
     def reached(self) -> bool:
-        """Niveau atteint : au moins un contrôle applicable, et tous `PASS`."""
-        return self.applicable > 0 and self.counts[Status.PASS] == self.applicable
+        """Niveau atteint : au moins un contrôle applicable, et chacun `PASS` ou `WARN`."""
+        counts = self.counts
+        return self.applicable > 0 and counts[Status.PASS] + counts[Status.WARN] == (
+            self.applicable
+        )
+
+    @property
+    def blocked(self) -> bool:
+        """Au moins un `FAIL` applicable : étape arrêtée ou contrôle manquant dans l'audit."""
+        return self.counts[Status.FAIL] > 0
 
     @property
     def message(self) -> str:
-        """Verdict lisible : atteint ou non, avec les cinq décomptes, la voie et le hors
-        catalogue."""
-        verdict = "atteint" if self.reached else "non atteint"
+        """Verdict lisible : atteint ou non, bloqué ou non, les décomptes séparés (dont
+        avertissements, non vérifiés et non applicables), la voie et le hors catalogue."""
         counts = self.counts
-        outside_not_passed = sum(r.status is not Status.PASS for r in self.outside_catalogue)
+        if self.reached:
+            verdict = "atteint"
+        elif self.blocked:
+            verdict = f"non atteint, bloqué par {counts[Status.FAIL]} échec(s)"
+        else:
+            verdict = "non atteint, sans blocage de l'étape ni de l'audit"
+        outside_failed = sum(r.status is Status.FAIL for r in self.outside_catalogue)
+        outside_other = sum(
+            r.status not in (Status.PASS, Status.FAIL) for r in self.outside_catalogue
+        )
         return (
             f"niveau {int(self.level)} {verdict} ({INPUT_ROUTE_LABELS[self.route]}) : "
-            f"{counts[Status.PASS]} réussi(s) sur {self.applicable} contrôle(s) applicable(s), "
-            f"{counts[Status.FAIL]} échec(s), {counts[Status.NOT_VERIFIED]} non vérifié(s), "
-            f"{counts[Status.WARN]} avertissement(s), "
+            f"{self.applicable} contrôle(s) applicable(s) dont {counts[Status.PASS]} "
+            f"réussi(s), {counts[Status.WARN]} avertissement(s), "
+            f"{counts[Status.NOT_VERIFIED]} non vérifié(s), {counts[Status.FAIL]} échec(s) ; "
             f"{counts[Status.NOT_APPLICABLE]} non applicable(s) ; "
-            f"{len(self.outside_catalogue)} résultat(s) hors catalogue, dont "
-            f"{outside_not_passed} non réussi(s)"
+            f"{len(self.outside_catalogue)} résultat(s) hors catalogue, non pris en compte, "
+            f"dont {outside_failed} échec(s) et {outside_other} autre(s) non réussi(s)"
         )
 
 
@@ -615,7 +661,7 @@ def level_verdict(
     return LevelVerdict(
         level=level,
         route=route,
-        results=tuple(audit(level, produced, route)),
+        results=tuple(r for r in audit(level, produced, route) if r.check_id in catalogue),
         outside_catalogue=tuple(r for r in produced if r.check_id not in catalogue),
     )
 

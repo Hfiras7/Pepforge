@@ -10,8 +10,9 @@ et ses trois précisions) :
 - `Status.NOT_APPLICABLE` est distinct des quatre autres états, jamais compté réussi, et
   seul l'audit le pose, à partir de la voie : jamais déduit d'un résultat absent ;
 - un résultat produit pour un contrôle non applicable est un `FAIL` « incohérent » ;
-- un niveau est atteint si et seulement si tous les contrôles applicables sont `PASS` ; les
-  non applicables ne le bloquent pas, et leur nombre est affiché.
+- un niveau est atteint si et seulement si chaque contrôle applicable est `PASS` ou `WARN` ;
+  les non applicables ne le bloquent pas, et leur nombre est affiché ; « non atteint » se
+  distingue de « bloqué » ; un `FAIL` hors catalogue figure en tête de l'audit.
 """
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ import pytest
 from pepforge.checks import (
     ALL_ROUTES,
     CONTROLS,
+    OUTSIDE_CATALOGUE_DETAIL,
+    OUTSIDE_CATALOGUE_NOTE,
     STRUCTURE_3D_ONLY,
     Check,
     CheckResult,
@@ -239,24 +242,77 @@ def test_a_produced_not_applicable_is_an_inconsistent_failure(
     assert result.details["statut_produit"] == "not_applicable"
 
 
-# --- Verdict d'un niveau (précision 1 de Firas) -----------------------------------------------
+# --- Verdict d'un niveau (précisions de Firas du 3 décembre 2026) ---------------------------
+
+
+def _with(status: Status, check_id: str = "inventory.net_charge") -> list[CheckResult]:
+    """Tous les contrôles applicables de la voie séquence en `PASS`, sauf `check_id`."""
+    return [
+        CheckResult(r.check_id, status, "m") if r.check_id == check_id else r
+        for r in _all_pass(LEVEL0, InputRoute.SEQUENCE)
+    ]
 
 
 def test_a_level_is_reached_when_every_applicable_control_passes_and_counts_not_applicable() -> (
     None
 ):
-    """Règle : niveau atteint si et seulement si tous les contrôles applicables à la voie sont
-    `PASS`. Les non applicables ne bloquent pas, ne sont pas comptés réussis, et leur nombre
-    est affiché."""
+    """Les non applicables ne bloquent pas, ne sont pas comptés réussis, et leur nombre est
+    affiché."""
     verdict = level_verdict(LEVEL0, _all_pass(LEVEL0, InputRoute.SEQUENCE), InputRoute.SEQUENCE)
     assert verdict.reached
+    assert not verdict.blocked
     assert verdict.counts[Status.NOT_APPLICABLE] == 2
     assert verdict.counts[Status.PASS] == len(requested(LEVEL0)) - 2
     assert verdict.applicable == verdict.counts[Status.PASS]
     assert set(verdict.counts) == set(Status)
     assert verdict.message.startswith("niveau 0 atteint (voie séquence)")
     assert "2 non applicable(s)" in verdict.message
-    assert f"{verdict.counts[Status.PASS]} réussi(s) sur {verdict.applicable}" in verdict.message
+    assert f"{verdict.applicable} contrôle(s) applicable(s) dont " in verdict.message
+
+
+def test_a_warning_alone_reaches_the_level_and_is_counted_apart() -> None:
+    """Règle : niveau atteint si et seulement si chaque contrôle applicable est `PASS` ou
+    `WARN`. Le message compte les avertissements à part."""
+    verdict = level_verdict(LEVEL0, _with(Status.WARN), InputRoute.SEQUENCE)
+    assert verdict.reached
+    assert not verdict.blocked
+    assert verdict.counts[Status.WARN] == 1
+    assert verdict.message.startswith("niveau 0 atteint (voie séquence)")
+    assert "1 avertissement(s), 0 non vérifié(s), 0 échec(s)" in verdict.message
+    assert "2 non applicable(s)" in verdict.message
+
+
+def test_a_not_verified_alone_leaves_level_0_not_reached_without_blocking(
+    tmp_path: Path,
+) -> None:
+    """`NOT_VERIFIED` seul : niveau 0 non atteint, sans blocage de l'étape ni de l'audit."""
+    check: Check[str] = Check(
+        "inventory.net_charge",
+        "contrôle sans référence pour juger",
+        lambda _: CheckResult("inventory.net_charge", Status.NOT_VERIFIED, "non vérifié"),
+    )
+    context = StageContext(config=PrepConfig(), workdir=tmp_path)
+    run_stage(_Identity(), "x", context, [check])  # étape non bloquée : aucune exception
+    produced = [
+        *[r for r in _all_pass(LEVEL0, InputRoute.SEQUENCE) if r.check_id != check.check_id],
+        *context.check_results[_Identity.name],
+    ]
+    verdict = level_verdict(LEVEL0, produced, InputRoute.SEQUENCE)
+    assert not verdict.reached
+    assert not verdict.blocked, "l'audit ne bloque pas : aucun échec"
+    assert verdict.counts[Status.NOT_VERIFIED] == 1
+    assert verdict.counts[Status.FAIL] == 0
+    assert verdict.message.startswith(
+        "niveau 0 non atteint, sans blocage de l'étape ni de l'audit (voie séquence)"
+    )
+    assert "0 avertissement(s), 1 non vérifié(s), 0 échec(s)" in verdict.message
+
+
+def test_a_failure_leaves_the_level_not_reached_and_blocked() -> None:
+    verdict = level_verdict(LEVEL0, _with(Status.FAIL), InputRoute.SEQUENCE)
+    assert not verdict.reached
+    assert verdict.blocked
+    assert verdict.message.startswith("niveau 0 non atteint, bloqué par 1 échec(s)")
 
 
 def test_the_same_results_in_the_structure_route_do_not_reach_the_level() -> None:
@@ -265,22 +321,9 @@ def test_the_same_results_in_the_structure_route_do_not_reach_the_level() -> Non
     assert not verdict.reached
     assert verdict.counts[Status.NOT_APPLICABLE] == 0
     assert verdict.counts[Status.FAIL] == 2
-    assert verdict.message.startswith("niveau 0 non atteint (voie structure 3D)")
+    assert verdict.message.startswith("niveau 0 non atteint, bloqué par 2 échec(s)")
+    assert "(voie structure 3D)" in verdict.message
     assert "0 non applicable(s)" in verdict.message
-
-
-@pytest.mark.parametrize("status", [Status.NOT_VERIFIED, Status.WARN, Status.FAIL])
-def test_any_applicable_result_other_than_pass_leaves_the_level_not_reached(
-    status: Status,
-) -> None:
-    """Lecture littérale de la règle : un `WARN` ou un `NOT_VERIFIED` applicable suffit."""
-    produced = [
-        CheckResult(r.check_id, status, "m") if r.check_id == "inventory.net_charge" else r
-        for r in _all_pass(LEVEL0, InputRoute.SEQUENCE)
-    ]
-    verdict = level_verdict(LEVEL0, produced, InputRoute.SEQUENCE)
-    assert not verdict.reached
-    assert verdict.counts[status] == 1
 
 
 def test_today_no_level_is_reached_without_results() -> None:
@@ -356,14 +399,40 @@ def test_results_outside_the_catalogue_are_counted_but_do_not_decide() -> None:
         *_all_pass(LEVEL0, InputRoute.SEQUENCE),
         CheckResult("protonation.his_tautomer", Status.WARN, "à relire"),
         _pass("peptide.non_empty"),
+        CheckResult("peptide.termini", Status.FAIL, "extrémité incohérente"),
     ]
     verdict = level_verdict(LEVEL0, produced, InputRoute.SEQUENCE)
     assert verdict.reached
+    assert not verdict.blocked
     assert [r.check_id for r in verdict.outside_catalogue] == [
         "protonation.his_tautomer",
         "peptide.non_empty",
+        "peptide.termini",
     ]
-    assert "2 résultat(s) hors catalogue, dont 1 non réussi(s)" in verdict.message
+    assert (
+        "3 résultat(s) hors catalogue, non pris en compte, dont 1 échec(s) et 1 autre(s) "
+        "non réussi(s)" in verdict.message
+    )
+    assert len(verdict.results) == len(requested(LEVEL0))
+
+
+def test_a_failure_outside_the_catalogue_heads_the_audit_with_its_mention() -> None:
+    produced = [
+        _pass("inventory.net_charge"),
+        CheckResult("protonation.his_tautomer", Status.WARN, "à relire"),
+        CheckResult("peptide.termini", Status.FAIL, "extrémité incohérente", details={"k": "v"}),
+    ]
+    results = audit(LEVEL0, produced, InputRoute.SEQUENCE)
+    head = results[0]
+    assert head.check_id == "peptide.termini"
+    assert head.status is Status.FAIL
+    assert head.message == (
+        "extrémité incohérente — hors catalogue, non pris en compte dans le verdict"
+    )
+    assert head.details[OUTSIDE_CATALOGUE_DETAIL] == OUTSIDE_CATALOGUE_NOTE
+    assert head.details["k"] == "v"
+    assert len(results) == len(requested(LEVEL0)) + 1, "seul le FAIL hors catalogue s'ajoute"
+    assert "protonation.his_tautomer" not in {r.check_id for r in results}
 
 
 def test_the_verdict_cannot_contradict_its_results() -> None:

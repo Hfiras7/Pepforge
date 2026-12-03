@@ -470,9 +470,10 @@ flowchart LR
 - [x] **Règle provisoire** (précision 2 de Firas) : `sequence` et `input_structure` donnés ensemble sont refusés par une `ConfigurationError` nommée. Le cas principal de la thèse, une substitution aza-β³ dans un peptide tiré d'un complexe, pourra demander une structure **et** une description des modifications : ce cas sera conçu le moment venu, pas contourné.
 - [x] `Status.NOT_APPLICABLE`, distinct des quatre autres états, jamais compté réussi ; posé par `audit()` seul, à partir de la voie (argument obligatoire) et de `Control.routes` (obligatoire pour chaque contrôle), jamais déduit d'un résultat absent. Résultat produit pour un contrôle non applicable, ou `NOT_APPLICABLE` produit par un contrôle d'étape : `FAIL` « incohérent » ; `run_stage` refuse un contrôle d'étape qui le rendrait.
 - [x] Catalogue : `structure.junction_assessment` et `structure.altlocs_resolved` propres à la voie structure 3D, les 27 autres contrôles aux trois voies (Q-M42-2 : les contrôles de structure restent en échec dans la voie séquence jusqu'à l'étape 5). Seule la voie est traitée ici ; objectif et contenu suivront (Q-M42-3).
-- [x] **Verdict d'un niveau** (précision 1 de Firas) : un niveau est atteint si et seulement si tous les contrôles applicables à la voie sont `PASS` ; `NOT_APPLICABLE` ne bloque pas le niveau et n'est jamais compté réussi ; `level_verdict()` affiche le nombre de contrôles non applicables (et de chacun des cinq états), testé.
+- [x] **Verdict d'un niveau** (précision 1 de Firas, revue avant fusion du 3 décembre 2026) : un niveau est atteint si et seulement si chaque contrôle applicable à la voie est `PASS` ou `WARN` ; `NOT_VERIFIED` et `FAIL` le rendent non atteint, y compris au niveau 0 ; `NOT_APPLICABLE` ne bloque pas le niveau et n'est jamais compté réussi. Le message distingue « non atteint » de « bloqué » (un `NOT_VERIFIED` seul au niveau 0 ne bloque ni l'étape ni l'audit) et compte séparément avertissements, non vérifiés et non applicables. Testé : `WARN` seul → atteint ; `NOT_VERIFIED` seul → non atteint, étape non bloquée.
+- [x] Résultats hors catalogue (`protonation.*`, etc.) : comptés et affichés sans décider du verdict (accepté par Firas pour l'instant) ; un `FAIL` hors catalogue figure en tête de l'audit avec la mention « hors catalogue, non pris en compte dans le verdict ».
 - [x] Interface (précision 3 de Firas) : `NOT_APPLICABLE` ajouté dans `ARCHITECTURE.md`, section 21, aux états qui se distinguent autrement que par la couleur.
-- [x] Tests : 1 520 réussis et 4 sautés sous Linux en local (1 484 + 36) ; `tests/test_module04_applicabilite.py` : 36 tests. Défauts injectés : 25 sur 25 détectés par les tests.
+- [x] Tests : 1 521 réussis et 4 sautés sous Linux en local (1 484 + 37) ; `tests/test_module04_applicabilite.py` : 37 tests. Défauts injectés : 33 sur 33 détectés par les tests (25 avant la revue de Firas, 8 ajoutés pour ses deux précisions).
 - [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts, aucun échec.
 - [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 8 constats, tous corrigés : deux entrées posées après construction (refus aussi dans `input_route()` et `to_dict()`), résultats en double (`FAIL` « incohérent » au lieu de « le dernier gagne »), résultats hors catalogue (conservés et comptés, sans décider du verdict), `unavailable` filtrable par voie, verdict calculé depuis ses résultats, voie absente en `ConfigurationError`, `input_route` omis du modèle vide, étape « M4.2b » pour `structure.geometry`.
 - [x] CI 5/5 sur b5dbf3a (Linux 1 520 + 4 sautés, Windows 1 515 + 9 sautés) ; agent `verificateur` : aucun écart.
@@ -481,6 +482,10 @@ flowchart LR
 **M4.2b — Les cinq contrôles de structure et les chevauchements** (non commencée, attend l'instruction de Firas)
 
 - [ ] Critères selon le cadrage et la table M4.0, section 2 : `structure.altlocs_resolved`, `structure.missing_heavy_atoms`, `structure.terminal_caps`, `structure.chirality`, `structure.hydrogens`, `structure.clashes_intrachain` et `structure.clashes_interface`.
+
+**M4.4 — Validation et bilan** (non commencée)
+
+- [ ] Les contrôles d'étape aujourd'hui hors catalogue (`peptide.*`, `protonation.*`, etc.) entrent au catalogue (`Control` avec niveau, voies et face attendue), pour que leur résultat décide du verdict de niveau au lieu d'être seulement compté (demande de Firas du 3 décembre 2026, revue de M4.2a).
 
 ---
 
