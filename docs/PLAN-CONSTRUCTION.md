@@ -513,8 +513,9 @@ flowchart LR
 - [x] `script.missing_parameters` : « aucun paramètre manquant », sans calcul.
 - [x] `FAIL` « non calculable (11) » (Q-M43-3), distinct de « pas encore implémenté (7) », avec la liste des résidus, modifications ou cyclisations en cause ; extrémité non observée : « non calculable » sans étape.
 - [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts ; cinq fichiers de l'étape A intacts ; catalogue A4 synchronisé (111) ; table du CCD conforme aux 25 CIF.
-- [x] Tests : 1 618 réussis et 4 sautés sous Linux en local (1 589 + 29) ; `tests/test_module04_script_expectations.py` (27), un test ajouté à `tests/test_ccd_components.py`. Défauts injectés : 36 sur 36 détectés.
-- [ ] Revue de code, CI et revue de Firas (en cours).
+- [x] Tests : 1 622 réussis et 4 sautés sous Linux en local ; 32 nouveaux : `tests/test_module04_script_expectations.py` (31), un test ajouté à `tests/test_ccd_components.py`. Défauts injectés : 42 sur 42 détectés (36, puis 6 sur les corrections de la revue).
+- [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 6 constats, tous corrigés : identité du peptide protoné sans ses ponts disulfure (important : un pont absent change la charge attendue), nombre de chaînes vérifié seulement pour la charge d'un peptide libre (important : désormais `ConfigurationError` pour les quatre contrôles, peptide libre = une chaîne, complexe = au moins deux), groupe terminal du CCD (ACE, NH2, NME) accepté comme résidu de chaîne, lien `C–OXT` dans l'ordre du CCD au lieu de `OXT–C`, clés de détails d'une chaîne pouvant écraser un total, côté d'extrémité non vérifié.
+- [ ] CI et revue de Firas (en cours).
 
 **M4.4 — Validation et bilan** (non commencée)
 

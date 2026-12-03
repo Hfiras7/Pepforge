@@ -87,13 +87,18 @@ class ScriptChain:
 # --- Ce que la bibliothèque ne sait pas encore décrire ---------------------------------------
 
 
-def not_computable(peptide: Peptide, table: CcdTable) -> list[str]:
+def not_computable(peptide: Peptide, table: CcdTable, components: StructureComponents) -> list[str]:
     """Éléments du peptide qui empêchent de calculer sa face attendue avant l'étape 11 :
-    résidus absents du CCD versionné (aza-β³ compris), modifications, cyclisation."""
+    résidus absents du CCD versionné (aza-β³ compris) ou qui n'y sont que des groupes
+    terminaux (ACE, NH2, NME ne sont jamais des résidus de la chaîne), modifications,
+    cyclisation."""
+    caps = set(components.n_terminal_caps) | set(components.c_terminal_caps)
     causes = [
         f"{residue.code}{position} absent du CCD versionné (aza-β³ ou résidu non standard)"
-        for position, residue in enumerate(peptide.residues, start=1)
         if table.get(residue.code) is None
+        else f"{residue.code}{position} : groupe terminal du CCD, pas un résidu de la chaîne"
+        for position, residue in enumerate(peptide.residues, start=1)
+        if table.get(residue.code) is None or residue.code.upper() in caps
     ]
     causes += [m.describe() for m in peptide.modifications]
     if peptide.is_cyclic:
@@ -165,6 +170,8 @@ def expected_end(
     de liaison de la règle de M4.2b (C du groupe N-terminal à N du premier résidu, N du groupe
     C-terminal à C du dernier).
     """
+    if side not in ("N", "C"):
+        raise ValueError(f"côté {side!r} invalide (« N » ou « C » attendu)")
     terminus = peptide.n_terminus if side == "N" else peptide.c_terminus
     key = terminus.key
     residue = peptide.residues[0] if side == "N" else peptide.residues[-1]
@@ -185,7 +192,9 @@ def expected_end(
             key,
             tuple(added.items()),
             (),
-            ", ".join(f"{a}–{b}" for a, b in component.leaving_heavy_bonds),
+            ", ".join(
+                f"{a}–{b}" if a in added else f"{b}–{a}" for a, b in component.leaving_heavy_bonds
+            ),
             f"atome partant lourd du CCD {residue.code}",
         )
     comp_id = _cap_component(key, components)
@@ -255,14 +264,17 @@ def _not_computable(
 
 
 def _blocking(
-    control_id: str, chains: Sequence[ScriptChain], table: CcdTable
+    control_id: str,
+    chains: Sequence[ScriptChain],
+    table: CcdTable,
+    components: StructureComponents,
 ) -> CheckResult | None:
     """Premier obstacle au calcul : un élément non calculable avant 11, puis une extrémité non
     observée (aucune étape ne sait aujourd'hui lui donner un état chimique)."""
     eleven = [
         f"{chain.label}: {cause}"
         for chain in chains
-        for cause in not_computable(chain.peptide, table)
+        for cause in not_computable(chain.peptide, table, components)
     ]
     if eleven:
         return _not_computable(
@@ -280,7 +292,7 @@ def expected_atom_count(
     chains: Sequence[ScriptChain], table: CcdTable, components: StructureComponents
 ) -> CheckResult:
     """`script.atom_count` : atomes lourds attendus, chaîne par chaîne puis au total."""
-    blocked = _blocking(ATOM_COUNT, chains, table)
+    blocked = _blocking(ATOM_COUNT, chains, table, components)
     if blocked is not None:
         return blocked
     details: dict[str, str] = {}
@@ -294,11 +306,11 @@ def expected_atom_count(
         ends = [expected_end(peptide, side, table, components) for side in ("N", "C")]
         count = sum(n for _, _, n in per_residue) + sum(len(e.heavy_atoms) for e in ends)
         total += count
-        details[f"atomes_lourds_{chain.label}"] = str(count)
-        details[f"par_résidu_{chain.label}"] = ", ".join(
+        details[f"chaîne {chain.label} : atomes lourds"] = str(count)
+        details[f"chaîne {chain.label} : par résidu"] = ", ".join(
             f"{code}{position}={n}" for position, code, n in per_residue
         )
-        details[f"extrémités_{chain.label}"] = " ; ".join(
+        details[f"chaîne {chain.label} : extrémités"] = " ; ".join(
             f"{e.side} {e.key} +{len(e.heavy_atoms)}" for e in ends
         )
     details["atomes_lourds_total"] = str(total)
@@ -312,14 +324,14 @@ def expected_termini(
     chains: Sequence[ScriptChain], table: CcdTable, components: StructureComponents
 ) -> CheckResult:
     """`script.termini` : chaque extrémité décrite par ses atomes lourds et ses liaisons."""
-    blocked = _blocking(TERMINI, chains, table)
+    blocked = _blocking(TERMINI, chains, table, components)
     if blocked is not None:
         return blocked
     details: dict[str, str] = {}
     for chain in chains:
         for side in ("N", "C"):
             end = expected_end(chain.peptide, side, table, components)
-            details[f"extrémité_{side}_{chain.label}"] = end.describe()
+            details[f"chaîne {chain.label} : extrémité {side}"] = end.describe()
     return _pending(
         TERMINI,
         f"{2 * len(chains)} extrémités décrites par leurs atomes lourds et leurs liaisons",
@@ -328,23 +340,24 @@ def expected_termini(
 
 
 def expected_net_charge(
-    chains: Sequence[ScriptChain], ph: float, goal: SimulationGoal, table: CcdTable
+    chains: Sequence[ScriptChain],
+    ph: float,
+    goal: SimulationGoal,
+    table: CcdTable,
+    components: StructureComponents,
 ) -> CheckResult:
     """`script.net_charge` : charge du module 2 au pH de la configuration, détaillée.
 
     Chaque chaîne doit porter un résultat de protonation calculé au pH de la configuration ;
     un pH différent est un `FAIL` « incohérent », une protonation absente un `FAIL` « non
-    exécuté ». Peptide libre : une seule chaîne attendue. Complexe : par chaîne, puis au total.
+    exécuté ». Complexe : par chaîne, puis au total (le nombre de chaînes est vérifié contre
+    l'objectif par `script_expectations`).
     """
-    blocked = _blocking(NET_CHARGE, chains, table)
+    blocked = _blocking(NET_CHARGE, chains, table, components)
     if blocked is not None:
         return blocked
     control = _control(NET_CHARGE)
     problems: list[str] = []
-    if goal is SimulationGoal.FREE_PEPTIDE and len(chains) != 1:
-        problems.append(
-            f"objectif {SIMULATION_GOAL_LABELS[goal]} avec {len(chains)} chaînes (une attendue)"
-        )
     for chain in chains:
         result = chain.protonation
         if result is None:
@@ -372,29 +385,32 @@ def expected_net_charge(
     total = 0
     for chain, result in _protonated(chains):
         total += result.net_charge
-        details[f"charge_{chain.label}"] = f"{result.net_charge:+d}"
-        details[f"détail_{chain.label}"] = (
+        details[f"chaîne {chain.label} : charge"] = f"{result.net_charge:+d}"
+        details[f"chaîne {chain.label} : détail"] = (
             " ; ".join(a.describe() for a in result.assignments) or "aucun groupe ionisable"
         )
-        details[f"somme_{chain.label}"] = (
+        details[f"chaîne {chain.label} : somme"] = (
             " ".join(f"{a.charge:+d}" for a in result.assignments) + f" = {result.net_charge:+d}"
         )
     details["charge_totale"] = f"{total:+d}"
     computed = (
         "charge totale " + f"{total:+d}"
         if goal is SimulationGoal.FREE_PEPTIDE
-        else " ; ".join(f"{c.label} {details[f'charge_{c.label}']}" for c in chains)
+        else " ; ".join(f"{c.label} {details[f'chaîne {c.label} : charge']}" for c in chains)
         + f" ; total {total:+d}"
     )
     return _pending(NET_CHARGE, computed, details)
 
 
-def _identity(peptide: Peptide) -> tuple[tuple[str, ...], str, str]:
-    """Codes et extrémités : un état imposé change le `Peptide`, pas son identité."""
+def _identity(peptide: Peptide) -> tuple[object, ...]:
+    """Codes, extrémités, liaisons (ponts disulfure) et modifications : un état imposé change
+    le `Peptide`, pas son identité ; un pont absent change la charge attendue (thiol)."""
     return (
         tuple(r.code for r in peptide.residues),
         peptide.n_terminus.key,
         peptide.c_terminus.key,
+        peptide.links,
+        peptide.modifications,
     )
 
 
@@ -431,10 +447,17 @@ def script_expectations(
     labels = [chain.label for chain in chains]
     if len(set(labels)) != len(labels):
         raise ConfigurationError(f"étiquettes de chaîne en double : {', '.join(labels)}")
+    expected = "une chaîne" if config.goal is SimulationGoal.FREE_PEPTIDE else "au moins deux"
+    if (config.goal is SimulationGoal.FREE_PEPTIDE) != (len(chains) == 1):
+        raise ConfigurationError(
+            f"objectif {SIMULATION_GOAL_LABELS[config.goal]} avec {len(chains)} chaîne(s) "
+            f"({expected} attendue(s)) : la face attendue ne se calcule pas sur un système "
+            "incohérent avec l'objectif"
+        )
     table = table or load_ccd_components()
     components = components or load_structure_components()
     return [
-        expected_net_charge(chains, config.ph, config.goal, table),
+        expected_net_charge(chains, config.ph, config.goal, table, components),
         expected_atom_count(chains, table, components),
         expected_missing_parameters(),
         expected_termini(chains, table, components),

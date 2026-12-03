@@ -107,9 +107,9 @@ def test_capped_l_peptide_heavy_atoms_counted_by_hand(capped_l: tuple[ScriptChai
     assert result.status is Status.FAIL
     assert result.message.endswith(PENDING_7)
     details = result.details
-    assert details["atomes_lourds_A"] == "34" == str(heavy_in_file)
-    assert details["par_résidu_A"] == "ALA1=5, CYS2=6, THR3=7, ILE4=8, GLY5=4"
-    assert details["extrémités_A"] == "N acetyl +3 ; C amide +1"
+    assert details["chaîne A : atomes lourds"] == "34" == str(heavy_in_file)
+    assert details["chaîne A : par résidu"] == "ALA1=5, CYS2=6, THR3=7, ILE4=8, GLY5=4"
+    assert details["chaîne A : extrémités"] == "N acetyl +3 ; C amide +1"
     assert details["atomes_lourds_total"] == "34"
     assert "étape 6" in details["hydrogènes"]
     assert details[COMPUTED_DETAIL] == "34 atomes lourds"
@@ -118,22 +118,24 @@ def test_capped_l_peptide_heavy_atoms_counted_by_hand(capped_l: tuple[ScriptChai
 def test_uncapped_peptide_counts_oxt_at_the_c_terminus_only() -> None:
     """AG libre : ALA 5 + GLY 4 + OXT 1 = 10 ; aucun OXT pour le résidu interne."""
     details = _results([_chain("P", "AG")])[ATOM_COUNT].details
-    assert details["atomes_lourds_P"] == "10"
-    assert details["par_résidu_P"] == "ALA1=5, GLY2=4"
-    assert details["extrémités_P"] == "N free_amine +0 ; C free_acid +1"
+    assert details["chaîne P : atomes lourds"] == "10"
+    assert details["chaîne P : par résidu"] == "ALA1=5, GLY2=4"
+    assert details["chaîne P : extrémités"] == "N free_amine +0 ; C free_acid +1"
 
 
 def test_n_methylamide_adds_two_heavy_atoms_amide_one() -> None:
     amide = _results([_chain("P", "Ac-AG-NH2")])[ATOM_COUNT].details
     nme = _results([_chain("P", "Ac-AG-NHMe")])[ATOM_COUNT].details
-    assert amide["atomes_lourds_P"] == "13"  # 3 + 5 + 4 + 1
-    assert nme["atomes_lourds_P"] == "14"  # 3 + 5 + 4 + 2
+    assert amide["chaîne P : atomes lourds"] == "13"  # 3 + 5 + 4 + 1
+    assert nme["chaîne P : atomes lourds"] == "14"  # 3 + 5 + 4 + 2
 
 
 def test_complex_atoms_are_counted_by_chain_then_in_total() -> None:
     results = _results([_chain("P", "AG"), _chain("R", "GG")], goal=COMPLEX)
     details = results[ATOM_COUNT].details
-    assert details["atomes_lourds_P"] == "10" and details["atomes_lourds_R"] == "9"
+    assert (
+        details["chaîne P : atomes lourds"] == "10" and details["chaîne R : atomes lourds"] == "9"
+    )
     assert details["atomes_lourds_total"] == "19"
 
 
@@ -142,7 +144,7 @@ def test_complex_atoms_are_counted_by_chain_then_in_total() -> None:
 
 def test_termini_are_described_by_heavy_atoms_and_bonds_never_by_name() -> None:
     details = _results([_chain("P", "Ac-AG-NHMe")])[TERMINI].details
-    n_end, c_end = details["extrémité_N_P"], details["extrémité_C_P"]
+    n_end, c_end = details["chaîne P : extrémité N"], details["chaîne P : extrémité C"]
     assert "C (C), O (O), CH3 (C)" in n_end and "liaison au résidu C–N" in n_end
     assert "N (N), C (C)" in c_end and "liaisons internes N–C" in c_end
     assert "liaison au résidu N–C" in c_end
@@ -161,7 +163,7 @@ def test_amide_and_n_methylamide_have_distinct_atoms() -> None:
 def test_free_acid_expects_oxt_bonded_to_c_from_the_ccd() -> None:
     end = expected_end(_peptide("AG"), "C", load_ccd_components(), load_structure_components())
     assert end.heavy_atoms == (("OXT", "O"),)
-    assert end.link == "C–OXT"
+    assert end.link == "OXT–C"  # atome ajouté–atome du résidu, comme N–C de l'amide
     assert "GLY" in end.source
 
 
@@ -195,24 +197,27 @@ def test_net_charge_is_detailed_group_by_group_and_end_by_end() -> None:
     assert result.message.endswith(PENDING_7)
     details = result.details
     assert details["pH"] == "7.0"
-    assert details["charge_P"] == "+0" and details["charge_totale"] == "+0"
-    assert "extrémité N" in details["détail_P"] and "extrémité C" in details["détail_P"]
-    assert "ARG 1" in details["détail_P"] and "ASP 3" in details["détail_P"]
-    assert details["somme_P"].endswith("= +0")
-    assert sorted(details["somme_P"].split(" = ")[0].split()) == ["+1", "+1", "-1", "-1"]
+    assert details["chaîne P : charge"] == "+0" and details["charge_totale"] == "+0"
+    assert (
+        "extrémité N" in details["chaîne P : détail"]
+        and "extrémité C" in details["chaîne P : détail"]
+    )
+    assert "ARG 1" in details["chaîne P : détail"] and "ASP 3" in details["chaîne P : détail"]
+    assert details["chaîne P : somme"].endswith("= +0")
+    assert sorted(details["chaîne P : somme"].split(" = ")[0].split()) == ["+1", "+1", "-1", "-1"]
 
 
 def test_capped_peptide_charge_has_no_terminal_group() -> None:
     details = _results([_chain("P", "Ac-RGDS-NH2")])[NET_CHARGE].details
-    assert "extrémité" not in details["détail_P"]
-    assert details["charge_P"] == "+0"
+    assert "extrémité" not in details["chaîne P : détail"]
+    assert details["chaîne P : charge"] == "+0"
 
 
 def test_complex_charge_is_reported_by_chain_then_in_total() -> None:
     results = _results([_chain("P", "Ac-RRG-NH2"), _chain("R", "DD")], goal=COMPLEX)
     result = results[NET_CHARGE]
     details = result.details
-    assert details["charge_P"] == "+2" and details["charge_R"] == "-2"
+    assert details["chaîne P : charge"] == "+2" and details["chaîne R : charge"] == "-2"
     assert details["charge_totale"] == "+0"
     assert details[COMPUTED_DETAIL] == "P +2 ; R -2 ; total +0"
     assert details["objectif"] == SIMULATION_GOAL_LABELS[COMPLEX]
@@ -232,10 +237,47 @@ def test_goal_is_read_from_the_configuration_never_deduced() -> None:
         _results([_chain("P", "AG")], goal=None)
 
 
-def test_a_free_peptide_with_two_chains_is_inconsistent() -> None:
-    result = _results([_chain("P", "AG"), _chain("R", "GG")], goal=FREE)[NET_CHARGE]
-    assert result.status is Status.FAIL
-    assert "2 chaînes (une attendue)" in result.message
+def test_the_number_of_chains_must_match_the_goal() -> None:
+    """Revue de code : peptide libre = une chaîne, complexe = au moins deux, pour les quatre
+    contrôles (jamais une somme d'atomes sur un système incohérent avec l'objectif)."""
+    with pytest.raises(ConfigurationError, match="une chaîne attendue"):
+        _results([_chain("P", "AG"), _chain("R", "GG")], goal=FREE)
+    with pytest.raises(ConfigurationError, match="au moins deux attendue"):
+        _results([_chain("P", "AG")], goal=COMPLEX)
+
+
+def test_protonation_without_the_disulfide_bridge_is_inconsistent() -> None:
+    """Revue de code : un pont absent change la charge attendue (thiols), l'identité le voit."""
+    bridged = dataclasses.replace(_peptide("CAAC"), links=(Link(LinkKind.DISULFIDE, 1, 4),))
+    unbridged = _chain("P", "CAAC", ph=9.0).protonation
+    chain = ScriptChain("P", bridged, unbridged)
+    result = _results([chain], ph=9.0)[NET_CHARGE]
+    assert "protonation d'un autre peptide" in result.message
+    bridged_result = assign_protonation(bridged, 9.0, load_ionizable_groups())
+    ok = _results([ScriptChain("P", bridged, bridged_result)], ph=9.0)[NET_CHARGE]
+    assert ok.message.endswith(PENDING_7)
+
+
+def test_a_terminal_cap_code_is_never_a_residue_of_the_chain() -> None:
+    """Revue de code : NH2 en résidu de chaîne est non calculable, pas une erreur de données."""
+    peptide = _peptide("AG")
+    residues = (peptide.residues[0], Residue("NH2", standard=False))
+    chain = ScriptChain("P", dataclasses.replace(peptide, residues=residues), None)
+    result = _results([chain])[ATOM_COUNT]
+    assert "non calculable (11)" in result.message
+    assert "NH22 : groupe terminal du CCD" in result.details[CAUSES_DETAIL]
+
+
+def test_a_chain_label_never_overwrites_a_total() -> None:
+    results = _results([_chain("P", "AG"), _chain("total", "GG")], goal=COMPLEX)
+    details = results[ATOM_COUNT].details
+    assert details["chaîne total : atomes lourds"] == "9"
+    assert details["atomes_lourds_total"] == "19"
+
+
+def test_expected_end_refuses_an_unknown_side() -> None:
+    with pytest.raises(ValueError, match="côté"):
+        expected_end(_peptide("AG"), "n", load_ccd_components(), load_structure_components())
 
 
 def test_missing_protonation_is_not_executed() -> None:
@@ -257,7 +299,7 @@ def test_an_imposed_state_does_not_change_the_identity_of_the_peptide() -> None:
     chain = ScriptChain("P", peptide, assign_protonation(imposed, 7.0, load_ionizable_groups()))
     result = _results([chain])[NET_CHARGE]
     assert result.message.endswith(PENDING_7)
-    assert "his_protonated" in result.details["détail_P"]
+    assert "his_protonated" in result.details["chaîne P : détail"]
 
 
 # --- Paramètres manquants ------------------------------------------------------------------
