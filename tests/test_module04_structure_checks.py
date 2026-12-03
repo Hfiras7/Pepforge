@@ -825,3 +825,54 @@ def test_a_refusal_is_recorded_only_when_the_altloc_check_is_requested(tmp_path:
     with pytest.raises(SelectionRefusedError):
         run_structure_input(None, context, checks=junction_only)
     assert "input.structure" not in context.check_results
+
+
+# --- M4.4 : refus d'extraction après une sélection réussie (carte de Firas, 13 h 55 UTC) ------
+
+
+def test_an_extraction_refusal_after_selection_still_judges_the_selection(
+    tmp_path: Path,
+) -> None:
+    """Cas B-3 (`{B: A}`) : la sélection est faite, l'extraction refuse ; le résultat de
+    `structure.altlocs_resolved` est inscrit (`PASS`), puis le refus est relevé tel quel."""
+    from pepforge.exceptions import ExtractionRefusedError
+    from pepforge.pipeline.stages import SelectedExtractionRefusedError
+
+    config = _config(REFERENCE / "1KV0.cif.gz", ("B",), altlocs={"B": "A"})
+    context = StageContext(config=config, workdir=tmp_path, journal=Journal())
+    with pytest.raises(ExtractionRefusedError) as caught:
+        run_structure_input(None, context)
+    error = caught.value
+    assert isinstance(error, SelectedExtractionRefusedError)
+    assert isinstance(error.__cause__, ExtractionRefusedError)
+    assert str(error) == str(error.__cause__) and error.report is error.__cause__.report
+    assert error.chains == ("B",)
+    (result,) = context.check_results["input.structure"]
+    assert result.check_id == ALTLOCS_RESOLVED and result.status is Status.PASS
+    actions = [entry.action for entry in context.journal.entries]
+    assert "structure_extraction_refused_check" in actions
+
+
+def test_an_extraction_refusal_without_the_altloc_check_records_nothing(tmp_path: Path) -> None:
+    from pepforge.pipeline.stages import SelectedExtractionRefusedError
+
+    config = _config(REFERENCE / "1KV0.cif.gz", ("B",), altlocs={"B": "A"})
+    context = StageContext(config=config, workdir=tmp_path, journal=Journal())
+    junction_only = [c for c in STRUCTURE_INPUT_CHECKS if c.check_id != ALTLOCS_RESOLVED]
+    with pytest.raises(SelectedExtractionRefusedError):
+        run_structure_input(None, context, checks=junction_only)
+    assert "input.structure" not in context.check_results
+
+
+def test_the_selected_extraction_refusal_survives_pickling(tmp_path: Path) -> None:
+    import pickle
+
+    from pepforge.pipeline.stages import SelectedExtractionRefusedError
+
+    config = _config(REFERENCE / "1KV0.cif.gz", ("B",), altlocs={"B": "A"})
+    context = StageContext(config=config, workdir=tmp_path, journal=Journal())
+    with pytest.raises(SelectedExtractionRefusedError) as caught:
+        run_structure_input(None, context)
+    copy = pickle.loads(pickle.dumps(caught.value))
+    assert str(copy) == str(caught.value) and copy.chains == ("B",)
+    assert copy.atoms == caught.value.atoms

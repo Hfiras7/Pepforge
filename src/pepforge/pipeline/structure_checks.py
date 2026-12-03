@@ -43,7 +43,12 @@ from pepforge.io.peptide_extraction import (
     JunctionCategory,
 )
 from pepforge.pipeline.stage import StageContext, run_stage
-from pepforge.pipeline.stages import StructureInput, StructureInputStage, unassessed_junctions
+from pepforge.pipeline.stages import (
+    SelectedExtractionRefusedError,
+    StructureInput,
+    StructureInputStage,
+    unassessed_junctions,
+)
 from pepforge.residues.ccd import CcdComponent, CcdTable, load_ccd_components
 from pepforge.residues.structure_components import (
     CovalentCriteria,
@@ -261,11 +266,29 @@ def run_structure_input(
 ) -> StructureInput:
     """`run_stage` de `StructureInputStage` avec `STRUCTURE_INPUT_CHECKS`, qui ne perd jamais
     un refus de B : le refus est traduit en résultat de `structure.altlocs_resolved`
-    (`refusal_result`), inscrit dans `context.check_results` et au journal, puis relevé."""
+    (`refusal_result`), inscrit dans `context.check_results` et au journal, puis relevé.
+
+    Un refus d'extraction **après** une sélection réussie (`SelectedExtractionRefusedError`)
+    ne perd pas non plus le jugement de la sélection : `structure.altlocs_resolved` est
+    exécuté sur la structure sélectionnée, inscrit de même, puis le refus d'extraction est
+    relevé tel quel (M4.4, carte de Firas du 3 décembre 2026, 13 h 55 UTC). Les autres
+    contrôles, qui jugent le peptide extrait, ne sont pas exécutés."""
     stage = stage or StructureInputStage()
     checks = STRUCTURE_INPUT_CHECKS if checks is None else checks
     try:
         return run_stage(stage, data, context, checks)
+    except SelectedExtractionRefusedError as error:
+        if ALTLOCS_RESOLVED not in {check.check_id for check in checks}:
+            raise
+        result = altlocs_resolved(error.atoms, error.chains)
+        context.check_results[stage.name] = [result]
+        context.journal.record(
+            "structure_extraction_refused_check",
+            "refus d'extraction après une sélection réussie : la sélection reste jugée",
+            check_id=result.check_id,
+            status=result.status.value,
+        )
+        raise
     except SelectionRefusedError as error:
         if ALTLOCS_RESOLVED not in {check.check_id for check in checks}:
             raise
