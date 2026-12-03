@@ -37,6 +37,11 @@ JUDGING_STEPS: dict[BackboneKind, str] = {
         "D-acides aminés, autres résidus modifiés) : décision explicite seulement"
     ),
 }
+"""Étape capable de juger une jonction non jugée, selon le squelette des résidus qui la
+privent de référence (arbitrage de Firas du 3 décembre 2026). Le squelette est lu dans la
+bibliothèque, jamais deviné d'après le nom : tant que la bibliothèque aza-β³ n'existe pas
+(étape 11), un aza-β³ n'est pas distinguable des autres résidus non standards, d'où une
+seule entrée `UNKNOWN` qui nomme les deux cas."""
 
 STANDARD_BACKBONE_STEP = (
     "aucune étape : squelette standard sans référence publiée pour cette mesure "
@@ -46,11 +51,6 @@ STANDARD_BACKBONE_STEP = (
 """Cas d'une jonction non jugée entre deux squelettes standards : l'étape A ne donne
 aucune référence pour une mesure d'une jonction tordue quand la classe n'a que des
 références séparées trans et cis (`structure_geometry.yaml`)."""
-"""Étape capable de juger une jonction non jugée, selon le squelette des résidus qui la
-privent de référence (arbitrage de Firas du 3 décembre 2026). Le squelette est lu dans la
-bibliothèque, jamais deviné d'après le nom : tant que la bibliothèque aza-β³ n'existe pas
-(étape 11), un aza-β³ n'est pas distinguable des autres résidus non standards, d'où une
-seule entrée `UNKNOWN` qui nomme les deux cas."""
 
 
 def judging_step(junction: Junction) -> str:
