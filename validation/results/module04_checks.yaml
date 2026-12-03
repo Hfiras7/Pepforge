@@ -2,23 +2,8 @@ provenance:
   python: 3.13.18
   gemmi: 0.7.5
   pyyaml: 6.0.3
-  commit: 8a383fd8d43c41ab1e2c5bd03a85016bcc685f76
-  working_tree_modified:
-  - LAUDE.md
-  - docs/ARCHITECTURE.md
-  - docs/PLAN-CONSTRUCTION.md
-  - docs/bilans/module-04-controles-qualite.md
-  - src/pepforge/checks/levels.py
-  - src/pepforge/checks/peptide_checks.py
-  - src/pepforge/pipeline/stage.py
-  - tests/test_levels.py
-  - tests/test_module04_catalogue.py
-  - validation/data/module04_checks_expected.yaml
-  - validation/module04_checks.py
-  - validation/results/etape_a_junctions.yaml
-  - validation/results/etape_b_selection.yaml
-  - validation/results/etape_c_connectivity.yaml
-  - validation/results/module04_checks.yaml
+  commit: 0f47228702afa0d66d779ad1f28458aac5291802
+  working_tree_modified: []
   expected_table: validation/data/module04_checks_expected.yaml
   expected_table_sha256: e31d8afca3e97d6a101c33e1c8d136bff2e8c335ccc996f33f18e495f999d336
 altlocs:
