@@ -464,7 +464,7 @@ flowchart LR
 
 **M4.2 — Contrôles de structure** (conception acceptée par Firas le 3 décembre 2026, 10 h 26 UTC, Q-M42-1 à 5 selon les recommandations, avec trois précisions ; livrée en deux PR, Q-M42-5)
 
-**M4.2a — Applicabilité selon la voie d'entrée** (en cours, PR présentée avant fusion)
+**M4.2a — Applicabilité selon la voie d'entrée** (PR #23 présentée avant fusion)
 
 - [x] Voie d'entrée `InputRoute` (`sequence`, `structure_3d`, `chemical_structure`) dans `config`, matrice de dépendances inchangée ; lue dans le champ d'entrée par `PrepConfig.input_route()`, jamais une décision de plus, inscrite dans le YAML (`input_route`) et vérifiée à la relecture (Q-M42-1). Voie structure chimique déclarée, configuration refusée avant l'étape 11A (Q-M42-4).
 - [x] **Règle provisoire** (précision 2 de Firas) : `sequence` et `input_structure` donnés ensemble sont refusés par une `ConfigurationError` nommée. Le cas principal de la thèse, une substitution aza-β³ dans un peptide tiré d'un complexe, pourra demander une structure **et** une description des modifications : ce cas sera conçu le moment venu, pas contourné.
@@ -475,7 +475,7 @@ flowchart LR
 - [x] Tests : 1 520 réussis et 4 sautés sous Linux en local (1 484 + 36) ; `tests/test_module04_applicabilite.py` : 36 tests. Défauts injectés : 25 sur 25 détectés par les tests.
 - [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts, aucun échec.
 - [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 8 constats, tous corrigés : deux entrées posées après construction (refus aussi dans `input_route()` et `to_dict()`), résultats en double (`FAIL` « incohérent » au lieu de « le dernier gagne »), résultats hors catalogue (conservés et comptés, sans décider du verdict), `unavailable` filtrable par voie, verdict calculé depuis ses résultats, voie absente en `ConfigurationError`, `input_route` omis du modèle vide, étape « M4.2b » pour `structure.geometry`.
-- [ ] CI 5/5, agent `verificateur`.
+- [x] CI 5/5 sur b5dbf3a (Linux 1 520 + 4 sautés, Windows 1 515 + 9 sautés) ; agent `verificateur` : aucun écart.
 - [ ] Revue de Firas avant fusion.
 
 **M4.2b — Les cinq contrôles de structure et les chevauchements** (non commencée, attend l'instruction de Firas)
