@@ -1,0 +1,42 @@
+HEADER    TEST PEPTIDE                            02-DEC-26   XTSL
+REMARK   1 FICHIER SYNTHETIQUE POUR PEPFORGE (MODULE 4, M4.1), EN L PARTOUT
+REMARK   1 RESIDUS COPIES DU CCD (COORDONNEES IDEALES), CHIRALITE MESUREE EN M4.1
+HET    ACE  A   0       3                                                       
+HET    NH2  A   6       1                                                       
+CRYST1    1.000    1.000    1.000  90.00  90.00  90.00 P 1                      
+HETATM    1  C   ACE A   0      -0.702  -0.568   0.984  1.00 10.00           C  
+HETATM    2  O   ACE A   0      -0.180  -1.113   1.927  1.00 10.00           O  
+HETATM    3  CH3 ACE A   0      -2.205  -0.509   0.882  1.00 10.00           C  
+ATOM      4  N   ALA A   1       0.000   0.000   0.000  1.00 10.00           N  
+ATOM      5  CA  ALA A   1       1.468   0.000   0.000  1.00 10.00           C  
+ATOM      6  C   ALA A   1       1.971   1.419   0.000  1.00 10.00           C  
+ATOM      7  O   ALA A   1       1.541   2.214  -0.800  1.00 10.00           O  
+ATOM      8  CB  ALA A   1       1.977  -0.721  -1.249  1.00 10.00           C  
+ATOM      9  N   CYS A   2       2.895   1.739   0.910  1.00 10.00           N  
+ATOM     10  CA  CYS A   2       3.454   3.095   0.999  1.00 10.00           C  
+ATOM     11  C   CYS A   2       4.943   3.036   0.780  1.00 10.00           C  
+ATOM     12  O   CYS A   2       5.616   2.250   1.401  1.00 10.00           O  
+ATOM     13  CB  CYS A   2       3.163   3.677   2.381  1.00 10.00           C  
+ATOM     14  SG  CYS A   2       1.370   3.746   2.645  1.00 10.00           S  
+ATOM     15  N   THR A   3       5.463   3.881  -0.115  1.00 10.00           N  
+ATOM     16  CA  THR A   3       6.903   3.908  -0.406  1.00 10.00           C  
+ATOM     17  C   THR A   3       7.451   5.276  -0.092  1.00 10.00           C  
+ATOM     18  O   THR A   3       6.904   6.261  -0.525  1.00 10.00           O  
+ATOM     19  CB  THR A   3       7.129   3.594  -1.885  1.00 10.00           C  
+ATOM     20  OG1 THR A   3       6.463   4.570  -2.687  1.00 10.00           O  
+ATOM     21  CG2 THR A   3       6.571   2.205  -2.204  1.00 10.00           C  
+ATOM     22  N   ILE A   4       8.546   5.335   0.671  1.00 10.00           N  
+ATOM     23  CA  ILE A   4       9.163   6.616   1.037  1.00 10.00           C  
+ATOM     24  C   ILE A   4      10.578   6.658   0.523  1.00 10.00           C  
+ATOM     25  O   ILE A   4      11.337   5.743   0.738  1.00 10.00           O  
+ATOM     26  CB  ILE A   4       9.167   6.762   2.559  1.00 10.00           C  
+ATOM     27  CG1 ILE A   4       7.730   6.721   3.081  1.00 10.00           C  
+ATOM     28  CG2 ILE A   4       9.809   8.097   2.942  1.00 10.00           C  
+ATOM     29  CD1 ILE A   4       7.734   6.867   4.603  1.00 10.00           C  
+ATOM     30  N   GLY A   5      10.920   7.739  -0.163  1.00 10.00           N  
+ATOM     31  CA  GLY A   5      12.266   7.919  -0.726  1.00 10.00           C  
+ATOM     32  C   GLY A   5      12.893   9.157  -0.140  1.00 10.00           C  
+ATOM     33  O   GLY A   5      12.284  10.201  -0.135  1.00 10.00           O  
+HETATM   34  N   NH2 A   6      14.127   9.039   0.360  1.00 10.00           N  
+TER      35      NH2 A   6                                                      
+END                                                                             

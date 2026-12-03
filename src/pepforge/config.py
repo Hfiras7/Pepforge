@@ -127,6 +127,7 @@ _SELECTION_KEYS = (
     "decisions",
     "altlocs",
     "mixed_conformations",
+    "accept_not_assessable",
 )
 
 
@@ -175,6 +176,13 @@ class StructureSelection:
     """Jonctions déclarées comme mêlant deux conformations (`B:PRO9–B:HIS10`). Sans cette
     déclaration, un tel mélange est refusé ; avec elle, il est signalé (précision de Firas)."""
 
+    accept_not_assessable: Mapping[str, str] = field(default_factory=dict)
+    """Jonctions `not_assessable` acceptées sans jugement, chacune avec sa justification
+    (`{"A:LYS5–A:HYP6": "…"}`), sur le modèle d'`accept_geometry` (module 4, arbitrage
+    Q-M4-3 de Firas, 2 décembre 2026). Une jonction non jugée reste « non vérifiée » ;
+    la décision ne crée aucune référence et ne change aucun statut : elle évite seulement
+    l'échec de l'audit au niveau ≥ 2, et elle est rapportée. Justification obligatoire."""
+
     def __post_init__(self) -> None:
         if self.sha256 is not None and (
             not isinstance(self.sha256, str) or not _SHA256.fullmatch(self.sha256)
@@ -200,6 +208,7 @@ class StructureSelection:
         self._check_decisions()
         self._check_altlocs()
         self._check_mixed()
+        self._check_not_assessable()
 
     def _check_chains(self) -> None:
         for chain in self.chains:
@@ -273,6 +282,28 @@ class StructureSelection:
         if duplicates:
             raise ConfigurationError(f"sélection : jonction(s) de mélange en double {duplicates}")
 
+    def _check_not_assessable(self) -> None:
+        for junction, justification in self.accept_not_assessable.items():
+            parts = junction.split("–") if isinstance(junction, str) else []
+            chains = [_residue_chain(p) for p in parts]
+            if len(parts) != 2 or None in chains:
+                raise ConfigurationError(
+                    f"sélection : jonction non jugée invalide {junction!r} "
+                    "(forme `A:LYS5–A:HYP6`, tiret demi-cadratin)"
+                )
+            outside = sorted({c for c in chains if c not in self.chains}, key=str)
+            if outside:
+                raise ConfigurationError(
+                    f"sélection : jonction non jugée {junction} dans la ou les chaînes "
+                    f"{outside}, qui ne sont pas sélectionnées (chaînes : {list(self.chains)}) ; "
+                    "décision sans objet"
+                )
+            if not isinstance(justification, str) or not justification.strip():
+                raise ConfigurationError(
+                    f"sélection : jonction non jugée {junction} acceptée sans justification ; "
+                    "la justification est obligatoire (texte non vide)"
+                )
+
     def missing_decisions(self) -> list[str]:
         """Décisions encore à prendre dans le bloc."""
         missing = []
@@ -295,6 +326,7 @@ class StructureSelection:
             "decisions": {c: dict(v) for c, v in self.decisions.items()},
             "altlocs": dict(self.altlocs),
             "mixed_conformations": list(self.mixed_conformations),
+            "accept_not_assessable": dict(self.accept_not_assessable),
         }
 
     @classmethod
@@ -316,7 +348,7 @@ class StructureSelection:
                 raise ConfigurationError(f"`structure_selection.{key}` doit être une liste")
             else:
                 values[key] = tuple(values[key])
-        for key in ("decisions", "altlocs"):
+        for key in ("decisions", "altlocs", "accept_not_assessable"):
             if values.get(key) is None:
                 values[key] = {}
             elif not isinstance(values[key], Mapping):

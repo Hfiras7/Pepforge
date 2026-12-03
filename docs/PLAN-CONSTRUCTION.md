@@ -444,6 +444,29 @@ flowchart LR
 
 **Revue** : Firas relit les seuils et leurs sources.
 
+**Découpage décidé (Firas, 2 décembre 2026, Q-M4-9)** : M4.0 hors dépôt (sources, entrées du CCD, table attendue, acceptée le 2 décembre 2026 à 14 h 55 UTC), puis une PR par étape, chacune présentée avant fusion : M4.1 socle, M4.2 contrôles de structure, M4.3 contrôles de fin de script, M4.4 validation et bilan. Cadrage, arbitrages et table attendue : fichiers de travail du module 4 (`cadrage-module-04.md`, `m4.0/`).
+
+**M4.1 — Socle** (terminée le 3 décembre 2026 : PR #22 fusionnée après trois passages de l'agent `verificateur` et une revue de code ; accord de Firas du 3 décembre 2026, 09 h 11 UTC)
+
+- [x] `Status.NOT_VERIFIED`, distinct de `WARN`, jamais compté comme réussi ; un contrôle non exécuté reste `FAIL` (Q-M4-1).
+- [x] Poids selon le niveau dans `audit()` (`Control.not_verified_fails_from`) : non bloquant aux niveaux 0 et 1, `FAIL` à partir du niveau 2 sans décision explicite (Q-M4-3).
+- [x] Traduction de `not_assessable` dans `pipeline` (`structure.junction_assessment`, `STRUCTURE_INPUT_CHECKS`), matrice de dépendances inchangée (Q-M4-2).
+- [x] Décision par jonction `structure_selection.accept_not_assessable`, justification obligatoire, décision sans objet refusée, statut inchangé, rapportée dans l'audit.
+- [x] Catalogue : les cinq contrôles de M4.2 inscrits, rapportés « pas encore implémenté » d'ici là ; les quatre contrôles de fin de script inscrits aussi (ligne suivante).
+- [x] Face attendue obligatoire pour chaque contrôle du catalogue (`Control.expected_face`), reprise dans les détails de chaque échec de l'audit (`face_attendue`), y compris le « non vérifié sans décision » du niveau ≥ 2 ; complément demandé par Firas le 3 décembre 2026.
+- [x] Contrôles de fin de script inscrits dès M4.1 (demande de Firas du 3 décembre 2026, avancée sur M4.3) : `script.net_charge`, `script.atom_count`, `script.missing_parameters`, `script.termini`, niveau 0, rapportés `FAIL` « pas encore implémenté dans PepForge (7) » jusqu'à l'étape 7. M4.3 calculera leur face attendue (charge, atomes, extrémités) ; la face produite reste à l'étape 7.
+- [x] Étape capable de juger chaque jonction non jugée, dans le résultat de `structure.junction_assessment` (`jugeable par <jonction>`) : 11D pour un aza-β³, aucune étape pour HYP, MSE et les N-méthylés (décision explicite seulement). Tant que la bibliothèque aza-β³ n'existe pas (étape 11), un aza-β³ n'est pas distinguable de MSE ou d'un N-méthylé : le texte nomme les deux cas.
+- [x] `capped_peptide` gardé tel quel et documenté (Cα D involontaire, cas `FAIL` de chiralité) ; `capped_l_peptide`, en L partout, ajouté pour le cas `PASS`, chiralité mesurée avant usage (`tests/data/structures/README.md`).
+- [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts, aucun échec. Seul écart textuel : le motif du cas C-3 de B liste la nouvelle clé `accept_not_assessable`.
+- [x] Tests : 1 484 réussis et 4 sautés sous Linux, 1 479 et 9 sautés sous Windows (CI 5/5) ; `tests/test_module04_socle.py` : 50 tests ; défauts injectés du complément : 10 sur 10 détectés.
+- [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 5 constats. Corrigés : jonction X–PRO tordue entre squelettes standards (plus d'exception, « aucune étape »), clé `non_décidées` absente traitée en échec fermé, texte `UNKNOWN` générique (D-acides aminés, résidus modifiés), décision sans objet jugée sur les chaînes analysées (texte aligné sur le contrôle). Non corrigé : `structure.junction_assessment` exigé au niveau 0 même pour une préparation partie d'une séquence (le catalogue n'a pas de notion de voie d'entrée) ; reporté en M4.2 par Firas (3 décembre 2026, 09 h 11 UTC).
+- [x] Revue de Firas avant fusion (3 décembre 2026).
+
+**M4.2 — Contrôles de structure** (non commencée, attend l'instruction de Firas)
+
+- [ ] Applicabilité des contrôles selon la voie d'entrée (structure importée ou séquence) : `structure.junction_assessment` et les contrôles propres à une structure importée ne sont plus rapportés « demandé mais non exécuté » pour une préparation partie d'une séquence, sans jamais devenir un silence (résultat explicite « sans objet » ou catalogue par voie d'entrée, à concevoir avec Firas). Constat de la revue de code de M4.1, reporté ici par Firas le 3 décembre 2026.
+- [ ] Les autres critères de M4.2 suivent le cadrage (`structure.altlocs_resolved`, `structure.missing_heavy_atoms`, `structure.terminal_caps`, `structure.chirality`, `structure.hydrogens`, table attendue M4.0, section 2).
+
 ---
 
 ## Étape 5 — Construction et correction 3D 🔒

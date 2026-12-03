@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -11,9 +12,11 @@ from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, Protonat
 from pepforge.core.structure import REVISION_UNDECLARED, STRUCTURE_REVISION, Structure
 from pepforge.exceptions import ConfigurationError, PepForgeError, SelectionRefusedError
 from pepforge.io.altloc_selection import AltlocSelection, select_altlocs
+from pepforge.io.junction_geometry import JunctionGeometryStatus
 from pepforge.io.peptide_extraction import (
     ChainDecisions,
     ExtractionResult,
+    Junction,
     analyze_chain,
     extract_chains,
 )
@@ -148,6 +151,19 @@ def _revision_note(expected: str, found: str) -> str:
     return f"révision changée (configuration : {expected} ; fichier : {found})"
 
 
+def unassessed_junctions(junctions: Iterable[Junction]) -> list[str]:
+    """Jonctions dont au moins une mesure est `not_assessable` (aucune référence publiée),
+    hors groupes terminaux, qui relèvent du contrôle des extrémités (module 4, M4.2)."""
+    labels: list[str] = []
+    for junction in junctions:
+        geometry = junction.geometry
+        if geometry is None or geometry.status is JunctionGeometryStatus.TERMINAL_CAP:
+            continue
+        if geometry.not_assessable_measures and junction.label() not in labels:
+            labels.append(junction.label())
+    return labels
+
+
 @dataclass(frozen=True)
 class StructureInput:
     """Sortie de `StructureInputStage` : structure sélectionnée, provenance et extraction."""
@@ -162,6 +178,10 @@ class StructureInput:
     before_selection: dict[str, dict[str, Any]] = field(default_factory=dict)
     """Chaîne à conformations alternatives → statut géométrique des jonctions **avant** la
     sélection (hors `normal`) : le statut d'origine reste lisible dans le rapport."""
+
+    accepted_not_assessable: Mapping[str, str] = field(default_factory=dict)
+    """Jonctions non jugées acceptées par décision explicite, avec leur justification
+    (`structure_selection.accept_not_assessable`), lues par `structure.junction_assessment`."""
 
     @property
     def peptides(self) -> tuple[Peptide, ...]:
@@ -228,6 +248,7 @@ class StructureInputStage:
             journal=context.journal,
             decisions=ChainDecisions.from_dict(selection.decisions),
         )
+        self._check_not_assessable_decisions(results, selection, context)
         context.journal.record(
             "structure_input",
             "entrée par une structure, selon la sélection déclarée dans la configuration",
@@ -241,7 +262,35 @@ class StructureInputStage:
             mixed_conformations=list(chosen.mixed_conformations),
             peptides=sum(len(r.peptides) for r in results.values()),
         )
-        return StructureInput(chosen.structure, chosen, results, before)
+        return StructureInput(
+            chosen.structure, chosen, results, before, dict(selection.accept_not_assessable)
+        )
+
+    @staticmethod
+    def _check_not_assessable_decisions(
+        results: Mapping[str, ExtractionResult],
+        selection: StructureSelection,
+        context: StageContext,
+    ) -> None:
+        """Une décision `accept_not_assessable` doit viser une jonction réellement non
+        jugée des chaînes analysées (toutes les jonctions du rapport d'extraction, celles
+        que juge `structure.junction_assessment`) : sinon elle est sans objet, et refusée."""
+        if not selection.accept_not_assessable:
+            return
+        unassessed = set(
+            unassessed_junctions(j for r in results.values() for j in r.report.junctions)
+        )
+        pointless = sorted(set(selection.accept_not_assessable) - unassessed)
+        if pointless:
+            raise ConfigurationError(
+                f"`accept_not_assessable` : {pointless} ne sont pas des jonctions non jugées "
+                "des chaînes analysées ; décision sans objet"
+            )
+        context.journal.record(
+            "accept_not_assessable",
+            "jonction sans référence publiée acceptée par décision explicite, statut inchangé",
+            junctions=dict(selection.accept_not_assessable),
+        )
 
     @staticmethod
     def _check_fingerprint(retrieved: RetrievedFile, selection: StructureSelection) -> None:
