@@ -43,30 +43,36 @@ def test_level_zero_is_entirely_about_file_conformity() -> None:
 def test_level_zero_controls_are_available_except_script_and_interface() -> None:
     """Depuis M4.2b, tout le niveau 0 est outillé, sauf les contrôles de fin de script
     (étape 7) et le chevauchement à l'interface peptide–récepteur (étape 12, complexe seul).
-    `structure.geometry` est retiré du catalogue (Q-M42b-7)."""
+    `structure.geometry` est retiré du catalogue (Q-M42b-7). Depuis M4.4 (arbitrage de Firas
+    du 3 décembre 2026), les huit comparaisons `inventory.*` attendent elles aussi l'étape 7,
+    qui relira les fichiers produits."""
     assert "structure.geometry" not in {c.control_id for c in CONTROLS}
     free = {c.control_id for c in unavailable(ValidationLevel.FILE_CONFORMITY, goal=FREE)}
     missing = {c.control_id for c in unavailable(ValidationLevel.FILE_CONFORMITY)}
     assert missing - free == {"structure.clashes_interface"}
+    inventory = {c.control_id for c in CONTROLS if c.control_id.startswith("inventory.")}
+    assert len(inventory) == 8
     assert free == {
         "script.net_charge",
         "script.atom_count",
         "script.missing_parameters",
         "script.termini",
+        *inventory,
     }
+    assert all(c.pending_step == "7" for c in CONTROLS if c.control_id in inventory)
 
 
 def test_a_requested_but_unexecuted_control_fails() -> None:
     results = audit(
         ValidationLevel.FILE_CONFORMITY,
-        _produced("inventory.net_charge"),
+        _produced("protonation.net_charge"),
         InputRoute.STRUCTURE_3D,
         FREE,
     )
     failed = {r.check_id for r in failures(results)}
-    assert "inventory.net_charge" not in failed, "le contrôle exécuté garde son résultat"
-    assert "inventory.cmap_terms" in failed
-    message = next(r.message for r in results if r.check_id == "inventory.cmap_terms")
+    assert "protonation.net_charge" not in failed, "le contrôle exécuté garde son résultat"
+    assert "protonation.sources" in failed
+    message = next(r.message for r in results if r.check_id == "protonation.sources")
     assert "demandé mais non exécuté" in message
 
 

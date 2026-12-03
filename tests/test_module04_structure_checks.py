@@ -213,7 +213,7 @@ def test_level_0_is_not_reached_before_step_5_and_the_message_says_why(
     produced += [
         CheckResult(c.control_id, Status.PASS, "simulé")
         for c in requested(LEVEL0)
-        if c.control_id.startswith(("inventory.", "script."))
+        if c.control_id.startswith(("inventory.", "script.", "peptide.", "protonation."))
     ]
     verdict = level_verdict(LEVEL0, produced, InputRoute.STRUCTURE_3D, FREE)
     assert not verdict.reached and not verdict.blocked
@@ -810,7 +810,7 @@ def test_the_expected_step_5_line_never_accompanies_a_failure(capped_l: Structur
     produced += [
         CheckResult(c.control_id, Status.PASS, "simulé")
         for c in requested(LEVEL0)
-        if c.control_id.startswith(("inventory.", "script."))
+        if c.control_id.startswith(("inventory.", "script.", "peptide.", "protonation."))
     ]
     verdict = level_verdict(LEVEL0, produced, InputRoute.STRUCTURE_3D, FREE)
     assert verdict.blocked
