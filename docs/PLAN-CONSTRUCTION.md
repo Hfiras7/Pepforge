@@ -472,9 +472,10 @@ flowchart LR
 - [x] Catalogue : `structure.junction_assessment` et `structure.altlocs_resolved` propres à la voie structure 3D, les 27 autres contrôles aux trois voies (Q-M42-2 : les contrôles de structure restent en échec dans la voie séquence jusqu'à l'étape 5). Seule la voie est traitée ici ; objectif et contenu suivront (Q-M42-3).
 - [x] **Verdict d'un niveau** (précision 1 de Firas) : un niveau est atteint si et seulement si tous les contrôles applicables à la voie sont `PASS` ; `NOT_APPLICABLE` ne bloque pas le niveau et n'est jamais compté réussi ; `level_verdict()` affiche le nombre de contrôles non applicables (et de chacun des cinq états), testé.
 - [x] Interface (précision 3 de Firas) : `NOT_APPLICABLE` ajouté dans `ARCHITECTURE.md`, section 21, aux états qui se distinguent autrement que par la couleur.
-- [x] Tests : 1 514 réussis et 4 sautés sous Linux en local (1 484 + 30) ; `tests/test_module04_applicabilite.py` : 30 tests. Défauts injectés : 18 sur 18 détectés par les tests.
+- [x] Tests : 1 520 réussis et 4 sautés sous Linux en local (1 484 + 36) ; `tests/test_module04_applicabilite.py` : 36 tests. Défauts injectés : 25 sur 25 détectés par les tests.
 - [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts, aucun échec.
-- [ ] CI 5/5, revue de code (`/code-review`, niveau high), agent `verificateur`.
+- [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 8 constats, tous corrigés : deux entrées posées après construction (refus aussi dans `input_route()` et `to_dict()`), résultats en double (`FAIL` « incohérent » au lieu de « le dernier gagne »), résultats hors catalogue (conservés et comptés, sans décider du verdict), `unavailable` filtrable par voie, verdict calculé depuis ses résultats, voie absente en `ConfigurationError`, `input_route` omis du modèle vide, étape « M4.2b » pour `structure.geometry`.
+- [ ] CI 5/5, agent `verificateur`.
 - [ ] Revue de Firas avant fusion.
 
 **M4.2b — Les cinq contrôles de structure et les chevauchements** (non commencée, attend l'instruction de Firas)

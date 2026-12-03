@@ -34,6 +34,7 @@ from pepforge.checks import (
     not_applicable,
     not_verified,
     requested,
+    unavailable,
 )
 from pepforge.config import (
     INPUT_ROUTE_LABELS,
@@ -94,7 +95,7 @@ def test_the_route_is_written_to_the_yaml_and_read_back(tmp_path: Path) -> None:
     config.to_yaml(path)
     assert "input_route: sequence" in path.read_text(encoding="utf-8")
     assert PrepConfig.from_yaml(path).input_route() is InputRoute.SEQUENCE
-    assert PrepConfig().to_dict()[ROUTE_KEY] is None
+    assert ROUTE_KEY not in PrepConfig().to_dict(), "jamais proposée dans le modèle vide"
 
 
 def test_a_declared_route_contradicting_the_input_field_is_refused() -> None:
@@ -324,3 +325,67 @@ def test_a_level_without_any_applicable_control_is_never_reached(
     assert verdict.counts[Status.NOT_APPLICABLE] == 2
     assert verdict.applicable == 0
     assert not verdict.reached
+
+
+# --- Constats de la revue de code (/code-review high, 3 décembre 2026) ------------------------
+
+
+def test_both_inputs_set_after_construction_are_still_refused() -> None:
+    config = PrepConfig(sequence="RGD")
+    config.input_structure = "x.cif"
+    with pytest.raises(ConfigurationError, match="règle provisoire"):
+        config.input_route()
+    with pytest.raises(ConfigurationError, match="règle provisoire"):
+        config.to_dict()
+
+
+def test_two_results_for_one_control_are_an_inconsistent_failure_never_the_last_one() -> None:
+    produced = [
+        *_all_pass(LEVEL0, InputRoute.STRUCTURE_3D),
+        CheckResult("structure.junction_assessment", Status.NOT_VERIFIED, "non vérifié"),
+    ]
+    verdict = level_verdict(LEVEL0, produced, InputRoute.STRUCTURE_3D)
+    (result,) = [r for r in verdict.results if r.check_id == "structure.junction_assessment"]
+    assert result.status is Status.FAIL
+    assert "2 résultats produits pour ce contrôle (pass, not_verified)" in result.message
+    assert not verdict.reached
+
+
+def test_results_outside_the_catalogue_are_counted_but_do_not_decide() -> None:
+    produced = [
+        *_all_pass(LEVEL0, InputRoute.SEQUENCE),
+        CheckResult("protonation.his_tautomer", Status.WARN, "à relire"),
+        _pass("peptide.non_empty"),
+    ]
+    verdict = level_verdict(LEVEL0, produced, InputRoute.SEQUENCE)
+    assert verdict.reached
+    assert [r.check_id for r in verdict.outside_catalogue] == [
+        "protonation.his_tautomer",
+        "peptide.non_empty",
+    ]
+    assert "2 résultat(s) hors catalogue, dont 1 non réussi(s)" in verdict.message
+
+
+def test_the_verdict_cannot_contradict_its_results() -> None:
+    verdict = level_verdict(LEVEL0, [], InputRoute.SEQUENCE)
+    with pytest.raises(TypeError):
+        verdict.counts[Status.PASS] = 99  # type: ignore[index]
+    assert not verdict.reached
+
+
+def test_a_missing_route_is_a_configuration_error_not_a_python_trace() -> None:
+    route = PrepConfig().input_route()
+    with pytest.raises(ConfigurationError, match="voie d'entrée absente"):
+        audit(LEVEL0, [], route)  # type: ignore[arg-type]
+    with pytest.raises(ConfigurationError, match="voie d'entrée absente"):
+        level_verdict(LEVEL0, [], route)  # type: ignore[arg-type]
+
+
+def test_unavailable_controls_can_be_filtered_by_route() -> None:
+    sequence = {c.control_id for c in unavailable(LEVEL0, InputRoute.SEQUENCE)}
+    structure = {c.control_id for c in unavailable(LEVEL0, InputRoute.STRUCTURE_3D)}
+    assert "structure.altlocs_resolved" not in sequence
+    assert structure - sequence == {"structure.altlocs_resolved"}
+    assert {c.control_id for c in unavailable(LEVEL0)} == structure
+    with pytest.raises(TypeError):
+        unavailable(LEVEL0, "sequence")  # type: ignore[arg-type]

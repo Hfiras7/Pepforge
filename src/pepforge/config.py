@@ -74,6 +74,11 @@ INPUT_ROUTE_LABELS: dict[InputRoute, str] = {
 }
 """Libellés français des voies, pour les messages de l'audit et du rapport."""
 
+_TWO_ROUTES = (
+    "`sequence` et `input_structure` donnés ensemble : une préparation part d'une seule voie "
+    "d'entrée (séquence ou structure 3D), règle provisoire de M4.2a"
+)
+
 ROUTE_KEY = "input_route"
 """Clé du YAML où la voie lue est inscrite (`PrepConfig.to_dict`), et relue pour vérification."""
 
@@ -444,10 +449,7 @@ class PrepConfig:
             # Règle provisoire (Q-M42-1, 3 décembre 2026) : une seule voie d'entrée par
             # préparation. Le cas « structure + description des modifications » (substitution
             # aza-β³ dans un peptide tiré d'un complexe) sera conçu le moment venu.
-            raise ConfigurationError(
-                "`sequence` et `input_structure` donnés ensemble : une préparation part d'une "
-                "seule voie d'entrée (séquence ou structure 3D), règle provisoire de M4.2a"
-            )
+            raise ConfigurationError(_TWO_ROUTES)
         if self.sequence_notation is not None and self.sequence_notation not in SEQUENCE_NOTATIONS:
             raise ConfigurationError(
                 f"Mode de lecture inconnu : {self.sequence_notation!r} "
@@ -458,8 +460,11 @@ class PrepConfig:
         """Voie d'entrée lue dans le champ d'entrée présent ; `None` si aucune entrée n'est donnée.
 
         Jamais devinée : `sequence` donne la voie séquence, `input_structure` la voie
-        structure 3D, et les deux ensemble sont refusés à la construction.
+        structure 3D, et les deux ensemble sont refusés, à la construction comme ici (la
+        configuration reste modifiable après sa construction).
         """
+        if self.sequence is not None and self.input_structure is not None:
+            raise ConfigurationError(_TWO_ROUTES)
         if self.sequence is not None:
             return InputRoute.SEQUENCE
         if self.input_structure is not None:
@@ -507,8 +512,10 @@ class PrepConfig:
             None if self.structure_selection is None else self.structure_selection.to_dict()
         )
         route = self.input_route()
-        # Inscrite pour le rapport ; relue et vérifiée par `from_dict`, jamais un choix.
-        data[ROUTE_KEY] = None if route is None else route.value
+        # Inscrite pour le rapport, relue et vérifiée par `from_dict`, jamais un choix : sans
+        # entrée (modèle de configuration), la clé n'est pas écrite, pour ne pas la proposer.
+        if route is not None:
+            data[ROUTE_KEY] = route.value
         return data
 
     @classmethod

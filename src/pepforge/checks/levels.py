@@ -20,11 +20,14 @@ Il ne fait que confronter ce qui était demandé à ce qui a été rendu.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections import Counter
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from types import MappingProxyType
 
 from pepforge.checks.base import CheckResult, Status
 from pepforge.config import INPUT_ROUTE_LABELS, InputRoute, ValidationLevel
+from pepforge.exceptions import ConfigurationError
 
 ALL_ROUTES: frozenset[InputRoute] = frozenset(InputRoute)
 """Les trois voies d'entrée : contrôle exigé quelle que soit l'entrée de la préparation."""
@@ -254,7 +257,7 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "aucune coordonnée aberrante ni recouvrement d'atomes",
         available=False,
-        pending_step="4 (contrôles de structure)",
+        pending_step="4 (M4.2b, contrôles de structure)",
         checklist_item="structure.clashes",
         routes=ALL_ROUTES,
         expected_face=(
@@ -430,13 +433,18 @@ def requested(level: ValidationLevel) -> tuple[Control, ...]:
     return tuple(c for c in CONTROLS if c.level <= level)
 
 
-def unavailable(level: ValidationLevel) -> tuple[Control, ...]:
+def unavailable(level: ValidationLevel, route: InputRoute | None = None) -> tuple[Control, ...]:
     """Contrôles du niveau demandé que PepForge ne sait pas encore exécuter.
 
     Permet d'avertir l'utilisateur **avant** de lancer une préparation longue,
-    plutôt que de le découvrir dans le rapport final.
+    plutôt que de le découvrir dans le rapport final. Avec `route`, seuls les contrôles
+    applicables à cette voie sont rendus (ceux que l'audit rendra « non applicable » ne
+    sont pas annoncés comme manquants) ; sans elle, tout le catalogue du niveau.
     """
-    return tuple(c for c in requested(level) if not c.available)
+    _check_route(route, allow_none=True)
+    return tuple(
+        c for c in requested(level) if not c.available and (route is None or route in c.routes)
+    )
 
 
 def audit(
@@ -466,12 +474,28 @@ def audit(
     qu'un élément n'a pas de décision explicite (`UNDECIDED_DETAIL`), il devient un
     `FAIL` ; sinon il reste « non vérifié », décisions comprises dans ses détails.
     """
-    if not isinstance(route, InputRoute):
-        raise TypeError(f"`route` doit être une `InputRoute`, pas {route!r}")
-    by_id = {result.check_id: result for result in produced}
+    _check_route(route, allow_none=False)
+    by_id: dict[str, list[CheckResult]] = {}
+    for result in produced:
+        by_id.setdefault(result.check_id, []).append(result)
     results: list[CheckResult] = []
     for control in requested(level):
-        existing = by_id.get(control.control_id)
+        found = by_id.get(control.control_id, [])
+        if len(found) > 1:
+            # Jamais « le dernier gagne » : deux résultats pour un même contrôle se
+            # contredisent peut-être, et aucun n'est choisi en silence.
+            statuses = ", ".join(r.status.value for r in found)
+            results.append(
+                _inconsistent(
+                    control,
+                    level,
+                    route,
+                    found[-1],
+                    f"{len(found)} résultats produits pour ce contrôle ({statuses})",
+                )
+            )
+            continue
+        existing = found[0] if found else None
         if route not in control.routes:
             results.append(_not_applicable(control, level, route, existing))
             continue
@@ -525,17 +549,30 @@ class LevelVerdict:
     compté réussi, mais il ne bloque pas le niveau ; son nombre est toujours affiché, pour qu'il
     ne disparaisse pas du décompte. Conséquence de la lecture littérale : un `WARN` ou un
     `NOT_VERIFIED` applicable suffit à rendre le niveau non atteint, même quand il ne bloque
-    pas l'étape (`run_stage`).
+    pas l'étape (`run_stage`). Un niveau sans aucun contrôle applicable n'est jamais atteint.
+
+    Le verdict porte sur les contrôles **du catalogue** exigés par le niveau. Les résultats
+    produits sous un autre identifiant (contrôles d'étape tels que `peptide.*` ou
+    `protonation.*`) ne le décident pas, mais ne disparaissent pas : ils sont conservés dans
+    `outside_catalogue` et leur nombre, dont celui des non réussis, est affiché.
+
+    `reached` et `counts` sont calculés depuis `results`, jamais stockés à part : un verdict
+    ne peut pas contredire ses propres résultats.
     """
 
     level: ValidationLevel
     route: InputRoute
-    reached: bool
     results: tuple[CheckResult, ...]
     """Sortie complète de `audit`, un résultat par contrôle exigé."""
 
-    counts: dict[Status, int]
-    """Nombre de résultats par état, les cinq états toujours présents (zéro compris)."""
+    outside_catalogue: tuple[CheckResult, ...] = ()
+    """Résultats produits dont l'identifiant n'est pas un contrôle du catalogue."""
+
+    @property
+    def counts(self) -> Mapping[Status, int]:
+        """Nombre de résultats par état, les cinq états toujours présents (zéro compris)."""
+        tally = Counter(result.status for result in self.results)
+        return MappingProxyType({status: tally[status] for status in Status})
 
     @property
     def applicable(self) -> int:
@@ -543,16 +580,25 @@ class LevelVerdict:
         return len(self.results) - self.counts[Status.NOT_APPLICABLE]
 
     @property
+    def reached(self) -> bool:
+        """Niveau atteint : au moins un contrôle applicable, et tous `PASS`."""
+        return self.applicable > 0 and self.counts[Status.PASS] == self.applicable
+
+    @property
     def message(self) -> str:
-        """Verdict lisible : atteint ou non, avec les cinq décomptes et la voie."""
+        """Verdict lisible : atteint ou non, avec les cinq décomptes, la voie et le hors
+        catalogue."""
         verdict = "atteint" if self.reached else "non atteint"
         counts = self.counts
+        outside_not_passed = sum(r.status is not Status.PASS for r in self.outside_catalogue)
         return (
             f"niveau {int(self.level)} {verdict} ({INPUT_ROUTE_LABELS[self.route]}) : "
             f"{counts[Status.PASS]} réussi(s) sur {self.applicable} contrôle(s) applicable(s), "
             f"{counts[Status.FAIL]} échec(s), {counts[Status.NOT_VERIFIED]} non vérifié(s), "
             f"{counts[Status.WARN]} avertissement(s), "
-            f"{counts[Status.NOT_APPLICABLE]} non applicable(s)"
+            f"{counts[Status.NOT_APPLICABLE]} non applicable(s) ; "
+            f"{len(self.outside_catalogue)} résultat(s) hors catalogue, dont "
+            f"{outside_not_passed} non réussi(s)"
         )
 
 
@@ -562,15 +608,29 @@ def level_verdict(
     """Audite `produced` puis rend le verdict du niveau (règle de `LevelVerdict`).
 
     L'audit est refait ici plutôt que reçu : le verdict ne peut pas porter sur une liste
-    tronquée. Un niveau sans aucun contrôle applicable n'est jamais atteint.
+    tronquée.
     """
-    results = tuple(audit(level, produced, route))
-    counts = {status: 0 for status in Status}
-    for result in results:
-        counts[result.status] += 1
-    applicable = len(results) - counts[Status.NOT_APPLICABLE]
-    reached = applicable > 0 and counts[Status.PASS] == applicable
-    return LevelVerdict(level=level, route=route, reached=reached, results=results, counts=counts)
+    produced = tuple(produced)
+    catalogue = {control.control_id for control in CONTROLS}
+    return LevelVerdict(
+        level=level,
+        route=route,
+        results=tuple(audit(level, produced, route)),
+        outside_catalogue=tuple(r for r in produced if r.check_id not in catalogue),
+    )
+
+
+def _check_route(route: object, *, allow_none: bool) -> None:
+    """Refuse une voie absente (configuration sans entrée) ou qui n'est pas une `InputRoute`."""
+    if route is None:
+        if allow_none:
+            return
+        raise ConfigurationError(
+            "voie d'entrée absente : la configuration ne donne ni séquence ni structure 3D, "
+            "l'audit ne peut pas dire quels contrôles s'appliquent"
+        )
+    if not isinstance(route, InputRoute):
+        raise TypeError(f"`route` doit être une `InputRoute`, pas {route!r}")
 
 
 def _route_details(control: Control, route: InputRoute) -> dict[str, str]:
