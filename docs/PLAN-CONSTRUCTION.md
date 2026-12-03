@@ -481,7 +481,7 @@ flowchart LR
 - [x] Revue du différentiel des précisions de Firas (`/code-review`, niveau high, 3 décembre 2026) : 5 constats, tous corrigés : étape arrêtée par un `FAIL` hors catalogue jamais dite « non bloquée » (`stage_failures`), définition de « audit bloqué » alignée sur ce qui est compté, `FAIL` d'un contrôle d'un niveau non demandé placé en tête (constat antérieur), libellé « aucun contrôle applicable », `NOT_APPLICABLE` produit hors catalogue placé en tête comme incohérent.
 - [x] Revue de Firas avant fusion : PR #23 acceptée le 3 décembre 2026 (11 h 03 UTC) avec deux précisions (verdict PASS ou WARN, `FAIL` hors catalogue en tête de l'audit), appliquées ; fusion autorisée si CI 5/5 et aucun écart.
 
-**M4.2b — Les cinq contrôles de structure et les chevauchements** (conception acceptée par Firas le 3 décembre 2026, 11 h 31 UTC, Q-M42b-1 à 9 selon les recommandations, avec précisions ; PR présentée avant fusion)
+**M4.2b — Les cinq contrôles de structure et les chevauchements** (terminée le 3 décembre 2026 : PR #24 acceptée par Firas à 12 h 57 UTC ; conception acceptée le 3 décembre 2026, 11 h 31 UTC, Q-M42b-1 à 9 selon les recommandations, avec précisions)
 
 - [x] CCD versionné (Q-M42b-9) : 25 CIF (20 standards, ACE, NH2, NME, HYP, MSE) dans `src/pepforge/residues/data/ccd/`, octet pour octet (`-text`), `SHA256SUMS`, `provenance.tsv` et `provenance.md` ; table dérivée `ccd_components.yaml` produite par `validation/ccd_components.py` et recomparée aux CIF (contenu et SHA-256) par `tests/test_ccd_components.py`.
 - [x] HYP et MSE ajoutés (Q-M42b-4), téléchargés le 3 décembre 2026 à 11:31:56 UTC depuis `files.rcsb.org/ligands/download` ; centres de HYP vérifiés avant usage (CA `S`, CG `R`) ; atomes et chiralité seulement, jonction toujours `not_assessable` (décision explicite au niveau ≥ 2) ; N-méthylés `NOT_VERIFIED`.
@@ -497,6 +497,12 @@ flowchart LR
 - [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts ; cinq fichiers de l'étape A intacts ; catalogue A4 synchronisé (111).
 - [x] Tests : 1 589 réussis et 4 sautés sous Linux en local ; `tests/test_module04_structure_checks.py` (55) et `tests/test_ccd_components.py` (9). Défauts injectés : 47 (44 détectés au premier passage ; S13, S14 et S22 ont révélé trois lacunes, comblées par trois tests), puis 9 sur les corrections de la revue : 56 sur 56 détectés.
 - [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 8 constats, tous corrigés : groupes terminaux jugés par nom dans `missing_heavy_atoms` (NME `CH3` d'un moteur, important : renvoyés à `terminal_caps`), permutations sans borne (`CapTooLargeError`, `FAIL` « non jugé »), `SelectionRefusedError` non sérialisable (`__reduce__`), `ValueError` nu au chargement du CCD (`ReferenceDataError`, source exigée), coordonnées idéales `?` (refus à la dérivation), « comportement attendu » à côté d'un échec (supprimé), docstring du deutérium, refus inscrit pour un contrôle non demandé.
+- [x] **Limite constatée, non corrigée** (demande de Firas du 3 décembre 2026, 12 h 57 UTC) : les chaînes contenant HYP ou MSE sont encore refusées par l'extraction (bibliothèque de résidus) ; ces deux résidus ne sont jugés que par les fonctions pures (`missing_heavy_atoms`, `chirality`), et le contrôle de bout en bout sur 1G1Z reste à faire. Reporté comme critère de l'étape qui étendra la bibliothèque aux résidus modifiés (ci-dessous). Aucune référence géométrique n'est ajoutée pour eux.
+- [x] Revue de Firas avant fusion : PR #24 acceptée le 3 décembre 2026 (12 h 57 UTC), avec l'ajout de la limite ci-dessus ; fusion autorisée si CI 5/5 et arbre identique.
+
+**Critère reporté à l'étape qui étendra la bibliothèque aux résidus modifiés (HYP, MSE ; étape pas encore fixée au plan)**
+
+- [ ] Une chaîne contenant HYP ou MSE est acceptée par l'extraction, et `structure.missing_heavy_atoms` et `structure.chirality` sont vérifiés de bout en bout sur 1G1Z (HYP), pas seulement par les fonctions pures. La jonction reste `not_assessable` : aucune référence géométrique publiée n'est ajoutée pour ces résidus sans source.
 
 **M4.4 — Validation et bilan** (non commencée)
 
