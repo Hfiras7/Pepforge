@@ -26,6 +26,7 @@ from pepforge.checks import (
     CONTROLS,
     OUTSIDE_CATALOGUE_DETAIL,
     OUTSIDE_CATALOGUE_NOTE,
+    OUTSIDE_LEVEL_NOTE,
     STRUCTURE_3D_ONLY,
     Check,
     CheckResult,
@@ -312,7 +313,7 @@ def test_a_failure_leaves_the_level_not_reached_and_blocked() -> None:
     verdict = level_verdict(LEVEL0, _with(Status.FAIL), InputRoute.SEQUENCE)
     assert not verdict.reached
     assert verdict.blocked
-    assert verdict.message.startswith("niveau 0 non atteint, bloqué par 1 échec(s)")
+    assert verdict.message.startswith("niveau 0 non atteint, audit bloqué par 1 échec(s)")
 
 
 def test_the_same_results_in_the_structure_route_do_not_reach_the_level() -> None:
@@ -321,7 +322,7 @@ def test_the_same_results_in_the_structure_route_do_not_reach_the_level() -> Non
     assert not verdict.reached
     assert verdict.counts[Status.NOT_APPLICABLE] == 0
     assert verdict.counts[Status.FAIL] == 2
-    assert verdict.message.startswith("niveau 0 non atteint, bloqué par 2 échec(s)")
+    assert verdict.message.startswith("niveau 0 non atteint, audit bloqué par 2 échec(s)")
     assert "(voie structure 3D)" in verdict.message
     assert "0 non applicable(s)" in verdict.message
 
@@ -368,6 +369,7 @@ def test_a_level_without_any_applicable_control_is_never_reached(
     assert verdict.counts[Status.NOT_APPLICABLE] == 2
     assert verdict.applicable == 0
     assert not verdict.reached
+    assert verdict.message.startswith("niveau 0 non atteint : aucun contrôle applicable")
 
 
 # --- Constats de la revue de code (/code-review high, 3 décembre 2026) ------------------------
@@ -404,6 +406,7 @@ def test_results_outside_the_catalogue_are_counted_but_do_not_decide() -> None:
     verdict = level_verdict(LEVEL0, produced, InputRoute.SEQUENCE)
     assert verdict.reached
     assert not verdict.blocked
+    assert verdict.stage_failures == 1
     assert [r.check_id for r in verdict.outside_catalogue] == [
         "protonation.his_tautomer",
         "peptide.non_empty",
@@ -458,3 +461,47 @@ def test_unavailable_controls_can_be_filtered_by_route() -> None:
     assert {c.control_id for c in unavailable(LEVEL0)} == structure
     with pytest.raises(TypeError):
         unavailable(LEVEL0, "sequence")  # type: ignore[arg-type]
+
+
+# --- Revue de code du différentiel (/code-review high, 3 décembre 2026) -----------------------
+
+
+def test_a_stage_stopped_outside_the_verdict_is_never_reported_as_unblocked() -> None:
+    """Un `NOT_VERIFIED` du catalogue et un `FAIL` hors catalogue (étape arrêtée) : le message
+    ne dit jamais « sans blocage de l'étape »."""
+    produced = [
+        *_with(Status.NOT_VERIFIED),
+        CheckResult("peptide.termini", Status.FAIL, "extrémité incohérente"),
+    ]
+    verdict = level_verdict(LEVEL0, produced, InputRoute.SEQUENCE)
+    assert not verdict.reached
+    assert not verdict.blocked
+    assert verdict.stage_failures == 1
+    assert verdict.message.startswith(
+        "niveau 0 non atteint, audit sans échec, mais étape arrêtée par 1 échec(s) hors verdict"
+    )
+
+
+def test_a_failure_of_a_control_above_the_requested_level_heads_the_audit() -> None:
+    produced = [CheckResult("torsion.profile_vs_quantum", Status.FAIL, "profil divergent")]
+    results = audit(LEVEL0, produced, InputRoute.SEQUENCE)
+    assert results[0].check_id == "torsion.profile_vs_quantum"
+    assert results[0].message == f"profil divergent — {OUTSIDE_LEVEL_NOTE}"
+    assert results[0].details[OUTSIDE_CATALOGUE_DETAIL] == OUTSIDE_LEVEL_NOTE
+    verdict = level_verdict(LEVEL0, produced, InputRoute.SEQUENCE)
+    assert [r.check_id for r in verdict.outside_level] == ["torsion.profile_vs_quantum"]
+    assert verdict.stage_failures == 1
+    assert "1 résultat(s) d'un niveau non demandé, non pris en compte" in verdict.message
+    assert len(verdict.results) == len(requested(LEVEL0))
+
+
+def test_a_not_applicable_produced_outside_the_catalogue_is_an_inconsistent_heading_failure() -> (
+    None
+):
+    produced = [CheckResult("protonation.x", Status.NOT_APPLICABLE, "n/a")]
+    head = audit(LEVEL0, produced, InputRoute.SEQUENCE)[0]
+    assert head.check_id == "protonation.x"
+    assert head.status is Status.FAIL
+    assert head.message.startswith("incohérent, « non applicable » rendu hors de l'audit")
+    assert head.message.endswith(OUTSIDE_CATALOGUE_NOTE)
+    assert head.details["statut_produit"] == "not_applicable"

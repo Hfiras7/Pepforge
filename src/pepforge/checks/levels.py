@@ -80,8 +80,12 @@ class Control:
 OUTSIDE_CATALOGUE_NOTE = "hors catalogue, non pris en compte dans le verdict"
 """Mention portée par un `FAIL` hors catalogue placé en tête de l'audit (M4.2a)."""
 
+OUTSIDE_LEVEL_NOTE = "contrôle d'un niveau non demandé, non pris en compte dans le verdict"
+"""Mention portée par un `FAIL` d'un contrôle du catalogue au-dessus du niveau demandé."""
+
 OUTSIDE_CATALOGUE_DETAIL = "hors_catalogue"
-"""Clé des détails qui marque ce `FAIL` hors catalogue."""
+"""Clé des détails qui marque un `FAIL` placé en tête de l'audit (hors catalogue ou hors du
+niveau demandé) ; sa valeur est la mention correspondante."""
 
 UNDECIDED_DETAIL = "non_décidées"
 """Clé des détails d'un résultat « non vérifié » : éléments non jugés **sans** décision
@@ -489,18 +493,16 @@ def audit(
     for result in produced:
         by_id.setdefault(result.check_id, []).append(result)
     catalogue = {control.control_id for control in CONTROLS}
+    requested_ids = {control.control_id for control in requested(level)}
     # Précision de Firas (3 décembre 2026) : un échec hors catalogue ne décide pas du
-    # verdict, mais il ne se perd jamais au milieu du rapport.
+    # verdict, mais il ne se perd jamais au milieu du rapport. Même traitement pour un
+    # contrôle du catalogue d'un niveau non demandé, et pour un « non applicable » produit
+    # hors de l'audit, toujours incohérent.
     results: list[CheckResult] = [
-        CheckResult(
-            check_id=result.check_id,
-            status=Status.FAIL,
-            message=f"{result.message} — {OUTSIDE_CATALOGUE_NOTE}",
-            checklist_item=result.checklist_item,
-            details={**result.details, OUTSIDE_CATALOGUE_DETAIL: OUTSIDE_CATALOGUE_NOTE},
-        )
+        _heading_failure(result, catalogue)
         for result in produced
-        if result.check_id not in catalogue and result.status is Status.FAIL
+        if result.check_id not in requested_ids
+        and result.status in (Status.FAIL, Status.NOT_APPLICABLE)
     ]
     for control in requested(level):
         found = by_id.get(control.control_id, [])
@@ -573,17 +575,20 @@ class LevelVerdict:
     contrôle `NOT_APPLICABLE` n'est jamais compté réussi, mais il ne bloque pas le niveau ; son
     nombre est toujours affiché. Un niveau sans aucun contrôle applicable n'est jamais atteint.
 
-    « Niveau non atteint » et « bloqué » sont deux constats distincts : le niveau est
-    **bloqué** (`blocked`) quand l'audit compte au moins un `FAIL` applicable, ce qui
-    correspond à une étape arrêtée par `run_stage` ou à un contrôle manquant. Un
-    `NOT_VERIFIED` qui reste « non vérifié » (niveaux 0 et 1, ou décision explicite) rend le
-    niveau non atteint **sans** bloquer ni l'étape ni l'audit.
+    « Niveau non atteint » et « bloqué » sont deux constats distincts. L'**audit est bloqué**
+    (`blocked`) quand il compte au moins un `FAIL` parmi les contrôles exigés : contrôle
+    échoué, manquant ou pas encore implémenté, résultat incohérent, ou « non vérifié » sans
+    décision à partir de son seuil. Une **étape a été arrêtée** par `run_stage` quand un
+    `FAIL` a été produit, dans le catalogue ou hors de lui (`stage_failures` compte ces
+    derniers). Un `NOT_VERIFIED` qui reste « non vérifié » (niveaux 0 et 1, ou décision
+    explicite) rend le niveau non atteint **sans** bloquer ni l'étape ni l'audit.
 
     Le verdict porte sur les contrôles **du catalogue** exigés par le niveau. Les résultats
     produits sous un autre identifiant (contrôles d'étape tels que `peptide.*` ou
     `protonation.*`) ne le décident pas, mais ne disparaissent pas : ils sont conservés dans
     `outside_catalogue` et comptés dans le message ; un `FAIL` hors catalogue figure en tête
-    de l'audit (`OUTSIDE_CATALOGUE_NOTE`).
+    de l'audit (`OUTSIDE_CATALOGUE_NOTE`). Les résultats d'un contrôle du catalogue au-dessus
+    du niveau demandé sont traités de même (`outside_level`, `OUTSIDE_LEVEL_NOTE`).
 
     `reached`, `blocked` et `counts` sont calculés depuis `results`, jamais stockés à part :
     un verdict ne peut pas contredire ses propres résultats.
@@ -597,6 +602,9 @@ class LevelVerdict:
 
     outside_catalogue: tuple[CheckResult, ...] = ()
     """Résultats produits dont l'identifiant n'est pas un contrôle du catalogue."""
+
+    outside_level: tuple[CheckResult, ...] = ()
+    """Résultats produits pour un contrôle du catalogue d'un niveau non demandé."""
 
     @property
     def counts(self) -> Mapping[Status, int]:
@@ -619,8 +627,15 @@ class LevelVerdict:
 
     @property
     def blocked(self) -> bool:
-        """Au moins un `FAIL` applicable : étape arrêtée ou contrôle manquant dans l'audit."""
+        """Audit bloqué : au moins un `FAIL` parmi les contrôles exigés (voir la classe)."""
         return self.counts[Status.FAIL] > 0
+
+    @property
+    def stage_failures(self) -> int:
+        """`FAIL` produits hors des contrôles exigés (hors catalogue ou hors niveau) : chacun a
+        arrêté son étape, sans décider du verdict."""
+        others = (*self.outside_catalogue, *self.outside_level)
+        return sum(r.status is Status.FAIL for r in others)
 
     @property
     def message(self) -> str:
@@ -630,7 +645,14 @@ class LevelVerdict:
         if self.reached:
             verdict = "atteint"
         elif self.blocked:
-            verdict = f"non atteint, bloqué par {counts[Status.FAIL]} échec(s)"
+            verdict = f"non atteint, audit bloqué par {counts[Status.FAIL]} échec(s)"
+        elif self.applicable == 0:
+            verdict = "non atteint : aucun contrôle applicable"
+        elif self.stage_failures:
+            verdict = (
+                "non atteint, audit sans échec, mais étape arrêtée par "
+                f"{self.stage_failures} échec(s) hors verdict"
+            )
         else:
             verdict = "non atteint, sans blocage de l'étape ni de l'audit"
         outside_failed = sum(r.status is Status.FAIL for r in self.outside_catalogue)
@@ -645,6 +667,12 @@ class LevelVerdict:
             f"{counts[Status.NOT_APPLICABLE]} non applicable(s) ; "
             f"{len(self.outside_catalogue)} résultat(s) hors catalogue, non pris en compte, "
             f"dont {outside_failed} échec(s) et {outside_other} autre(s) non réussi(s)"
+            + (
+                f" ; {len(self.outside_level)} résultat(s) d'un niveau non demandé, non pris "
+                "en compte"
+                if self.outside_level
+                else ""
+            )
         )
 
 
@@ -658,11 +686,34 @@ def level_verdict(
     """
     produced = tuple(produced)
     catalogue = {control.control_id for control in CONTROLS}
+    requested_ids = {control.control_id for control in requested(level)}
     return LevelVerdict(
         level=level,
         route=route,
-        results=tuple(r for r in audit(level, produced, route) if r.check_id in catalogue),
+        results=tuple(r for r in audit(level, produced, route) if r.check_id in requested_ids),
         outside_catalogue=tuple(r for r in produced if r.check_id not in catalogue),
+        outside_level=tuple(
+            r for r in produced if r.check_id in catalogue and r.check_id not in requested_ids
+        ),
+    )
+
+
+def _heading_failure(result: CheckResult, catalogue: set[str]) -> CheckResult:
+    """`FAIL` placé en tête de l'audit pour un résultat qui ne décide pas du verdict."""
+    note = OUTSIDE_CATALOGUE_NOTE if result.check_id not in catalogue else OUTSIDE_LEVEL_NOTE
+    message = result.message
+    if result.status is Status.NOT_APPLICABLE:
+        message = f"incohérent, « non applicable » rendu hors de l'audit : {message}"
+    return CheckResult(
+        check_id=result.check_id,
+        status=Status.FAIL,
+        message=f"{message} — {note}",
+        checklist_item=result.checklist_item,
+        details={
+            **result.details,
+            OUTSIDE_CATALOGUE_DETAIL: note,
+            "statut_produit": result.status.value,
+        },
     )
 
 
