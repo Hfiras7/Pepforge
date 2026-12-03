@@ -26,6 +26,8 @@ components:
     - H2
     - H3
     leaving_atoms: []
+    leaving_heavy_atoms: {}
+    leaving_heavy_bonds: []
     stereo_centers: []
   ALA:
     name: ALANINE
@@ -56,6 +58,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -119,6 +126,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -166,6 +178,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -212,6 +229,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -252,6 +274,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: R
@@ -304,6 +331,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -355,6 +387,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -387,6 +424,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers: []
   HIS:
     name: HISTIDINE
@@ -437,6 +479,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -487,6 +534,11 @@ components:
     - OXT
     - H
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -546,6 +598,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -605,6 +662,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -662,6 +724,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -712,6 +779,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -762,6 +834,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -781,6 +858,8 @@ components:
     - HN1
     - HN2
     leaving_atoms: []
+    leaving_heavy_atoms: {}
+    leaving_heavy_bonds: []
     stereo_centers: []
   NME:
     name: METHYLAMINE
@@ -799,6 +878,8 @@ components:
     - H3
     leaving_atoms:
     - HN1
+    leaving_heavy_atoms: {}
+    leaving_heavy_bonds: []
     stereo_centers: []
   PHE:
     name: PHENYLALANINE
@@ -853,6 +934,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -900,6 +986,11 @@ components:
     - OXT
     - H
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -940,6 +1031,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -985,6 +1081,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -1065,6 +1166,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -1129,6 +1235,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S
@@ -1176,6 +1287,11 @@ components:
     - OXT
     - H2
     - HXT
+    leaving_heavy_atoms:
+      OXT: O
+    leaving_heavy_bonds:
+    - - C
+      - OXT
     stereo_centers:
     - atom: CA
       config: S

@@ -121,6 +121,18 @@ def test_leaving_atoms_are_not_heavy_atoms_to_expect() -> None:
     assert table.get("HOH") is None
 
 
+def test_leaving_heavy_atoms_are_oxt_for_every_amino_acid_and_none_for_caps() -> None:
+    """M4.3 : l'acide C-terminal libre ajoute les atomes partants lourds du CCD (OXT, lié à C)."""
+    table = load_ccd_components()
+    for comp_id, component in table.components.items():
+        if comp_id in ("ACE", "NH2", "NME"):
+            assert dict(component.leaving_heavy_atoms) == {}
+            assert component.leaving_heavy_bonds == ()
+        else:
+            assert dict(component.leaving_heavy_atoms) == {"OXT": "O"}, comp_id
+            assert component.leaving_heavy_bonds == (("C", "OXT"),), comp_id
+
+
 def test_rule_atoms_of_the_terminal_caps_come_from_the_ccd() -> None:
     table = load_ccd_components()
     elements = {name: table.components[name].heavy_elements for name in ("NH2", "NME", "ACE")}

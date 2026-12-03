@@ -12,6 +12,8 @@ Pour chaque composant, la table contient uniquement des faits du CIF :
 - les liaisons entre ces atomes (`_chem_comp_bond`), dans l'ordre du CIF ;
 - les hydrogènes non partants ;
 - les atomes partants ;
+- les atomes partants lourds, avec leur élément et leurs liaisons aux atomes lourds non
+  partants (OXT de l'acide C-terminal libre : face attendue de `script.atom_count`, M4.3) ;
 - chaque centre R/S de `pdbx_stereo_config`, avec ses trois voisins lourds non partants
   (dans l'ordre des atomes du CIF) et le **signe** du volume orienté
   `(a - c) · ((b - c) × (d - c))` calculé sur les coordonnées idéales
@@ -137,6 +139,13 @@ def component(path: Path) -> dict[str, Any]:
         "heavy_bonds": [[a, b] for a, b in bonds if a in heavy and b in heavy],
         "hydrogens": [n for n in atoms if element[n] == "H" and n not in leaving],
         "leaving_atoms": [n for n in atoms if n in leaving],
+        "leaving_heavy_atoms": {n: element[n] for n in atoms if n in leaving and element[n] != "H"},
+        "leaving_heavy_bonds": [
+            [a, b]
+            for a, b in bonds
+            if (a in leaving and element[a] != "H" and b in heavy)
+            or (b in leaving and element[b] != "H" and a in heavy)
+        ],
         "stereo_centers": centers,
     }
 

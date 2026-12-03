@@ -357,7 +357,8 @@ CONTROLS: tuple[Control, ...] = (
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "charge du `Peptide` par le module 2 ; complexe : par chaîne, puis au total"
+            "charge du `Peptide` par le module 2 au pH lu dans la configuration, détaillée par "
+            "groupe ionisable et par extrémité ; complexe : par chaîne, puis au total"
         ),
     ),
     Control(
@@ -369,7 +370,12 @@ CONTROLS: tuple[Control, ...] = (
         checklist_item="structure.missing_atoms",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
-        expected_face=("atomes attendus depuis le `Peptide` et la bibliothèque de résidus"),
+        expected_face=(
+            "atomes lourds attendus depuis le `Peptide` et le CCD versionné : atomes lourds non "
+            "partants de chaque résidu, atomes partants lourds de l'acide C-terminal libre (OXT), "
+            "atomes lourds du groupe terminal déclaré (ACE, NH2, NME) ; hydrogènes renvoyés à "
+            "l'étape 6"
+        ),
     ),
     Control(
         "script.missing_parameters",
@@ -381,8 +387,8 @@ CONTROLS: tuple[Control, ...] = (
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "aucun paramètre manquant ; rattaché à `energy.single_point` et à la relecture du "
-            "journal de `psfgen`"
+            "aucun paramètre manquant (sans calcul) ; rattaché à `energy.single_point` et à la "
+            "relecture du journal de `psfgen`"
         ),
     ),
     Control(
@@ -395,8 +401,9 @@ CONTROLS: tuple[Control, ...] = (
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "NH2 → amide, NME → N-méthylamide (règle d'atomes lourds) ; noms propres au moteur "
-            "fixés à l'étape 6"
+            "atomes lourds et liaisons de chaque extrémité depuis le CCD versionné (ACE → "
+            "acétyle, NH2 → amide, NME → N-méthylamide, OXT → acide libre), jamais le nom d'un "
+            "résidu ; noms propres au moteur fixés à l'étape 6"
         ),
     ),
     # Niveau 1 : cohérence numérique. Demande le moteur installé.
