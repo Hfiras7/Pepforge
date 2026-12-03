@@ -481,12 +481,32 @@ flowchart LR
 - [x] Revue du différentiel des précisions de Firas (`/code-review`, niveau high, 3 décembre 2026) : 5 constats, tous corrigés : étape arrêtée par un `FAIL` hors catalogue jamais dite « non bloquée » (`stage_failures`), définition de « audit bloqué » alignée sur ce qui est compté, `FAIL` d'un contrôle d'un niveau non demandé placé en tête (constat antérieur), libellé « aucun contrôle applicable », `NOT_APPLICABLE` produit hors catalogue placé en tête comme incohérent.
 - [x] Revue de Firas avant fusion : PR #23 acceptée le 3 décembre 2026 (11 h 03 UTC) avec deux précisions (verdict PASS ou WARN, `FAIL` hors catalogue en tête de l'audit), appliquées ; fusion autorisée si CI 5/5 et aucun écart.
 
-**M4.2b — Les cinq contrôles de structure et les chevauchements** (non commencée, attend l'instruction de Firas)
+**M4.2b — Les cinq contrôles de structure et les chevauchements** (terminée le 3 décembre 2026 : PR #24 acceptée par Firas à 12 h 57 UTC ; conception acceptée le 3 décembre 2026, 11 h 31 UTC, Q-M42b-1 à 9 selon les recommandations, avec précisions)
 
-- [ ] Critères selon le cadrage et la table M4.0, section 2 : `structure.altlocs_resolved`, `structure.missing_heavy_atoms`, `structure.terminal_caps`, `structure.chirality`, `structure.hydrogens`, `structure.clashes_intrachain` et `structure.clashes_interface`.
+- [x] CCD versionné (Q-M42b-9) : 25 CIF (20 standards, ACE, NH2, NME, HYP, MSE) dans `src/pepforge/residues/data/ccd/`, octet pour octet (`-text`), `SHA256SUMS`, `provenance.tsv` et `provenance.md` ; table dérivée `ccd_components.yaml` produite par `validation/ccd_components.py` et recomparée aux CIF (contenu et SHA-256) par `tests/test_ccd_components.py`.
+- [x] HYP et MSE ajoutés (Q-M42b-4), téléchargés le 3 décembre 2026 à 11:31:56 UTC depuis `files.rcsb.org/ligands/download` ; centres de HYP vérifiés avant usage (CA `S`, CG `R`) ; atomes et chiralité seulement, jonction toujours `not_assessable` (décision explicite au niveau ≥ 2) ; N-méthylés `NOT_VERIFIED`.
+- [x] Catégorie typée des refus de B (Q-M42b-1) : `RefusalCategory` (non résolu, mélange, étiquette absente, empreinte, révision, décision, microhétérogénéité, sortie non résolue), une par motif dans `SelectionRefusedError.categories`, testée sur chaque catégorie ; verdicts des 149 cas de B inchangés. Modèle absent et configuration incomplète restent `StructureFormatError` et `ConfigurationError` (pas des refus de sélection).
+- [x] `structure.altlocs_resolved` : relecture de la sortie ; refus « non résolu » → `FAIL` « altloc ouvert », autre refus → `FAIL` « non exécuté » avec la cause (`run_structure_input`).
+- [x] `structure.missing_heavy_atoms` : CCD hors atomes partants ; 1ORC A et 6WQA A en échec, 1KV0 B, 1G1Z, 1NLS A et `capped_l_peptide` réussis.
+- [x] `structure.terminal_caps` : règle d'atomes lourds et de liaisons (NH2, NME, ACE) ; règle FAIL/WARN écrite dans la face attendue (Q-M42b-2) ; cas `FAIL` synthétiques : N–C déclaré amide, NME à N seul, `NHE` portant CHES, acétyle sans O (Q-M42b-3).
+- [x] `structure.chirality` : signe seul, borne de planéité « à déterminer » (Q-M42b-5) ; `capped_l_peptide` réussi (6 centres), `capped_peptide` en échec (CYS2:CA ; ALA1:CA et CYS2:CA en conformation B), miroir entier en échec, voisin absent `NOT_VERIFIED`.
+- [x] `structure.hydrogens` et `structure.clashes_intrachain` : `NOT_VERIFIED` avant l'étape 5 ; le niveau 0 n'est pas atteint avant l'étape 5, et le message du verdict le dit explicitement.
+- [x] `structure.geometry` retiré, remplacé par `structure.clashes_intrachain` (Q-M42b-7) ; retrait tracé dans le catalogue A4 (en-tête de `validation/data/etape_a_mutants.yaml`, aucun défaut ne le visait, 111 inchangés).
+- [ ] **Coordonnée aberrante** (ancienne partie de `structure.geometry`, ARCHITECTURE 18.2 point 7) : **à définir avec une source**, aucun seuil choisi par défaut.
+- [x] Axe objectif (Q-M42b-8) : `Control.goals` ; objectif lu dans la configuration, jamais déduit ; `structure.clashes_interface` et `experiment.affinity` `NOT_APPLICABLE` pour un peptide libre, `FAIL` « pas encore implémenté » pour un complexe (12 pour l'interface).
+- [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts ; cinq fichiers de l'étape A intacts ; catalogue A4 synchronisé (111).
+- [x] Tests : 1 589 réussis et 4 sautés sous Linux en local ; `tests/test_module04_structure_checks.py` (55) et `tests/test_ccd_components.py` (9). Défauts injectés : 47 (44 détectés au premier passage ; S13, S14 et S22 ont révélé trois lacunes, comblées par trois tests), puis 9 sur les corrections de la revue : 56 sur 56 détectés.
+- [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 8 constats, tous corrigés : groupes terminaux jugés par nom dans `missing_heavy_atoms` (NME `CH3` d'un moteur, important : renvoyés à `terminal_caps`), permutations sans borne (`CapTooLargeError`, `FAIL` « non jugé »), `SelectionRefusedError` non sérialisable (`__reduce__`), `ValueError` nu au chargement du CCD (`ReferenceDataError`, source exigée), coordonnées idéales `?` (refus à la dérivation), « comportement attendu » à côté d'un échec (supprimé), docstring du deutérium, refus inscrit pour un contrôle non demandé.
+- [x] **Limite constatée, non corrigée** (demande de Firas du 3 décembre 2026, 12 h 57 UTC) : les chaînes contenant HYP ou MSE sont encore refusées par l'extraction (bibliothèque de résidus) ; ces deux résidus ne sont jugés que par les fonctions pures (`missing_heavy_atoms`, `chirality`), et le contrôle de bout en bout sur 1G1Z reste à faire. Reporté comme critère de l'étape qui étendra la bibliothèque aux résidus modifiés (ci-dessous). Aucune référence géométrique n'est ajoutée pour eux.
+- [x] Revue de Firas avant fusion : PR #24 acceptée le 3 décembre 2026 (12 h 57 UTC), avec l'ajout de la limite ci-dessus ; fusion autorisée si CI 5/5 et arbre identique.
+
+**Critère reporté à l'étape qui étendra la bibliothèque aux résidus modifiés (HYP, MSE ; étape pas encore fixée au plan)**
+
+- [ ] Une chaîne contenant HYP ou MSE est acceptée par l'extraction, et `structure.missing_heavy_atoms` et `structure.chirality` sont vérifiés de bout en bout sur 1G1Z (HYP), pas seulement par les fonctions pures. La jonction reste `not_assessable` : aucune référence géométrique publiée n'est ajoutée pour ces résidus sans source.
 
 **M4.4 — Validation et bilan** (non commencée)
 
+- [ ] Concordance complète des 39 cas de B avec `structure.altlocs_resolved` dans `validation/module04_checks.py` (Q-M42b-6 de Firas).
 - [ ] Les contrôles d'étape aujourd'hui hors catalogue (`peptide.*`, `protonation.*`, etc.) entrent au catalogue (`Control` avec niveau, voies et face attendue), pour que leur résultat décide du verdict de niveau au lieu d'être seulement compté (demande de Firas du 3 décembre 2026, revue de M4.2a).
 
 ---

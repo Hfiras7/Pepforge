@@ -1,1 +1,2 @@
 tests/data/** -text
+src/pepforge/residues/data/ccd/** -text

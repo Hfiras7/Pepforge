@@ -1,4 +1,4 @@
-"""Contrôles de la sortie de `StructureInputStage` (module 4, étape M4.1).
+"""Contrôles de la sortie de `StructureInputStage` (module 4, étapes M4.1 et M4.2b).
 
 Ces contrôles vivent dans `pipeline` et non dans `checks` : ils lisent les statuts
 géométriques de `pepforge.io` (`not_assessable`), que `checks` n'a pas le droit
@@ -11,18 +11,46 @@ Règle (arbitrage Q-M4-3) : une jonction dont une mesure n'a aucune référence 
 « non vérifié » ; l'audit en fait un échec à partir du niveau 2, sauf décision
 explicite et justifiée dans `structure_selection.accept_not_assessable`. Les groupes
 terminaux (`terminal_cap`) ne sont pas concernés : ils relèvent du contrôle des
-extrémités (M4.2).
+extrémités (`structure.terminal_caps`).
+
+M4.2b (conception acceptée par Firas le 3 décembre 2026, Q-M42b-1 à 9) ajoute les contrôles
+de structure du niveau 0 : conformations alternatives résolues, atomes lourds manquants,
+groupes terminaux jugés sur leurs atomes, chiralité, hydrogènes et chevauchements
+intrachaîne. Les atomes et les centres R/S viennent du CCD versionné
+(`pepforge.residues.ccd`), la connectivité des critères covalents sourcés
+(`covalent_geometry.yaml`) et des jonctions de l'extraction : aucun seuil nouveau.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+import math
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from itertools import permutations
+from typing import Any
 
 from pepforge.checks.base import Check, CheckResult, Status
-from pepforge.checks.levels import UNDECIDED_DETAIL
+from pepforge.checks.levels import AWAITING_STEP_DETAIL, UNDECIDED_DETAIL
+from pepforge.core.peptide import Peptide
+from pepforge.core.structure import Atom
+from pepforge.exceptions import PepForgeError, RefusalCategory, SelectionRefusedError
 from pepforge.io.junction_geometry import BackboneKind
-from pepforge.io.peptide_extraction import Junction
-from pepforge.pipeline.stages import StructureInput, unassessed_junctions
+from pepforge.io.peptide_extraction import (
+    STRUCTURE_RESIDUES,
+    ComponentCategory,
+    ExtractionResult,
+    Junction,
+    JunctionCategory,
+)
+from pepforge.pipeline.stage import StageContext, run_stage
+from pepforge.pipeline.stages import StructureInput, StructureInputStage, unassessed_junctions
+from pepforge.residues.ccd import CcdComponent, CcdTable, load_ccd_components
+from pepforge.residues.structure_components import (
+    CovalentCriteria,
+    StructureComponents,
+    load_covalent_criteria,
+    load_structure_components,
+)
 
 JUNCTION_ASSESSMENT = "structure.junction_assessment"
 _ITEM = "structure.junction_geometry"
@@ -106,6 +134,680 @@ def _junction_assessment(output: StructureInput) -> CheckResult:
     return assess_junctions(junctions, output.accepted_not_assessable)
 
 
+# --- M4.2b : identifiants et items de la checklist 04 ---------------------------------------
+
+ALTLOCS_RESOLVED = "structure.altlocs_resolved"
+MISSING_HEAVY_ATOMS = "structure.missing_heavy_atoms"
+TERMINAL_CAPS = "structure.terminal_caps"
+CHIRALITY = "structure.chirality"
+HYDROGENS = "structure.hydrogens"
+CLASHES_INTRACHAIN = "structure.clashes_intrachain"
+
+_ALTLOCS_ITEM = "structure.altlocs"
+_MISSING_ITEM = "structure.missing_atoms"
+_TERMINI_ITEM = "structure.termini"
+_STEREO_ITEM = "structure.stereochemistry"
+_HYDROGENS_ITEM = "structure.hydrogens_ph"
+_CLASHES_ITEM = "structure.clashes"
+
+HYDROGEN = "H"
+"""Symbole de l'hydrogène ; le deutérium (`D`) est traité comme un hydrogène par `_is_heavy`
+et compté avec lui dans `structure.hydrogens`."""
+
+_ALTLOC_OPEN_CATEGORIES = frozenset({RefusalCategory.UNRESOLVED, RefusalCategory.OUTPUT_UNRESOLVED})
+"""Catégories de refus de B qui sont un altloc ouvert (Q-M42b-1) ; toute autre catégorie
+rend le contrôle « non exécuté », avec sa cause."""
+
+
+def _is_heavy(atom: Atom) -> bool:
+    return atom.element.upper() not in (HYDROGEN, "D")
+
+
+def _join(items: Iterable[str]) -> str:
+    return "; ".join(items)
+
+
+# --- structure.altlocs_resolved -------------------------------------------------------------
+
+
+def altlocs_resolved(atoms: Iterable[Atom], chains: Sequence[str]) -> CheckResult:
+    """Relecture indépendante de la sortie de B : aucun indicateur d'altloc ni atome en double
+    dans les chaînes sélectionnées. Les altlocs des autres chaînes sont rapportés, sans échec
+    (Q-M4-7)."""
+    selected = set(chains)
+    open_atoms: list[str] = []
+    duplicates: list[str] = []
+    outside: list[str] = []
+    seen: set[tuple[Any, str]] = set()
+    for atom in atoms:
+        label = f"{atom.residue_id.label()}:{atom.name}"
+        if atom.chain_id not in selected:
+            if atom.alt_loc and atom.residue_id.label() not in outside:
+                outside.append(atom.residue_id.label())
+            continue
+        if atom.alt_loc:
+            open_atoms.append(f"{label}[{atom.alt_loc}]")
+        identity = (atom.residue_id, atom.name)
+        if identity in seen:
+            duplicates.append(label)
+        seen.add(identity)
+    details = {
+        "chaînes_sélectionnées": ", ".join(chains),
+        "altlocs_hors_sélection": _join(outside),
+    }
+    if open_atoms or duplicates:
+        return CheckResult(
+            ALTLOCS_RESOLVED,
+            Status.FAIL,
+            f"altloc ouvert dans les chaînes sélectionnées : {len(open_atoms)} atome(s) à "
+            f"indicateur d'altloc, {len(duplicates)} atome(s) en double",
+            checklist_item=_ALTLOCS_ITEM,
+            details={
+                **details,
+                "altlocs_ouverts": _join(open_atoms),
+                "doublons": _join(duplicates),
+            },
+        )
+    return CheckResult(
+        ALTLOCS_RESOLVED,
+        Status.PASS,
+        "aucun altloc ouvert ni atome en double dans les chaînes sélectionnées"
+        + (f" ; {len(outside)} résidu(s) à altloc hors sélection, non jugé(s)" if outside else ""),
+        checklist_item=_ALTLOCS_ITEM,
+        details=details,
+    )
+
+
+def refusal_result(error: SelectionRefusedError) -> CheckResult:
+    """Traduit un refus de l'étape B en résultat de `structure.altlocs_resolved`, d'après la
+    catégorie typée de chaque motif, jamais d'après le texte (Q-M42b-1).
+
+    `non_résolu` ou `sortie_non_résolue` : `FAIL` « altloc ouvert ». Toute autre catégorie :
+    `FAIL` « non exécuté », avec la cause recopiée. Jamais `PASS`, jamais « non vérifié ».
+    """
+    categories = tuple(dict.fromkeys(c.value for c in error.categories))
+    details = {
+        "catégories_du_refus": ", ".join(categories),
+        "motifs_du_refus": _join(error.reasons),
+    }
+    if _ALTLOC_OPEN_CATEGORIES & set(error.categories):
+        return CheckResult(
+            ALTLOCS_RESOLVED,
+            Status.FAIL,
+            "altloc ouvert : sélection refusée par l'étape B ("
+            + ", ".join(categories)
+            + ") : "
+            + " ; ".join(error.reasons),
+            checklist_item=_ALTLOCS_ITEM,
+            details=details,
+        )
+    return CheckResult(
+        ALTLOCS_RESOLVED,
+        Status.FAIL,
+        "non exécuté : sélection refusée par l'étape B avant toute sortie ("
+        + ", ".join(categories)
+        + ") : "
+        + " ; ".join(error.reasons),
+        checklist_item=_ALTLOCS_ITEM,
+        details=details,
+    )
+
+
+def run_structure_input(
+    data: Any,
+    context: StageContext,
+    stage: StructureInputStage | None = None,
+    checks: Sequence[Check[StructureInput]] | None = None,
+) -> StructureInput:
+    """`run_stage` de `StructureInputStage` avec `STRUCTURE_INPUT_CHECKS`, qui ne perd jamais
+    un refus de B : le refus est traduit en résultat de `structure.altlocs_resolved`
+    (`refusal_result`), inscrit dans `context.check_results` et au journal, puis relevé."""
+    stage = stage or StructureInputStage()
+    checks = STRUCTURE_INPUT_CHECKS if checks is None else checks
+    try:
+        return run_stage(stage, data, context, checks)
+    except SelectionRefusedError as error:
+        if ALTLOCS_RESOLVED not in {check.check_id for check in checks}:
+            raise
+        result = refusal_result(error)
+        context.check_results[stage.name] = [result]
+        context.journal.record(
+            "structure_selection_refused_check",
+            "refus de la sélection traduit en résultat de contrôle (catégorie typée)",
+            check_id=result.check_id,
+            status=result.status.value,
+            categories=[c.value for c in error.categories],
+        )
+        raise
+
+
+# --- Résidus jugés : ceux du squelette des chaînes sélectionnées ----------------------------
+
+
+@dataclass(frozen=True)
+class ObservedResidue:
+    """Résidu du squelette lu dans la structure sélectionnée : étiquette, nom, atomes."""
+
+    label: str
+    name: str
+    atoms: tuple[Atom, ...]
+
+    def by_name(self) -> dict[str, Atom]:
+        return {atom.name: atom for atom in self.atoms}
+
+
+def observed_residues(atoms: Iterable[Atom], labels: Sequence[str]) -> list[ObservedResidue]:
+    """Résidus `labels` (ordre du rapport d'extraction), avec leurs atomes."""
+    grouped: dict[str, list[Atom]] = {label: [] for label in labels}
+    names: dict[str, str] = {}
+    for atom in atoms:
+        label = atom.residue_id.label()
+        if label in grouped:
+            grouped[label].append(atom)
+            names[label] = atom.residue_name
+    return [ObservedResidue(label, names.get(label, ""), tuple(grouped[label])) for label in labels]
+
+
+def _chain_residues(output: StructureInput) -> dict[str, list[ObservedResidue]]:
+    """Chaîne sélectionnée → résidus du squelette (groupes terminaux compris)."""
+    return {
+        chain: observed_residues(output.structure.atoms, result.report.residues)
+        for chain, result in output.results.items()
+    }
+
+
+# --- structure.missing_heavy_atoms ------------------------------------------------------------
+
+
+def missing_heavy_atoms(
+    residues: Iterable[ObservedResidue],
+    table: CcdTable | None = None,
+    caps: frozenset[str] | None = None,
+) -> CheckResult:
+    """Atomes lourds du CCD versionné, hors atomes partants, absents d'un résidu.
+
+    `FAIL` si un atome manque ; sinon `NOT_VERIFIED` si un résidu est absent du CCD versionné
+    (N-méthylés, autres composants), avec leur liste ; sinon `PASS`. Les atomes en trop ne
+    sont pas jugés ici, ni OXT (atome partant, reconstruit à l'étape 5).
+
+    Les groupes terminaux (`caps`, par défaut ceux de `structure_components.yaml`) ne sont pas
+    jugés ici par nom d'atome : leurs atomes lourds et leurs liaisons relèvent de
+    `structure.terminal_caps`, qui ne lit jamais les noms (un méthyle de NME nommé `CH3` par
+    un moteur reste le `C` du CCD). Ils sont nommés dans les détails.
+    """
+    table = table or load_ccd_components()
+    if caps is None:
+        components = load_structure_components()
+        caps = frozenset(components.n_terminal_caps) | frozenset(components.c_terminal_caps)
+    missing: list[str] = []
+    unknown: list[str] = []
+    deferred: list[str] = []
+    judged = 0
+    for residue in residues:
+        if residue.name.upper() in caps:
+            deferred.append(residue.label)
+            continue
+        component = table.get(residue.name)
+        if component is None:
+            unknown.append(f"{residue.label} ({residue.name})")
+            continue
+        judged += 1
+        present = set(residue.by_name())
+        absent = [name for name in component.heavy_atoms if name not in present]
+        if absent:
+            missing.append(f"{residue.label}: {', '.join(absent)}")
+    details = {
+        "résidus_jugés": str(judged),
+        "atomes_manquants": _join(missing),
+        "hors_ccd_versionné": _join(unknown),
+        "groupes_terminaux_jugés_par_terminal_caps": _join(deferred),
+        "source": table.source,
+    }
+    if missing:
+        return CheckResult(
+            MISSING_HEAVY_ATOMS,
+            Status.FAIL,
+            f"{len(missing)} résidu(s) incomplet(s) d'après le CCD : " + _join(missing),
+            checklist_item=_MISSING_ITEM,
+            details=details,
+        )
+    if unknown:
+        return CheckResult(
+            MISSING_HEAVY_ATOMS,
+            Status.NOT_VERIFIED,
+            f"{len(unknown)} résidu(s) absent(s) du CCD versionné, non vérifié(s) : "
+            + _join(unknown),
+            checklist_item=_MISSING_ITEM,
+            details=details,
+        )
+    return CheckResult(
+        MISSING_HEAVY_ATOMS,
+        Status.PASS,
+        f"aucun atome lourd manquant ({judged} résidu(s) jugé(s) contre le CCD versionné)",
+        checklist_item=_MISSING_ITEM,
+        details=details,
+    )
+
+
+def _missing_heavy_atoms(output: StructureInput) -> CheckResult:
+    residues = [r for chain in _chain_residues(output).values() for r in chain]
+    return missing_heavy_atoms(residues)
+
+
+# --- structure.chirality ----------------------------------------------------------------------
+
+
+def signed_volume(
+    center: Atom | tuple[float, float, float],
+    a: Atom | tuple[float, float, float],
+    b: Atom | tuple[float, float, float],
+    d: Atom | tuple[float, float, float],
+) -> float:
+    """Volume orienté `(a - c) · ((b - c) × (d - c))`, méthode de la mesure M4.0."""
+
+    def xyz(p: Atom | tuple[float, float, float]) -> tuple[float, float, float]:
+        return (p.x, p.y, p.z) if isinstance(p, Atom) else p
+
+    c = xyz(center)
+    u, v, w = (tuple(q[i] - c[i] for i in range(3)) for q in (xyz(a), xyz(b), xyz(d)))
+    cross = (v[1] * w[2] - v[2] * w[1], v[2] * w[0] - v[0] * w[2], v[0] * w[1] - v[1] * w[0])
+    return sum(u[i] * cross[i] for i in range(3))
+
+
+def chirality(residues: Iterable[ObservedResidue], table: CcdTable | None = None) -> CheckResult:
+    """Signe du volume orienté de chaque centre R/S du CCD, comparé au signe des coordonnées
+    idéales (Q-M42b-5 : le signe seul décide ; borne de planéité à déterminer).
+
+    `FAIL` si un centre est inversé ; sinon `NOT_VERIFIED` si un centre n'est pas jugeable
+    (centre ou voisin absent, volume nul) ou si un résidu est absent du CCD versionné ;
+    sinon `PASS`.
+    """
+    table = table or load_ccd_components()
+    inverted: list[str] = []
+    unjudged: list[str] = []
+    unknown: list[str] = []
+    conform = 0
+    for residue in residues:
+        component = table.get(residue.name)
+        if component is None:
+            unknown.append(f"{residue.label} ({residue.name})")
+            continue
+        atoms = residue.by_name()
+        for center in component.stereo_centers:
+            names = (center.atom, *center.neighbours)
+            absent = [n for n in names if n not in atoms]
+            where = f"{residue.label}:{center.atom}"
+            if absent:
+                unjudged.append(f"{where} ({', '.join(absent)} absent(s))")
+                continue
+            volume = signed_volume(*(atoms[n] for n in names))
+            if volume == 0:
+                unjudged.append(f"{where} (volume nul, signe indéfini)")
+                continue
+            if (volume > 0) == (center.ideal_volume_sign > 0):
+                conform += 1
+            else:
+                inverted.append(f"{where} (attendu {center.config} d'après le CCD)")
+    details = {
+        "centres_conformes": str(conform),
+        "centres_inversés": _join(inverted),
+        "centres_non_jugés": _join(unjudged),
+        "hors_ccd_versionné": _join(unknown),
+        "borne_de_planéité": "à déterminer (aucune source vérifiée) : le signe seul décide",
+        "source": table.source,
+    }
+    if inverted:
+        return CheckResult(
+            CHIRALITY,
+            Status.FAIL,
+            f"{len(inverted)} centre(s) inversé(s) par rapport au CCD : " + _join(inverted),
+            checklist_item=_STEREO_ITEM,
+            details=details,
+        )
+    if unjudged or unknown:
+        return CheckResult(
+            CHIRALITY,
+            Status.NOT_VERIFIED,
+            f"{conform} centre(s) conforme(s) ; non vérifiés : "
+            + _join([*unjudged, *(f"{u} hors CCD versionné" for u in unknown)]),
+            checklist_item=_STEREO_ITEM,
+            details=details,
+        )
+    return CheckResult(
+        CHIRALITY,
+        Status.PASS,
+        f"{conform} centre(s) chiral(aux) conforme(s) au CCD",
+        checklist_item=_STEREO_ITEM,
+        details=details,
+    )
+
+
+def _chirality(output: StructureInput) -> CheckResult:
+    residues = [r for chain in _chain_residues(output).values() for r in chain]
+    return chirality(residues)
+
+
+# --- structure.terminal_caps ------------------------------------------------------------------
+
+
+N_SIDE = "N"
+C_SIDE = "C"
+
+_LINK_ATOM = {N_SIDE: "C", C_SIDE: "N"}
+"""Atome du groupe terminal mesuré par la jonction de l'extraction : la jonction est toujours
+C(i)–N(i+1), donc le C carbonyle d'un groupe N-terminal et le N d'un groupe C-terminal. C'est
+la définition de la liaison peptidique, pas un paramètre."""
+
+_BONDED_CATEGORIES = (JunctionCategory.CONTINUOUS, JunctionCategory.NUMBERING_DISCONTINUITY)
+"""Catégories de jonction où la liaison C–N est présente (étape C)."""
+
+
+MAX_CAP_PERMUTATIONS = 40320
+"""Borne de calcul (8!), pas un paramètre scientifique : au-delà, la correspondance par
+permutations n'est pas tentée (ACE, NH2 et NME en demandent au plus 2)."""
+
+
+class CapTooLargeError(PepForgeError):
+    """Groupe terminal trop grand pour la correspondance par permutations."""
+
+
+@dataclass(frozen=True)
+class CapJudgement:
+    """Jugement d'une extrémité : statut, message, et le groupe jugé."""
+
+    status: Status
+    message: str
+
+
+def _bonded(first: Atom, second: Atom, criteria: CovalentCriteria) -> bool:
+    distance = math.dist((first.x, first.y, first.z), (second.x, second.y, second.z))
+    return criteria.min_distance <= distance <= criteria.max_distance(first.element, second.element)
+
+
+def heavy_atoms_match(
+    atoms: Sequence[Atom], component: CcdComponent, criteria: CovalentCriteria
+) -> dict[str, str] | None:
+    """Correspondance atome observé → atome du CCD qui conserve les éléments et les liaisons
+    (liaisons observées par les critères covalents sourcés), ou `None` s'il n'y en a aucune.
+    Les noms observés ne servent jamais : seuls les éléments et la connectivité décident.
+    Au-delà de `MAX_CAP_PERMUTATIONS` correspondances entre atomes d'un même élément,
+    `CapTooLargeError` est levée plutôt qu'un calcul sans fin."""
+    heavy = [a for a in atoms if _is_heavy(a)]
+    reference = list(component.heavy_atoms)
+    if len(heavy) != len(reference):
+        return None
+    if sorted(a.element.upper() for a in heavy) != sorted(component.heavy_atoms.values()):
+        return None
+    elements = list(component.heavy_atoms.values())
+    candidates = math.prod(math.factorial(elements.count(e)) for e in set(elements))
+    if candidates > MAX_CAP_PERMUTATIONS:
+        raise CapTooLargeError(
+            f"groupe terminal {component.comp_id} : {candidates} correspondances à essayer "
+            f"(plus de {MAX_CAP_PERMUTATIONS}) ; correspondance par graphe à implémenter"
+        )
+    expected = {frozenset(bond) for bond in component.heavy_bonds}
+    for order in permutations(reference):
+        if any(
+            a.element.upper() != component.heavy_atoms[n] for a, n in zip(heavy, order, strict=True)
+        ):
+            continue
+        observed = {
+            frozenset((order[i], order[j]))
+            for i in range(len(heavy))
+            for j in range(i + 1, len(heavy))
+            if _bonded(heavy[i], heavy[j], criteria)
+        }
+        if observed == expected:
+            return {a.name: n for a, n in zip(heavy, order, strict=True)}
+    return None
+
+
+def judge_cap(
+    side: str,
+    declared_component: CcdComponent,
+    residue: ObservedResidue,
+    junction: Junction | None,
+    criteria: CovalentCriteria,
+    *,
+    declaration_from_name: bool,
+) -> CapJudgement:
+    """Juge un groupe terminal déclaré sur ses atomes lourds et sa liaison au résidu voisin.
+
+    Règle (Q-M42b-2, Q-M42b-3) : atomes lourds et liaisons du composant du CCD (NH2 : un N ;
+    NME : N–C ; ACE : C, O, CH3, le C lié à O et à CH3), et l'atome de liaison du groupe
+    (`_LINK_ATOM`) lié au résidu voisin par la jonction de l'extraction. Atomes non conformes :
+    `FAIL`, quel que soit le nom. Atomes conformes mais nom différent du composant déclaré :
+    `FAIL` si la déclaration vient du nom (voie structure 3D), `WARN` sinon.
+    """
+    what = f"extrémité {side} déclarée {declared_component.comp_id} ({residue.label})"
+    try:
+        match = heavy_atoms_match(residue.atoms, declared_component, criteria)
+    except CapTooLargeError as exc:
+        return CapJudgement(Status.FAIL, f"{what} : non jugé, {exc}")
+    if match is None:
+        found = sorted(f"{a.name}({a.element})" for a in residue.atoms if _is_heavy(a))
+        expected = ", ".join(f"{n}({e})" for n, e in declared_component.heavy_atoms.items())
+        return CapJudgement(
+            Status.FAIL,
+            f"{what} : atomes lourds {', '.join(found) or 'aucun'} non conformes au CCD "
+            f"({expected} et leurs liaisons)",
+        )
+    link = _LINK_ATOM[side]
+    linked_atom = next((obs for obs, ref in match.items() if ref == link), None)
+    if junction is None or junction.category not in _BONDED_CATEGORIES:
+        state = "absente" if junction is None else junction.category.value
+        return CapJudgement(
+            Status.FAIL, f"{what} : aucune liaison au résidu voisin (jonction {state})"
+        )
+    if linked_atom != link:
+        # La jonction a mesuré l'atome nommé `link` du groupe ; celui-ci doit être l'atome de
+        # liaison du CCD, sinon la liaison mesurée n'est pas celle du groupe déclaré.
+        return CapJudgement(
+            Status.FAIL,
+            f"{what} : la jonction mesure l'atome {link} du groupe, qui n'est pas l'atome de "
+            f"liaison {link} du CCD (correspondance : {match})",
+        )
+    if residue.name.upper() != declared_component.comp_id:
+        status = Status.FAIL if declaration_from_name else Status.WARN
+        return CapJudgement(
+            status,
+            f"{what} : atomes conformes, mais nom {residue.name} discordant"
+            + (" (déclaration tirée du nom : échec)" if declaration_from_name else ""),
+        )
+    return CapJudgement(Status.PASS, f"{what} : atomes lourds et liaison conformes")
+
+
+def _cap_components(components: StructureComponents) -> dict[str, str]:
+    """Clé d'extrémité (`termini.yaml`) → composant du CCD qui la porte."""
+    caps = {key: name for name, key in components.n_terminal_caps.items()}
+    caps.update({key: name for name, key in components.c_terminal_caps.items()})
+    return caps
+
+
+def _peptide_ends(
+    peptide: Peptide, result: ExtractionResult
+) -> list[tuple[str, str, str | None, Junction | None]]:
+    """Pour chaque extrémité : côté, clé déclarée, étiquette du groupe terminal adjacent
+    (composant `terminal_cap` du rapport) et jonction entre ce groupe et le peptide."""
+    labels = list(result.report.residues)
+    body = peptide.metadata[STRUCTURE_RESIDUES].split(",")
+    caps = {
+        c.residue for c in result.report.components if c.category is ComponentCategory.TERMINAL_CAP
+    }
+    junctions = {(j.before, j.after): j for j in result.report.junctions}
+    first, last = labels.index(body[0]), labels.index(body[-1])
+    n_cap = labels[first - 1] if first > 0 and labels[first - 1] in caps else None
+    c_cap = labels[last + 1] if last + 1 < len(labels) and labels[last + 1] in caps else None
+    return [
+        (
+            N_SIDE,
+            peptide.n_terminus.key,
+            n_cap,
+            junctions.get((n_cap, body[0])) if n_cap else None,
+        ),
+        (
+            C_SIDE,
+            peptide.c_terminus.key,
+            c_cap,
+            junctions.get((body[-1], c_cap)) if c_cap else None,
+        ),
+    ]
+
+
+def terminal_caps(
+    output: StructureInput,
+    table: CcdTable | None = None,
+    components: StructureComponents | None = None,
+    criteria: CovalentCriteria | None = None,
+) -> CheckResult:
+    """Chaque extrémité déclarée du `Peptide`, jugée sur les atomes de son groupe terminal.
+
+    Voie structure 3D : la déclaration est tirée du nom du résidu (`structure_components`),
+    donc une discordance est un `FAIL` (Q-M42b-2). Une extrémité non observée est rapportée
+    sans jugement (`NOT_VERIFIED`) ; une extrémité libre n'a pas de groupe à juger (OXT et
+    hydrogènes de l'amine relèvent de l'étape 5).
+    """
+    table = table or load_ccd_components()
+    components = components or load_structure_components()
+    criteria = criteria or load_covalent_criteria()
+    by_key = _cap_components(components)
+    atoms = output.structure.atoms
+    judged: list[CapJudgement] = []
+    unobserved: list[str] = []
+    free: list[str] = []
+    for result in output.results.values():
+        for peptide in result.peptides:
+            body = peptide.metadata[STRUCTURE_RESIDUES].split(",")
+            where = f"{body[0]}…{body[-1]}"
+            for side, key, cap, junction in _peptide_ends(peptide, result):
+                if not peptide_terminus_is_chemical(peptide, side):
+                    unobserved.append(f"extrémité {side} de {where} non observée")
+                    continue
+                if key not in by_key:
+                    if cap is not None:
+                        judged.append(
+                            CapJudgement(
+                                Status.FAIL,
+                                f"extrémité {side} de {where} déclarée {key}, mais groupe "
+                                f"terminal {cap} présent",
+                            )
+                        )
+                    else:
+                        free.append(f"extrémité {side} de {where} : {key}")
+                    continue
+                component = table.get(by_key[key])
+                if component is None or cap is None:
+                    judged.append(
+                        CapJudgement(
+                            Status.FAIL,
+                            f"extrémité {side} de {where} déclarée {key} : "
+                            + (
+                                "aucun groupe terminal adjacent"
+                                if cap is None
+                                else f"composant {by_key[key]} absent du CCD versionné"
+                            ),
+                        )
+                    )
+                    continue
+                (residue,) = observed_residues(atoms, [cap])
+                judged.append(
+                    judge_cap(
+                        side, component, residue, junction, criteria, declaration_from_name=True
+                    )
+                )
+    return cap_result(judged, unobserved, free)
+
+
+def peptide_terminus_is_chemical(peptide: Peptide, side: str) -> bool:
+    """Faux pour une extrémité non chimique (`unobserved`) : rien à juger sur ses atomes."""
+    terminus = peptide.n_terminus if side == N_SIDE else peptide.c_terminus
+    return terminus.chemical
+
+
+def cap_result(
+    judged: Sequence[CapJudgement], unobserved: Sequence[str], free: Sequence[str]
+) -> CheckResult:
+    """Résultat de `structure.terminal_caps` : le pire des jugements (FAIL, puis non vérifié
+    pour une extrémité non observée, puis WARN), jamais un réussi par défaut."""
+    failed = [j.message for j in judged if j.status is Status.FAIL]
+    warned = [j.message for j in judged if j.status is Status.WARN]
+    passed = [j.message for j in judged if j.status is Status.PASS]
+    details = {
+        "échecs": _join(failed),
+        "avertissements": _join(warned),
+        "conformes": _join(passed),
+        "non_observées": _join(unobserved),
+        "extrémités_libres": _join(free),
+    }
+    if failed:
+        status, message = Status.FAIL, _join(failed)
+    elif unobserved:
+        status, message = Status.NOT_VERIFIED, _join(unobserved) + " : aucun groupe à juger"
+    elif warned:
+        status, message = Status.WARN, _join(warned)
+    elif passed or free:
+        status = Status.PASS
+        parts = (
+            [f"{len(passed)} groupe(s) terminal(aux) conforme(s) à la déclaration"]
+            if passed
+            else []
+        )
+        if free:
+            parts.append(f"{len(free)} extrémité(s) libre(s), sans groupe terminal à juger")
+        message = " ; ".join(parts)
+    else:
+        status, message = Status.FAIL, "aucune extrémité jugée"
+    return CheckResult(
+        TERMINAL_CAPS, status, message, checklist_item=_TERMINI_ITEM, details=details
+    )
+
+
+# --- Contrôles en attente de l'étape 5 ------------------------------------------------------
+
+
+def _hydrogens(output: StructureInput) -> CheckResult:
+    """Non vérifié avant l'étape 5 (Q-M4-8) : la correspondance entre les noms d'hydrogènes et
+    un état de protonation du module 2 appartient à l'étape 5."""
+    counts = {
+        chain: sum(1 for a in output.structure.atoms if a.chain_id == chain and not _is_heavy(a))
+        for chain in output.results
+    }
+    return CheckResult(
+        HYDROGENS,
+        Status.NOT_VERIFIED,
+        "hydrogènes non jugés avant l'étape 5 (cohérence avec l'état de protonation au pH "
+        "retenu) ; " + ", ".join(f"chaîne {c} : {n} hydrogène(s) lu(s)" for c, n in counts.items()),
+        checklist_item=_HYDROGENS_ITEM,
+        details={
+            AWAITING_STEP_DETAIL: "5",
+            **{f"hydrogènes {c}": str(n) for c, n in counts.items()},
+        },
+    )
+
+
+def _clashes_intrachain(output: StructureInput) -> CheckResult:
+    """Non vérifié avant l'étape 5 : la borne (recouvrement > 0,4 Å, Chen et al. 2010) se
+    mesure sur une structure à hydrogènes explicites, avec des rayons de van der Waals qui
+    restent à déterminer (aucune table sourcée)."""
+    return CheckResult(
+        CLASHES_INTRACHAIN,
+        Status.NOT_VERIFIED,
+        "chevauchements intrachaîne non jugés avant l'étape 5 : borne > 0,4 Å (Chen et al. "
+        "2010, DOI 10.1107/S0907444909042073) à mesurer avec hydrogènes explicites ; rayons de "
+        "van der Waals à déterminer",
+        checklist_item=_CLASHES_ITEM,
+        details={
+            AWAITING_STEP_DETAIL: "5",
+            "chaînes": ", ".join(output.results),
+            "rayons_de_van_der_waals": "à déterminer",
+        },
+    )
+
+
+def _altlocs_resolved(output: StructureInput) -> CheckResult:
+    return altlocs_resolved(output.structure.atoms, tuple(output.results))
+
+
 STRUCTURE_INPUT_CHECKS: tuple[Check[StructureInput], ...] = (
     Check(
         JUNCTION_ASSESSMENT,
@@ -113,5 +815,41 @@ STRUCTURE_INPUT_CHECKS: tuple[Check[StructureInput], ...] = (
         _junction_assessment,
         checklist_item=_ITEM,
     ),
+    Check(
+        ALTLOCS_RESOLVED,
+        "aucun altloc ouvert ni atome en double dans les chaînes sélectionnées",
+        _altlocs_resolved,
+        checklist_item=_ALTLOCS_ITEM,
+    ),
+    Check(
+        MISSING_HEAVY_ATOMS,
+        "atomes lourds du CCD versionné présents, hors atomes partants",
+        _missing_heavy_atoms,
+        checklist_item=_MISSING_ITEM,
+    ),
+    Check(
+        TERMINAL_CAPS,
+        "groupes terminaux jugés sur leurs atomes lourds et leur liaison",
+        terminal_caps,
+        checklist_item=_TERMINI_ITEM,
+    ),
+    Check(
+        CHIRALITY,
+        "centres R/S conformes au CCD (signe du volume orienté)",
+        _chirality,
+        checklist_item=_STEREO_ITEM,
+    ),
+    Check(
+        HYDROGENS,
+        "hydrogènes cohérents avec le pH retenu (non vérifié avant l'étape 5)",
+        _hydrogens,
+        checklist_item=_HYDROGENS_ITEM,
+    ),
+    Check(
+        CLASHES_INTRACHAIN,
+        "aucun chevauchement intrachaîne (non vérifié avant l'étape 5)",
+        _clashes_intrachain,
+        checklist_item=_CLASHES_ITEM,
+    ),
 )
-"""Contrôles à passer à `run_stage` avec `StructureInputStage`."""
+"""Contrôles à passer à `run_stage` avec `StructureInputStage` (ou `run_structure_input`)."""

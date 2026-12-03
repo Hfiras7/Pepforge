@@ -10,7 +10,12 @@ from pepforge.config import StructureSelection
 from pepforge.core.peptide import Peptide
 from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, ProtonationResult
 from pepforge.core.structure import REVISION_UNDECLARED, STRUCTURE_REVISION, Structure
-from pepforge.exceptions import ConfigurationError, PepForgeError, SelectionRefusedError
+from pepforge.exceptions import (
+    ConfigurationError,
+    PepForgeError,
+    RefusalCategory,
+    SelectionRefusedError,
+)
 from pepforge.io.altloc_selection import AltlocSelection, select_altlocs
 from pepforge.io.junction_geometry import JunctionGeometryStatus
 from pepforge.io.peptide_extraction import (
@@ -233,6 +238,7 @@ class StructureInputStage:
                 f"{selection.revision!r} et révision du fichier {found!r} : configuration "
                 "à corriger",
                 ("révision différente",),
+                (RefusalCategory.REVISION,),
             )
         before = self._before_selection(structure, selection, context)
         chosen = select_altlocs(
@@ -307,6 +313,7 @@ class StructureInputStage:
             f"{retrieved.origin} : SHA-256 du contenu différent (configuration : "
             f"{selection.sha256} ; fichier : {retrieved.content_sha256}) ; {note}",
             ("SHA-256 différent",),
+            (RefusalCategory.FINGERPRINT,),
         )
 
     @staticmethod

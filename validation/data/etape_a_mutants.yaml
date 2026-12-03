@@ -19,6 +19,12 @@
 # YAML), F6 reprise de A2 et A3. Exclusions reconnues comme dette explicite : voir
 # docs/PLAN-CONSTRUCTION.md, « Critères d'acceptation de A4.2 ».
 #
+# Module 4, M4.2b (3 décembre 2026, Q-M42b-7 de Firas) : le contrôle `structure.geometry`
+# (« aucune coordonnée aberrante ni recouvrement ») est retiré du catalogue des niveaux
+# (pepforge.checks.levels.CONTROLS) et remplacé par `structure.clashes_intrachain` ; la partie
+# « coordonnée aberrante » est inscrite au plan « à définir avec une source ». Aucun défaut de
+# ce catalogue ne portait sur ce contrôle : les 111 défauts restent inchangés.
+#
 # stage : A4.1 (vide obligatoire) | A4.2 (catalogue soumis, sans résultats) |
 #         A4.3 (catalogue approuvé, résultats exigés et couvrant tout le catalogue).
 #

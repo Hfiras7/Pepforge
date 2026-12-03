@@ -38,7 +38,7 @@ from types import MappingProxyType
 from typing import Any
 
 from pepforge.core.structure import Atom, Connection, ResidueId, Structure
-from pepforge.exceptions import SelectionRefusedError, StructureError
+from pepforge.exceptions import RefusalCategory, SelectionRefusedError, StructureError
 from pepforge.report.journal import Journal
 
 JUNCTION_SEPARATOR = "–"
@@ -114,10 +114,17 @@ def _connection_label(conn: Connection) -> str:
     return f"{first}{JUNCTION_SEPARATOR}{second}"
 
 
-def _refuse(origin: str, reasons: list[str]) -> SelectionRefusedError:
+def _add(reasons: list[tuple[RefusalCategory, str]], category: RefusalCategory, text: str) -> None:
+    """Ajoute un motif de refus avec sa catégorie typée (M4.2b)."""
+    reasons.append((category, text))
+
+
+def _refuse(origin: str, reasons: list[tuple[RefusalCategory, str]]) -> SelectionRefusedError:
+    texts = tuple(text for _, text in reasons)
     return SelectionRefusedError(
-        f"{origin} : sélection refusée ({len(reasons)} motif(s)) : " + " ; ".join(reasons),
-        tuple(reasons),
+        f"{origin} : sélection refusée ({len(reasons)} motif(s)) : " + " ; ".join(texts),
+        texts,
+        tuple(category for category, _ in reasons),
     )
 
 
@@ -145,7 +152,7 @@ def select_altlocs(
     in_selection = set(selected)
     residues = [rid for rid in structure.residue_ids() if rid.chain_id in in_selection]
 
-    reasons: list[str] = []
+    reasons: list[tuple[RefusalCategory, str]] = []
 
     # Microhétérogénéité : deux noms de résidu à la même position. Elle reste refusée,
     # même avec un choix, puisque filtrer une étiquette la ferait disparaître sans le dire.
@@ -154,9 +161,11 @@ def select_altlocs(
         names.setdefault(_position(rid), []).append(rid.name)
     for (chain, number, icode), found in names.items():
         if len(found) > 1:
-            reasons.append(
+            _add(
+                reasons,
+                RefusalCategory.MICROHETEROGENEITY,
                 f"microhétérogénéité refusée en {chain}:{number}{icode} "
-                f"({' / '.join(found)}), même avec un choix d'altloc"
+                f"({' / '.join(found)}), même avec un choix d'altloc",
             )
 
     labels: dict[ResidueId, list[str]] = {}
@@ -173,13 +182,17 @@ def select_altlocs(
     for key in altlocs:
         if ":" in key:
             if key not in by_label:
-                reasons.append(
+                _add(
+                    reasons,
+                    RefusalCategory.DECISION,
                     f"décision sans objet : {key} n'existe pas ou n'a pas de conformation "
-                    "alternative dans le fichier"
+                    "alternative dans le fichier",
                 )
         elif key not in chains_with_altlocs:
-            reasons.append(
-                f"décision sans objet : la chaîne {key} n'a aucune conformation alternative"
+            _add(
+                reasons,
+                RefusalCategory.DECISION,
+                f"décision sans objet : la chaîne {key} n'a aucune conformation alternative",
             )
 
     choices: dict[ResidueId, str] = {}
@@ -192,17 +205,21 @@ def select_altlocs(
             unresolved.append(rid.label())
         elif requested not in available[rid]:
             form = "par résidu" if rid.label() in altlocs else f"par chaîne ({rid.chain_id})"
-            reasons.append(
+            _add(
+                reasons,
+                RefusalCategory.LABEL_ABSENT,
                 f"conformation {requested} absente de {rid.label()} (choix {form}) ; "
-                f"étiquettes présentes : {', '.join(available[rid])} ; aucun repli"
+                f"étiquettes présentes : {', '.join(available[rid])} ; aucun repli",
             )
         else:
             choices[rid] = requested
     if unresolved:
-        reasons.append(
+        _add(
+            reasons,
+            RefusalCategory.UNRESOLVED,
             f"conformations alternatives non résolues ({len(unresolved)} résidu(s)) : "
             + ", ".join(unresolved)
-            + " ; choisir une étiquette par résidu ou par chaîne (`altlocs`)"
+            + " ; choisir une étiquette par résidu ou par chaîne (`altlocs`)",
         )
 
     # Mélange : deux résidus consécutifs d'une chaîne, chacun avec un choix, d'étiquettes
@@ -217,16 +234,20 @@ def select_altlocs(
                 if label in declared:
                     found_mixed.append(label)
                 else:
-                    reasons.append(
+                    _add(
+                        reasons,
+                        RefusalCategory.MIXED,
                         f"mélange de conformations non déclaré sur {label} "
                         f"({choices[before]} puis {choices[after]}) ; à déclarer dans "
-                        "`mixed_conformations` pour l'admettre"
+                        "`mixed_conformations` pour l'admettre",
                     )
     for label in declared:
         if label not in found_mixed:
-            reasons.append(
+            _add(
+                reasons,
+                RefusalCategory.DECISION,
                 f"décision sans objet : mélange déclaré {label} absent (résidus non "
-                "consécutifs, sans conformation alternative, ou de même étiquette)"
+                "consécutifs, sans conformation alternative, ou de même étiquette)",
             )
     if reasons:
         error = _refuse(origin, reasons)
@@ -238,7 +259,8 @@ def select_altlocs(
             altlocs=dict(altlocs),
             mixed_conformations=declared,
             available={rid.label(): list(v) for rid, v in available.items()},
-            refusals=list(reasons),
+            refusals=[text for _, text in reasons],
+            refusal_categories=[category.value for category, _ in reasons],
         )
         raise error
 
@@ -293,6 +315,7 @@ def select_altlocs(
                 f"{origin} : sortie de la sélection non résolue sur "
                 f"{atom.residue_id.label()}:{atom.name} (altloc ou atome en double)",
                 ("sortie non résolue",),
+                (RefusalCategory.OUTPUT_UNRESOLVED,),
             )
         seen.add(identity)
 

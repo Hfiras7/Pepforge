@@ -74,6 +74,12 @@ INPUT_ROUTE_LABELS: dict[InputRoute, str] = {
 }
 """Libellés français des voies, pour les messages de l'audit et du rapport."""
 
+SIMULATION_GOAL_LABELS: dict[SimulationGoal, str] = {
+    SimulationGoal.FREE_PEPTIDE: "peptide libre",
+    SimulationGoal.PEPTIDE_RECEPTOR_COMPLEX: "complexe peptide–récepteur",
+}
+"""Libellés français des objectifs, pour les messages de l'audit (module 4, M4.2b)."""
+
 _TWO_ROUTES = (
     "`sequence` et `input_structure` donnés ensemble : une préparation part d'une seule voie "
     "d'entrée (séquence ou structure 3D), règle provisoire de M4.2a"
