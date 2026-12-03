@@ -168,6 +168,8 @@ def test_from_level_2_an_undecided_junction_fails(level: ValidationLevel) -> Non
     assert weighed.details["niveau_demandé"] == str(int(level))
     assert weighed.details["non_vérifié_échoue_dès"] == "2"
     assert weighed.details[UNDECIDED_DETAIL] == result.details[UNDECIDED_DETAIL]
+    (control,) = [c for c in CONTROLS if c.control_id == JUNCTION_ASSESSMENT]
+    assert weighed.details["face_attendue"] == control.expected_face
 
 
 def test_from_level_2_decided_junctions_stay_not_verified() -> None:

@@ -463,5 +463,6 @@ def _weigh_not_verified(
             **result.details,
             "niveau_demandé": str(int(level)),
             "non_vérifié_échoue_dès": str(int(threshold)),
+            "face_attendue": control.expected_face,
         },
     )
