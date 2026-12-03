@@ -27,7 +27,7 @@ from typing import Protocol, TypeVar, runtime_checkable
 
 from pepforge.checks.base import Check, CheckResult, Status, failures, run_checks
 from pepforge.config import PrepConfig
-from pepforge.exceptions import QualityCheckError
+from pepforge.exceptions import ConfigurationError, QualityCheckError
 from pepforge.report.journal import Journal
 
 InT = TypeVar("InT", contravariant=True)
@@ -64,7 +64,18 @@ def run_stage(
     context: StageContext,
     checks: Sequence[Check[Out]] = (),
 ) -> Out:
-    """Exécute une étape puis ses contrôles ; lève `QualityCheckError` en cas d'échec."""
+    """Exécute une étape puis ses contrôles ; lève `QualityCheckError` en cas d'échec.
+
+    Une étape déjà exécutée dans ce contexte est refusée (`ConfigurationError`) avant de
+    tourner : ses premiers résultats seraient sinon remplacés en silence, et un avertissement
+    ou un « non vérifié » d'une chaîne disparaîtrait de l'audit (revue de code de M4.4 : les
+    contrôles d'étape décident désormais du verdict). Plusieurs chaînes passent chacune par
+    leur propre contexte."""
+    if stage.name in context.check_results:
+        raise ConfigurationError(
+            f"étape {stage.name!r} déjà exécutée dans ce contexte : ses résultats de contrôle "
+            "seraient remplacés en silence ; une chaîne par contexte"
+        )
     output = stage.run(data, context)
     results = run_checks(checks, output)
     context.check_results[stage.name] = results

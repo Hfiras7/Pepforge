@@ -129,6 +129,8 @@ CONTROLS: tuple[Control, ...] = (
     # l'inventaire attendu et l'inventaire relu dans les fichiers produits : aucune étape ne
     # relit encore ces fichiers, d'où « pas encore implémenté (7) » (arbitrage de Firas du
     # 3 décembre 2026, M4.4). Leur recouvrement avec les `script.*` se règle à l'étape 7.
+    # `checks.inventory.compare` produit déjà ces identifiants : il ne doit pas alimenter
+    # `audit` avant l'étape 7, qui décidera de leur disponibilité (revue de code de M4.4).
     Control(
         "inventory.residue_sequence",
         ValidationLevel.FILE_CONFORMITY,
@@ -710,7 +712,8 @@ def audit(
     `Control.goals`, jamais dans l'absence d'un résultat.
 
     Retourne d'abord, **en tête**, chaque `FAIL` produit sous un identifiant absent du
-    catalogue (contrôle d'étape tel que `protonation.*`), recopié avec la mention « hors
+    catalogue (aucun contrôle de PepForge depuis M4.4, où `peptide.*` et `protonation.*`
+    y sont entrés ; un identifiant inconnu le serait), recopié avec la mention « hors
     catalogue, non pris en compte dans le verdict » (`OUTSIDE_CATALOGUE_DETAIL`) ; puis un
     résultat par contrôle exigé :
 
@@ -831,8 +834,9 @@ class LevelVerdict:
     explicite) rend le niveau non atteint **sans** bloquer ni l'étape ni l'audit.
 
     Le verdict porte sur les contrôles **du catalogue** exigés par le niveau. Les résultats
-    produits sous un autre identifiant (contrôles d'étape tels que `peptide.*` ou
-    `protonation.*`) ne le décident pas, mais ne disparaissent pas : ils sont conservés dans
+    produits sous un autre identifiant (aucun contrôle de PepForge depuis M4.4, où
+    `peptide.*` et `protonation.*` sont entrés au catalogue) ne le décident pas, mais ne
+    disparaissent pas : ils sont conservés dans
     `outside_catalogue` et comptés dans le message ; un `FAIL` hors catalogue figure en tête
     de l'audit (`OUTSIDE_CATALOGUE_NOTE`). Les résultats d'un contrôle du catalogue au-dessus
     du niveau demandé sont traités de même (`outside_level`, `OUTSIDE_LEVEL_NOTE`).

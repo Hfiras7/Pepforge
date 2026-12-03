@@ -40,9 +40,10 @@ def test_level_zero_is_entirely_about_file_conformity() -> None:
     assert "torsion.profile_vs_quantum" not in labels
 
 
-def test_level_zero_controls_are_available_except_script_and_interface() -> None:
-    """Depuis M4.2b, tout le niveau 0 est outillé, sauf les contrôles de fin de script
-    (étape 7) et le chevauchement à l'interface peptide–récepteur (étape 12, complexe seul).
+def test_level_zero_controls_are_available_except_script_inventory_and_interface() -> None:
+    """Depuis M4.2b, tout le niveau 0 est outillé, sauf les contrôles de fin de script et
+    `inventory.*` (étape 7) et le chevauchement à l'interface peptide–récepteur (étape 12,
+    complexe seul).
     `structure.geometry` est retiré du catalogue (Q-M42b-7). Depuis M4.4 (arbitrage de Firas
     du 3 décembre 2026), les huit comparaisons `inventory.*` attendent elles aussi l'étape 7,
     qui relira les fichiers produits."""

@@ -1,0 +1,229 @@
+# Table attendue de la validation du module 4 (contrôles qualité), transcrite AVANT l'exécution
+# de `validation/module04_checks.py`.
+#
+# Sources (colonne `source` de chaque entrée) :
+#   - « B0 » : table de l'étape B acceptée par Firas le 1er décembre 2026 (12 h 05 UTC),
+#     versionnée dans `validation/data/etape_b_selection_expected.yaml` (empreinte ci-dessous) ;
+#   - « M4.0 mesuré » : table attendue M4.0 acceptée par Firas le 2 décembre 2026 (14 h 55 UTC),
+#     mesure `mesure_m40.py` (gemmi 0.7.5, Python 3.13.18), fichiers de travail du module 4 ;
+#   - « M4.0 règle » : verdict de M4.0 déduit de l'arbitrage, obtenu réellement ici ;
+#   - « carte 13 h 55 » : décisions de Firas du 3 décembre 2026 (13 h 55 UTC) sur les 18 écarts
+#     de la concordance : 12 refus d'extraction → la sélection est jugée (PASS) ; 6 refus avant
+#     l'étape → table amendée (aucun résultat, audit `FAIL` « demandé mais non exécuté ») ;
+#   - « A5 » : table des jonctions de l'étape A (`validation/data/etape_a_junctions_expected.yaml`) ;
+#   - « M4.2b » : HYP ajouté au CCD versionné (CA S, CG R), d'où 2 centres de plus sur 1G1Z ;
+#   - « M4.3 » : précisions de Firas du 3 décembre 2026 (13 h 03 UTC) sur la face attendue ;
+#   - « M4.4 » : contenu accepté par Firas le 3 décembre 2026 (13 h 46 UTC, Q-M44-1 à 4) et
+#     carte du même jour (13 h 47 UTC) : inventory.* gardés, en attente de l'étape 7.
+#
+# Une attente ne se corrige jamais pour faire passer la validation : un écart est présenté.
+# 1AS5 seul vient du réseau (Q-M44-3) : son absence est un « sauté » nommé, jamais un réussi.
+
+b0_table:
+  path: validation/data/etape_b_selection_expected.yaml
+  # Empreinte du fichier tel que fusionné à l'étape B (a055c78) : la table B0 n'est pas modifiée.
+  sha256: 7eeb6d5fea97948516135b9a0ae5cf7e798db232da7b2c00f9d9fcd3af31dcf8
+
+# --- 1. Catalogue (M4.4, Q-M44-1 et Q-M44-2) ------------------------------------------------
+catalogue:
+  source: M4.4
+  # Contrôles d'étape entrés au catalogue : niveau 0, disponibles, toutes voies et tous objectifs.
+  stage_controls:
+    - peptide.non_empty
+    - peptide.termini_declared
+    - peptide.links_chemistry
+    - peptide.modifications_verifiable
+    - protonation.states_recorded
+    - protonation.net_charge
+    - protonation.sources
+    - protonation.deduced_states_follow_ph
+    - protonation.near_pka
+    - protonation.imposed_minority
+  # Contrôles en attente de l'étape 7 (face produite) : inventory.* (carte 13 h 47) et script.*.
+  pending_step_7:
+    - inventory.residue_sequence
+    - inventory.atom_counts
+    - inventory.backbone_bonds
+    - inventory.n_terminus
+    - inventory.c_terminus
+    - inventory.disulfides
+    - inventory.net_charge
+    - inventory.cmap_terms
+    - script.net_charge
+    - script.atom_count
+    - script.missing_parameters
+    - script.termini
+
+# --- 2. structure.altlocs_resolved sur les 39 cas de B0 --------------------------------------
+# status : pass ; open (FAIL « altloc ouvert ») ; not_executed (FAIL « non exécuté » avec les
+#   catégories typées du refus) ; none (aucun résultat : l'audit du niveau 0 rend `FAIL`
+#   « demandé mais non exécuté », la cause reste dans l'exception).
+# raised : exception levée après l'étape (`none` : aucune).
+altlocs:
+  - {id: B-1, status: open, categories: [non_résolu], raised: SelectionRefusedError, source: B0}
+  - {id: B-2, status: pass, raised: none, source: B0}
+  - {id: B-3, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: B-4, status: not_executed, categories: [mélange], raised: SelectionRefusedError, source: B0}
+  - {id: B-5, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: B-6, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: B-7, status: open, categories: [non_résolu], raised: SelectionRefusedError, source: B0}
+  - {id: B-8, status: not_executed, categories: [étiquette_absente], raised: SelectionRefusedError, source: B0}
+  - {id: B-9a, status: pass, raised: none, source: B0}
+  - {id: B-9b, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: B-10, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: W-1, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: W-2, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: W-3, status: open, categories: [non_résolu], raised: SelectionRefusedError, source: B0}
+  - {id: D-1, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  # P-1 : capped_peptide, Cα D involontaires (M4.0 section 0) → structure.chirality FAIL.
+  - {id: P-1a, status: pass, raised: QualityCheckError, chirality: fail, source: B0 + M4.0 mesuré}
+  - {id: P-1b, status: pass, raised: QualityCheckError, chirality: fail, source: B0 + M4.0 mesuré}
+  - {id: P-1c, status: pass, raised: QualityCheckError, chirality: fail, source: B0 + M4.0 mesuré}
+  - {id: P-1d, status: pass, raised: QualityCheckError, chirality: fail, source: B0 + M4.0 mesuré}
+  - {id: P-2, status: open, categories: [non_résolu], raised: SelectionRefusedError, source: B0}
+  - {id: M-1, status: none, raised: ConfigurationError, source: carte 13 h 55}
+  - {id: M-2, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: M-3, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: M-4, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: M-5, status: pass, raised: SelectedExtractionRefusedError, source: carte 13 h 55}
+  - {id: M-6, status: none, raised: StructureFormatError, source: carte 13 h 55}
+  - {id: M-7, status: pass, raised: none, source: B0}
+  - {id: M-8, status: none, raised: StructureFormatError, source: carte 13 h 55}
+  - {id: H-1, status: pass, raised: none, source: B0}
+  - {id: H-2, status: not_executed, categories: [empreinte], raised: SelectionRefusedError, source: B0}
+  - {id: H-3, status: not_executed, categories: [empreinte], raised: SelectionRefusedError, source: B0}
+  - {id: H-4a, status: not_executed, categories: [empreinte], raised: SelectionRefusedError, source: B0}
+  - {id: H-4b, status: not_executed, categories: [empreinte], raised: SelectionRefusedError, source: B0}
+  - {id: H-5a, status: not_executed, categories: [empreinte], raised: SelectionRefusedError, source: B0}
+  - {id: H-5b, status: not_executed, categories: [empreinte], raised: SelectionRefusedError, source: B0}
+  - {id: C-1, status: none, raised: ConfigurationError, source: carte 13 h 55}
+  - {id: C-2, status: none, raised: ConfigurationError, source: carte 13 h 55}
+  - {id: C-3, status: none, raised: ConfigurationError, source: carte 13 h 55}
+  # C-4 : relecture YAML des blocs de B-2, P-1a et M-3 ; même résultat qu'en direct (PASS).
+  - {id: C-4, status: pass, round_trip: [B-2, P-1a, M-3], source: B0}
+
+# --- 3. Atomes lourds manquants et chiralité, fonctions du module 4 sur les résidus du
+#        squelette (rapport d'extraction, groupes terminaux compris) du modèle 1 ---------------
+# Les chaînes refusées par l'extraction (HYP de 1G1Z, extrémités non observées…) sont jugées par
+# les fonctions pures sur les résidus du rapport : le contrôle de bout en bout de 1G1Z reste un
+# critère de l'étape qui étendra la bibliothèque (plan, M4.2b).
+structure_files:
+  1G1Z.cif: {path: tests/data/structures/reference/1G1Z.cif.gz, sha256: 91a3b682e50962f9477ac4d116e42ee01428d9d9de4883e9c3aea990228ec298}
+  1KV0.cif: {path: tests/data/structures/reference/1KV0.cif.gz, sha256: 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd}
+  1NLS.cif: {path: tests/data/structures/reference/1NLS.cif.gz, sha256: d79c6bdf4e5f2abb8e21a3ca76a2dd8830144c7f69bc9c10b678b032bead979b}
+  1ORC.cif: {path: tests/data/structures/reference/1ORC.cif.gz, sha256: 761ef55499ef3d4ef70d314327d3b4d14c4f23fd1d35f48279b5c41f0228a2eb}
+  6WQA.cif: {path: tests/data/structures/reference/6WQA.cif.gz, sha256: 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f}
+  7DDO.pdb: {path: tests/data/structures/reference/7DDO.pdb.gz, sha256: d6f4f7bacd3a8c8d21c4ec9d2543d74887a38fe469fd9840f8b9275f4039dd50}
+  4ZHL.cif: {path: tests/data/structures/reference/4ZHL.cif.gz, sha256: b40655504ff4982cf8df49911019ada322d410a93d9bf66c65a9000e2531f60f}
+  1AS5.cif: {url: "https://raw.githubusercontent.com/biopython/biopython/biopython-188/Tests/PDB/1AS5.cif", sha256: 7c8ac6e93244679a8651369269bdd587a73d1a4ffb7aa4bfa8b8be8795c40c04}
+  capped_peptide.cif: {path: tests/data/structures/capped_peptide.cif, sha256: 76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee}
+  capped_peptide.pdb: {path: tests/data/structures/capped_peptide.pdb, sha256: 9fb54606b05ed3ba04c564390d0f91234b55fa10cae1ba067c1d737535d599ed}
+  capped_l_peptide.cif: {path: tests/data/structures/capped_l_peptide.cif, sha256: cbc74d6617e23a56d891407864973f6f31569e66480acbce92be646de9a8d11f}
+  capped_l_peptide.pdb: {path: tests/data/structures/capped_l_peptide.pdb, sha256: eea6e14e0b3e624b61c449614fa4ffa21a5f79cd96068ac25cdaca3f5e3b583a}
+
+# missing : pass, ou fail avec le nombre de résidus incomplets et les résidus nommés par M4.0
+#   (`incomplete_includes` : la sortie M4.0 de 6WQA n'en citait que 12 sur 28).
+# chirality : pass avec le nombre de centres conformes, ou fail avec la liste exacte des centres
+#   inversés et le nombre de centres conformes.
+structures:
+  - {file: 1KV0.cif, chain: B, altloc: B, missing: pass, conforming: 65, chirality: pass, source: M4.0 mesuré}
+  - {file: 1KV0.cif, chain: A, altloc: null, missing: pass, conforming: 65, chirality: pass, source: M4.0 mesuré}
+  - {file: 1G1Z.cif, chain: A, altloc: null, missing: pass, conforming: 31, chirality: pass, source: "M4.0 mesuré (29) + M4.2b (2 centres de HYP6)"}
+  - {file: 1ORC.cif, chain: A, altloc: A, missing: fail, incomplete: 1, incomplete_includes: {"A:LYS21": [CG, CD, CE, NZ]}, conforming: 68, chirality: pass, source: M4.0 mesuré}
+  - {file: 1NLS.cif, chain: A, altloc: A, missing: pass, conforming: 255, chirality: pass, source: M4.0 mesuré}
+  # 1AS5 : erreur de transcription corrigée après la première exécution (3 décembre 2026) et
+  # signalée à Firas : M4.0 mesurait sans HYP (19 centres standards) ; les trois HYP (HYP2,
+  # HYP3, HYP14) ajoutent 2 centres chacun depuis M4.2b, comme pour 1G1Z. Mesuré séparément :
+  # 19 centres hors HYP et 6 centres de HYP, tous conformes.
+  - {file: 1AS5.cif, chain: A, altloc: null, missing: pass, conforming: 25, chirality: pass, source: "M4.0 mesuré (19) + M4.2b (6 centres de HYP2, HYP3, HYP14)", network: true}
+  - file: 6WQA.cif
+    chain: A
+    altloc: A
+    missing: fail
+    incomplete: 28
+    incomplete_includes:
+      "A:ASP-2": [CG, OD1, OD2]
+      "A:GLN148": [CG, CD, OE1, NE2]
+      "A:GLU1008": [CD, OE1, OE2]
+      "A:LYS1015": [CG, CD, CE, NZ]
+      "A:LYS1019": [CG, CD, CE, NZ]
+      "A:ASP1021": [CG, OD1, OD2]
+      "A:GLN1025": [CG, CD, OE1, NE2]
+      "A:LYS1027": [CG, CD, CE, NZ]
+      "A:LYS1032": [CE, NZ]
+      "A:GLN1041": [CG, CD, OE1, NE2]
+      "A:LYS1042": [CG, CD, CE, NZ]
+      "A:ARG1062": [CG, CD, NE, CZ, NH1, NH2]
+    conforming: 419
+    chirality: pass
+    source: M4.0 mesuré
+  - {file: 7DDO.pdb, chain: A, altloc: A, missing: pass, conforming: 619, chirality: pass, source: M4.0 mesuré}
+  - {file: 4ZHL.cif, chain: P, altloc: null, missing: pass, conforming: 10, chirality: pass, source: M4.0 mesuré}
+  - {file: capped_peptide.cif, chain: A, altloc: A, missing: pass, conforming: 2, chirality: fail, inverted: ["A:CYS2:CA"], source: M4.0 mesuré}
+  - {file: capped_peptide.cif, chain: A, altloc: B, missing: pass, conforming: 1, chirality: fail, inverted: ["A:ALA1:CA", "A:CYS2:CA"], source: M4.0 mesuré}
+  - {file: capped_peptide.pdb, chain: A, altloc: A, missing: pass, conforming: 2, chirality: fail, inverted: ["A:CYS2:CA"], source: M4.0 mesuré}
+  - {file: capped_peptide.pdb, chain: A, altloc: B, missing: pass, conforming: 1, chirality: fail, inverted: ["A:ALA1:CA", "A:CYS2:CA"], source: M4.0 mesuré}
+  - {file: capped_l_peptide.cif, chain: A, altloc: null, missing: pass, conforming: 6, chirality: pass, source: "M4.1 (tests/data/structures/README.md)"}
+  - {file: capped_l_peptide.pdb, chain: A, altloc: null, missing: pass, conforming: 6, chirality: pass, source: "M4.1 (tests/data/structures/README.md)"}
+
+# Groupes terminaux jugés sur leurs atomes lourds et leur liaison (règle de M4.2b), sur les
+# fichiers dont l'extraction est refusée : `judge_cap` sur le groupe du rapport d'extraction.
+terminal_caps:
+  - {file: 1G1Z.cif, chain: A, residue: "A:NH233", side: C, component: NH2, status: pass, source: M4.0 mesuré (en A5)}
+  - {file: 1AS5.cif, chain: A, residue: "A:NH225", side: C, component: NH2, status: pass, source: M4.0 mesuré (en A5), network: true}
+
+# Jonctions sans référence publiée de 1G1Z (modèle 1) : non vérifiées aux niveaux 0 et 1, en
+# échec au niveau 2 sans décision, non vérifiées au niveau 2 avec une décision justifiée
+# (statut inchangé) ; jugeables par aucune étape (HYP).
+junctions_1g1z:
+  source: A5 (statuts) + M4.0 règle (poids selon le niveau)
+  not_assessable: ["A:LYS5–A:HYP6", "A:HYP6–A:TYR7"]
+  stage_status: not_verified
+  audit:
+    level_0: not_verified
+    level_1: not_verified
+    level_2_without_decision: fail
+    level_2_with_decision: not_verified
+
+# --- 4. Bout en bout sur capped_l_peptide : structure → contrôles d'étape → face attendue des
+#        contrôles de fin de script → verdict du niveau 0 (peptide libre, pH 7,4) ------------
+end_to_end:
+  source: M4.0 règle + M4.3 + M4.4
+  files: [capped_l_peptide.pdb, capped_l_peptide.cif]
+  ph: 7.4
+  goal: free_peptide
+  statuses:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: not_verified
+    structure.clashes_intrachain: not_verified
+    structure.clashes_interface: not_applicable
+    peptide.non_empty: pass
+    peptide.termini_declared: pass
+    peptide.links_chemistry: pass
+    peptide.modifications_verifiable: pass
+    protonation.states_recorded: pass
+    protonation.net_charge: pass
+    protonation.sources: pass
+    protonation.deduced_states_follow_ph: pass
+    protonation.near_pka: pass
+    protonation.imposed_minority: pass
+  # 8 inventory.* et 4 script.* : FAIL « pas encore implémenté dans PepForge (7) ».
+  pending_7_message: "pas encore implémenté dans PepForge (7)"
+  verdict:
+    reached: false
+    blocked: true
+    outside_catalogue: 0
+  # Face attendue (M4.3) : 34 atomes lourds comptés à la main (ACE 3 + ALA 5 + CYS 6 + THR 7 +
+  # ILE 8 + GLY 4 + NH2 1), égal au nombre d'atomes lourds lus dans le fichier ; charge +0 à
+  # pH 7,4 (Cys protonée, pKa 8,6, Grimsley, Scholtz et Pace 2009, DOI 10.1002/pro.19 ; aucune
+  # extrémité chargée) ; extrémités par atomes lourds : ACE (acétyle) et NH2 (amide).
+  script_faces:
+    atom_count: "34"
+    net_charge: "+0"
+    n_terminus_component: ACE
+    c_terminus_component: NH2
+    missing_parameters: aucun paramètre manquant
