@@ -136,6 +136,9 @@ class HydrogenRules:
     convention: str
     convention_source: str
     lengths: Mapping[str, float]
+    length_sources: Mapping[str, str]
+    """Source de chaque longueur (classe → texte), lue dans les données."""
+
     lengths_source: str
     ammonium_atoms: frozenset[tuple[str, str, str]]
     """(résidu, atome, état) dont la liaison N–H prend `nitrogen_ammonium`."""
@@ -222,7 +225,15 @@ def parse_hydrogen_rules(data: Mapping[str, Any]) -> HydrogenRules:
             f"{HYDROGEN_RULES} : classes de longueurs {sorted(lengths_raw)}, attendu "
             f"{sorted(expected_keys)}"
         )
-    lengths = {k: _float(v, f"lengths.{k}") for k, v in lengths_raw.items()}
+    lengths: dict[str, float] = {}
+    length_sources: dict[str, str] = {}
+    for key, entry in lengths_raw.items():
+        if not isinstance(entry, dict):
+            raise ReferenceDataError(
+                f"{HYDROGEN_RULES} : lengths.{key} doit porter `value` et `source`"
+            )
+        lengths[key] = _float(entry.get("value"), f"lengths.{key}.value")
+        length_sources[key] = _text(entry.get("source"), f"lengths.{key}.source")
     for key, value in lengths.items():
         if value <= 0:  # seule vérification sans source : une longueur est positive
             raise ReferenceDataError(f"{HYDROGEN_RULES} : lengths.{key} = {value} non positive")
@@ -284,6 +295,7 @@ def parse_hydrogen_rules(data: Mapping[str, Any]) -> HydrogenRules:
         convention="nuclear",
         convention_source=_text(data.get("convention_source"), "convention_source"),
         lengths=MappingProxyType(lengths),
+        length_sources=MappingProxyType(length_sources),
         lengths_source=_text(data.get("lengths_source"), "lengths_source"),
         ammonium_atoms=frozenset(ammonium),
         backbone_hydrogen=_text(backbone.get("hydrogen"), "backbone_amide.hydrogen"),

@@ -9,28 +9,44 @@ version: 1
 
 convention: nuclear
 convention_source: >-
-  Position du noyau (et non du centre du nuage électronique) : jeu « noyau » des distances
-  X–H de MolProbity, Williams C. J. et al., « MolProbity: More and better reference data for
-  improved all-atom structure validation », Protein Science 27(1), 293-315 (2018),
-  DOI 10.1002/pro.3330 (résumé PubMed : deux jeux, nuage électronique et noyau). Décision
-  de Firas Q-M5.0-1 (3 décembre 2026, 22 h 17 UTC).
+  Position du noyau (et non du centre du nuage électronique) : décision de Firas Q-M5.0-1
+  (3 décembre 2026, 22 h 17 UTC). Les deux jeux de distances X–H, « nuage électronique » et
+  « noyau », sont ceux du code de reduce (champs dist_xray et dist_nuclear des plans de
+  StdResH.cpp, SHA-256 c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d).
+  Williams 2018 (MolProbity, DOI 10.1002/pro.3330) n'a pas été lu : rien n'en est tiré.
 
-# Longueurs X–H, en Å, par classe de l'atome porteur. Valeurs relevées dans le code de
-# l'implémentation de référence, reduce (champ `dist_nuclear` des plans de
-# `reduce_src/StdResH.cpp`, dépôt rlabduke/reduce, branche master, copie du 3 décembre 2026,
-# SHA-256 c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d). Le tableau de
-# Williams 2018 n'a pas été lu (accès bloqué depuis l'environnement) : valeurs à confirmer
-# à sa lecture, sans changement de code.
+# Longueurs X–H, en Å, par classe de l'atome porteur. Chaque valeur porte sa source : le
+# champ `dist_nuclear` d'un plan de `reduce_src/StdResH.cpp` (dépôt rlabduke/reduce, branche
+# master, copie du 3 décembre 2026 versionnée dans
+# /mnt/project-files/module-05/m5.0/sources-reduce-probe/, SHA256SUMS). Williams 2018 n'a pas
+# été lu : aucune valeur n'en est présentée comme tirée.
 lengths:
-  carbon_aliphatic: 1.09   # HA, HB…, méthyles (reduce : 0,97 nuage / 1,09 noyau)
-  carbon_aromatic: 1.08    # Phe, Tyr, Trp, His (reduce : 0,93 / 1,08)
-  nitrogen: 1.02           # amide du squelette, Arg, His, Trp, Asn, Gln, NH2, NME, Pro N-ter (0,86 / 1,02)
-  nitrogen_ammonium: 1.04  # Lys NZ protonée et NH3+ N-terminal (reduce : 0,89 / 1,04)
-  oxygen: 0.98             # Ser, Thr, Tyr, HXT (0,84 / 0,98)
-  sulfur: 1.3              # Cys SG (reduce : 1,2 / 1,3)
+  carbon_aliphatic:
+    value: 1.09
+    source: >-
+      code de reduce (StdResH.cpp, dist_nuclear, SHA-256 c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d), Williams 2018 non lu ; HA (plan de CA), dist_xray 0,97 / dist_nuclear 1,09, StdResH.cpp ligne 143
+  carbon_aromatic:
+    value: 1.08
+    source: >-
+      code de reduce (StdResH.cpp, dist_nuclear, SHA-256 c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d), Williams 2018 non lu ; HE1 de Phe, dist_xray 0,93 / dist_nuclear 1,08, StdResH.cpp ligne 278
+  nitrogen:
+    value: 1.02
+    source: >-
+      code de reduce (StdResH.cpp, dist_nuclear, SHA-256 c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d), Williams 2018 non lu ; H amide du squelette, dist_xray 0,86 / dist_nuclear 1,02, StdResH.cpp ligne 102
+  nitrogen_ammonium:
+    value: 1.04
+    source: >-
+      code de reduce (StdResH.cpp, dist_nuclear, SHA-256 c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d), Williams 2018 non lu ; H1 du NH3+ N-terminal (plan nt-amide, NH3FLAG), dist_xray 0,89 / dist_nuclear 1,04, StdResH.cpp ligne 121
+  oxygen:
+    value: 0.98
+    source: >-
+      code de reduce (StdResH.cpp, dist_nuclear, SHA-256 c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d), Williams 2018 non lu ; HG de Ser, dist_xray 0,84 / dist_nuclear 0,98, StdResH.cpp ligne 366
+  sulfur:
+    value: 1.3
+    source: >-
+      code de reduce (StdResH.cpp, dist_nuclear, SHA-256 c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d), Williams 2018 non lu ; HG de Cys, dist_xray 1,2 / dist_nuclear 1,3, StdResH.cpp ligne 408
 lengths_source: >-
-  reduce, reduce_src/StdResH.cpp (dist_nuclear), SHA-256 c6b6eb75… ; jeu « noyau » de
-  Williams 2018 (DOI 10.1002/pro.3330), tableau non lu.
+  code de reduce (StdResH.cpp, dist_nuclear, SHA-256 c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d), Williams 2018 non lu.
 
 # Groupes « ammonium » : la longueur nitrogen_ammonium s'applique seulement à ces porteurs,
 # dans l'état indiqué (reduce n'applique 1,04 qu'à ces deux cas, plan NH3FLAG).
@@ -51,19 +67,25 @@ backbone_amide:
 # NH3+ N-terminal : trois H tétraédriques décalés (Q-M5.0-3). Plan « nt-amide » de reduce
 # (Word J. M. et al., J. Mol. Biol. 285, 1735-1747 (1999), DOI 10.1006/jmbi.1998.2401 ;
 # StdResH.cpp) : angle H–N–Cα de 109,5°, dièdre H–N–Cα–C de 180°, −60° et 60°.
-# Noms : voir `nterm_ammonium_names` (carte de décision ouverte le 3 décembre 2026 :
-# reduce et le module 3 écrivent H1, H2, H3).
+# Noms H1, H2, H3 : décision de Firas (4 décembre 2026, 0 h 06 heure de Lagos, soit le
+# 3 décembre à 23 h 06 UTC), d'après StdResH.cpp (SHA-256 c6b6eb75…) lignes 119 à 121 du plan
+# « nt-amide », drapeau USENEWNAMES :
+#   {3, "Hpol", " H3", " N", " CA", " C", "", 0.89, 1.04, 109.5,  60.0, USENEWNAMES|…},
+#   {3, "Hpol", " H2", " N", " CA", " C", "", 0.89, 1.04, 109.5, -60.0, USENEWNAMES|…},
+#   {3, "Hpol", " H1", " N", " CA", " C", "", 0.89, 1.04, 109.5, 180.0, USENEWNAMES|…},
+# Ce sont aussi les noms de `free_n_terminus_hydrogens` du module 3. M5.0 avait écrit à tort
+# « H, H2, H3, convention de reduce ».
 nterm_ammonium:
   angle: 109.5
   dihedrals: [180.0, -60.0, 60.0]
   source: >-
-    reduce, plan « nt-amide » (StdResH.cpp, USENEWNAMES) ; Word et al. 1999b,
-    DOI 10.1006/jmbi.1998.2401
+    reduce, plan « nt-amide » (StdResH.cpp lignes 119 à 121, USENEWNAMES, SHA-256
+    c6b6eb75…) ; Word et al. 1999b, DOI 10.1006/jmbi.1998.2401
 nterm_ammonium_names: [H1, H2, H3]
 
 # NH2+ d'une proline N-terminale protonée : le CCD n'a qu'un H, partant. Le second est
 # l'image du premier par le plan CD–N–CA (les deux H d'un NH2+ sp3 sont symétriques par ce
-# plan). Noms H2 et H3, comme le plan « nt-pro » de reduce.
+# plan). Noms H2 et H3, comme le plan « nt-pro » de reduce (StdResH.cpp lignes 133 et 134).
 nterm_proline_ammonium_names: [H2, H3]
 
 # Amine N-terminale neutre : les H `H` et `H2` du CCD (acide aminé libre), par superposition.

@@ -111,9 +111,10 @@ def test_the_ace_aldehyde_hydrogen_is_not_flagged_leaving_in_the_ccd() -> None:
 def test_the_rules_declare_the_nuclear_convention_and_their_sources() -> None:
     rules = load_hydrogen_rules()
     assert rules.convention == "nuclear"
-    assert "10.1002/pro.3330" in rules.convention_source
+    assert "Q-M5.0-1" in rules.convention_source
+    assert "n'a pas été lu" in rules.convention_source
     assert "StdResH.cpp" in rules.lengths_source
-    assert "non lu" in rules.lengths_source, "le tableau de Williams 2018 n'a pas été lu"
+    assert "Williams 2018 non lu" in rules.lengths_source
     assert "10.1006/jmbi.1998.2401" in rules.nterm_ammonium_source
 
 
@@ -127,6 +128,26 @@ def test_the_nuclear_lengths_are_those_of_reduce() -> None:
         "oxygen": 0.98,
         "sulfur": 1.3,
     }
+
+
+REDUCE_SHA256 = "c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d"
+
+
+def test_each_length_carries_its_reduce_source_and_williams_unread() -> None:
+    """Revue de Firas (PR #27, point 2) : rien n'est présenté comme tiré de Williams 2018."""
+    rules = load_hydrogen_rules()
+    assert set(rules.length_sources) == set(rules.lengths)
+    for key, source in rules.length_sources.items():
+        assert source.startswith(
+            f"code de reduce (StdResH.cpp, dist_nuclear, SHA-256 {REDUCE_SHA256}), "
+            "Williams 2018 non lu"
+        ), key
+        assert "StdResH.cpp ligne" in source, key
+
+
+def test_the_nterm_names_cite_the_reduce_lines() -> None:
+    text = (DATA / "hydrogens.yaml").read_text(encoding="utf-8")
+    assert "lignes 119 à 121" in text and "USENEWNAMES" in text
 
 
 def test_every_side_chain_state_of_module_2_has_a_hydrogen_rule() -> None:
@@ -192,8 +213,10 @@ _DELETE = object()
     [
         (("convention",), "electron_cloud", "convention"),
         (("lengths", "sulfur"), _DELETE, "classes de longueurs"),
-        (("lengths", "oxygen"), "0.98", "doit être un nombre"),
-        (("lengths", "nitrogen"), 0.0, "non positive"),
+        (("lengths", "oxygen", "value"), "0.98", "doit être un nombre"),
+        (("lengths", "oxygen"), 0.98, "`value` et `source`"),
+        (("lengths", "oxygen", "source"), "", "lengths.oxygen.source"),
+        (("lengths", "nitrogen", "value"), 0.0, "non positive"),
         (("lengths_source",), "", "lengths_source"),
         (("convention_source",), _DELETE, "convention_source"),
         (("nterm_ammonium_names",), ["H1", "H2"], "trois noms"),
