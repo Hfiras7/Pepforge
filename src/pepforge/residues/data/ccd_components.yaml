@@ -1,0 +1,1186 @@
+# Table DÉRIVÉE, ne pas modifier à la main : produite par validation/ccd_components.py
+# depuis les CIF du CCD versionnés dans ccd/ (provenance : ccd/provenance.md), et
+# recomparée aux CIF par tests/test_ccd_components.py.
+version: 1
+source: wwPDB Chemical Component Dictionary (CCD), fichiers individuels https://files.rcsb.org/ligands/download/<ID>.cif
+  versionnés dans ccd/ (SHA256SUMS, provenance.tsv) ; Westbrook J. D. et al., Bioinformatics 31(8), 1274-1278
+  (2015), DOI 10.1093/bioinformatics/btu789
+derived_by: validation/ccd_components.py
+components:
+  ACE:
+    name: ACETYL GROUP
+    pdbx_modified_date: '2025-12-15'
+    sha256: 463cfab0e3ed37e0c6308546855d30c14408b2031fe9c0996acd67185c314074
+    heavy_atoms:
+      C: C
+      O: O
+      CH3: C
+    heavy_bonds:
+    - - C
+      - O
+    - - C
+      - CH3
+    hydrogens:
+    - H
+    - H1
+    - H2
+    - H3
+    leaving_atoms: []
+    stereo_centers: []
+  ALA:
+    name: ALANINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: 6d32b34d4f7b3ddf0cd3dff3f98ddaf7649bc5303ff9a8bd95ba62283f47a1ca
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    hydrogens:
+    - H
+    - HA
+    - HB1
+    - HB2
+    - HB3
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  ARG:
+    name: ARGININE
+    pdbx_modified_date: '2024-09-27'
+    sha256: 191c437cfa501e0a87d275ca3d39974a1a9c8dc704df61bfc442a4c314e196ac
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD: C
+      NE: N
+      CZ: C
+      NH1: N
+      NH2: N
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD
+    - - CD
+      - NE
+    - - NE
+      - CZ
+    - - CZ
+      - NH1
+    - - CZ
+      - NH2
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HG2
+    - HG3
+    - HD2
+    - HD3
+    - HE
+    - HH11
+    - HH12
+    - HH21
+    - HH22
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  ASN:
+    name: ASPARAGINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: 81491bbdb49f96e2945192c07510324d206298d3479029b76defba2ed6ab2dc7
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      OD1: O
+      ND2: N
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - OD1
+    - - CG
+      - ND2
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HD21
+    - HD22
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  ASP:
+    name: ASPARTIC ACID
+    pdbx_modified_date: '2024-09-27'
+    sha256: 82c4a2d0b5eda0a32c36f106f0bb00edbc5bc51172db414fdc494025b7b8c858
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      OD1: O
+      OD2: O
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - OD1
+    - - CG
+      - OD2
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HD2
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  CYS:
+    name: CYSTEINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: b28c79381f9f41fe57a9e97468fc8101d5fd1064272a22da1eed6d05d27a24cc
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      SG: S
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - SG
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HG
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: R
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  GLN:
+    name: GLUTAMINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: b542ea5c013fbe0c7acee8e3f42d5dc4e392bd16c0aa545edbf6cb3c335ca30f
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD: C
+      OE1: O
+      NE2: N
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD
+    - - CD
+      - OE1
+    - - CD
+      - NE2
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HG2
+    - HG3
+    - HE21
+    - HE22
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  GLU:
+    name: GLUTAMIC ACID
+    pdbx_modified_date: '2024-09-27'
+    sha256: 99fa19054d31b07e7101b33ad9cc847cc6a209da60de279aed5e6a9236bb6da4
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD: C
+      OE1: O
+      OE2: O
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD
+    - - CD
+      - OE1
+    - - CD
+      - OE2
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HG2
+    - HG3
+    - HE2
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  GLY:
+    name: GLYCINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: c49458946b0ebc057db6ad0a4e1557a1caaed4c80a203accd458efddccbf92ff
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - C
+      - O
+    hydrogens:
+    - H
+    - HA2
+    - HA3
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers: []
+  HIS:
+    name: HISTIDINE
+    pdbx_modified_date: '2023-11-03'
+    sha256: 89355e09d9c622dd514738e559d7a75ab0a1659df9a179978e88e1a44704a46f
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      ND1: N
+      CD2: C
+      CE1: C
+      NE2: N
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - ND1
+    - - CG
+      - CD2
+    - - ND1
+      - CE1
+    - - CD2
+      - NE2
+    - - CE1
+      - NE2
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HD1
+    - HD2
+    - HE1
+    - HE2
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  HYP:
+    name: 4-HYDROXYPROLINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: 4150e8042bfe6d386eec2ca80ff0dfbeea3c67284d84b84c19c2aa90257d912d
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD: C
+      OD1: O
+    heavy_bonds:
+    - - N
+      - CA
+    - - N
+      - CD
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD
+    - - CG
+      - OD1
+    hydrogens:
+    - HA
+    - HB2
+    - HB3
+    - HG
+    - HD22
+    - HD23
+    - HD1
+    leaving_atoms:
+    - OXT
+    - H
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+    - atom: CG
+      config: R
+      neighbours:
+      - CB
+      - CD
+      - OD1
+      ideal_volume_sign: 1
+  ILE:
+    name: ISOLEUCINE
+    pdbx_modified_date: '2023-11-03'
+    sha256: 8166adcc6acb4661f4a167b0a4295879612dfad3f1a6b6f1b7bd0589c5bded93
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG1: C
+      CG2: C
+      CD1: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG1
+    - - CB
+      - CG2
+    - - CG1
+      - CD1
+    hydrogens:
+    - H
+    - HA
+    - HB
+    - HG12
+    - HG13
+    - HG21
+    - HG22
+    - HG23
+    - HD11
+    - HD12
+    - HD13
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+    - atom: CB
+      config: S
+      neighbours:
+      - CA
+      - CG1
+      - CG2
+      ideal_volume_sign: 1
+  LEU:
+    name: LEUCINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: fc56e022bc8baa25dc6e543b2c46664e365779aa1dda9831576fdf10b30ab84b
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD1: C
+      CD2: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD1
+    - - CG
+      - CD2
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HG
+    - HD11
+    - HD12
+    - HD13
+    - HD21
+    - HD22
+    - HD23
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  LYS:
+    name: LYSINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: 318a0f6fa8f98682b35e1793517d5b683b9045c1e6174bc564b7d43e07e4c07c
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD: C
+      CE: C
+      NZ: N
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD
+    - - CD
+      - CE
+    - - CE
+      - NZ
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HG2
+    - HG3
+    - HD2
+    - HD3
+    - HE2
+    - HE3
+    - HZ1
+    - HZ2
+    - HZ3
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  MET:
+    name: METHIONINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: a89adea8738d069b0a7bb0c3efc26b362dcc624ef9abd3b3f4bfaedd785f3afd
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      SD: S
+      CE: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - SD
+    - - SD
+      - CE
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HG2
+    - HG3
+    - HE1
+    - HE2
+    - HE3
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  MSE:
+    name: SELENOMETHIONINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: 2f8373207105fd6e18aa25ec22cfb229987da61cc79a3980e64d7ee31fb4d31c
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      SE: SE
+      CE: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - SE
+    - - SE
+      - CE
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HG2
+    - HG3
+    - HE1
+    - HE2
+    - HE3
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  NH2:
+    name: AMINO GROUP
+    pdbx_modified_date: '2024-09-27'
+    sha256: 201cd96928975d125408ecda11d69139f08280cfef91f86c8f9b4e5e464fd627
+    heavy_atoms:
+      N: N
+    heavy_bonds: []
+    hydrogens:
+    - HN1
+    - HN2
+    leaving_atoms: []
+    stereo_centers: []
+  NME:
+    name: METHYLAMINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: fb95b4cd28ade57c1c72e41fbdbdc243bb5770d4f8d45586f6a1c52d21767447
+    heavy_atoms:
+      N: N
+      C: C
+    heavy_bonds:
+    - - N
+      - C
+    hydrogens:
+    - HN2
+    - H1
+    - H2
+    - H3
+    leaving_atoms:
+    - HN1
+    stereo_centers: []
+  PHE:
+    name: PHENYLALANINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: 002c626d24aec78fd622459d4f4470c682c7c3f9f97d32414fec4313d780496e
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD1: C
+      CD2: C
+      CE1: C
+      CE2: C
+      CZ: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD1
+    - - CG
+      - CD2
+    - - CD1
+      - CE1
+    - - CD2
+      - CE2
+    - - CE1
+      - CZ
+    - - CE2
+      - CZ
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HD1
+    - HD2
+    - HE1
+    - HE2
+    - HZ
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  PRO:
+    name: PROLINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: 08674e4d60bc40ad5702b8de6e5e4abb66c2bbb603832c021c31194f4b4e593c
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - N
+      - CD
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD
+    hydrogens:
+    - HA
+    - HB2
+    - HB3
+    - HG2
+    - HG3
+    - HD2
+    - HD3
+    leaving_atoms:
+    - OXT
+    - H
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  SER:
+    name: SERINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: 46db0296a07732854d2c3ca67ed0f74f4c82ddc5698d0e59f433039a5d7c88a0
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      OG: O
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - OG
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HG
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  THR:
+    name: THREONINE
+    pdbx_modified_date: '2023-11-03'
+    sha256: feb75dfac5bfcc7045de7a75a31575f3bf3e5b411716a06e92712924759dd554
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      OG1: O
+      CG2: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - OG1
+    - - CB
+      - CG2
+    hydrogens:
+    - H
+    - HA
+    - HB
+    - HG1
+    - HG21
+    - HG22
+    - HG23
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+    - atom: CB
+      config: R
+      neighbours:
+      - CA
+      - OG1
+      - CG2
+      ideal_volume_sign: 1
+  TRP:
+    name: TRYPTOPHAN
+    pdbx_modified_date: '2023-11-03'
+    sha256: 4cea7e281ee404f3e72fc20d3ba98064373cdd9309a7f5c75479a04c4b6e36d6
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD1: C
+      CD2: C
+      NE1: N
+      CE2: C
+      CE3: C
+      CZ2: C
+      CZ3: C
+      CH2: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD1
+    - - CG
+      - CD2
+    - - CD1
+      - NE1
+    - - CD2
+      - CE2
+    - - CD2
+      - CE3
+    - - NE1
+      - CE2
+    - - CE2
+      - CZ2
+    - - CE3
+      - CZ3
+    - - CZ2
+      - CH2
+    - - CZ3
+      - CH2
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HD1
+    - HE1
+    - HE3
+    - HZ2
+    - HZ3
+    - HH2
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  TYR:
+    name: TYROSINE
+    pdbx_modified_date: '2024-09-27'
+    sha256: fa0ef32f9d623e087a527b0a146c0494a5a656037c6448d956072dd2406fa554
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG: C
+      CD1: C
+      CD2: C
+      CE1: C
+      CE2: C
+      CZ: C
+      OH: O
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG
+    - - CG
+      - CD1
+    - - CG
+      - CD2
+    - - CD1
+      - CE1
+    - - CD2
+      - CE2
+    - - CE1
+      - CZ
+    - - CE2
+      - CZ
+    - - CZ
+      - OH
+    hydrogens:
+    - H
+    - HA
+    - HB2
+    - HB3
+    - HD1
+    - HD2
+    - HE1
+    - HE2
+    - HH
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1
+  VAL:
+    name: VALINE
+    pdbx_modified_date: '2023-11-03'
+    sha256: 9c3c807970c817b1e1a4b43164db91a5bf1e7bf438b3269c5649f6ce84d4c0ed
+    heavy_atoms:
+      N: N
+      CA: C
+      C: C
+      O: O
+      CB: C
+      CG1: C
+      CG2: C
+    heavy_bonds:
+    - - N
+      - CA
+    - - CA
+      - C
+    - - CA
+      - CB
+    - - C
+      - O
+    - - CB
+      - CG1
+    - - CB
+      - CG2
+    hydrogens:
+    - H
+    - HA
+    - HB
+    - HG11
+    - HG12
+    - HG13
+    - HG21
+    - HG22
+    - HG23
+    leaving_atoms:
+    - OXT
+    - H2
+    - HXT
+    stereo_centers:
+    - atom: CA
+      config: S
+      neighbours:
+      - N
+      - C
+      - CB
+      ideal_volume_sign: 1

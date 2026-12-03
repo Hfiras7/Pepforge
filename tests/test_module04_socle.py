@@ -30,10 +30,15 @@ from pepforge.checks import (
     failures,
     not_verified,
     requested,
-    unavailable,
 )
 from pepforge.checks.levels import CONTROLS
-from pepforge.config import InputRoute, PrepConfig, StructureSelection, ValidationLevel
+from pepforge.config import (
+    InputRoute,
+    PrepConfig,
+    SimulationGoal,
+    StructureSelection,
+    ValidationLevel,
+)
 from pepforge.exceptions import ConfigurationError, ExtractionRefusedError
 from pepforge.io import ExtractionReport, extract_peptides, read_structure
 from pepforge.io.junction_geometry import JunctionGeometryStatus as S
@@ -51,6 +56,8 @@ from pepforge.pipeline import (
 from pepforge.report.journal import Journal
 from test_structure_input import KV0_CIF, _config, _run, _select
 
+FREE = SimulationGoal.FREE_PEPTIDE
+JUNCTION_CHECKS = tuple(c for c in STRUCTURE_INPUT_CHECKS if c.check_id == JUNCTION_ASSESSMENT)
 REFERENCE = Path(__file__).parent / "data" / "structures" / "reference"
 G1Z = REFERENCE / "1G1Z.cif.gz"
 LYS_HYP = "A:LYS5–A:HYP6"
@@ -80,7 +87,7 @@ def _result(status: Status, **details: str) -> CheckResult:
 def _weighed(level: ValidationLevel, result: CheckResult) -> CheckResult:
     (weighed,) = [
         r
-        for r in audit(level, [result], InputRoute.STRUCTURE_3D)
+        for r in audit(level, [result], InputRoute.STRUCTURE_3D, FREE)
         if r.check_id == JUNCTION_ASSESSMENT
     ]
     return weighed
@@ -104,7 +111,7 @@ def test_a_not_verified_result_does_not_stop_the_stage_and_is_journaled(
     """`run_stage` ne lève que sur `FAIL` ; le « non vérifié » est inscrit au journal."""
     stage = _FixedStage(_structure_input(g1z_report))
     context = StageContext(config=PrepConfig(), workdir=tmp_path, journal=Journal())
-    run_stage(stage, None, context, STRUCTURE_INPUT_CHECKS)
+    run_stage(stage, None, context, JUNCTION_CHECKS)
     (entry,) = [e for e in context.journal.entries if e.action == "stage_completed"]
     assert entry.parameters["not_verified"] == [JUNCTION_ASSESSMENT]
     assert entry.parameters["warnings"] == []
@@ -122,25 +129,27 @@ def test_the_catalogue_carries_the_junction_assessment_and_the_m4_2_controls() -
     assert assessment.level is ValidationLevel.FILE_CONFORMITY
     assert assessment.not_verified_fails_from is STRUCTURAL
     assert assessment.checklist_item == "structure.junction_geometry"
-    pending = {
+    written = {
         "structure.altlocs_resolved",
         "structure.missing_heavy_atoms",
         "structure.terminal_caps",
         "structure.chirality",
         "structure.hydrogens",
+        "structure.clashes_intrachain",
     }
-    assert pending <= {c.control_id for c in unavailable(ValidationLevel.FILE_CONFORMITY)}
-    assert all("M4.2" in (by_id[c].pending_step or "") for c in pending)
+    assert all(by_id[c].available and by_id[c].pending_step is None for c in written)
+    assert by_id["structure.clashes_interface"].pending_step == "12"
     assert all(c.not_verified_fails_from is None for c in CONTROLS if c is not assessment)
 
 
-def test_a_pending_m4_2_control_fails_in_the_audit_never_silently() -> None:
+def test_an_unexecuted_m4_2_control_fails_in_the_audit_never_silently() -> None:
+    """Écrit en M4.2b : non exécuté, il reste `FAIL` « demandé mais non exécuté » (Q-M4-1)."""
     results = {
-        r.check_id: r for r in audit(ValidationLevel.FILE_CONFORMITY, [], InputRoute.STRUCTURE_3D)
+        r.check_id: r
+        for r in audit(ValidationLevel.FILE_CONFORMITY, [], InputRoute.STRUCTURE_3D, FREE)
     }
     assert results["structure.chirality"].status is Status.FAIL
-    assert "pas encore implémenté" in results["structure.chirality"].message
-    assert "M4.2" in results["structure.chirality"].message
+    assert "demandé mais non exécuté" in results["structure.chirality"].message
 
 
 def test_an_unexecuted_junction_assessment_stays_a_failure() -> None:
@@ -150,7 +159,7 @@ def test_an_unexecuted_junction_assessment_stays_a_failure() -> None:
             continue
         (missing,) = [
             r
-            for r in audit(level, [], InputRoute.STRUCTURE_3D)
+            for r in audit(level, [], InputRoute.STRUCTURE_3D, FREE)
             if r.check_id == JUNCTION_ASSESSMENT
         ]
         assert missing.status is Status.FAIL
@@ -257,7 +266,7 @@ def test_judged_junctions_only_give_a_pass(g1z_report: ExtractionReport) -> None
 def test_the_stage_check_reads_every_chain_and_the_decisions(
     g1z_report: ExtractionReport,
 ) -> None:
-    (check,) = STRUCTURE_INPUT_CHECKS
+    (check,) = JUNCTION_CHECKS
     assert check.check_id == JUNCTION_ASSESSMENT
     undecided = check(_structure_input(g1z_report))
     assert undecided.details[UNDECIDED_DETAIL] == f"{LYS_HYP}; {HYP_TYR}"
@@ -268,7 +277,7 @@ def test_the_stage_check_reads_every_chain_and_the_decisions(
 def test_an_accepted_real_extraction_passes_the_junction_assessment(tmp_path: Path) -> None:
     """1KV0 B avec la conformation B (B0, B-2) : toutes les jonctions sont jugées."""
     output = _run(_config(KV0_CIF, "5 (1.4, 2024-10-30)", ("B",), altlocs={"B": "B"}), tmp_path)
-    (check,) = STRUCTURE_INPUT_CHECKS
+    (check,) = JUNCTION_CHECKS
     assert check(output).status is Status.PASS
     assert output.accepted_not_assessable == {}
 
@@ -385,8 +394,8 @@ def test_capped_l_peptide_is_extracted_with_judged_junctions(suffix: str, tmp_pa
     assert [r.code for r in peptide.residues] == ["ALA", "CYS", "THR", "ILE", "GLY"]
     statuses = [j.geometry_status for j in output.results["A"].report.junctions]
     assert statuses == [S.TERMINAL_CAP, S.NORMAL, S.NORMAL, S.NORMAL, S.NORMAL, S.TERMINAL_CAP]
-    (result,) = context.check_results["input.structure"]
-    assert result.status is Status.PASS
+    results = {r.check_id: r for r in context.check_results["input.structure"]}
+    assert results[JUNCTION_ASSESSMENT].status is Status.PASS
 
 
 # --- Face attendue et contrôles de fin de script (compléments de M4.1, 3 décembre 2026) ------
@@ -423,7 +432,7 @@ def test_end_of_script_controls_fail_not_yet_implemented_7_with_their_face(
     """Jusqu'à l'étape 7, chaque contrôle de fin de script est un `FAIL` « pas encore
     implémenté (7) » à tout niveau, jamais un silence ni un « non vérifié »."""
     by_id = {c.control_id: c for c in CONTROLS}
-    results = {r.check_id: r for r in audit(level, [], InputRoute.STRUCTURE_3D)}
+    results = {r.check_id: r for r in audit(level, [], InputRoute.STRUCTURE_3D, FREE)}
     for control_id in SCRIPT_CONTROLS:
         result = results[control_id]
         assert result.status is Status.FAIL

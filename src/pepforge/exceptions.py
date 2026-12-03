@@ -4,6 +4,8 @@ Règle du projet : une erreur de chimie ou de paramétrage lève toujours une
 exception explicite, jamais un avertissement silencieux.
 """
 
+from enum import StrEnum
+
 
 class PepForgeError(Exception):
     """Classe de base de toutes les erreurs PepForge."""
@@ -109,15 +111,62 @@ class ExtractionRefusedError(StructureError):
         self.report = report
 
 
+class RefusalCategory(StrEnum):
+    """Catégorie typée d'un motif de refus de la sélection (module 4, M4.2b ; Q-M42b-1).
+
+    Lue par `structure.altlocs_resolved` pour traduire un refus en résultat de contrôle,
+    sans jamais lire le texte du message : `UNRESOLVED` et `OUTPUT_UNRESOLVED` donnent un
+    `FAIL` « altloc ouvert », toute autre catégorie un `FAIL` « non exécuté » avec sa cause.
+    """
+
+    UNRESOLVED = "non_résolu"
+    """Conformations alternatives sans choix dans une chaîne sélectionnée."""
+
+    MIXED = "mélange"
+    """Mélange de conformations non déclaré sur une jonction."""
+
+    LABEL_ABSENT = "étiquette_absente"
+    """Étiquette choisie absente d'un résidu (aucun repli)."""
+
+    FINGERPRINT = "empreinte"
+    """SHA-256 du contenu différent de celui de la configuration."""
+
+    REVISION = "révision"
+    """Même SHA-256, révision déclarée différente de celle du fichier."""
+
+    DECISION = "décision"
+    """Décision sans objet (choix ou mélange déclaré qui ne vise rien)."""
+
+    MICROHETEROGENEITY = "microhétérogénéité"
+    """Deux noms de résidu à une même position, refusés même avec un choix."""
+
+    OUTPUT_UNRESOLVED = "sortie_non_résolue"
+    """Contrôle de sortie de la sélection : altloc ou atome en double restant."""
+
+
 class SelectionRefusedError(StructureError):
     """La sélection déclarée (`structure_selection`, étape B) ne s'applique pas au fichier.
 
-    Empreinte ou révision différente, modèle absent, conformation alternative non
-    résolue ou absente, mélange de conformations non déclaré, décision sans objet,
-    microhétérogénéité. Tous les motifs trouvés sont portés par `reasons`, chacun
-    nommé : aucun n'est corrigé ni contourné.
+    Empreinte ou révision différente, conformation alternative non résolue ou absente,
+    mélange de conformations non déclaré, décision sans objet, microhétérogénéité. Tous
+    les motifs trouvés sont portés par `reasons`, chacun nommé, et `categories` donne la
+    catégorie typée de chacun, dans le même ordre (M4.2b) : aucun n'est corrigé ni
+    contourné. Un modèle absent est un `StructureFormatError` et une configuration
+    incomplète un `ConfigurationError`, levés avant la sélection.
     """
 
-    def __init__(self, message: str, reasons: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self,
+        message: str,
+        reasons: tuple[str, ...],
+        categories: tuple[RefusalCategory, ...],
+    ) -> None:
+        if len(reasons) != len(categories) or not reasons:
+            raise ValueError(
+                "SelectionRefusedError : un motif au moins, et une catégorie par motif"
+            )
+        if not all(isinstance(c, RefusalCategory) for c in categories):
+            raise TypeError("SelectionRefusedError : catégories `RefusalCategory` attendues")
         super().__init__(message)
         self.reasons = reasons
+        self.categories = categories
