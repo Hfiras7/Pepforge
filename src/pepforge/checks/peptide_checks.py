@@ -30,7 +30,12 @@ _HEAD_TO_TAIL_C_TERMINUS = "free_acid"
 
 def _has_residues(peptide: Peptide) -> CheckResult:
     if len(peptide) == 0:
-        return CheckResult("peptide.non_empty", Status.FAIL, "Le peptide ne contient aucun résidu")
+        return CheckResult(
+            "peptide.non_empty",
+            Status.FAIL,
+            "Le peptide ne contient aucun résidu",
+            "structure.residue_count",
+        )
     return CheckResult(
         "peptide.non_empty", Status.PASS, f"{len(peptide)} résidu(s)", "structure.residue_count"
     )
@@ -146,7 +151,12 @@ def _modifications_verifiable(peptide: Peptide) -> CheckResult:
 
 
 PEPTIDE_CHECKS: tuple[Check[Peptide], ...] = (
-    Check("peptide.non_empty", "Le peptide contient au moins un résidu", _has_residues),
+    Check(
+        "peptide.non_empty",
+        "Le peptide contient au moins un résidu",
+        _has_residues,
+        "structure.residue_count",
+    ),
     Check(
         "peptide.termini_declared",
         "Les deux extrémités sont déclarées explicitement",

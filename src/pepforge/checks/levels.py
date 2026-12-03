@@ -125,13 +125,18 @@ explicite (séparés par « ; »). Vide : chaque élément a sa décision justif
 décisions ne sont pas vérifiables, et l'audit rend un échec à partir du seuil du contrôle."""
 
 CONTROLS: tuple[Control, ...] = (
-    # Niveau 0 : conformité des fichiers. Tous portés par `checks.inventory.compare`,
-    # sauf la géométrie, qui demande l'étape de contrôles de structure.
+    # Niveau 0 : conformité des fichiers. Comparaisons de `checks.inventory.compare` entre
+    # l'inventaire attendu et l'inventaire relu dans les fichiers produits : aucune étape ne
+    # relit encore ces fichiers, d'où « pas encore implémenté (7) » (arbitrage de Firas du
+    # 3 décembre 2026, M4.4). Leur recouvrement avec les `script.*` se règle à l'étape 7.
+    # `checks.inventory.compare` produit déjà ces identifiants : il ne doit pas alimenter
+    # `audit` avant l'étape 7, qui décidera de leur disponibilité (revue de code de M4.4).
     Control(
         "inventory.residue_sequence",
         ValidationLevel.FILE_CONFORMITY,
         "séquence et ordre des résidus",
-        available=True,
+        available=False,
+        pending_step="7",
         checklist_item="structure.residue_count",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
@@ -143,7 +148,8 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.atom_counts",
         ValidationLevel.FILE_CONFORMITY,
         "nombre d'atomes par résidu",
-        available=True,
+        available=False,
+        pending_step="7",
         checklist_item="structure.missing_atoms",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
@@ -155,7 +161,8 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.backbone_bonds",
         ValidationLevel.FILE_CONFORMITY,
         "liaisons du squelette, donc absence de rupture de chaîne",
-        available=True,
+        available=False,
+        pending_step="7",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=("une liaison C(i)–N(i+1) par paire de résidus consécutifs du `Peptide`"),
@@ -164,7 +171,8 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.n_terminus",
         ValidationLevel.FILE_CONFORMITY,
         "extrémité N conforme au patch demandé",
-        available=True,
+        available=False,
+        pending_step="7",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
@@ -175,7 +183,8 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.c_terminus",
         ValidationLevel.FILE_CONFORMITY,
         "extrémité C conforme au patch demandé",
-        available=True,
+        available=False,
+        pending_step="7",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
@@ -186,7 +195,8 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.disulfides",
         ValidationLevel.FILE_CONFORMITY,
         "ponts disulfure effectivement présents",
-        available=True,
+        available=False,
+        pending_step="7",
         checklist_item="structure.links_and_modifications",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
@@ -196,7 +206,8 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.net_charge",
         ValidationLevel.FILE_CONFORMITY,
         "charge nette relue dans le fichier produit",
-        available=True,
+        available=False,
+        pending_step="7",
         checklist_item="parametrisation.net_charge",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
@@ -208,12 +219,143 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.cmap_terms",
         ValidationLevel.FILE_CONFORMITY,
         "nombre de termes CMAP, aucun omis silencieusement",
-        available=True,
+        available=False,
+        pending_step="7",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
             "termes CMAP attendus depuis le `Peptide` et le `ParameterSet` (aucun pour un résidu "
             "aza-β³)"
+        ),
+    ),
+    # Module 4, M4.4 (Q-M44-1 de Firas, 3 décembre 2026) : contrôles d'étape de l'entrée
+    # (`checks.peptide_checks`) et de la protonation (`checks.protonation_checks`), au
+    # niveau 0, toutes voies et tous objectifs : leur résultat décide désormais du verdict.
+    Control(
+        "peptide.non_empty",
+        ValidationLevel.FILE_CONFORMITY,
+        "le peptide contient au moins un résidu",
+        available=True,
+        checklist_item="structure.residue_count",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "au moins un résidu dans le `Peptide` lu à l'entrée (séquence ou structure)"
+        ),
+    ),
+    Control(
+        "peptide.termini_declared",
+        ValidationLevel.FILE_CONFORMITY,
+        "les deux extrémités sont déclarées explicitement",
+        available=True,
+        checklist_item="structure.termini",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "extrémités N et C déclarées dans l'entrée ; une valeur par défaut appliquée est un "
+            "avertissement (`n_terminus_source`, `c_terminus_source`)"
+        ),
+    ),
+    Control(
+        "peptide.links_chemistry",
+        ValidationLevel.FILE_CONFORMITY,
+        "les liaisons déclarées sont chimiquement possibles et vérifiables",
+        available=True,
+        checklist_item="structure.links_and_modifications",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "pont disulfure entre deux thiols de Cys, cyclisation tête-queue entre amine et "
+            "carboxyle libres, chaque position dans le `Peptide`"
+        ),
+    ),
+    Control(
+        "peptide.modifications_verifiable",
+        ValidationLevel.FILE_CONFORMITY,
+        "les modifications de chaîne latérale déclarées sont vérifiables",
+        available=True,
+        checklist_item="structure.links_and_modifications",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "aucune modification de chaîne latérale tant qu'aucune bibliothèque de modifications "
+            "n'est chargée"
+        ),
+    ),
+    Control(
+        "protonation.states_recorded",
+        ValidationLevel.FILE_CONFORMITY,
+        "chaque état décidé est porté par le peptide, et aucun autre",
+        available=True,
+        checklist_item="structure.hydrogens_ph",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "un état par groupe ionisable décidé par le module 2, porté par le `Peptide` protoné"
+        ),
+    ),
+    Control(
+        "protonation.net_charge",
+        ValidationLevel.FILE_CONFORMITY,
+        "charge nette entière, égale à la somme des charges des états",
+        available=True,
+        checklist_item="parametrisation.net_charge",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "somme des charges formelles des états retenus par le module 2 (charges de "
+            "`ionizable_groups.yaml`)"
+        ),
+    ),
+    Control(
+        "protonation.sources",
+        ValidationLevel.FILE_CONFORMITY,
+        "chaque pKa cite sa source",
+        available=True,
+        checklist_item="structure.hydrogens_ph",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "source de chaque pKa et référence du jeu de données (`ionizable_groups.yaml`)"
+        ),
+    ),
+    Control(
+        "protonation.deduced_states_follow_ph",
+        ValidationLevel.FILE_CONFORMITY,
+        "un état non imposé est la forme majoritaire au pH",
+        available=True,
+        checklist_item="structure.hydrogens_ph",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "forme majoritaire au pH lu dans la configuration, d'après le pKa sourcé de chaque "
+            "groupe"
+        ),
+    ),
+    Control(
+        "protonation.near_pka",
+        ValidationLevel.FILE_CONFORMITY,
+        "aucun pKa trop proche du pH",
+        available=True,
+        checklist_item="structure.hydrogens_ph",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "écart |pH − pKa| au moins égal à la fenêtre d'alerte du module 2 ; sinon "
+            "avertissement (état à relire)"
+        ),
+    ),
+    Control(
+        "protonation.imposed_minority",
+        ValidationLevel.FILE_CONFORMITY,
+        "un état imposé est la forme majoritaire au pH",
+        available=True,
+        checklist_item="structure.hydrogens_ph",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "état imposé de forme majoritaire au pH ; sinon avertissement (choix à justifier dans "
+            "la configuration)"
         ),
     ),
     # Module 4 (contrôles de structure), arbitrage de Firas du 2 décembre 2026. Une
@@ -570,7 +712,8 @@ def audit(
     `Control.goals`, jamais dans l'absence d'un résultat.
 
     Retourne d'abord, **en tête**, chaque `FAIL` produit sous un identifiant absent du
-    catalogue (contrôle d'étape tel que `protonation.*`), recopié avec la mention « hors
+    catalogue (aucun contrôle de PepForge depuis M4.4, où `peptide.*` et `protonation.*`
+    y sont entrés ; un identifiant inconnu le serait), recopié avec la mention « hors
     catalogue, non pris en compte dans le verdict » (`OUTSIDE_CATALOGUE_DETAIL`) ; puis un
     résultat par contrôle exigé :
 
@@ -691,8 +834,9 @@ class LevelVerdict:
     explicite) rend le niveau non atteint **sans** bloquer ni l'étape ni l'audit.
 
     Le verdict porte sur les contrôles **du catalogue** exigés par le niveau. Les résultats
-    produits sous un autre identifiant (contrôles d'étape tels que `peptide.*` ou
-    `protonation.*`) ne le décident pas, mais ne disparaissent pas : ils sont conservés dans
+    produits sous un autre identifiant (aucun contrôle de PepForge depuis M4.4, où
+    `peptide.*` et `protonation.*` sont entrés au catalogue) ne le décident pas, mais ne
+    disparaissent pas : ils sont conservés dans
     `outside_catalogue` et comptés dans le message ; un `FAIL` hors catalogue figure en tête
     de l'audit (`OUTSIDE_CATALOGUE_NOTE`). Les résultats d'un contrôle du catalogue au-dessus
     du niveau demandé sont traités de même (`outside_level`, `OUTSIDE_LEVEL_NOTE`).

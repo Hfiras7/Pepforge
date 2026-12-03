@@ -427,6 +427,8 @@ flowchart LR
 
 ## Étape 4 — Contrôles de structure
 
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (3 décembre 2026). Approuvé par Firas le 3 décembre 2026 à 17 h 17 UTC (revue de la PR #26 : « Module 4 : TERMINÉ ET VALIDÉ, avec limitations ») ; [bilan](bilans/module-04-controles-qualite.md). L'étape 5 ne commence pas sans instruction de Firas.
+
 **Objectif** : disposer de tous les contrôles de la section « Structure » de la checklist 04, applicables à n'importe quelle `Structure`.
 
 **Modules** : `checks`, `residues/data/` (atomes attendus par résidu).
@@ -435,10 +437,10 @@ flowchart LR
 
 **Critères d'acceptation**
 
-- [ ] Chaque item automatisable de la section « Structure » de la checklist 04 a un contrôle et l'indique dans `checklist_item`.
-- [ ] Les lignes du catalogue de la [section 17.2](ARCHITECTURE.md#172-catalogue-des-défaillances-silencieuses) relevant de la lecture PDB sont couvertes : conformations alternatives résolues, continuité de la chaîne, atomes manquants.
-- [ ] Chaque contrôle a un test `PASS` et un test `FAIL`.
-- [ ] Les seuils (distance de chevauchement...) viennent d'un fichier de données sourcé, pas du code.
+- [x] Chaque item automatisable de la section « Structure » de la checklist 04 a un contrôle et l'indique dans `checklist_item` (M4.4). Limitations : la conformité du nombre de résidus à la séquence voulue et la présence des liaisons dans la topologie produite attendent l'étape 7 (`inventory.*`) ; les hydrogènes, l'étape 5.
+- [x] Les lignes du catalogue de la [section 17.2](ARCHITECTURE.md#172-catalogue-des-défaillances-silencieuses) relevant de la lecture PDB sont couvertes : conformations alternatives résolues (`structure.altlocs_resolved`), continuité de la chaîne (jonctions de l'étape A, `structure.junction_assessment`), atomes manquants (`structure.missing_heavy_atoms`).
+- [x] Chaque contrôle a un test `PASS` et un test `FAIL`, sauf `structure.hydrogens` et `structure.clashes_intrachain`, `NOT_VERIFIED` jusqu'à l'étape 5 (limitation du bilan).
+- [x] Les seuils viennent de fichiers de données sourcés (`covalent_geometry.yaml`, `structure_geometry.yaml`, CCD versionné), pas du code. La borne de chevauchement (> 0,4 Å, Chen et al. 2010) n'est encore citée que dans un message : elle entrera dans un fichier de données à l'étape 5, qui l'appliquera ; la coordonnée aberrante et la planéité restent sans seuil (limitations du bilan).
 
 **Tests** : U (structures construites à la main, correctes et volontairement défectueuses) ; V : structures publiques connues.
 
@@ -523,10 +525,18 @@ flowchart LR
 
 - [ ] Aucune étape ne fixe encore l'état chimique d'une extrémité non observée (`unobserved`, bord d'un segment extrait d'une structure). D'ici là, la face attendue de `script.atom_count`, `script.net_charge` et `script.termini` est un `FAIL` « non calculable » sans numéro d'étape (accepté par Firas le 3 décembre 2026, 13 h 41 UTC), et la protonation la refuse.
 
-**M4.4 — Validation et bilan** (non commencée)
+**M4.4 — Validation et bilan** (terminée le 3 décembre 2026 : PR #26 acceptée par Firas à 17 h 17 UTC ; contenu accepté par Firas le 3 décembre 2026, 13 h 46 UTC, Q-M44-1 à 4 selon les recommandations ; trois cartes du même jour, 13 h 47 et 13 h 55 UTC)
 
-- [ ] Concordance complète des 39 cas de B avec `structure.altlocs_resolved` dans `validation/module04_checks.py` (Q-M42b-6 de Firas).
-- [ ] Les contrôles d'étape aujourd'hui hors catalogue (`peptide.*`, `protonation.*`, etc.) entrent au catalogue (`Control` avec niveau, voies et face attendue), pour que leur résultat décide du verdict de niveau au lieu d'être seulement compté (demande de Firas du 3 décembre 2026, revue de M4.2a).
+- [x] Concordance complète des 39 cas de B avec `structure.altlocs_resolved` dans `validation/module04_checks.py` (Q-M42b-6 de Firas) : 21 `PASS`, 4 `FAIL` « altloc ouvert », 8 `FAIL` « non exécuté » avec la catégorie typée du refus, 6 sans résultat.
+- [x] **Table M4.0 amendée** (carte de Firas, 13 h 55 UTC) : pour les 12 refus d'extraction **après** une sélection réussie (B-3, B-5, B-6, B-9b, B-10, W-1, W-2, D-1, M-2 à M-5), la sélection reste jugée (`PASS`) : `StructureInputStage` lève `SelectedExtractionRefusedError` (sous-classe d'`ExtractionRefusedError`, atomes sélectionnés et chaînes), `run_structure_input` exécute `structure.altlocs_resolved`, l'inscrit, puis relève le refus tel quel ; les autres contrôles ne sont pas exécutés. Pour les 6 refus **avant** l'étape (M-1, C-1, C-2, C-3 : configuration ; M-6, M-8 : modèle absent), aucun résultat : l'audit du niveau 0 rend `FAIL` « demandé mais non exécuté », la cause restant dans l'exception.
+- [x] Contrôles d'étape au catalogue (Q-M44-1) : les dix contrôles `peptide.*` (4) et `protonation.*` (6), niveau 0, disponibles, toutes voies et tous objectifs, chacun avec son `checklist_item` et sa face attendue ; leur résultat décide désormais du verdict. Aucun contrôle de PepForge n'est plus hors catalogue ; le mécanisme reste pour un identifiant inconnu.
+- [x] `inventory.*` (Q-M44-2, carte de Firas, 13 h 47 UTC) : les huit contrôles restent au catalogue, en attente de l'étape 7 (`available=False`, `FAIL` « pas encore implémenté dans PepForge (7) ») ; ils seront la face produite des `script.*`, et **leur recouvrement avec les `script.*` se règle à l'étape 7**.
+- [x] Validation `validation/module04_checks.py` contre `validation/data/module04_checks_expected.yaml` (transcrite avant la première exécution, colonne `source`) : catalogue, 39 cas de B, atomes lourds manquants et chiralité sur 15 fichiers et conformations (M4.0 mesuré), groupes terminaux de 1G1Z et 1AS5, jonctions sans référence de 1G1Z selon le niveau, bout en bout sur `capped_l_peptide` (PDB et mmCIF) jusqu'au verdict du niveau 0 : **248/248**. 1AS5 seul vient du réseau (Q-M44-3) : hors réseau, 240 contrôles et 6 sautés nommés, code de sortie 3, jamais un réussi. Un écart de transcription corrigé après la première exécution et signalé : 1AS5, 25 centres conformes et non 19 (trois HYP, 2 centres chacun depuis M4.2b, comme pour 1G1Z ; 19 + 6 mesurés séparément).
+- [x] Défauts injectés : 30 sur 30 détectés ; 20 dans `src/` (dont 3 sur les corrections de la revue), tous par les tests, 15 aussi par la validation (les cinq autres par les tests seuls) ; 10 dans la table attendue, tous par la validation.
+- [x] Tests : 1 644 réussis et 4 sautés sous Linux en local (1 623 + 21) ; `tests/test_module04_catalogue.py` (18), 3 tests dans `tests/test_module04_structure_checks.py`. Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) inchangées ; catalogue A4 synchronisé (111) ; table du CCD conforme aux 25 CIF.
+- [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 9 constats, 7 corrigés (dont l'important : `run_stage` refuse une étape déjà exécutée dans le même contexte, au lieu d'en remplacer les résultats en silence), 2 justifiés (bilan, section 5).
+- [x] Bilan du module 4 : [docs/bilans/module-04-controles-qualite.md](bilans/module-04-controles-qualite.md), statut « TERMINÉ ET VALIDÉ, avec limitations » (proposé en Q-M44-4), limitations en tête.
+- [x] Revue de Firas avant fusion : Approuvé par Firas le 3 décembre 2026 à 17 h 17 UTC (revue de la PR #26 : « Module 4 : TERMINÉ ET VALIDÉ, avec limitations »).
 
 ---
 

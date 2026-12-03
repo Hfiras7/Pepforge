@@ -9,9 +9,10 @@ from typing import Any
 from pepforge.config import StructureSelection
 from pepforge.core.peptide import Peptide
 from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, ProtonationResult
-from pepforge.core.structure import REVISION_UNDECLARED, STRUCTURE_REVISION, Structure
+from pepforge.core.structure import REVISION_UNDECLARED, STRUCTURE_REVISION, Atom, Structure
 from pepforge.exceptions import (
     ConfigurationError,
+    ExtractionRefusedError,
     PepForgeError,
     RefusalCategory,
     SelectionRefusedError,
@@ -193,6 +194,27 @@ class StructureInput:
         return tuple(p for result in self.results.values() for p in result.peptides)
 
 
+class SelectedExtractionRefusedError(ExtractionRefusedError):
+    """Refus d'extraction **après** une sélection réussie (module 4, M4.4 ; carte de Firas du
+    3 décembre 2026, 13 h 55 UTC).
+
+    Porte les atomes de la structure sélectionnée et les chaînes de la sélection, pour que
+    `structure.altlocs_resolved` juge la sélection, dont le résultat est connu, avant que le
+    refus d'extraction ne soit relevé tel quel. Message et rapport sont ceux du refus
+    d'origine (`__cause__`).
+    """
+
+    def __init__(
+        self, message: str, report: object, atoms: tuple[Atom, ...], chains: tuple[str, ...]
+    ) -> None:
+        super().__init__(message, report)
+        self.atoms = atoms
+        self.chains = chains
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        return (type(self), (str(self), self.report, self.atoms, self.chains))
+
+
 @dataclass
 class StructureInputStage:
     """Étape 1 (mode structure) : fichier + `structure_selection` → peptide(s) extrait(s).
@@ -206,7 +228,8 @@ class StructureInputStage:
     4. statut des jonctions avant la sélection, inscrit au journal pour les chaînes
        sélectionnées qui ont des conformations alternatives ;
     5. choix des altlocs (`pepforge.io.altloc_selection`), filtre journalisé ;
-    6. extraction existante, avec les décisions par chaîne du bloc.
+    6. extraction existante, avec les décisions par chaîne du bloc ; un refus d'extraction
+       est relevé en `SelectedExtractionRefusedError`, qui porte la sélection (M4.4).
 
     `data` est le fichier déjà obtenu, ou `None` pour l'obtenir depuis
     `PrepConfig.input_structure` : la préparation se relance depuis le seul YAML.
@@ -248,12 +271,17 @@ class StructureInputStage:
             selection.mixed_conformations,
             journal=context.journal,
         )
-        results = extract_chains(
-            chosen.structure,
-            selection.chains,
-            journal=context.journal,
-            decisions=ChainDecisions.from_dict(selection.decisions),
-        )
+        try:
+            results = extract_chains(
+                chosen.structure,
+                selection.chains,
+                journal=context.journal,
+                decisions=ChainDecisions.from_dict(selection.decisions),
+            )
+        except ExtractionRefusedError as error:
+            raise SelectedExtractionRefusedError(
+                str(error), error.report, tuple(chosen.structure.atoms), tuple(selection.chains)
+            ) from error
         self._check_not_assessable_decisions(results, selection, context)
         context.journal.record(
             "structure_input",

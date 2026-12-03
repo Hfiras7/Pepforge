@@ -1,0 +1,1385 @@
+provenance:
+  python: 3.13.18
+  gemmi: 0.7.5
+  pyyaml: 6.0.3
+  commit: 0f47228702afa0d66d779ad1f28458aac5291802
+  working_tree_modified: []
+  expected_table: validation/data/module04_checks_expected.yaml
+  expected_table_sha256: e31d8afca3e97d6a101c33e1c8d136bff2e8c335ccc996f33f18e495f999d336
+altlocs:
+- id: B-1
+  statut: fail
+  message: 'altloc ouvert : sélection refusée par l''étape B (non_résolu) : conformations alternatives
+    non résolues (4 résidu(s)) : B:LEU8, B:PRO9, B:HIS10, B:ASN11 ; choisir une étiquette par résidu ou
+    par chaîne'
+  exception: SelectionRefusedError
+- id: B-2
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: none
+- id: B-3
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: B-4
+  statut: fail
+  message: 'non exécuté : sélection refusée par l''étape B avant toute sortie (mélange) : mélange de conformations
+    non déclaré sur B:PRO9–B:HIS10 (A puis B) ; à déclarer dans `mixed_conformations` pour l''admettre'
+  exception: SelectionRefusedError
+- id: B-5
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: B-6
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: B-7
+  statut: fail
+  message: 'altloc ouvert : sélection refusée par l''étape B (non_résolu) : conformations alternatives
+    non résolues (2 résidu(s)) : B:LEU8, B:ASN11 ; choisir une étiquette par résidu ou par chaîne (`altlocs`)'
+  exception: SelectionRefusedError
+- id: B-8
+  statut: fail
+  message: 'non exécuté : sélection refusée par l''étape B avant toute sortie (étiquette_absente) : conformation
+    C absente de B:LEU8 (choix par chaîne (B)) ; étiquettes présentes : A, B ; aucun repli ; conformatio'
+  exception: SelectionRefusedError
+- id: B-9a
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: none
+- id: B-9b
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: B-10
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées ; 4 résidu(s) à altloc
+    hors sélection, non jugé(s)
+  exception: SelectedExtractionRefusedError
+- id: W-1
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: W-2
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: W-3
+  statut: fail
+  message: 'altloc ouvert : sélection refusée par l''étape B (non_résolu) : conformations alternatives
+    non résolues (6 résidu(s)) : A:SER6, A:SER7, A:TRP29, A:ILE80, A:ASN154, A:THR279 ; choisir une étiquette
+    par '
+  exception: SelectionRefusedError
+- id: D-1
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: P-1a
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: QualityCheckError
+- id: P-1b
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: QualityCheckError
+- id: P-1c
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: QualityCheckError
+- id: P-1d
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: QualityCheckError
+- id: P-2
+  statut: fail
+  message: 'altloc ouvert : sélection refusée par l''étape B (non_résolu) : conformations alternatives
+    non résolues (1 résidu(s)) : A:ALA1 ; choisir une étiquette par résidu ou par chaîne (`altlocs`)'
+  exception: SelectionRefusedError
+- id: M-1
+  statut: null
+  message: null
+  exception: ConfigurationError
+- id: M-2
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: M-3
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: M-4
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: M-5
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: SelectedExtractionRefusedError
+- id: M-6
+  statut: null
+  message: null
+  exception: StructureFormatError
+- id: M-7
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: none
+- id: M-8
+  statut: null
+  message: null
+  exception: StructureFormatError
+- id: H-1
+  statut: pass
+  message: aucun altloc ouvert ni atome en double dans les chaînes sélectionnées
+  exception: none
+- id: H-2
+  statut: fail
+  message: 'non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256 différent'
+  exception: SelectionRefusedError
+- id: H-3
+  statut: fail
+  message: 'non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256 différent'
+  exception: SelectionRefusedError
+- id: H-4a
+  statut: fail
+  message: 'non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256 différent'
+  exception: SelectionRefusedError
+- id: H-4b
+  statut: fail
+  message: 'non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256 différent'
+  exception: SelectionRefusedError
+- id: H-5a
+  statut: fail
+  message: 'non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256 différent'
+  exception: SelectionRefusedError
+- id: H-5b
+  statut: fail
+  message: 'non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256 différent'
+  exception: SelectionRefusedError
+- id: C-1
+  statut: null
+  message: null
+  exception: ConfigurationError
+- id: C-2
+  statut: null
+  message: null
+  exception: ConfigurationError
+- id: C-3 (bloc 1)
+  statut: null
+  message: null
+  exception: ConfigurationError
+- id: C-3 (bloc 2)
+  statut: null
+  message: null
+  exception: ConfigurationError
+- id: C-4
+  relecture:
+  - cas: B-2
+    statut: pass
+  - cas: P-1a
+    statut: pass
+  - cas: M-3
+    statut: pass
+structures:
+- fichier: '1KV0.cif B {B: B}'
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: pass
+  centres_conformes: 65
+  centres_inversés: &id001 []
+- fichier: 1KV0.cif A
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: pass
+  centres_conformes: 65
+  centres_inversés: &id002 []
+- fichier: 1G1Z.cif A
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: pass
+  centres_conformes: 31
+  centres_inversés: &id003 []
+- fichier: '1ORC.cif A {A: A}'
+  atomes_lourds: fail
+  résidus_incomplets: 1
+  chiralité: pass
+  centres_conformes: 68
+  centres_inversés: &id004 []
+- fichier: '1NLS.cif A {A: A}'
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: pass
+  centres_conformes: 255
+  centres_inversés: &id005 []
+- fichier: 1AS5.cif A
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: pass
+  centres_conformes: 25
+  centres_inversés: &id006 []
+- fichier: '6WQA.cif A {A: A}'
+  atomes_lourds: fail
+  résidus_incomplets: 28
+  chiralité: pass
+  centres_conformes: 419
+  centres_inversés: &id007 []
+- fichier: '7DDO.pdb A {A: A}'
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: pass
+  centres_conformes: 619
+  centres_inversés: &id008 []
+- fichier: 4ZHL.cif P
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: pass
+  centres_conformes: 10
+  centres_inversés: &id009 []
+- fichier: 'capped_peptide.cif A {A: A}'
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: fail
+  centres_conformes: 2
+  centres_inversés: &id010
+  - A:CYS2:CA
+- fichier: 'capped_peptide.cif A {A: B}'
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: fail
+  centres_conformes: 1
+  centres_inversés: &id011
+  - A:ALA1:CA
+  - A:CYS2:CA
+- fichier: 'capped_peptide.pdb A {A: A}'
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: fail
+  centres_conformes: 2
+  centres_inversés: &id012
+  - A:CYS2:CA
+- fichier: 'capped_peptide.pdb A {A: B}'
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: fail
+  centres_conformes: 1
+  centres_inversés: &id013
+  - A:ALA1:CA
+  - A:CYS2:CA
+- fichier: capped_l_peptide.cif A
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: pass
+  centres_conformes: 6
+  centres_inversés: &id014 []
+- fichier: capped_l_peptide.pdb A
+  atomes_lourds: pass
+  résidus_incomplets: 0
+  chiralité: pass
+  centres_conformes: 6
+  centres_inversés: &id015 []
+end_to_end:
+- fichier: capped_l_peptide.pdb
+  statuts:
+    inventory.residue_sequence: fail
+    inventory.atom_counts: fail
+    inventory.backbone_bonds: fail
+    inventory.n_terminus: fail
+    inventory.c_terminus: fail
+    inventory.disulfides: fail
+    inventory.net_charge: fail
+    inventory.cmap_terms: fail
+    peptide.non_empty: pass
+    peptide.termini_declared: pass
+    peptide.links_chemistry: pass
+    peptide.modifications_verifiable: pass
+    protonation.states_recorded: pass
+    protonation.net_charge: pass
+    protonation.sources: pass
+    protonation.deduced_states_follow_ph: pass
+    protonation.near_pka: pass
+    protonation.imposed_minority: pass
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: not_verified
+    structure.clashes_intrachain: not_verified
+    structure.clashes_interface: not_applicable
+    script.net_charge: fail
+    script.atom_count: fail
+    script.missing_parameters: fail
+    script.termini: fail
+  verdict: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 12 échec(s) ; 1
+    non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
+    non réussi(s)'
+- fichier: capped_l_peptide.cif
+  statuts:
+    inventory.residue_sequence: fail
+    inventory.atom_counts: fail
+    inventory.backbone_bonds: fail
+    inventory.n_terminus: fail
+    inventory.c_terminus: fail
+    inventory.disulfides: fail
+    inventory.net_charge: fail
+    inventory.cmap_terms: fail
+    peptide.non_empty: pass
+    peptide.termini_declared: pass
+    peptide.links_chemistry: pass
+    peptide.modifications_verifiable: pass
+    protonation.states_recorded: pass
+    protonation.net_charge: pass
+    protonation.sources: pass
+    protonation.deduced_states_follow_ph: pass
+    protonation.near_pka: pass
+    protonation.imposed_minority: pass
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: not_verified
+    structure.clashes_intrachain: not_verified
+    structure.clashes_interface: not_applicable
+    script.net_charge: fail
+    script.atom_count: fail
+    script.missing_parameters: fail
+    script.termini: fail
+  verdict: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 12 échec(s) ; 1
+    non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
+    non réussi(s)'
+summary:
+  checks: 248
+  passed: 248
+  failed: []
+  skipped: []
+checks:
+- check: table B0 inchangée (empreinte, fins de ligne LF)
+  ok: true
+  detail: 7eeb6d5fea97948516135b9a0ae5cf7e798db232da7b2c00f9d9fcd3af31dcf8
+- check: 'catalogue : 10 contrôles d''étape attendus'
+  ok: true
+  detail: 10
+- check: 'catalogue : peptide.non_empty au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : peptide.termini_declared au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : peptide.links_chemistry au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : peptide.modifications_verifiable au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : protonation.states_recorded au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : protonation.net_charge au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : protonation.sources au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : protonation.deduced_states_follow_ph au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : protonation.near_pka au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : protonation.imposed_minority au niveau 0, disponible, toutes voies et objectifs'
+  ok: true
+  detail:
+    niveau: 0
+    disponible: true
+    voies:
+    - chemical_structure
+    - sequence
+    - structure_3d
+    objectifs:
+    - free_peptide
+    - peptide_receptor_complex
+- check: 'catalogue : inventory.residue_sequence en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : inventory.atom_counts en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : inventory.backbone_bonds en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : inventory.n_terminus en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : inventory.c_terminus en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : inventory.disulfides en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : inventory.net_charge en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : inventory.cmap_terms en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : script.net_charge en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : script.atom_count en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : script.missing_parameters en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : script.termini en attente de l''étape 7'
+  ok: true
+  detail:
+    disponible: false
+    étape: '7'
+- check: 'catalogue : chaque contrôle d''étape produit est au catalogue, et réciproquement'
+  ok: true
+  detail: []
+- check: 'catalogue : chaque contrôle a une face attendue'
+  ok: true
+  detail: []
+- check: '1KV0.cif : empreinte du contenu'
+  ok: true
+  detail: 207519c7e56cc17ca2a1daf10ab337b3677916e8f23e4586fb3a06b170b841fd
+- check: '1KV0.pdb : empreinte du contenu'
+  ok: true
+  detail: 0d1f2c14ecc10f425b0c88dfd1e4bbf5074561ab1628980b8f5d6b3a197996ac
+- check: '1G1Z.cif : empreinte du contenu'
+  ok: true
+  detail: 91a3b682e50962f9477ac4d116e42ee01428d9d9de4883e9c3aea990228ec298
+- check: '1AS5.cif : empreinte du contenu'
+  ok: true
+  detail: 7c8ac6e93244679a8651369269bdd587a73d1a4ffb7aa4bfa8b8be8795c40c04
+- check: '6WQA.cif : empreinte du contenu'
+  ok: true
+  detail: 484ff1689177aee680604631b9139199db8064f7de783e267f51cdfdf1769e6f
+- check: '7DDO.pdb : empreinte du contenu'
+  ok: true
+  detail: d6f4f7bacd3a8c8d21c4ec9d2543d74887a38fe469fd9840f8b9275f4039dd50
+- check: 'capped_peptide.cif : empreinte du contenu'
+  ok: true
+  detail: 76f2b7bf45f5f1fa05fd5fedf881d1677141613eb0e28f849dd04d0314f89aee
+- check: 'capped_peptide.pdb : empreinte du contenu'
+  ok: true
+  detail: 9fb54606b05ed3ba04c564390d0f91234b55fa10cae1ba067c1d737535d599ed
+- check: '1NLS.cif : empreinte du contenu'
+  ok: true
+  detail: d79c6bdf4e5f2abb8e21a3ca76a2dd8830144c7f69bc9c10b678b032bead979b
+- check: '1ORC.cif : empreinte du contenu'
+  ok: true
+  detail: 761ef55499ef3d4ef70d314327d3b4d14c4f23fd1d35f48279b5c41f0228a2eb
+- check: '4ZHL.cif : empreinte du contenu'
+  ok: true
+  detail: b40655504ff4982cf8df49911019ada322d410a93d9bf66c65a9000e2531f60f
+- check: 'capped_l_peptide.cif : empreinte du contenu'
+  ok: true
+  detail: cbc74d6617e23a56d891407864973f6f31569e66480acbce92be646de9a8d11f
+- check: 'capped_l_peptide.pdb : empreinte du contenu'
+  ok: true
+  detail: eea6e14e0b3e624b61c449614fa4ffa21a5f79cd96068ac25cdaca3f5e3b583a
+- check: 'altlocs : 39 cas, les mêmes que B0'
+  ok: true
+  detail: 39
+- check: 'B-1 : structure.altlocs_resolved FAIL « altloc ouvert » (non_résolu)'
+  ok: true
+  detail:
+    message: 'fail : altloc ouvert : sélection refusée par l''étape B (non_résolu) : conformations alternatives
+      non résolues (4 résidu(s)) : B:LEU8, B:PRO9, B:HIS10, B:ASN11 ; choisi'
+    catégories: non_résolu
+- check: 'B-1 : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'B-2 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'B-2 : exception none'
+  ok: true
+  detail: none
+- check: 'B-3 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'B-3 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'B-4 : structure.altlocs_resolved FAIL « non exécuté » (mélange)'
+  ok: true
+  detail:
+    message: 'fail : non exécuté : sélection refusée par l''étape B avant toute sortie (mélange) : mélange
+      de conformations non déclaré sur B:PRO9–B:HIS10 (A puis B) ; à déclarer dan'
+    catégories: mélange
+- check: 'B-4 : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'B-5 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'B-5 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'B-6 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'B-6 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'B-7 : structure.altlocs_resolved FAIL « altloc ouvert » (non_résolu)'
+  ok: true
+  detail:
+    message: 'fail : altloc ouvert : sélection refusée par l''étape B (non_résolu) : conformations alternatives
+      non résolues (2 résidu(s)) : B:LEU8, B:ASN11 ; choisir une étiquette p'
+    catégories: non_résolu
+- check: 'B-7 : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'B-8 : structure.altlocs_resolved FAIL « non exécuté » (étiquette_absente)'
+  ok: true
+  detail:
+    message: 'fail : non exécuté : sélection refusée par l''étape B avant toute sortie (étiquette_absente)
+      : conformation C absente de B:LEU8 (choix par chaîne (B)) ; étiquettes prés'
+    catégories: étiquette_absente
+- check: 'B-8 : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'B-9a : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'B-9a : exception none'
+  ok: true
+  detail: none
+- check: 'B-9b : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'B-9b : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'B-10 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées ; 4 résidu(s)
+    à altloc hors sélection, non jugé(s)'
+- check: 'B-10 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'W-1 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'W-1 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'W-2 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'W-2 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'W-3 : structure.altlocs_resolved FAIL « altloc ouvert » (non_résolu)'
+  ok: true
+  detail:
+    message: 'fail : altloc ouvert : sélection refusée par l''étape B (non_résolu) : conformations alternatives
+      non résolues (6 résidu(s)) : A:SER6, A:SER7, A:TRP29, A:ILE80, A:ASN15'
+    catégories: non_résolu
+- check: 'W-3 : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'D-1 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'D-1 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'P-1a : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'P-1a : exception QualityCheckError'
+  ok: true
+  detail: QualityCheckError
+- check: 'P-1a : structure.chirality FAIL'
+  ok: true
+  detail: '1 centre(s) inversé(s) par rapport au CCD : A:CYS2:CA (attendu R d''après le CCD)'
+- check: 'P-1b : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'P-1b : exception QualityCheckError'
+  ok: true
+  detail: QualityCheckError
+- check: 'P-1b : structure.chirality FAIL'
+  ok: true
+  detail: '2 centre(s) inversé(s) par rapport au CCD : A:ALA1:CA (attendu S d''après le CCD); A:CYS2:CA
+    (attendu R d''après le CCD)'
+- check: 'P-1c : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'P-1c : exception QualityCheckError'
+  ok: true
+  detail: QualityCheckError
+- check: 'P-1c : structure.chirality FAIL'
+  ok: true
+  detail: '1 centre(s) inversé(s) par rapport au CCD : A:CYS2:CA (attendu R d''après le CCD)'
+- check: 'P-1d : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'P-1d : exception QualityCheckError'
+  ok: true
+  detail: QualityCheckError
+- check: 'P-1d : structure.chirality FAIL'
+  ok: true
+  detail: '2 centre(s) inversé(s) par rapport au CCD : A:ALA1:CA (attendu S d''après le CCD); A:CYS2:CA
+    (attendu R d''après le CCD)'
+- check: 'P-2 : structure.altlocs_resolved FAIL « altloc ouvert » (non_résolu)'
+  ok: true
+  detail:
+    message: 'fail : altloc ouvert : sélection refusée par l''étape B (non_résolu) : conformations alternatives
+      non résolues (1 résidu(s)) : A:ALA1 ; choisir une étiquette par résidu'
+    catégories: non_résolu
+- check: 'P-2 : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'M-1 : aucun résultat de structure.altlocs_resolved'
+  ok: true
+  detail: null
+- check: 'M-1 : un seul résultat d''audit pour structure.altlocs_resolved'
+  ok: true
+  detail: 1
+- check: 'M-1 : audit du niveau 0 « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — conformations alternatives résolues dans les chaînes sélectionnées : demandé mais
+    non exécuté par cette préparation'
+- check: 'M-1 : exception ConfigurationError'
+  ok: true
+  detail: ConfigurationError
+- check: 'M-2 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'M-2 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'M-3 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'M-3 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'M-4 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'M-4 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'M-5 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'M-5 : exception SelectedExtractionRefusedError'
+  ok: true
+  detail: SelectedExtractionRefusedError
+- check: 'M-6 : aucun résultat de structure.altlocs_resolved'
+  ok: true
+  detail: null
+- check: 'M-6 : un seul résultat d''audit pour structure.altlocs_resolved'
+  ok: true
+  detail: 1
+- check: 'M-6 : audit du niveau 0 « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — conformations alternatives résolues dans les chaînes sélectionnées : demandé mais
+    non exécuté par cette préparation'
+- check: 'M-6 : exception StructureFormatError'
+  ok: true
+  detail: StructureFormatError
+- check: 'M-7 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'M-7 : exception none'
+  ok: true
+  detail: none
+- check: 'M-8 : aucun résultat de structure.altlocs_resolved'
+  ok: true
+  detail: null
+- check: 'M-8 : un seul résultat d''audit pour structure.altlocs_resolved'
+  ok: true
+  detail: 1
+- check: 'M-8 : audit du niveau 0 « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — conformations alternatives résolues dans les chaînes sélectionnées : demandé mais
+    non exécuté par cette préparation'
+- check: 'M-8 : exception StructureFormatError'
+  ok: true
+  detail: StructureFormatError
+- check: 'H-1 : structure.altlocs_resolved PASS'
+  ok: true
+  detail: 'pass : aucun altloc ouvert ni atome en double dans les chaînes sélectionnées'
+- check: 'H-1 : exception none'
+  ok: true
+  detail: none
+- check: 'H-2 : structure.altlocs_resolved FAIL « non exécuté » (empreinte)'
+  ok: true
+  detail:
+    message: 'fail : non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256
+      différent'
+    catégories: empreinte
+- check: 'H-2 : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'H-3 : structure.altlocs_resolved FAIL « non exécuté » (empreinte)'
+  ok: true
+  detail:
+    message: 'fail : non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256
+      différent'
+    catégories: empreinte
+- check: 'H-3 : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'H-4a : structure.altlocs_resolved FAIL « non exécuté » (empreinte)'
+  ok: true
+  detail:
+    message: 'fail : non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256
+      différent'
+    catégories: empreinte
+- check: 'H-4a : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'H-4b : structure.altlocs_resolved FAIL « non exécuté » (empreinte)'
+  ok: true
+  detail:
+    message: 'fail : non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256
+      différent'
+    catégories: empreinte
+- check: 'H-4b : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'H-5a : structure.altlocs_resolved FAIL « non exécuté » (empreinte)'
+  ok: true
+  detail:
+    message: 'fail : non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256
+      différent'
+    catégories: empreinte
+- check: 'H-5a : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'H-5b : structure.altlocs_resolved FAIL « non exécuté » (empreinte)'
+  ok: true
+  detail:
+    message: 'fail : non exécuté : sélection refusée par l''étape B avant toute sortie (empreinte) : SHA-256
+      différent'
+    catégories: empreinte
+- check: 'H-5b : exception SelectionRefusedError'
+  ok: true
+  detail: SelectionRefusedError
+- check: 'C-1 : aucun résultat de structure.altlocs_resolved'
+  ok: true
+  detail: null
+- check: 'C-1 : un seul résultat d''audit pour structure.altlocs_resolved'
+  ok: true
+  detail: 1
+- check: 'C-1 : audit du niveau 0 « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — conformations alternatives résolues dans les chaînes sélectionnées : demandé mais
+    non exécuté par cette préparation'
+- check: 'C-1 : exception ConfigurationError'
+  ok: true
+  detail: ConfigurationError
+- check: 'C-2 : aucun résultat de structure.altlocs_resolved'
+  ok: true
+  detail: null
+- check: 'C-2 : un seul résultat d''audit pour structure.altlocs_resolved'
+  ok: true
+  detail: 1
+- check: 'C-2 : audit du niveau 0 « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — conformations alternatives résolues dans les chaînes sélectionnées : demandé mais
+    non exécuté par cette préparation'
+- check: 'C-2 : exception ConfigurationError'
+  ok: true
+  detail: ConfigurationError
+- check: 'C-3 (bloc 1) : aucun résultat de structure.altlocs_resolved'
+  ok: true
+  detail: null
+- check: 'C-3 (bloc 1) : un seul résultat d''audit pour structure.altlocs_resolved'
+  ok: true
+  detail: 1
+- check: 'C-3 (bloc 1) : audit du niveau 0 « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — conformations alternatives résolues dans les chaînes sélectionnées : demandé mais
+    non exécuté par cette préparation'
+- check: 'C-3 (bloc 1) : exception ConfigurationError'
+  ok: true
+  detail: ConfigurationError
+- check: 'C-3 (bloc 2) : aucun résultat de structure.altlocs_resolved'
+  ok: true
+  detail: null
+- check: 'C-3 (bloc 2) : un seul résultat d''audit pour structure.altlocs_resolved'
+  ok: true
+  detail: 1
+- check: 'C-3 (bloc 2) : audit du niveau 0 « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — conformations alternatives résolues dans les chaînes sélectionnées : demandé mais
+    non exécuté par cette préparation'
+- check: 'C-3 (bloc 2) : exception ConfigurationError'
+  ok: true
+  detail: ConfigurationError
+- check: 'C-4 : B-2 relu en YAML, même structure.altlocs_resolved (PASS)'
+  ok: true
+  detail: null
+- check: 'C-4 : P-1a relu en YAML, même structure.altlocs_resolved (PASS)'
+  ok: true
+  detail: null
+- check: 'C-4 : M-3 relu en YAML, même structure.altlocs_resolved (PASS)'
+  ok: true
+  detail: null
+- check: '1KV0.cif B {B: B} : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: '1KV0.cif B {B: B} : chiralité PASS, 65 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 65
+    inversés: *id001
+- check: '1KV0.cif A : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: '1KV0.cif A : chiralité PASS, 65 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 65
+    inversés: *id002
+- check: '1G1Z.cif A : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: '1G1Z.cif A : chiralité PASS, 31 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 31
+    inversés: *id003
+- check: '1ORC.cif A {A: A} : atomes lourds manquants FAIL'
+  ok: true
+  detail:
+    statut: fail
+    incomplets: 1
+- check: '1ORC.cif A {A: A} : chiralité PASS, 68 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 68
+    inversés: *id004
+- check: '1NLS.cif A {A: A} : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: '1NLS.cif A {A: A} : chiralité PASS, 255 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 255
+    inversés: *id005
+- check: '1AS5.cif A : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: '1AS5.cif A : chiralité PASS, 25 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 25
+    inversés: *id006
+- check: '6WQA.cif A {A: A} : atomes lourds manquants FAIL'
+  ok: true
+  detail:
+    statut: fail
+    incomplets: 28
+- check: '6WQA.cif A {A: A} : chiralité PASS, 419 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 419
+    inversés: *id007
+- check: '7DDO.pdb A {A: A} : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: '7DDO.pdb A {A: A} : chiralité PASS, 619 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 619
+    inversés: *id008
+- check: '4ZHL.cif P : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: '4ZHL.cif P : chiralité PASS, 10 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 10
+    inversés: *id009
+- check: 'capped_peptide.cif A {A: A} : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: 'capped_peptide.cif A {A: A} : chiralité FAIL, 2 conforme(s)'
+  ok: true
+  detail:
+    statut: fail
+    conformes: 2
+    inversés: *id010
+- check: 'capped_peptide.cif A {A: B} : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: 'capped_peptide.cif A {A: B} : chiralité FAIL, 1 conforme(s)'
+  ok: true
+  detail:
+    statut: fail
+    conformes: 1
+    inversés: *id011
+- check: 'capped_peptide.pdb A {A: A} : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: 'capped_peptide.pdb A {A: A} : chiralité FAIL, 2 conforme(s)'
+  ok: true
+  detail:
+    statut: fail
+    conformes: 2
+    inversés: *id012
+- check: 'capped_peptide.pdb A {A: B} : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: 'capped_peptide.pdb A {A: B} : chiralité FAIL, 1 conforme(s)'
+  ok: true
+  detail:
+    statut: fail
+    conformes: 1
+    inversés: *id013
+- check: 'capped_l_peptide.cif A : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: 'capped_l_peptide.cif A : chiralité PASS, 6 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 6
+    inversés: *id014
+- check: 'capped_l_peptide.pdb A : atomes lourds manquants PASS'
+  ok: true
+  detail:
+    statut: pass
+    incomplets: 0
+- check: 'capped_l_peptide.pdb A : chiralité PASS, 6 conforme(s)'
+  ok: true
+  detail:
+    statut: pass
+    conformes: 6
+    inversés: *id015
+- check: '1G1Z.cif A:NH233 : groupe terminal NH2 PASS'
+  ok: true
+  detail: 'extrémité C déclarée NH2 (A:NH233) : atomes lourds et liaison conformes'
+- check: '1AS5.cif A:NH225 : groupe terminal NH2 PASS'
+  ok: true
+  detail: 'extrémité C déclarée NH2 (A:NH225) : atomes lourds et liaison conformes'
+- check: '1G1Z A : jonctions sans référence non vérifiées à l''étape'
+  ok: true
+  detail: A:LYS5–A:HYP6; A:HYP6–A:TYR7
+- check: '1G1Z A : audit level_0 → not_verified'
+  ok: true
+  detail: '2 jonction(s) sans référence publiée, non vérifiée(s) : A:LYS5–A:HYP6, A:HYP6–A:TYR7 ; étape
+    capable de les juger : A:LYS5–A:HYP6 → aucune étape : pas de référe'
+- check: '1G1Z A : audit level_1 → not_verified'
+  ok: true
+  detail: '2 jonction(s) sans référence publiée, non vérifiée(s) : A:LYS5–A:HYP6, A:HYP6–A:TYR7 ; étape
+    capable de les juger : A:LYS5–A:HYP6 → aucune étape : pas de référe'
+- check: '1G1Z A : audit level_2_without_decision → fail'
+  ok: true
+  detail: 'niveau 2 — chaque jonction jugée contre une référence publiée : non vérifié sans décision explicite
+    à partir du niveau 2 (A:LYS5–A:HYP6; A:HYP6–A:TYR7)'
+- check: '1G1Z A : audit level_2_with_decision → not_verified'
+  ok: true
+  detail: '2 jonction(s) sans référence publiée, non vérifiée(s) : A:LYS5–A:HYP6, A:HYP6–A:TYR7 ; décision
+    explicite pour 2 ; étape capable de les juger : A:LYS5–A:HYP6 → '
+- check: 'capped_l_peptide.pdb : structure.junction_assessment pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : structure.altlocs_resolved pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : structure.missing_heavy_atoms pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : structure.terminal_caps pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : structure.chirality pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : structure.hydrogens not_verified'
+  ok: true
+  detail: not_verified
+- check: 'capped_l_peptide.pdb : structure.clashes_intrachain not_verified'
+  ok: true
+  detail: not_verified
+- check: 'capped_l_peptide.pdb : structure.clashes_interface not_applicable'
+  ok: true
+  detail: not_applicable
+- check: 'capped_l_peptide.pdb : peptide.non_empty pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : peptide.termini_declared pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : peptide.links_chemistry pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : peptide.modifications_verifiable pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : protonation.states_recorded pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : protonation.net_charge pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : protonation.sources pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : protonation.deduced_states_follow_ph pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : protonation.near_pka pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : protonation.imposed_minority pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.pdb : inventory.residue_sequence FAIL « pas encore implémenté dans PepForge
+    (7) »'
+  ok: true
+  detail: 'niveau 0 — séquence et ordre des résidus : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : inventory.atom_counts FAIL « pas encore implémenté dans PepForge (7)
+    »'
+  ok: true
+  detail: 'niveau 0 — nombre d''atomes par résidu : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : inventory.backbone_bonds FAIL « pas encore implémenté dans PepForge (7)
+    »'
+  ok: true
+  detail: 'niveau 0 — liaisons du squelette, donc absence de rupture de chaîne : pas encore implémenté
+    dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : inventory.n_terminus FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — extrémité N conforme au patch demandé : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : inventory.c_terminus FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — extrémité C conforme au patch demandé : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : inventory.disulfides FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — ponts disulfure effectivement présents : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : inventory.net_charge FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — charge nette relue dans le fichier produit : pas encore implémenté dans PepForge
+    (7)'
+- check: 'capped_l_peptide.pdb : inventory.cmap_terms FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — nombre de termes CMAP, aucun omis silencieusement : pas encore implémenté dans PepForge
+    (7)'
+- check: 'capped_l_peptide.pdb : script.net_charge FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — charge nette relue dans les fichiers produits par le script (face attendue calculée)
+    : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : script.atom_count FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — nombre d''atomes relu dans les fichiers produits par le script (face attendue calculée)
+    : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : script.missing_parameters FAIL « pas encore implémenté dans PepForge
+    (7) »'
+  ok: true
+  detail: 'niveau 0 — aucun paramètre manquant dans les fichiers produits ni dans le journal de l''outil
+    (face attendue calculée) : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : script.termini FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — extrémités du système produit jugées par leurs atomes, pas par leur nom (face attendue
+    calculée) : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.pdb : niveau 0 non atteint, audit bloqué, rien hors catalogue'
+  ok: true
+  detail: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 12 échec(s) ; 1
+    non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
+    non réussi(s)'
+- check: 'capped_l_peptide.pdb : chaque contrôle du niveau 0 jugé une fois'
+  ok: true
+  detail: 30
+- check: 'capped_l_peptide.pdb : face attendue de script.atom_count = 34 = atomes lourds lus'
+  ok: true
+  detail:
+    attendu: '34'
+    lus: 34
+- check: 'capped_l_peptide.pdb : face attendue de script.net_charge = +0'
+  ok: true
+  detail:
+    charge: '+0'
+    pH: '7.4'
+- check: 'capped_l_peptide.pdb : face attendue de script.termini = ACE et NH2 par atomes lourds'
+  ok: true
+  detail:
+  - 'extrémité N acetyl : atomes lourds ajoutés C (C), O (O), CH3 (C) ; liaisons internes C–O, C–CH3 ;
+    liaison au résidu C–N ; source CCD ACE'
+  - 'extrémité C amide : atomes lourds ajoutés N (N) ; liaisons internes aucune ; liaison au résidu N–C
+    ; source CCD NH2'
+- check: 'capped_l_peptide.pdb : face attendue de script.missing_parameters'
+  ok: true
+  detail: aucun paramètre manquant
+- check: 'capped_l_peptide.cif : structure.junction_assessment pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : structure.altlocs_resolved pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : structure.missing_heavy_atoms pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : structure.terminal_caps pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : structure.chirality pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : structure.hydrogens not_verified'
+  ok: true
+  detail: not_verified
+- check: 'capped_l_peptide.cif : structure.clashes_intrachain not_verified'
+  ok: true
+  detail: not_verified
+- check: 'capped_l_peptide.cif : structure.clashes_interface not_applicable'
+  ok: true
+  detail: not_applicable
+- check: 'capped_l_peptide.cif : peptide.non_empty pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : peptide.termini_declared pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : peptide.links_chemistry pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : peptide.modifications_verifiable pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : protonation.states_recorded pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : protonation.net_charge pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : protonation.sources pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : protonation.deduced_states_follow_ph pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : protonation.near_pka pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : protonation.imposed_minority pass'
+  ok: true
+  detail: pass
+- check: 'capped_l_peptide.cif : inventory.residue_sequence FAIL « pas encore implémenté dans PepForge
+    (7) »'
+  ok: true
+  detail: 'niveau 0 — séquence et ordre des résidus : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.cif : inventory.atom_counts FAIL « pas encore implémenté dans PepForge (7)
+    »'
+  ok: true
+  detail: 'niveau 0 — nombre d''atomes par résidu : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.cif : inventory.backbone_bonds FAIL « pas encore implémenté dans PepForge (7)
+    »'
+  ok: true
+  detail: 'niveau 0 — liaisons du squelette, donc absence de rupture de chaîne : pas encore implémenté
+    dans PepForge (7)'
+- check: 'capped_l_peptide.cif : inventory.n_terminus FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — extrémité N conforme au patch demandé : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.cif : inventory.c_terminus FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — extrémité C conforme au patch demandé : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.cif : inventory.disulfides FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — ponts disulfure effectivement présents : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.cif : inventory.net_charge FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — charge nette relue dans le fichier produit : pas encore implémenté dans PepForge
+    (7)'
+- check: 'capped_l_peptide.cif : inventory.cmap_terms FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — nombre de termes CMAP, aucun omis silencieusement : pas encore implémenté dans PepForge
+    (7)'
+- check: 'capped_l_peptide.cif : script.net_charge FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — charge nette relue dans les fichiers produits par le script (face attendue calculée)
+    : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.cif : script.atom_count FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — nombre d''atomes relu dans les fichiers produits par le script (face attendue calculée)
+    : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.cif : script.missing_parameters FAIL « pas encore implémenté dans PepForge
+    (7) »'
+  ok: true
+  detail: 'niveau 0 — aucun paramètre manquant dans les fichiers produits ni dans le journal de l''outil
+    (face attendue calculée) : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.cif : script.termini FAIL « pas encore implémenté dans PepForge (7) »'
+  ok: true
+  detail: 'niveau 0 — extrémités du système produit jugées par leurs atomes, pas par leur nom (face attendue
+    calculée) : pas encore implémenté dans PepForge (7)'
+- check: 'capped_l_peptide.cif : niveau 0 non atteint, audit bloqué, rien hors catalogue'
+  ok: true
+  detail: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 12 échec(s) ; 1
+    non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
+    non réussi(s)'
+- check: 'capped_l_peptide.cif : chaque contrôle du niveau 0 jugé une fois'
+  ok: true
+  detail: 30
+- check: 'capped_l_peptide.cif : face attendue de script.atom_count = 34 = atomes lourds lus'
+  ok: true
+  detail:
+    attendu: '34'
+    lus: 34
+- check: 'capped_l_peptide.cif : face attendue de script.net_charge = +0'
+  ok: true
+  detail:
+    charge: '+0'
+    pH: '7.4'
+- check: 'capped_l_peptide.cif : face attendue de script.termini = ACE et NH2 par atomes lourds'
+  ok: true
+  detail:
+  - 'extrémité N acetyl : atomes lourds ajoutés C (C), O (O), CH3 (C) ; liaisons internes C–O, C–CH3 ;
+    liaison au résidu C–N ; source CCD ACE'
+  - 'extrémité C amide : atomes lourds ajoutés N (N) ; liaisons internes aucune ; liaison au résidu N–C
+    ; source CCD NH2'
+- check: 'capped_l_peptide.cif : face attendue de script.missing_parameters'
+  ok: true
+  detail: aucun paramètre manquant

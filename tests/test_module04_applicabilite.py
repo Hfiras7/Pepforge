@@ -212,9 +212,9 @@ def test_structure_specific_controls_are_not_applicable_outside_structure_3d(
 def test_an_applicable_unexecuted_control_stays_a_failure_in_the_sequence_route() -> None:
     """Jamais déduit d'un manque : un contrôle applicable absent reste `FAIL`."""
     results = {r.check_id: r for r in audit(LEVEL0, [], InputRoute.SEQUENCE, FREE)}
-    assert results["inventory.cmap_terms"].status is Status.FAIL
-    assert "demandé mais non exécuté" in results["inventory.cmap_terms"].message
-    assert results["inventory.cmap_terms"].details["voie"] == "sequence"
+    assert results["protonation.sources"].status is Status.FAIL
+    assert "demandé mais non exécuté" in results["protonation.sources"].message
+    assert results["protonation.sources"].details["voie"] == "sequence"
     assert results["structure.chirality"].status is Status.FAIL
 
 
@@ -416,7 +416,7 @@ def test_results_outside_the_catalogue_are_counted_but_do_not_decide() -> None:
     produced = [
         *_all_pass(LEVEL0, InputRoute.SEQUENCE),
         CheckResult("protonation.his_tautomer", Status.WARN, "à relire"),
-        _pass("peptide.non_empty"),
+        _pass("report.summary"),
         CheckResult("peptide.termini", Status.FAIL, "extrémité incohérente"),
     ]
     verdict = level_verdict(LEVEL0, produced, InputRoute.SEQUENCE, FREE)
@@ -425,7 +425,7 @@ def test_results_outside_the_catalogue_are_counted_but_do_not_decide() -> None:
     assert verdict.stage_failures == 1
     assert [r.check_id for r in verdict.outside_catalogue] == [
         "protonation.his_tautomer",
-        "peptide.non_empty",
+        "report.summary",
         "peptide.termini",
     ]
     assert (
