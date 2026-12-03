@@ -504,6 +504,18 @@ flowchart LR
 
 - [ ] Une chaîne contenant HYP ou MSE est acceptée par l'extraction, et `structure.missing_heavy_atoms` et `structure.chirality` sont vérifiés de bout en bout sur 1G1Z (HYP), pas seulement par les fonctions pures. La jonction reste `not_assessable` : aucune référence géométrique publiée n'est ajoutée pour ces résidus sans source.
 
+**M4.3 — Face attendue des contrôles de fin de script** (conception acceptée par Firas le 3 décembre 2026, 13 h 03 UTC, Q-M43-1 à 3 selon les recommandations, avec précisions ; PR présentée avant fusion)
+
+- [x] `pipeline/script_expectations.py` : face attendue des quatre contrôles `script.*` calculée dans `pipeline` (lecture du CCD versionné), matrice de dépendances inchangée (Q-M43-2) ; face produite toujours `FAIL` « pas encore implémenté dans PepForge (7) », face calculée dans les détails.
+- [x] `script.atom_count` : atomes lourds seulement (Q-M43-1), atomes lourds non partants de chaque résidu, OXT de l'acide C-terminal libre tiré des atomes partants lourds du CCD (table dérivée étendue : `leaving_heavy_atoms`, `leaving_heavy_bonds`), atomes du groupe terminal déclaré (ACE, NH2, NME) ; hydrogènes renvoyés à l'étape 6, mention dans la face attendue. Compte à la main vérifié par un test : `capped_l_peptide` 34 (3 + 5 + 6 + 7 + 8 + 4 + 1, égal aux atomes lourds du fichier) ; `AG` libre 10 (OXT au C-terminal seulement).
+- [x] `script.net_charge` : charge du module 2 au pH lu dans la configuration, détail et somme de chaque groupe ionisable et de chaque extrémité ; complexe par chaîne puis au total ; pH et objectif lus, jamais déduits.
+- [x] `script.termini` : atomes lourds, éléments et liaisons de chaque extrémité, jamais le nom d'un résidu (`NHE` n'est jamais un indice).
+- [x] `script.missing_parameters` : « aucun paramètre manquant », sans calcul.
+- [x] `FAIL` « non calculable (11) » (Q-M43-3), distinct de « pas encore implémenté (7) », avec la liste des résidus, modifications ou cyclisations en cause ; extrémité non observée : « non calculable » sans étape.
+- [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts ; cinq fichiers de l'étape A intacts ; catalogue A4 synchronisé (111) ; table du CCD conforme aux 25 CIF.
+- [x] Tests : 1 618 réussis et 4 sautés sous Linux en local (1 589 + 29) ; `tests/test_module04_script_expectations.py` (27), un test ajouté à `tests/test_ccd_components.py`. Défauts injectés : 36 sur 36 détectés.
+- [ ] Revue de code, CI et revue de Firas (en cours).
+
 **M4.4 — Validation et bilan** (non commencée)
 
 - [ ] Concordance complète des 39 cas de B avec `structure.altlocs_resolved` dans `validation/module04_checks.py` (Q-M42b-6 de Firas).

@@ -732,6 +732,8 @@ def test_a_cap_too_large_for_permutations_fails_without_hanging(capped_l: Struct
         heavy_bonds=tuple(itertools.pairwise(names)),
         hydrogens=(),
         leaving_atoms=(),
+        leaving_heavy_atoms=MappingProxyType({}),
+        leaving_heavy_bonds=(),
         stereo_centers=(),
     )
     atoms = [_atom(name, "C", "BIG", (1.5 * i, 0.0, 0.0)) for i, name in enumerate(names)]

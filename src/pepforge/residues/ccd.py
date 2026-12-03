@@ -56,6 +56,12 @@ class CcdComponent:
     """Hydrogènes non partants."""
 
     leaving_atoms: tuple[str, ...]
+    leaving_heavy_atoms: MappingProxyType[str, str]
+    """Atomes partants lourds → élément (OXT d'un acide aminé), dans l'ordre du CIF."""
+
+    leaving_heavy_bonds: tuple[tuple[str, str], ...]
+    """Liaisons entre un atome partant lourd et un atome lourd non partant (C–OXT)."""
+
     stereo_centers: tuple[StereoCenter, ...]
 
     @property
@@ -85,6 +91,10 @@ def _component(comp_id: str, raw: dict[str, Any]) -> CcdComponent:
         heavy_bonds=tuple((str(a), str(b)) for a, b in raw["heavy_bonds"]),
         hydrogens=tuple(str(h) for h in raw["hydrogens"]),
         leaving_atoms=tuple(str(a) for a in raw["leaving_atoms"]),
+        leaving_heavy_atoms=MappingProxyType(
+            {str(k): str(v) for k, v in raw["leaving_heavy_atoms"].items()}
+        ),
+        leaving_heavy_bonds=tuple((str(a), str(b)) for a, b in raw["leaving_heavy_bonds"]),
         stereo_centers=tuple(
             StereoCenter(
                 atom=str(c["atom"]),
