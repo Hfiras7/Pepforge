@@ -28,7 +28,7 @@ from pepforge.config import (
     ValidationLevel,
 )
 from pepforge.core import Link, LinkKind, ProtonationResult
-from pepforge.core.structure import Atom, Structure
+from pepforge.core.structure import Atom, Connection, Structure
 from pepforge.exceptions import (
     ChemistryError,
     ConfigurationError,
@@ -862,3 +862,112 @@ def test_site_labels_include_the_caps(capped: tuple[StageContext, HydrogenOutput
     assert output.sites[1].previous == "A:ACE0"
     assert output.sites[-1].previous == "A:GLY5"
     assert isinstance(output.sites[0], ResidueSite)
+
+
+# --- Revue de code (M5.1) : cas ajoutés -----------------------------------------------------
+
+
+def _refusal(structure_input: StructureInput, protonation: ProtonationResult) -> str:
+    """Message du refus de `hydrogen_sites`, vide s'il n'y a pas de refus."""
+    try:
+        hydrogen_sites(structure_input, protonation)
+    except ConfigurationError as error:
+        return str(error)
+    except Exception as error:  # toute autre exception : refus non nommé, donc échec du test
+        return f"{type(error).__name__} : {error}"
+    return ""
+
+
+@pytest.mark.parametrize("sequence", ["H-ACTIG-OH", "H-ACTIG-NH2", "Ac-ACTIG-OH"])
+def test_protonation_of_the_same_codes_with_other_termini_is_refused(
+    tmp_path: Path, sequence: str
+) -> None:
+    _, structure_input, _ = _input(CAPPED_L, 7.4, tmp_path)
+    other = parse_sequence(sequence, notation="one_letter")
+    context = StageContext(config=PrepConfig(ph=7.4), workdir=tmp_path)
+    foreign = ProtonationStage().run(other, context)
+    assert "extrémités ou liaisons" in _refusal(structure_input, foreign)
+
+
+def test_protonation_with_another_disulfide_declaration_is_refused(tmp_path: Path) -> None:
+    _, structure_input, protonation = _input(CAPPED_L, 7.4, tmp_path)
+    (peptide,) = structure_input.peptides
+    assert peptide.disulfides == ()
+    bridged = dataclasses.replace(
+        protonation,
+        peptide=dataclasses.replace(protonation.peptide, links=(Link(LinkKind.DISULFIDE, 1, 2),)),
+    )
+    assert "extrémités ou liaisons" in _refusal(structure_input, bridged)
+
+
+def test_every_refusal_of_the_stage_is_journaled(
+    capped: tuple[StageContext, HydrogenOutput], tmp_path: Path
+) -> None:
+    context, structure_input, protonation = _input(CAPPED_L, 7.4, tmp_path)
+    atoms = tuple(
+        a
+        for a in structure_input.structure.atoms
+        if not (a.residue_id.label() == "A:THR3" and a.name == "OG1")
+    )
+    broken = dataclasses.replace(
+        structure_input, structure=dataclasses.replace(structure_input.structure, atoms=atoms)
+    )
+    with pytest.raises(StructureError):
+        HydrogenStage().run(HydrogenInput(broken, protonation), context)
+    entries = [e for e in context.journal.entries if e.action == "hydrogens_refused"]
+    assert len(entries) == 1
+    assert entries[0].parameters["error_type"] == "StructureError"
+
+
+def test_the_check_fails_on_a_duplicated_hydrogen(
+    capped: tuple[StageContext, HydrogenOutput],
+) -> None:
+    _, output = capped
+    (hb2,) = [
+        a for a in output.structure.atoms if a.residue_id.label() == "A:ALA1" and a.name == "HB2"
+    ]
+    doubled = dataclasses.replace(
+        output,
+        structure=dataclasses.replace(output.structure, atoms=(*output.structure.atoms, hb2)),
+    )
+    result = hydrogens(doubled)
+    assert result.status is Status.FAIL
+    assert "A:ALA1 : atome(s) en double HB2" in result.message
+
+
+def test_a_residue_split_in_the_file_gets_its_hydrogens_after_its_last_atom(
+    capped: tuple[StageContext, HydrogenOutput],
+) -> None:
+    _, output = capped
+    heavy = [a for a in output.structure.atoms if a.element != "H"]
+    (o_gly,) = [a for a in heavy if a.residue_id.label() == "A:GLY5" and a.name == "O"]
+    reordered = [a for a in heavy if a is not o_gly] + [o_gly]  # O de GLY5 rangé à la fin
+    structure = dataclasses.replace(output.structure, atoms=tuple(reordered))
+    placed = HydrogenPlacer(output.sites).place(structure, Journal()).structure
+    names = [(a.residue_id.label(), a.name) for a in placed.atoms]
+    index_o = names.index(("A:GLY5", "O"))
+    assert [names[i][1] for i in range(index_o + 1, index_o + 4)] == ["H", "HA2", "HA3"]
+    assert sum(1 for label, _ in names[index_o + 1 :] if label == "A:GLY5") == 3
+
+
+def test_a_declared_connection_to_a_removed_hydrogen_is_dropped_and_journaled(
+    capped: tuple[StageContext, HydrogenOutput],
+) -> None:
+    _, output = capped
+    atoms = tuple(
+        dataclasses.replace(a, name="HN")
+        if a.residue_id.label() == "A:CYS2" and a.name == "H"
+        else a
+        for a in output.structure.atoms
+    )
+    cys = next(a for a in atoms if a.residue_id.label() == "A:CYS2").residue_id
+    ala = next(a for a in atoms if a.residue_id.label() == "A:ALA1").residue_id
+    kept = Connection("covale", ala, "CB", cys, "SG", records=("LINK",))
+    lost = Connection("covale", ala, "CB", cys, "HN", records=("CONECT",))
+    structure = dataclasses.replace(output.structure, atoms=atoms, connections=(kept, lost))
+    journal = Journal()
+    placed = HydrogenPlacer(output.sites).place(structure, journal).structure
+    assert placed.connections == (kept,)
+    entries = [e for e in journal.entries if e.action == "drop_connection"]
+    assert len(entries) == 1
+    assert entries[0].parameters["atoms"] == ["A:CYS2:HN"]

@@ -630,7 +630,7 @@ M4.4 vérifie, sur des fichiers réels et synthétiques, que les contrôles du m
 - **Inventaire attendu** : la table de M5.0, comptée à la main (12 peptides de référence, `capped_l_peptide`, Ac-GGG-NHMe), est rejouée par `expected_hydrogens` sur la sortie réelle du module 2.
 - **Géométrie relue** : chaque règle (bissectrice, NH3+ tétraédrique, NH2 terminal, miroir du NH2+ de Pro, direction du CCD à la longueur « noyau ») est mesurée sur la structure produite par des fonctions de test indépendantes du code.
 - **Données** : `ccd_hydrogens.yaml` régénérée et recomparée ; valeurs de `hydrogens.yaml` épinglées à leur source par un test.
-- **Défauts injectés** (copie isolée, `mutants_m51.py` hors dépôt) : 32 sur 32 tués par une assertion d'un test désigné (11 dans les données, 21 dans `src/`).
+- **Défauts injectés** (copie isolée, `mutants_m51.py` hors dépôt) : 40 sur 40 tués par une assertion d'un test désigné (15 dans les données, 25 dans `src/`).
 
 ---
 

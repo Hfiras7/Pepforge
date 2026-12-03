@@ -8,6 +8,7 @@ vérifiées à la lecture ; chaque refus est provoqué sur une copie modifiée.
 from __future__ import annotations
 
 import copy
+import dataclasses
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -28,6 +29,7 @@ from pepforge.residues.hydrogens import (
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src" / "pepforge" / "residues" / "data"
 SCRIPT = ROOT / "validation" / "ccd_hydrogens.py"
+CCD = load_ccd_geometry()
 
 
 def _script() -> ModuleType:
@@ -228,3 +230,42 @@ def test_the_placement_rules_are_those_of_reduce_and_the_decisions() -> None:
     assert rules.cterm_acid_hydrogen == "HXT"
     assert rules.backbone_hydrogen == "H"
     assert rules.methylamide_cap_hydrogen == "HN2"
+
+
+def test_a_removed_in_chain_name_outside_the_ccd_is_refused() -> None:
+    from pepforge.residues.hydrogens import ResidueRole, expected_hydrogens
+
+    rules = dataclasses.replace(
+        load_hydrogen_rules(), removed_in_chain={"ACE": {"HH": "faute de frappe"}}
+    )
+    try:
+        names = [h.name for h in expected_hydrogens(ResidueRole("ACE", cap=True), rules, CCD)]
+        message = ""
+    except ReferenceDataError as error:
+        names, message = [], str(error)
+    assert "removed_in_chain ACE : HH" in message, f"aucun refus, hydrogènes placés : {names}"
+
+
+def test_a_first_residue_without_backbone_hydrogen_in_the_ccd_is_refused() -> None:
+    from pepforge.residues.hydrogens import ResidueRole, expected_hydrogens
+
+    geometry = load_ccd_geometry()
+    ala = geometry.components["ALA"]
+    atoms = {k: v for k, v in ala.atoms.items() if k != "H"}
+    bonds = tuple(b for b in ala.bonds if "H" not in b)
+    stripped = dataclasses.replace(
+        geometry,
+        components={
+            **geometry.components,
+            "ALA": dataclasses.replace(ala, atoms=atoms, bonds=bonds),
+        },
+    )
+    role = ResidueRole("ALA", first=True, n_terminus="acetyl")
+    try:
+        expected_hydrogens(role, load_hydrogen_rules(), stripped)
+        message = ""
+    except ReferenceDataError as error:
+        message = str(error)
+    except Exception as error:  # toute autre exception : refus non nommé
+        message = f"{type(error).__name__} : {error}"
+    assert "pas d'hydrogène H sur N" in message, message

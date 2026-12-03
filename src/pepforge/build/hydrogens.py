@@ -28,7 +28,7 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from pepforge.core.structure import Atom, Structure
+from pepforge.core.structure import Atom, Connection, Structure
 from pepforge.exceptions import StructureError
 from pepforge.report.journal import Journal
 from pepforge.residues.hydrogens import (
@@ -258,23 +258,20 @@ class HydrogenPlacer:
                         removed=list(rule.remove),
                     )
         atoms_out: list[Atom] = []
-        emitted: set[str] = set()
         for atom in structure.atoms:
             label = atom.residue_id.label()
             if label in labels and atom.element.upper() in HYDROGEN_ELEMENTS:
                 continue
             atoms_out.append(atom)
-        # Hydrogènes insérés après le dernier atome lourd de leur résidu.
+        # Hydrogènes insérés après le dernier atome conservé de leur résidu, même si le
+        # fichier range un atome du résidu plus loin (OXT après un TER, par exemple).
+        last_index = {a.residue_id.label(): i for i, a in enumerate(atoms_out)}
         final: list[Atom] = []
         for index, atom in enumerate(atoms_out):
             final.append(atom)
             label = atom.residue_id.label()
-            following = (
-                atoms_out[index + 1].residue_id.label() if index + 1 < len(atoms_out) else None
-            )
-            if label in new_h and following != label and label not in emitted:
+            if label in new_h and last_index[label] == index:
                 final.extend(new_h[label])
-                emitted.add(label)
         renumbered = tuple(
             Atom(
                 serial=i,
@@ -300,13 +297,36 @@ class HydrogenPlacer:
             atoms=len(renumbered),
             hydrogens_placed=sum(len(v) for v in new_h.values()),
         )
+        kept_names = {(a.residue_id.label(), a.name) for a in renumbered}
+        removed_h = {
+            (a.residue_id.label(), a.name)
+            for a in structure.atoms
+            if a.residue_id.label() in labels and a.element.upper() in HYDROGEN_ELEMENTS
+        }
+        connections: list[Connection] = []
+        for connection in structure.connections:
+            ends = (
+                (connection.first.label(), connection.first_atom),
+                (connection.second.label(), connection.second_atom),
+            )
+            gone = [f"{r}:{n}" for r, n in ends if (r, n) in removed_h - kept_names]
+            if gone:
+                journal.record(
+                    "drop_connection",
+                    "liaison déclarée vers un hydrogène du fichier qui n'est pas replacé",
+                    kind=connection.kind,
+                    atoms=gone,
+                    records=list(connection.records),
+                )
+                continue
+            connections.append(connection)
         out = Structure(
             atoms=renumbered,
             peptide=structure.peptide,
             source=f"{structure.source} + {self.name}" if structure.source else self.name,
             metadata=dict(structure.metadata),
             model=structure.model,
-            connections=structure.connections,
+            connections=tuple(connections),
             declared_missing_residues=structure.declared_missing_residues,
             declared_missing_atoms=structure.declared_missing_atoms,
         )

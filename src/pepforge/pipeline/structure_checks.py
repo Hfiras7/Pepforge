@@ -24,6 +24,7 @@ intrachaîne. Les atomes et les centres R/S viennent du CCD versionné
 from __future__ import annotations
 
 import math
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import permutations
@@ -894,8 +895,11 @@ résultat est produit pour ce contrôle (l'audit refuse deux résultats pour un 
 Sans étape des hydrogènes, `STRUCTURE_INPUT_CHECKS` garde le résultat « non vérifié »."""
 
 BOND_TOLERANCE = 1e-3
-"""Écart toléré (Å) entre une liaison X–H relue et la longueur du jeu « noyau » : arrondi
-de l'écriture des coordonnées, pas un seuil chimique (les longueurs sont imposées)."""
+"""Écart toléré (Å) entre une liaison X–H et la longueur du jeu « noyau » : tolérance
+numérique sur les coordonnées **en mémoire** produites par `HydrogenPlacer` (écart réel
+~1e-15), pas un seuil chimique (les longueurs sont imposées). Un fichier écrit à trois
+décimales puis relu peut s'écarter de √3·10⁻³ Å par atome : la relecture d'un fichier
+produit (étape 7) devra fixer sa propre tolérance, dérivée de la précision d'écriture."""
 
 ROTATING_GROUPS_LIMITATION = (
     "dièdre des groupes qui tournent (CH3, OH, SH, NH3+ de Lys) repris du CCD idéal, sans "
@@ -923,8 +927,12 @@ def hydrogens(output: HydrogenOutput) -> CheckResult:
         expected = expected_hydrogens(site.role, rules, ccd)
         comp = ccd.get(site.role.comp_id)
         assert comp is not None
-        present = {a.name: a for a in atoms.get(site.label, []) if not _is_heavy(a)}
-        heavy = {a.name: a for a in atoms.get(site.label, []) if _is_heavy(a)}
+        residue_atoms = atoms.get(site.label, [])
+        repeated = sorted(n for n, c in Counter(a.name for a in residue_atoms).items() if c > 1)
+        if repeated:
+            problems.append(f"{site.label} : atome(s) en double {', '.join(repeated)}")
+        present = {a.name: a for a in residue_atoms if not _is_heavy(a)}
+        heavy = {a.name: a for a in residue_atoms if _is_heavy(a)}
         names = [h.name for h in expected]
         missing = [n for n in names if n not in present]
         extra = sorted(set(present) - set(names))

@@ -12,7 +12,6 @@ from pepforge.core.peptide import Peptide
 from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, ProtonationResult
 from pepforge.core.structure import REVISION_UNDECLARED, STRUCTURE_REVISION, Atom, Structure
 from pepforge.exceptions import (
-    ChemistryError,
     ConfigurationError,
     ExtractionRefusedError,
     PepForgeError,
@@ -412,9 +411,17 @@ def hydrogen_sites(
             "l'étape 12"
         )
     peptide = peptides[0]
-    if [r.code for r in protonation.peptide.residues] != [r.code for r in peptide.residues]:
+    protonated = protonation.peptide
+    same = (
+        [r.code for r in protonated.residues] == [r.code for r in peptide.residues]
+        and protonated.n_terminus.key == peptide.n_terminus.key
+        and protonated.c_terminus.key == peptide.c_terminus.key
+        and protonated.links == peptide.links
+    )
+    if not same:
         raise ConfigurationError(
-            "hydrogènes : la protonation ne porte pas sur le peptide extrait de la structure"
+            "hydrogènes : la protonation ne porte pas sur le peptide extrait de la structure "
+            "(résidus, extrémités ou liaisons différents)"
         )
     labels = peptide.metadata[STRUCTURE_RESIDUES].split(",")
     chain_residues = next(iter(structure_input.results.values())).report.residues
@@ -463,11 +470,15 @@ class HydrogenStage:
     name: str = "build.hydrogens"
 
     def run(self, data: HydrogenInput, context: StageContext) -> HydrogenOutput:
-        sites = hydrogen_sites(data.structure_input, data.protonation)
-        placer = HydrogenPlacer(sites)
         try:
-            placement = placer.place(data.structure_input.structure, context.journal)
-        except ChemistryError as error:
-            context.journal.record("hydrogens_refused", "hydrogènes non placés", error=str(error))
+            sites = hydrogen_sites(data.structure_input, data.protonation)
+            placement = HydrogenPlacer(sites).place(data.structure_input.structure, context.journal)
+        except PepForgeError as error:
+            context.journal.record(
+                "hydrogens_refused",
+                "hydrogènes non placés",
+                error=str(error),
+                error_type=type(error).__name__,
+            )
             raise
         return HydrogenOutput(placement.structure, sites, placement, data.protonation)

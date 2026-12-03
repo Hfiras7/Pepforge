@@ -481,16 +481,23 @@ def _n_terminal(
     role: ResidueRole, comp: IdealComponent, rules: HydrogenRules
 ) -> list[ExpectedHydrogen]:
     key = role.n_terminus
+    backbone = comp.atoms.get(rules.backbone_hydrogen)
+    if backbone is None:
+        raise ReferenceDataError(
+            f"{role.comp_id} : pas d'hydrogène {rules.backbone_hydrogen} sur N dans le CCD ; "
+            "hydrogènes de l'azote N-terminal non déterminés"
+        )
+    # PRO, HYP : l'H de l'azote est partant dans le CCD, l'azote porte un cycle.
+    ring = backbone.leaving
     if key in CAP_COMPONENTS:
-        if comp.atoms.get(rules.backbone_hydrogen, IdealAtom("H", True, False, (0, 0, 0))).leaving:
-            return []  # PRO, HYP : aucun H sur l'azote du cycle
+        if ring:
+            return []
         return [ExpectedHydrogen(rules.backbone_hydrogen, "N", Placement.BISECTOR)]
     if key != FREE_AMINE:
         raise ChemistryError(
             f"{role.comp_id} N-terminal : extrémité {key or 'non déclarée'!r}, dont l'état "
             "chimique ne fixe pas les hydrogènes de l'azote ; aucun choix par défaut"
         )
-    ring = comp.atoms.get(rules.backbone_hydrogen, IdealAtom("H", True, False, (0, 0, 0))).leaving
     if role.n_state == NTERM_PROTONATED:
         if ring:
             return [
@@ -537,6 +544,12 @@ def _cap_hydrogens(
     role: ResidueRole, comp: IdealComponent, rules: HydrogenRules
 ) -> tuple[ExpectedHydrogen, ...]:
     removed = rules.removed_in_chain.get(role.comp_id, {})
+    unknown = sorted(set(removed) - set(comp.hydrogens(leaving=False)))
+    if unknown:
+        raise ReferenceDataError(
+            f"{HYDROGEN_RULES} : removed_in_chain {role.comp_id} : {', '.join(unknown)} n'est "
+            "pas un hydrogène non partant du CCD"
+        )
     out: list[ExpectedHydrogen] = []
     for name in comp.hydrogens(leaving=False):
         if name in removed:
