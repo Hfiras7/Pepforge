@@ -224,10 +224,8 @@ def parse_hydrogen_rules(data: Mapping[str, Any]) -> HydrogenRules:
         )
     lengths = {k: _float(v, f"lengths.{k}") for k, v in lengths_raw.items()}
     for key, value in lengths.items():
-        if not 0.5 < value < 2.0:
-            raise ReferenceDataError(
-                f"{HYDROGEN_RULES} : lengths.{key} = {value} hors de ]0,5 ; 2["
-            )
+        if value <= 0:  # seule vérification sans source : une longueur est positive
+            raise ReferenceDataError(f"{HYDROGEN_RULES} : lengths.{key} = {value} non positive")
     ammonium: set[tuple[str, str, str]] = set()
     for entry in data.get("ammonium") or []:
         state = _text(entry.get("state"), "ammonium.state")

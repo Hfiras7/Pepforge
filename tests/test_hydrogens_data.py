@@ -193,7 +193,7 @@ _DELETE = object()
         (("convention",), "electron_cloud", "convention"),
         (("lengths", "sulfur"), _DELETE, "classes de longueurs"),
         (("lengths", "oxygen"), "0.98", "doit être un nombre"),
-        (("lengths", "nitrogen"), 3.0, "hors de"),
+        (("lengths", "nitrogen"), 0.0, "non positive"),
         (("lengths_source",), "", "lengths_source"),
         (("convention_source",), _DELETE, "convention_source"),
         (("nterm_ammonium_names",), ["H1", "H2"], "trois noms"),
