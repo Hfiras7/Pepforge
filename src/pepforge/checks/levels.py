@@ -58,7 +58,8 @@ class Control:
 
 UNDECIDED_DETAIL = "non_décidées"
 """Clé des détails d'un résultat « non vérifié » : éléments non jugés **sans** décision
-explicite (séparés par « ; »). Vide ou absente : chaque élément a sa décision justifiée."""
+explicite (séparés par « ; »). Vide : chaque élément a sa décision justifiée. Absente : les
+décisions ne sont pas vérifiables, et l'audit rend un échec à partir du seuil du contrôle."""
 
 CONTROLS: tuple[Control, ...] = (
     # Niveau 0 : conformité des fichiers. Tous portés par `checks.inventory.compare`,
@@ -448,9 +449,13 @@ def _weigh_not_verified(
     threshold = control.not_verified_fails_from
     if result.status is not Status.NOT_VERIFIED or threshold is None or level < threshold:
         return result
-    undecided = result.details.get(UNDECIDED_DETAIL, "")
-    if not undecided:
-        return result
+    if UNDECIDED_DETAIL not in result.details:
+        # Échec fermé : sans la clé, rien ne prouve que chaque élément a sa décision.
+        undecided = f"détail « {UNDECIDED_DETAIL} » absent : décisions non vérifiables"
+    else:
+        undecided = result.details[UNDECIDED_DETAIL]
+        if not undecided:
+            return result
     return CheckResult(
         check_id=result.check_id,
         status=Status.FAIL,

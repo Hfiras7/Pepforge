@@ -32,15 +32,25 @@ JUDGING_STEPS: dict[BackboneKind, str] = {
         "aucune étape : pas de référence publiée (HYP), décision explicite seulement"
     ),
     BackboneKind.UNKNOWN: (
-        "11D pour un résidu aza-β³ (dérivation quantique ; reconnu par la bibliothèque à "
-        "l'étape 11) ; aucune étape pour MSE et les N-méthylés : décision explicite seulement"
+        "résidu non standard : 11D s'il s'agit d'un aza-β³ (dérivation quantique ; reconnu "
+        "par la bibliothèque à l'étape 11), sinon aucune étape (MSE, N-méthylés, "
+        "D-acides aminés, autres résidus modifiés) : décision explicite seulement"
     ),
 }
+
+STANDARD_BACKBONE_STEP = (
+    "aucune étape : squelette standard sans référence publiée pour cette mesure "
+    "(par exemple ω tordu devant PRO, références séparées trans et cis), "
+    "décision explicite seulement"
+)
+"""Cas d'une jonction non jugée entre deux squelettes standards : l'étape A ne donne
+aucune référence pour une mesure d'une jonction tordue quand la classe n'a que des
+références séparées trans et cis (`structure_geometry.yaml`)."""
 """Étape capable de juger une jonction non jugée, selon le squelette des résidus qui la
 privent de référence (arbitrage de Firas du 3 décembre 2026). Le squelette est lu dans la
 bibliothèque, jamais deviné d'après le nom : tant que la bibliothèque aza-β³ n'existe pas
-(étape 11), un aza-β³ n'est pas distinguable de MSE ou d'un N-méthylé, d'où une seule
-entrée `UNKNOWN` qui nomme les deux cas."""
+(étape 11), un aza-β³ n'est pas distinguable des autres résidus non standards, d'où une
+seule entrée `UNKNOWN` qui nomme les deux cas."""
 
 
 def judging_step(junction: Junction) -> str:
@@ -49,8 +59,7 @@ def judging_step(junction: Junction) -> str:
     kinds = () if geometry is None else geometry.backbone
     steps = [JUDGING_STEPS[kind] for kind in kinds if kind in JUDGING_STEPS]
     if not steps:
-        # Garde : une jonction non jugée vient toujours d'un résidu hors des 20 standards.
-        raise ValueError(f"jonction non jugée sans squelette non standard : {junction.label()}")
+        return STANDARD_BACKBONE_STEP
     return " / ".join(dict.fromkeys(steps))
 
 

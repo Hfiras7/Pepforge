@@ -450,18 +450,35 @@ def test_an_unknown_backbone_junction_names_step_11d(g1z_report: ExtractionRepor
     assert result.status is Status.NOT_VERIFIED
 
 
-def test_an_unassessed_junction_without_non_standard_backbone_is_a_guarded_error(
+def test_an_unassessed_standard_backbone_junction_names_no_step_and_never_crashes(
     g1z_report: ExtractionReport,
 ) -> None:
-    """Garde : une jonction non jugée sans squelette non standard n'a pas d'étape connue ;
-    elle n'est jamais rapportée avec une étape vide."""
+    """Revue de code du 3 décembre 2026 : une jonction X–PRO à ω tordu est non jugée entre
+    deux squelettes standards (références de PRO séparées trans et cis). Le contrôle la
+    rapporte avec « aucune étape », sans lever d'exception."""
     from dataclasses import replace
 
     from pepforge.io.junction_geometry import BackboneKind
+    from pepforge.pipeline.structure_checks import STANDARD_BACKBONE_STEP
 
     hyp = next(j for j in _junctions(g1z_report) if j.label() == LYS_HYP)
     assert hyp.geometry is not None
     standard = (BackboneKind.ALPHA_STANDARD, BackboneKind.ALPHA_STANDARD)
-    odd = replace(hyp, geometry=replace(hyp.geometry, backbone=standard))
-    with pytest.raises(ValueError, match="sans squelette non standard"):
-        assess_junctions([odd], {})
+    twisted = replace(hyp, geometry=replace(hyp.geometry, backbone=standard))
+    result = assess_junctions([twisted], {})
+    assert result.status is Status.NOT_VERIFIED
+    assert result.details[f"jugeable par {LYS_HYP}"] == STANDARD_BACKBONE_STEP
+    assert STANDARD_BACKBONE_STEP.startswith("aucune étape")
+
+
+@pytest.mark.parametrize("level", [STRUCTURAL, ValidationLevel.ENERGETIC_COHERENCE])
+def test_a_not_verified_result_without_the_undecided_key_fails_closed(
+    level: ValidationLevel,
+) -> None:
+    """Revue de code du 3 décembre 2026 : sans la clé `non_décidées`, rien ne prouve que
+    chaque élément a sa décision ; l'audit rend un échec, jamais un « non vérifié »."""
+    weighed = _weighed(level, _result(Status.NOT_VERIFIED, **{"non_jugées": LYS_HYP}))
+    assert weighed.status is Status.FAIL
+    assert "décisions non vérifiables" in weighed.message
+    below = _weighed(ValidationLevel.NUMERIC_COHERENCE, _result(Status.NOT_VERIFIED))
+    assert below.status is Status.NOT_VERIFIED

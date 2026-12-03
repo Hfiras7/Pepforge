@@ -273,7 +273,8 @@ class StructureInputStage:
         context: StageContext,
     ) -> None:
         """Une décision `accept_not_assessable` doit viser une jonction réellement non
-        jugée des peptides extraits : sinon elle est sans objet, et refusée."""
+        jugée des chaînes analysées (toutes les jonctions du rapport d'extraction, celles
+        que juge `structure.junction_assessment`) : sinon elle est sans objet, et refusée."""
         if not selection.accept_not_assessable:
             return
         unassessed = set(
@@ -283,7 +284,7 @@ class StructureInputStage:
         if pointless:
             raise ConfigurationError(
                 f"`accept_not_assessable` : {pointless} ne sont pas des jonctions non jugées "
-                "des peptides extraits ; décision sans objet"
+                "des chaînes analysées ; décision sans objet"
             )
         context.journal.record(
             "accept_not_assessable",

@@ -458,7 +458,8 @@ flowchart LR
 - [x] Étape capable de juger chaque jonction non jugée, dans le résultat de `structure.junction_assessment` (`jugeable par <jonction>`) : 11D pour un aza-β³, aucune étape pour HYP, MSE et les N-méthylés (décision explicite seulement). Tant que la bibliothèque aza-β³ n'existe pas (étape 11), un aza-β³ n'est pas distinguable de MSE ou d'un N-méthylé : le texte nomme les deux cas.
 - [x] `capped_peptide` gardé tel quel et documenté (Cα D involontaire, cas `FAIL` de chiralité) ; `capped_l_peptide`, en L partout, ajouté pour le cas `PASS`, chiralité mesurée avant usage (`tests/data/structures/README.md`).
 - [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts, aucun échec. Seul écart textuel : le motif du cas C-3 de B liste la nouvelle clé `accept_not_assessable`.
-- [x] Tests : 1 482 réussis et 4 sautés sous Linux, 1 477 et 9 sautés sous Windows (CI 5/5) ; `tests/test_module04_socle.py` : 48 tests ; défauts injectés du complément : 8 sur 8 détectés.
+- [x] Tests : 1 484 réussis et 4 sautés sous Linux, 1 479 et 9 sautés sous Windows (CI 5/5) ; `tests/test_module04_socle.py` : 50 tests ; défauts injectés du complément : 10 sur 10 détectés.
+- [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 5 constats. Corrigés : jonction X–PRO tordue entre squelettes standards (plus d'exception, « aucune étape »), clé `non_décidées` absente traitée en échec fermé, texte `UNKNOWN` générique (D-acides aminés, résidus modifiés), décision sans objet jugée sur les chaînes analysées (texte aligné sur le contrôle). Non corrigé, soumis à Firas : `structure.junction_assessment` exigé au niveau 0 même pour une préparation partie d'une séquence (le catalogue n'a pas de notion de voie d'entrée).
 
 ---
 
