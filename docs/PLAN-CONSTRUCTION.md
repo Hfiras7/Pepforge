@@ -504,7 +504,7 @@ flowchart LR
 
 - [ ] Une chaîne contenant HYP ou MSE est acceptée par l'extraction, et `structure.missing_heavy_atoms` et `structure.chirality` sont vérifiés de bout en bout sur 1G1Z (HYP), pas seulement par les fonctions pures. La jonction reste `not_assessable` : aucune référence géométrique publiée n'est ajoutée pour ces résidus sans source.
 
-**M4.3 — Face attendue des contrôles de fin de script** (conception acceptée par Firas le 3 décembre 2026, 13 h 03 UTC, Q-M43-1 à 3 selon les recommandations, avec précisions ; PR présentée avant fusion)
+**M4.3 — Face attendue des contrôles de fin de script** (terminée le 3 décembre 2026 : PR #25 acceptée par Firas à 13 h 41 UTC ; conception acceptée le 3 décembre 2026, 13 h 03 UTC, Q-M43-1 à 3 selon les recommandations, avec précisions)
 
 - [x] `pipeline/script_expectations.py` : face attendue des quatre contrôles `script.*` calculée dans `pipeline` (lecture du CCD versionné), matrice de dépendances inchangée (Q-M43-2) ; face produite toujours `FAIL` « pas encore implémenté dans PepForge (7) », face calculée dans les détails.
 - [x] `script.atom_count` : atomes lourds seulement (Q-M43-1), atomes lourds non partants de chaque résidu, OXT de l'acide C-terminal libre tiré des atomes partants lourds du CCD (table dérivée étendue : `leaving_heavy_atoms`, `leaving_heavy_bonds`), atomes du groupe terminal déclaré (ACE, NH2, NME) ; hydrogènes renvoyés à l'étape 6, mention dans la face attendue. Compte à la main vérifié par un test : `capped_l_peptide` 34 (3 + 5 + 6 + 7 + 8 + 4 + 1, égal aux atomes lourds du fichier) ; `AG` libre 10 (OXT au C-terminal seulement).
@@ -513,9 +513,15 @@ flowchart LR
 - [x] `script.missing_parameters` : « aucun paramètre manquant », sans calcul.
 - [x] `FAIL` « non calculable (11) » (Q-M43-3), distinct de « pas encore implémenté (7) », avec la liste des résidus, modifications ou cyclisations en cause ; extrémité non observée : « non calculable » sans étape.
 - [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts ; cinq fichiers de l'étape A intacts ; catalogue A4 synchronisé (111) ; table du CCD conforme aux 25 CIF.
-- [x] Tests : 1 622 réussis et 4 sautés sous Linux en local ; 32 nouveaux : `tests/test_module04_script_expectations.py` (31), un test ajouté à `tests/test_ccd_components.py`. Défauts injectés : 42 sur 42 détectés (36, puis 6 sur les corrections de la revue).
+- [x] Tests : 1 623 réussis et 4 sautés sous Linux en local ; 33 nouveaux : `tests/test_module04_script_expectations.py` (32), un test ajouté à `tests/test_ccd_components.py`. Défauts injectés : 42 sur 42 détectés (36, puis 6 sur les corrections de la revue).
 - [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 6 constats, tous corrigés : identité du peptide protoné sans ses ponts disulfure (important : un pont absent change la charge attendue), nombre de chaînes vérifié seulement pour la charge d'un peptide libre (important : désormais `ConfigurationError` pour les quatre contrôles, peptide libre = une chaîne, complexe = au moins deux), groupe terminal du CCD (ACE, NH2, NME) accepté comme résidu de chaîne, lien `C–OXT` dans l'ordre du CCD au lieu de `OXT–C`, clés de détails d'une chaîne pouvant écraser un total, côté d'extrémité non vérifié.
-- [ ] CI et revue de Firas (en cours).
+- [x] Ponts disulfure (condition de Firas du 3 décembre 2026, 13 h 41 UTC) : test sur CAAC à pH 9, une Cys engagée dans un pont n'entre pas dans la charge comme thiol ionisable (−3 sans pont, −1 avec le pont 1–4), et le compte d'atomes lourds ne change pas (23 dans les deux cas, SG présent).
+- [x] Validations relancées sur la tête finale, après les corrections de la revue (condition de Firas) : résultats dans le corps de la PR #25.
+- [x] Revue de Firas avant fusion : PR #25 acceptée le 3 décembre 2026 (13 h 41 UTC) sous trois conditions (validations sur la tête finale, point ouvert de l'extrémité non observée, test des ponts disulfure) ; fusion autorisée si CI 5/5 et arbre identique.
+
+**Point ouvert (étape pas encore fixée au plan) : état chimique d'une extrémité non observée**
+
+- [ ] Aucune étape ne fixe encore l'état chimique d'une extrémité non observée (`unobserved`, bord d'un segment extrait d'une structure). D'ici là, la face attendue de `script.atom_count`, `script.net_charge` et `script.termini` est un `FAIL` « non calculable » sans numéro d'étape (accepté par Firas le 3 décembre 2026, 13 h 41 UTC), et la protonation la refuse.
 
 **M4.4 — Validation et bilan** (non commencée)
 

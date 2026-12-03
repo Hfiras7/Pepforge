@@ -398,3 +398,25 @@ def test_catalogue_faces_name_the_m43_rules() -> None:
     assert "pH lu dans la configuration" in by_id[NET_CHARGE].expected_face
     assert "jamais le nom" in by_id[TERMINI].expected_face
     assert "sans calcul" in by_id[MISSING_PARAMETERS].expected_face
+
+
+def test_a_bridged_cysteine_is_no_ionizable_thiol_and_keeps_its_heavy_atoms() -> None:
+    """Condition de Firas (3 décembre 2026, 13 h 41 UTC) : une Cys engagée dans un pont
+    disulfure n'entre pas dans la charge comme thiol ionisable, et le compte d'atomes lourds
+    ne change pas (SG reste présent). CAAC libre à pH 9 : sans pont, N +0, deux thiolates −1
+    et C −1 → −3 ; avec le pont 1–4, N +0 et C −1 seulement → −1. Atomes lourds dans les deux
+    cas : CYS 6 + ALA 5 + ALA 5 + CYS 6 + OXT 1 = 23."""
+    free = _peptide("CAAC")
+    bridged = dataclasses.replace(free, links=(Link(LinkKind.DISULFIDE, 1, 4),))
+    groups = load_ionizable_groups()
+    unbridged = _results([ScriptChain("P", free, assign_protonation(free, 9.0, groups))], ph=9.0)
+    linked = _results([ScriptChain("P", bridged, assign_protonation(bridged, 9.0, groups))], ph=9.0)
+    assert unbridged[NET_CHARGE].details["chaîne P : charge"] == "-3"
+    assert "CYS 1" in unbridged[NET_CHARGE].details["chaîne P : détail"]
+    assert linked[NET_CHARGE].details["chaîne P : charge"] == "-1"
+    assert "CYS" not in linked[NET_CHARGE].details["chaîne P : détail"]
+    assert linked[NET_CHARGE].message.endswith(PENDING_7)
+    for results in (unbridged, linked):
+        details = results[ATOM_COUNT].details
+        assert details["chaîne P : atomes lourds"] == "23"
+        assert details["chaîne P : par résidu"] == "CYS1=6, ALA2=5, ALA3=5, CYS4=6"
