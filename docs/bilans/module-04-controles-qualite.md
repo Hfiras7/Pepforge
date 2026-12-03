@@ -2,7 +2,7 @@
 
 > Bilan établi le 3 décembre 2026 (sous-étape M4.4), sur la branche partie de `main` à `e3d70fc` (fusion de M4.3, PR #25). Méthode imposée par Firas le 27 novembre 2026 : cycle de sept étapes, bilan, arrêt et attente de son instruction.
 
-**Statut proposé : TERMINÉ ET VALIDÉ, avec limitations** (Q-M44-4 de Firas, 3 décembre 2026, 13 h 46 UTC). Statut en vigueur jusqu'à l'approbation de Firas à la revue de ce bilan : **TERMINÉ MAIS NON VALIDÉ**.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations.** Approuvé par Firas le 3 décembre 2026 à 17 h 17 UTC (revue de la PR #26 : « Module 4 : TERMINÉ ET VALIDÉ, avec limitations »). Proposé le même jour (Q-M44-4, 13 h 46 UTC). Firas a accepté à cette revue les limitations en tête du bilan, la sélection jugée malgré un refus d'extraction, 1AS5 sauté et nommé hors réseau, et l'écart de transcription signalé (1AS5, 25 centres). Ponts disulfure : à pH 9, avec le pKa de Cys de 8,6 (Grimsley *et al.* 2009), la charge est cohérente ; vérification close par Firas.
 
 ## Limitations (en tête du bilan, Q-M44-4)
 
@@ -141,4 +141,4 @@ Voir le tableau en tête du bilan. En outre :
 
 ## 8. Statut final
 
-**Proposé : TERMINÉ ET VALIDÉ, avec limitations.** En vigueur jusqu'à l'approbation de Firas : TERMINÉ MAIS NON VALIDÉ.
+**TERMINÉ ET VALIDÉ, avec limitations.** Approuvé par Firas le 3 décembre 2026 à 17 h 17 UTC (revue de la PR #26 : « Module 4 : TERMINÉ ET VALIDÉ, avec limitations »).

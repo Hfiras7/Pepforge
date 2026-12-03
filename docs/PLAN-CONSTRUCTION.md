@@ -427,6 +427,8 @@ flowchart LR
 
 ## Étape 4 — Contrôles de structure
 
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (3 décembre 2026). Approuvé par Firas le 3 décembre 2026 à 17 h 17 UTC (revue de la PR #26 : « Module 4 : TERMINÉ ET VALIDÉ, avec limitations ») ; [bilan](bilans/module-04-controles-qualite.md). L'étape 5 ne commence pas sans instruction de Firas.
+
 **Objectif** : disposer de tous les contrôles de la section « Structure » de la checklist 04, applicables à n'importe quelle `Structure`.
 
 **Modules** : `checks`, `residues/data/` (atomes attendus par résidu).
@@ -523,7 +525,7 @@ flowchart LR
 
 - [ ] Aucune étape ne fixe encore l'état chimique d'une extrémité non observée (`unobserved`, bord d'un segment extrait d'une structure). D'ici là, la face attendue de `script.atom_count`, `script.net_charge` et `script.termini` est un `FAIL` « non calculable » sans numéro d'étape (accepté par Firas le 3 décembre 2026, 13 h 41 UTC), et la protonation la refuse.
 
-**M4.4 — Validation et bilan** (en cours : contenu accepté par Firas le 3 décembre 2026, 13 h 46 UTC, Q-M44-1 à 4 selon les recommandations ; trois cartes du même jour, 13 h 47 et 13 h 55 UTC)
+**M4.4 — Validation et bilan** (terminée le 3 décembre 2026 : PR #26 acceptée par Firas à 17 h 17 UTC ; contenu accepté par Firas le 3 décembre 2026, 13 h 46 UTC, Q-M44-1 à 4 selon les recommandations ; trois cartes du même jour, 13 h 47 et 13 h 55 UTC)
 
 - [x] Concordance complète des 39 cas de B avec `structure.altlocs_resolved` dans `validation/module04_checks.py` (Q-M42b-6 de Firas) : 21 `PASS`, 4 `FAIL` « altloc ouvert », 8 `FAIL` « non exécuté » avec la catégorie typée du refus, 6 sans résultat.
 - [x] **Table M4.0 amendée** (carte de Firas, 13 h 55 UTC) : pour les 12 refus d'extraction **après** une sélection réussie (B-3, B-5, B-6, B-9b, B-10, W-1, W-2, D-1, M-2 à M-5), la sélection reste jugée (`PASS`) : `StructureInputStage` lève `SelectedExtractionRefusedError` (sous-classe d'`ExtractionRefusedError`, atomes sélectionnés et chaînes), `run_structure_input` exécute `structure.altlocs_resolved`, l'inscrit, puis relève le refus tel quel ; les autres contrôles ne sont pas exécutés. Pour les 6 refus **avant** l'étape (M-1, C-1, C-2, C-3 : configuration ; M-6, M-8 : modèle absent), aucun résultat : l'audit du niveau 0 rend `FAIL` « demandé mais non exécuté », la cause restant dans l'exception.
@@ -533,8 +535,8 @@ flowchart LR
 - [x] Défauts injectés : 30 sur 30 détectés ; 20 dans `src/` (dont 3 sur les corrections de la revue), tous par les tests, 15 aussi par la validation (les cinq autres par les tests seuls) ; 10 dans la table attendue, tous par la validation.
 - [x] Tests : 1 644 réussis et 4 sautés sous Linux en local (1 623 + 21) ; `tests/test_module04_catalogue.py` (18), 3 tests dans `tests/test_module04_structure_checks.py`. Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) inchangées ; catalogue A4 synchronisé (111) ; table du CCD conforme aux 25 CIF.
 - [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 9 constats, 7 corrigés (dont l'important : `run_stage` refuse une étape déjà exécutée dans le même contexte, au lieu d'en remplacer les résultats en silence), 2 justifiés (bilan, section 5).
-- [x] Bilan du module 4 : [docs/bilans/module-04-controles-qualite.md](bilans/module-04-controles-qualite.md), statut proposé « TERMINÉ ET VALIDÉ, avec limitations » (Q-M44-4), limitations en tête.
-- [ ] Revue de Firas avant fusion.
+- [x] Bilan du module 4 : [docs/bilans/module-04-controles-qualite.md](bilans/module-04-controles-qualite.md), statut « TERMINÉ ET VALIDÉ, avec limitations » (proposé en Q-M44-4), limitations en tête.
+- [x] Revue de Firas avant fusion : Approuvé par Firas le 3 décembre 2026 à 17 h 17 UTC (revue de la PR #26 : « Module 4 : TERMINÉ ET VALIDÉ, avec limitations »).
 
 ---
 
