@@ -46,6 +46,43 @@ class SimulationGoal(StrEnum):
     """Complexe peptide–récepteur (DCC, TrkC, UNC5)."""
 
 
+class InputRoute(StrEnum):
+    """Voie d'entrée d'une préparation (module 4, M4.2a ; arbitrage Q-M42-1 de Firas).
+
+    La voie n'est **jamais** une décision de plus : elle se lit dans le champ d'entrée
+    présent dans `PrepConfig` (`PrepConfig.input_route`). Elle fixe l'applicabilité des
+    contrôles du catalogue (`pepforge.checks.levels.Control.routes`) : un contrôle propre à
+    une structure importée est « non applicable » à une préparation partie d'une séquence,
+    ce qui ne se déduit jamais de l'absence d'un résultat.
+    """
+
+    SEQUENCE = "sequence"
+    """Séquence (`sequence` et `sequence_notation`) : la structure sera construite (étape 5)."""
+
+    STRUCTURE_3D = "structure_3d"
+    """Structure 3D importée (`input_structure` et `structure_selection`, étape B)."""
+
+    CHEMICAL_STRUCTURE = "chemical_structure"
+    """Structure chimique (SMILES, MOL/SDF). Déclarée au catalogue dès M4.2a (Q-M42-4), mais
+    aucun champ ne la porte avant l'étape 11A : une configuration qui la déclare est refusée."""
+
+
+INPUT_ROUTE_LABELS: dict[InputRoute, str] = {
+    InputRoute.SEQUENCE: "voie séquence",
+    InputRoute.STRUCTURE_3D: "voie structure 3D",
+    InputRoute.CHEMICAL_STRUCTURE: "voie structure chimique",
+}
+"""Libellés français des voies, pour les messages de l'audit et du rapport."""
+
+_TWO_ROUTES = (
+    "`sequence` et `input_structure` donnés ensemble : une préparation part d'une seule voie "
+    "d'entrée (séquence ou structure 3D), règle provisoire de M4.2a"
+)
+
+ROUTE_KEY = "input_route"
+"""Clé du YAML où la voie lue est inscrite (`PrepConfig.to_dict`), et relue pour vérification."""
+
+
 class ValidationLevel(IntEnum):
     """Jusqu'où pousser la vérification d'une sortie (`docs/ARCHITECTURE.md`, section 18).
 
@@ -408,11 +445,31 @@ class PrepConfig:
             raise ConfigurationError(
                 "`structure_selection` donné sans `input_structure` : sélection sans structure"
             )
+        if self.sequence is not None and self.input_structure is not None:
+            # Règle provisoire (Q-M42-1, 3 décembre 2026) : une seule voie d'entrée par
+            # préparation. Le cas « structure + description des modifications » (substitution
+            # aza-β³ dans un peptide tiré d'un complexe) sera conçu le moment venu.
+            raise ConfigurationError(_TWO_ROUTES)
         if self.sequence_notation is not None and self.sequence_notation not in SEQUENCE_NOTATIONS:
             raise ConfigurationError(
                 f"Mode de lecture inconnu : {self.sequence_notation!r} "
                 f"(modes acceptés : {', '.join(SEQUENCE_NOTATIONS)})"
             )
+
+    def input_route(self) -> InputRoute | None:
+        """Voie d'entrée lue dans le champ d'entrée présent ; `None` si aucune entrée n'est donnée.
+
+        Jamais devinée : `sequence` donne la voie séquence, `input_structure` la voie
+        structure 3D, et les deux ensemble sont refusés, à la construction comme ici (la
+        configuration reste modifiable après sa construction).
+        """
+        if self.sequence is not None and self.input_structure is not None:
+            raise ConfigurationError(_TWO_ROUTES)
+        if self.sequence is not None:
+            return InputRoute.SEQUENCE
+        if self.input_structure is not None:
+            return InputRoute.STRUCTURE_3D
+        return None
 
     def missing_decisions(self) -> list[str]:
         """Retourne la liste des choix encore à faire avant une préparation."""
@@ -454,15 +511,21 @@ class PrepConfig:
         data["structure_selection"] = (
             None if self.structure_selection is None else self.structure_selection.to_dict()
         )
+        route = self.input_route()
+        # Inscrite pour le rapport, relue et vérifiée par `from_dict`, jamais un choix : sans
+        # entrée (modèle de configuration), la clé n'est pas écrite, pour ne pas la proposer.
+        if route is not None:
+            data[ROUTE_KEY] = route.value
         return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> PrepConfig:
-        known = set(cls.__dataclass_fields__)
+        known = set(cls.__dataclass_fields__) | {ROUTE_KEY}
         unknown = set(data) - known
         if unknown:
             raise ConfigurationError(f"Clés inconnues dans la configuration : {sorted(unknown)}")
         values = dict(data)
+        declared_route = values.pop(ROUTE_KEY, None)
         try:
             if values.get("engine") is not None:
                 values["engine"] = Engine(values["engine"])
@@ -486,7 +549,9 @@ class PrepConfig:
                 values["solvation"] = SolvationSpec(**solvation)
         except (ValueError, TypeError) as exc:
             raise ConfigurationError(str(exc)) from exc
-        return cls(**values)
+        config = cls(**values)
+        _check_declared_route(declared_route, config.input_route())
+        return config
 
     def to_yaml(self, path: Path) -> None:
         path.write_text(
@@ -499,3 +564,34 @@ class PrepConfig:
         if not isinstance(data, dict):
             raise ConfigurationError(f"{path} ne contient pas un dictionnaire YAML")
         return cls.from_dict(data)
+
+
+def _check_declared_route(declared: object, derived: InputRoute | None) -> None:
+    """Vérifie la voie inscrite dans un YAML contre celle lue dans le champ d'entrée.
+
+    La clé est facultative (`None` : rien à vérifier). Présente, elle doit nommer une voie
+    connue, disponible, et identique à celle du champ d'entrée : jamais l'une ne remplace
+    l'autre.
+    """
+    if declared is None:
+        return
+    try:
+        route = InputRoute(declared) if isinstance(declared, str) else None
+    except ValueError:
+        route = None
+    if route is None:
+        accepted = ", ".join(r.value for r in InputRoute)
+        raise ConfigurationError(
+            f"`{ROUTE_KEY}` inconnue : {declared!r} (voies connues : {accepted})"
+        )
+    if route is InputRoute.CHEMICAL_STRUCTURE:
+        raise ConfigurationError(
+            f"`{ROUTE_KEY}` : la {INPUT_ROUTE_LABELS[route]} n'est pas encore disponible "
+            "(étape 11A) ; aucune configuration ne peut la déclarer"
+        )
+    if route is not derived:
+        found = "aucune entrée" if derived is None else INPUT_ROUTE_LABELS[derived]
+        raise ConfigurationError(
+            f"`{ROUTE_KEY}` incohérente : {INPUT_ROUTE_LABELS[route]} déclarée, mais le champ "
+            f"d'entrée donne {found}"
+        )

@@ -9,7 +9,7 @@ from __future__ import annotations
 from pepforge.checks import CheckResult, Status, audit, requested, unavailable
 from pepforge.checks.base import failures
 from pepforge.checks.levels import CONTROLS
-from pepforge.config import ValidationLevel
+from pepforge.config import InputRoute, ValidationLevel
 
 
 def _produced(*check_ids: str) -> list[CheckResult]:
@@ -60,7 +60,9 @@ def test_level_zero_controls_are_available_except_geometry() -> None:
 
 
 def test_a_requested_but_unexecuted_control_fails() -> None:
-    results = audit(ValidationLevel.FILE_CONFORMITY, _produced("inventory.net_charge"))
+    results = audit(
+        ValidationLevel.FILE_CONFORMITY, _produced("inventory.net_charge"), InputRoute.STRUCTURE_3D
+    )
     failed = {r.check_id for r in failures(results)}
     assert "inventory.net_charge" not in failed, "le contrôle exécuté garde son résultat"
     assert "inventory.cmap_terms" in failed
@@ -69,7 +71,7 @@ def test_a_requested_but_unexecuted_control_fails() -> None:
 
 
 def test_an_unimplemented_control_fails_and_names_the_step() -> None:
-    results = audit(ValidationLevel.ENERGETIC_COHERENCE, [])
+    results = audit(ValidationLevel.ENERGETIC_COHERENCE, [], InputRoute.STRUCTURE_3D)
     message = next(r.message for r in results if r.check_id == "torsion.profile_vs_quantum")
     assert "pas encore implémenté" in message
     assert "11D" in message
@@ -77,7 +79,7 @@ def test_an_unimplemented_control_fails_and_names_the_step() -> None:
 
 def test_audit_returns_one_result_per_requested_control() -> None:
     for level in ValidationLevel:
-        results = audit(level, [])
+        results = audit(level, [], InputRoute.STRUCTURE_3D)
         assert len(results) == len(requested(level))
         assert all(r.status is Status.FAIL for r in results)
 
@@ -88,12 +90,12 @@ def test_a_higher_level_never_hides_a_lower_level_failure() -> None:
             check_id="inventory.net_charge", status=Status.FAIL, message="charge non entière"
         )
     ]
-    results = audit(ValidationLevel.ENERGETIC_COHERENCE, produced)
+    results = audit(ValidationLevel.ENERGETIC_COHERENCE, produced, InputRoute.STRUCTURE_3D)
     assert any(r.check_id == "inventory.net_charge" and r.status is Status.FAIL for r in results)
 
 
 def test_audit_records_the_requested_level_in_the_details() -> None:
-    results = audit(ValidationLevel.NUMERIC_COHERENCE, [])
+    results = audit(ValidationLevel.NUMERIC_COHERENCE, [], InputRoute.STRUCTURE_3D)
     details = next(r.details for r in results if r.check_id == "energy.single_point")
     assert details["niveau_demandé"] == "1"
     assert details["niveau_du_contrôle"] == "1"
