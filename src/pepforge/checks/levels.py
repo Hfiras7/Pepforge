@@ -21,7 +21,7 @@ Il ne fait que confronter ce qui était demandé à ce qui a été rendu.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from pepforge.checks.base import CheckResult, Status
 from pepforge.config import ValidationLevel
@@ -49,6 +49,12 @@ class Control:
     """Niveau à partir duquel un résultat « non vérifié » sans décision explicite devient un
     échec dans l'audit (`None` : il reste « non vérifié » à tout niveau)."""
 
+    expected_face: str = field(kw_only=True)
+    """Face **attendue** du contrôle : ce contre quoi le résultat produit est comparé, et
+    d'où cette attente est tirée (représentation interne, module, donnée sourcée). Obligatoire
+    pour chaque contrôle du catalogue (module 4, M4.1) ; une description, jamais une valeur
+    numérique de référence."""
+
 
 UNDECIDED_DETAIL = "non_décidées"
 """Clé des détails d'un résultat « non vérifié » : éléments non jugés **sans** décision
@@ -63,6 +69,9 @@ CONTROLS: tuple[Control, ...] = (
         "séquence et ordre des résidus",
         available=True,
         checklist_item="structure.residue_count",
+        expected_face=(
+            "codes et ordre des résidus du `Peptide` (`checks.inventory.expected_from_peptide`)"
+        ),
     ),
     Control(
         "inventory.atom_counts",
@@ -70,24 +79,34 @@ CONTROLS: tuple[Control, ...] = (
         "nombre d'atomes par résidu",
         available=True,
         checklist_item="structure.missing_atoms",
+        expected_face=(
+            "nombre d'atomes de chaque résidu d'après le `Peptide` et la bibliothèque de résidus"
+        ),
     ),
     Control(
         "inventory.backbone_bonds",
         ValidationLevel.FILE_CONFORMITY,
         "liaisons du squelette, donc absence de rupture de chaîne",
         available=True,
+        expected_face=("une liaison C(i)–N(i+1) par paire de résidus consécutifs du `Peptide`"),
     ),
     Control(
         "inventory.n_terminus",
         ValidationLevel.FILE_CONFORMITY,
         "extrémité N conforme au patch demandé",
         available=True,
+        expected_face=(
+            "extrémité N déclarée dans le `Peptide` (clé interne, pas un nom de champ de force)"
+        ),
     ),
     Control(
         "inventory.c_terminus",
         ValidationLevel.FILE_CONFORMITY,
         "extrémité C conforme au patch demandé",
         available=True,
+        expected_face=(
+            "extrémité C déclarée dans le `Peptide` (clé interne, pas un nom de champ de force)"
+        ),
     ),
     Control(
         "inventory.disulfides",
@@ -95,6 +114,7 @@ CONTROLS: tuple[Control, ...] = (
         "ponts disulfure effectivement présents",
         available=True,
         checklist_item="structure.links_and_modifications",
+        expected_face=("ponts disulfure déclarés dans le `Peptide`"),
     ),
     Control(
         "inventory.net_charge",
@@ -102,12 +122,19 @@ CONTROLS: tuple[Control, ...] = (
         "charge nette relue dans le fichier produit",
         available=True,
         checklist_item="parametrisation.net_charge",
+        expected_face=(
+            "charge nette du `Peptide` calculée par le module 2 (protonation au pH retenu)"
+        ),
     ),
     Control(
         "inventory.cmap_terms",
         ValidationLevel.FILE_CONFORMITY,
         "nombre de termes CMAP, aucun omis silencieusement",
         available=True,
+        expected_face=(
+            "termes CMAP attendus depuis le `Peptide` et le `ParameterSet` (aucun pour un résidu "
+            "aza-β³)"
+        ),
     ),
     # Module 4 (contrôles de structure), arbitrage de Firas du 2 décembre 2026. Une
     # jonction `not_assessable` (HYP, MSE, N-méthylés, aza-β³ : aucune référence publiée)
@@ -121,6 +148,11 @@ CONTROLS: tuple[Control, ...] = (
         available=True,
         checklist_item="structure.junction_geometry",
         not_verified_fails_from=ValidationLevel.STRUCTURAL_COHERENCE,
+        expected_face=(
+            "statut de chaque jonction (étape A) contre les références publiées de "
+            "`structure_geometry.yaml` ; sans référence (`not_assessable`) : décision justifiée "
+            "`accept_not_assessable`, ou jugement par l'étape 11D"
+        ),
     ),
     # Déclarés au catalogue en M4.1, écrits en M4.2 : d'ici là, l'audit les rapporte en
     # échec « pas encore implémenté », jamais en silence.
@@ -131,6 +163,10 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="4 (M4.2, contrôles de structure)",
         checklist_item="structure.altlocs",
+        expected_face=(
+            "aucun indicateur d'altloc dans les chaînes sélectionnées par le bloc "
+            "`structure_selection` (étape B)"
+        ),
     ),
     Control(
         "structure.missing_heavy_atoms",
@@ -139,6 +175,10 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="4 (M4.2, contrôles de structure)",
         checklist_item="structure.missing_atoms",
+        expected_face=(
+            "atomes lourds de chaque composant d'après le dictionnaire des composants de la wwPDB"
+            " (CCD versionné), hors atomes partants"
+        ),
     ),
     Control(
         "structure.terminal_caps",
@@ -147,6 +187,10 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="4 (M4.2, contrôles de structure)",
         checklist_item="structure.termini",
+        expected_face=(
+            "groupe terminal déclaré dans le `Peptide`, reconnu par ses atomes lourds (NH2 : un N"
+            " seul ; NME : N–C), le nom n'étant qu'un indice"
+        ),
     ),
     Control(
         "structure.chirality",
@@ -155,6 +199,10 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="4 (M4.2, contrôles de structure)",
         checklist_item="structure.stereochemistry",
+        expected_face=(
+            "configuration R/S de `pdbx_stereo_config` du CCD (Cα des acides aminés chiraux, CB "
+            "de THR et d'ILE)"
+        ),
     ),
     Control(
         "structure.hydrogens",
@@ -163,6 +211,10 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="4 (M4.2, contrôles de structure ; jugés après l'étape 5)",
         checklist_item="structure.hydrogens_ph",
+        expected_face=(
+            "hydrogènes attendus pour l'état de protonation du module 2 au pH retenu (jugés après"
+            " l'étape 5)"
+        ),
     ),
     Control(
         "structure.geometry",
@@ -171,6 +223,58 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="4 (contrôles de structure)",
         checklist_item="structure.clashes",
+        expected_face=(
+            "aucune coordonnée aberrante ni chevauchement ; seuil à tirer d'une source publiée "
+            "(non vérifié avant l'étape 5)"
+        ),
+    ),
+    # Contrôles de fin de script (règle de travail 5 ; arbitrage Q-M4-6 de Firas). Inscrits
+    # au catalogue dès M4.1 avec leur face attendue ; la face produite ne peut être lue
+    # qu'avec la topologie écrite à l'étape 7 : d'ici là, l'audit les rapporte en échec
+    # « pas encore implémenté (7) », jamais en silence.
+    Control(
+        "script.net_charge",
+        ValidationLevel.FILE_CONFORMITY,
+        "charge nette relue dans les fichiers produits par le script",
+        available=False,
+        pending_step="7",
+        checklist_item="parametrisation.net_charge",
+        expected_face=(
+            "charge du `Peptide` par le module 2 ; complexe : par chaîne, puis au total"
+        ),
+    ),
+    Control(
+        "script.atom_count",
+        ValidationLevel.FILE_CONFORMITY,
+        "nombre d'atomes relu dans les fichiers produits par le script",
+        available=False,
+        pending_step="7",
+        checklist_item="structure.missing_atoms",
+        expected_face=("atomes attendus depuis le `Peptide` et la bibliothèque de résidus"),
+    ),
+    Control(
+        "script.missing_parameters",
+        ValidationLevel.FILE_CONFORMITY,
+        "aucun paramètre manquant dans les fichiers produits ni dans le journal de l'outil",
+        available=False,
+        pending_step="7",
+        checklist_item="parametrisation.missing_parameters",
+        expected_face=(
+            "aucun paramètre manquant ; rattaché à `energy.single_point` et à la relecture du "
+            "journal de `psfgen`"
+        ),
+    ),
+    Control(
+        "script.termini",
+        ValidationLevel.FILE_CONFORMITY,
+        "extrémités du système produit jugées par leurs atomes, pas par leur nom",
+        available=False,
+        pending_step="7",
+        checklist_item="structure.termini",
+        expected_face=(
+            "NH2 → amide, NME → N-méthylamide (règle d'atomes lourds) ; noms propres au moteur "
+            "fixés à l'étape 6"
+        ),
     ),
     # Niveau 1 : cohérence numérique. Demande le moteur installé.
     Control(
@@ -179,6 +283,9 @@ CONTROLS: tuple[Control, ...] = (
         "énergie en point unique, chargement du système sans paramètre manquant",
         available=False,
         pending_step="7 (topologie pour NAMD)",
+        expected_face=(
+            "système chargé par le moteur sans paramètre manquant, énergie en point unique finie"
+        ),
     ),
     Control(
         "energy.minimization",
@@ -186,6 +293,7 @@ CONTROLS: tuple[Control, ...] = (
         "minimisation courte qui converge",
         available=False,
         pending_step="9 (protocole de simulation)",
+        expected_face=("minimisation courte convergée selon le critère du protocole (étape 9)"),
     ),
     Control(
         "geometry.after_minimization",
@@ -193,6 +301,7 @@ CONTROLS: tuple[Control, ...] = (
         "géométrie conservée après minimisation",
         available=False,
         pending_step="9 (protocole de simulation)",
+        expected_face=("géométrie de départ conservée après minimisation"),
     ),
     # Niveau 2 : cohérence structurale.
     Control(
@@ -201,6 +310,9 @@ CONTROLS: tuple[Control, ...] = (
         "dynamique courte : liaison N–N stable, ω proche de la planéité",
         available=False,
         pending_step="9 (protocole de simulation)",
+        expected_face=(
+            "liaison N–N stable et ω proche de la planéité au cours d'une dynamique courte"
+        ),
     ),
     Control(
         "geometry.vs_quantum_fragment",
@@ -208,6 +320,10 @@ CONTROLS: tuple[Control, ...] = (
         "géométrie du résidu aza comparée au fragment capé optimisé en quantique",
         available=False,
         pending_step="11D (dérivation quantique)",
+        expected_face=(
+            "géométrie du fragment capé optimisée au niveau de théorie de la bibliothèque (étape "
+            "11D)"
+        ),
     ),
     # Niveau 3 : cohérence énergétique.
     Control(
@@ -216,6 +332,7 @@ CONTROLS: tuple[Control, ...] = (
         "profils de torsion du champ de force contre quantique, dont N–N",
         available=False,
         pending_step="11D (dérivation quantique)",
+        expected_face=("profils de torsion quantiques de la bibliothèque, dont N–N (étape 11D)"),
     ),
     Control(
         "dynamics.replicas_converge",
@@ -223,6 +340,7 @@ CONTROLS: tuple[Control, ...] = (
         "répliques indépendantes convergeant vers les mêmes populations",
         available=False,
         pending_step="14 (analyses)",
+        expected_face=("mêmes populations conformationnelles entre répliques indépendantes"),
     ),
     Control(
         "dynamics.control_peptide",
@@ -230,6 +348,10 @@ CONTROLS: tuple[Control, ...] = (
         "peptide témoin non modifié, en CHARMM36m pur, mêmes conditions",
         available=False,
         pending_step="14 (analyses)",
+        expected_face=(
+            "comportement du peptide témoin non modifié, en CHARMM36m pur, dans les mêmes "
+            "conditions"
+        ),
     ),
     # Niveau 4 : accord expérimental. Hors de l'outil par nature.
     Control(
@@ -238,6 +360,7 @@ CONTROLS: tuple[Control, ...] = (
         "confrontation aux données RMN du peptide",
         available=False,
         pending_step="hors outil : confrontation manuelle",
+        expected_face=("données RMN du peptide (confrontation manuelle)"),
     ),
     Control(
         "experiment.affinity",
@@ -245,6 +368,7 @@ CONTROLS: tuple[Control, ...] = (
         "confrontation aux mesures d'affinité et de spécificité du complexe",
         available=False,
         pending_step="hors outil : confrontation manuelle",
+        expected_face=("mesures d'affinité et de spécificité du complexe (confrontation manuelle)"),
     ),
 )
 
@@ -310,6 +434,7 @@ def audit(level: ValidationLevel, produced: Iterable[CheckResult]) -> list[Check
                     "niveau_demandé": str(int(level)),
                     "niveau_du_contrôle": str(int(control.level)),
                     "disponible": str(control.available),
+                    "face_attendue": control.expected_face,
                 },
             )
         )

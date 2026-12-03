@@ -20,11 +20,38 @@ from collections.abc import Iterable, Mapping
 
 from pepforge.checks.base import Check, CheckResult, Status
 from pepforge.checks.levels import UNDECIDED_DETAIL
+from pepforge.io.junction_geometry import BackboneKind
 from pepforge.io.peptide_extraction import Junction
 from pepforge.pipeline.stages import StructureInput, unassessed_junctions
 
 JUNCTION_ASSESSMENT = "structure.junction_assessment"
 _ITEM = "structure.junction_geometry"
+
+JUDGING_STEPS: dict[BackboneKind, str] = {
+    BackboneKind.ALPHA_DECLARED_IMIDE: (
+        "aucune étape : pas de référence publiée (HYP), décision explicite seulement"
+    ),
+    BackboneKind.UNKNOWN: (
+        "11D pour un résidu aza-β³ (dérivation quantique ; reconnu par la bibliothèque à "
+        "l'étape 11) ; aucune étape pour MSE et les N-méthylés : décision explicite seulement"
+    ),
+}
+"""Étape capable de juger une jonction non jugée, selon le squelette des résidus qui la
+privent de référence (arbitrage de Firas du 3 décembre 2026). Le squelette est lu dans la
+bibliothèque, jamais deviné d'après le nom : tant que la bibliothèque aza-β³ n'existe pas
+(étape 11), un aza-β³ n'est pas distinguable de MSE ou d'un N-méthylé, d'où une seule
+entrée `UNKNOWN` qui nomme les deux cas."""
+
+
+def judging_step(junction: Junction) -> str:
+    """Étape capable de juger une jonction `not_assessable` (texte de `JUDGING_STEPS`)."""
+    geometry = junction.geometry
+    kinds = () if geometry is None else geometry.backbone
+    steps = [JUDGING_STEPS[kind] for kind in kinds if kind in JUDGING_STEPS]
+    if not steps:
+        # Garde : une jonction non jugée vient toujours d'un résidu hors des 20 standards.
+        raise ValueError(f"jonction non jugée sans squelette non standard : {junction.label()}")
+    return " / ".join(dict.fromkeys(steps))
 
 
 def assess_junctions(junctions: Iterable[Junction], accepted: Mapping[str, str]) -> CheckResult:
@@ -33,6 +60,7 @@ def assess_junctions(junctions: Iterable[Junction], accepted: Mapping[str, str])
     `PASS` si chaque jonction est jugée ; sinon `NOT_VERIFIED`, avec les jonctions non
     jugées, celles qui ont une décision (et sa justification) et celles qui n'en ont pas.
     """
+    junctions = list(junctions)
     unassessed = unassessed_junctions(junctions)
     if not unassessed:
         return CheckResult(
@@ -49,12 +77,16 @@ def assess_junctions(junctions: Iterable[Junction], accepted: Mapping[str, str])
         UNDECIDED_DETAIL: "; ".join(undecided),
     }
     details.update({f"justification {label}": accepted[label] for label in decided})
+    by_label = {junction.label(): junction for junction in junctions}
+    details.update({f"jugeable par {label}": judging_step(by_label[label]) for label in unassessed})
     return CheckResult(
         JUNCTION_ASSESSMENT,
         Status.NOT_VERIFIED,
         f"{len(unassessed)} jonction(s) sans référence publiée, non vérifiée(s) : "
         + ", ".join(unassessed)
-        + (f" ; décision explicite pour {len(decided)}" if decided else ""),
+        + (f" ; décision explicite pour {len(decided)}" if decided else "")
+        + " ; étape capable de les juger : "
+        + " ; ".join(f"{label} → {details[f'jugeable par {label}']}" for label in unassessed),
         checklist_item=_ITEM,
         details=details,
     )

@@ -453,6 +453,9 @@ flowchart LR
 - [x] Traduction de `not_assessable` dans `pipeline` (`structure.junction_assessment`, `STRUCTURE_INPUT_CHECKS`), matrice de dépendances inchangée (Q-M4-2).
 - [x] Décision par jonction `structure_selection.accept_not_assessable`, justification obligatoire, décision sans objet refusée, statut inchangé, rapportée dans l'audit.
 - [x] Catalogue : les cinq contrôles de M4.2 inscrits, rapportés « pas encore implémenté » d'ici là.
+- [x] Face attendue obligatoire pour chaque contrôle du catalogue (`Control.expected_face`), reprise dans les détails de chaque échec de l'audit (`face_attendue`) ; complément demandé par Firas le 3 décembre 2026.
+- [x] Contrôles de fin de script inscrits dès M4.1 (demande de Firas du 3 décembre 2026, avancée sur M4.3) : `script.net_charge`, `script.atom_count`, `script.missing_parameters`, `script.termini`, niveau 0, rapportés `FAIL` « pas encore implémenté dans PepForge (7) » jusqu'à l'étape 7. M4.3 calculera leur face attendue (charge, atomes, extrémités) ; la face produite reste à l'étape 7.
+- [x] Étape capable de juger chaque jonction non jugée, dans le résultat de `structure.junction_assessment` (`jugeable par <jonction>`) : 11D pour un aza-β³, aucune étape pour HYP, MSE et les N-méthylés (décision explicite seulement). Tant que la bibliothèque aza-β³ n'existe pas (étape 11), un aza-β³ n'est pas distinguable de MSE ou d'un N-méthylé : le texte nomme les deux cas.
 - [x] `capped_peptide` gardé tel quel et documenté (Cα D involontaire, cas `FAIL` de chiralité) ; `capped_l_peptide`, en L partout, ajouté pour le cas `PASS`, chiralité mesurée avant usage (`tests/data/structures/README.md`).
 - [x] Validations du module 3 et des étapes A, B et C : mêmes verdicts.
 

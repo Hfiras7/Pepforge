@@ -38,7 +38,8 @@ def test_level_zero_is_entirely_about_file_conformity() -> None:
 
 
 def test_level_zero_controls_are_available_except_geometry() -> None:
-    """Tout le niveau 0 est outillé aujourd'hui, sauf la géométrie et les contrôles de M4.2.
+    """Tout le niveau 0 est outillé aujourd'hui, sauf la géométrie, les contrôles de M4.2 et
+    les contrôles de fin de script (étape 7).
 
     Depuis M4.1, le catalogue porte aussi les contrôles de structure de M4.2, encore non
     outillés : ils sont rapportés « pas encore implémenté », donc en échec dans l'audit.
@@ -51,6 +52,10 @@ def test_level_zero_controls_are_available_except_geometry() -> None:
         "structure.terminal_caps",
         "structure.chirality",
         "structure.hydrogens",
+        "script.net_charge",
+        "script.atom_count",
+        "script.missing_parameters",
+        "script.termini",
     }
 
 

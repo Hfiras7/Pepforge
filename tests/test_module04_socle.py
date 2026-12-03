@@ -375,3 +375,91 @@ def test_capped_l_peptide_is_extracted_with_judged_junctions(suffix: str, tmp_pa
     assert statuses == [S.TERMINAL_CAP, S.NORMAL, S.NORMAL, S.NORMAL, S.NORMAL, S.TERMINAL_CAP]
     (result,) = context.check_results["input.structure"]
     assert result.status is Status.PASS
+
+
+# --- Face attendue et contrôles de fin de script (compléments de M4.1, 3 décembre 2026) ------
+
+SCRIPT_CONTROLS = (
+    "script.net_charge",
+    "script.atom_count",
+    "script.missing_parameters",
+    "script.termini",
+)
+
+
+def test_every_control_of_the_catalogue_declares_its_expected_face() -> None:
+    assert all(c.expected_face.strip() for c in CONTROLS)
+
+
+def test_the_four_end_of_script_controls_are_in_the_catalogue_pending_step_7() -> None:
+    by_id = {c.control_id: c for c in CONTROLS}
+    for control_id in SCRIPT_CONTROLS:
+        control = by_id[control_id]
+        assert control.level is ValidationLevel.FILE_CONFORMITY
+        assert not control.available
+        assert control.pending_step == "7"
+    assert "module 2" in by_id["script.net_charge"].expected_face
+    assert "par chaîne" in by_id["script.net_charge"].expected_face
+    assert "psfgen" in by_id["script.missing_parameters"].expected_face
+    assert "N-méthylamide" in by_id["script.termini"].expected_face
+
+
+@pytest.mark.parametrize("level", list(ValidationLevel))
+def test_end_of_script_controls_fail_not_yet_implemented_7_with_their_face(
+    level: ValidationLevel,
+) -> None:
+    """Jusqu'à l'étape 7, chaque contrôle de fin de script est un `FAIL` « pas encore
+    implémenté (7) » à tout niveau, jamais un silence ni un « non vérifié »."""
+    by_id = {c.control_id: c for c in CONTROLS}
+    results = {r.check_id: r for r in audit(level, [])}
+    for control_id in SCRIPT_CONTROLS:
+        result = results[control_id]
+        assert result.status is Status.FAIL
+        assert result.message.endswith("pas encore implémenté dans PepForge (7)")
+        assert result.details["face_attendue"] == by_id[control_id].expected_face
+
+
+def test_the_hyp_junctions_name_no_judging_step(g1z_report: ExtractionReport) -> None:
+    result = assess_junctions(_junctions(g1z_report), {})
+    for label in (LYS_HYP, HYP_TYR):
+        step = result.details[f"jugeable par {label}"]
+        assert step.startswith("aucune étape")
+        assert "11D" not in step
+    assert "étape capable de les juger" in result.message
+
+
+def test_an_unknown_backbone_junction_names_step_11d(g1z_report: ExtractionReport) -> None:
+    """Squelette `UNKNOWN` (MSE, N-méthylés, aza-β³) : 11D est nommée pour l'aza-β³."""
+    from dataclasses import replace
+
+    from pepforge.io.junction_geometry import BackboneKind
+
+    hyp = next(j for j in _junctions(g1z_report) if j.label() == LYS_HYP)
+    assert hyp.geometry is not None
+    unknown = replace(
+        hyp,
+        geometry=replace(
+            hyp.geometry, backbone=(BackboneKind.ALPHA_STANDARD, BackboneKind.UNKNOWN)
+        ),
+    )
+    result = assess_junctions([unknown], {})
+    step = result.details[f"jugeable par {LYS_HYP}"]
+    assert "11D" in step and "aza-β³" in step
+    assert result.status is Status.NOT_VERIFIED
+
+
+def test_an_unassessed_junction_without_non_standard_backbone_is_a_guarded_error(
+    g1z_report: ExtractionReport,
+) -> None:
+    """Garde : une jonction non jugée sans squelette non standard n'a pas d'étape connue ;
+    elle n'est jamais rapportée avec une étape vide."""
+    from dataclasses import replace
+
+    from pepforge.io.junction_geometry import BackboneKind
+
+    hyp = next(j for j in _junctions(g1z_report) if j.label() == LYS_HYP)
+    assert hyp.geometry is not None
+    standard = (BackboneKind.ALPHA_STANDARD, BackboneKind.ALPHA_STANDARD)
+    odd = replace(hyp, geometry=replace(hyp.geometry, backbone=standard))
+    with pytest.raises(ValueError, match="sans squelette non standard"):
+        assess_junctions([odd], {})
