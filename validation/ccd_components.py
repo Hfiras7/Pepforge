@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -114,6 +115,9 @@ def component(path: Path) -> dict[str, Any]:
             raise ValueError(
                 f"{comp_id}:{name} : {len(around)} voisins lourds non partants, 3 attendus"
             )
+        points = [ideal[name], *(ideal[n] for n in around)]
+        if not all(math.isfinite(v) for p in points for v in p):
+            raise ValueError(f"{comp_id}:{name} : coordonnées idéales absentes (?), signe indéfini")
         volume = _signed_volume(ideal[name], *(ideal[n] for n in around))
         if volume == 0:
             raise ValueError(f"{comp_id}:{name} : volume idéal nul, signe indéfini")

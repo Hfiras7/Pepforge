@@ -33,7 +33,7 @@ from pepforge.checks.base import Check, CheckResult, Status
 from pepforge.checks.levels import AWAITING_STEP_DETAIL, UNDECIDED_DETAIL
 from pepforge.core.peptide import Peptide
 from pepforge.core.structure import Atom
-from pepforge.exceptions import RefusalCategory, SelectionRefusedError
+from pepforge.exceptions import PepForgeError, RefusalCategory, SelectionRefusedError
 from pepforge.io.junction_geometry import BackboneKind
 from pepforge.io.peptide_extraction import (
     STRUCTURE_RESIDUES,
@@ -151,7 +151,8 @@ _HYDROGENS_ITEM = "structure.hydrogens_ph"
 _CLASHES_ITEM = "structure.clashes"
 
 HYDROGEN = "H"
-"""Symbole de l'hydrogène (et du deutérium, lu `D` puis compté à part : voir `_is_heavy`)."""
+"""Symbole de l'hydrogène ; le deutérium (`D`) est traité comme un hydrogène par `_is_heavy`
+et compté avec lui dans `structure.hydrogens`."""
 
 _ALTLOC_OPEN_CATEGORIES = frozenset({RefusalCategory.UNRESOLVED, RefusalCategory.OUTPUT_UNRESOLVED})
 """Catégories de refus de B qui sont un altloc ouvert (Q-M42b-1) ; toute autre catégorie
@@ -262,9 +263,12 @@ def run_structure_input(
     un refus de B : le refus est traduit en résultat de `structure.altlocs_resolved`
     (`refusal_result`), inscrit dans `context.check_results` et au journal, puis relevé."""
     stage = stage or StructureInputStage()
+    checks = STRUCTURE_INPUT_CHECKS if checks is None else checks
     try:
-        return run_stage(stage, data, context, STRUCTURE_INPUT_CHECKS if checks is None else checks)
+        return run_stage(stage, data, context, checks)
     except SelectionRefusedError as error:
+        if ALTLOCS_RESOLVED not in {check.check_id for check in checks}:
+            raise
         result = refusal_result(error)
         context.check_results[stage.name] = [result]
         context.journal.record(
@@ -316,19 +320,33 @@ def _chain_residues(output: StructureInput) -> dict[str, list[ObservedResidue]]:
 
 
 def missing_heavy_atoms(
-    residues: Iterable[ObservedResidue], table: CcdTable | None = None
+    residues: Iterable[ObservedResidue],
+    table: CcdTable | None = None,
+    caps: frozenset[str] | None = None,
 ) -> CheckResult:
     """Atomes lourds du CCD versionné, hors atomes partants, absents d'un résidu.
 
     `FAIL` si un atome manque ; sinon `NOT_VERIFIED` si un résidu est absent du CCD versionné
     (N-méthylés, autres composants), avec leur liste ; sinon `PASS`. Les atomes en trop ne
     sont pas jugés ici, ni OXT (atome partant, reconstruit à l'étape 5).
+
+    Les groupes terminaux (`caps`, par défaut ceux de `structure_components.yaml`) ne sont pas
+    jugés ici par nom d'atome : leurs atomes lourds et leurs liaisons relèvent de
+    `structure.terminal_caps`, qui ne lit jamais les noms (un méthyle de NME nommé `CH3` par
+    un moteur reste le `C` du CCD). Ils sont nommés dans les détails.
     """
     table = table or load_ccd_components()
+    if caps is None:
+        components = load_structure_components()
+        caps = frozenset(components.n_terminal_caps) | frozenset(components.c_terminal_caps)
     missing: list[str] = []
     unknown: list[str] = []
+    deferred: list[str] = []
     judged = 0
     for residue in residues:
+        if residue.name.upper() in caps:
+            deferred.append(residue.label)
+            continue
         component = table.get(residue.name)
         if component is None:
             unknown.append(f"{residue.label} ({residue.name})")
@@ -342,6 +360,7 @@ def missing_heavy_atoms(
         "résidus_jugés": str(judged),
         "atomes_manquants": _join(missing),
         "hors_ccd_versionné": _join(unknown),
+        "groupes_terminaux_jugés_par_terminal_caps": _join(deferred),
         "source": table.source,
     }
     if missing:
@@ -483,6 +502,15 @@ _BONDED_CATEGORIES = (JunctionCategory.CONTINUOUS, JunctionCategory.NUMBERING_DI
 """Catégories de jonction où la liaison C–N est présente (étape C)."""
 
 
+MAX_CAP_PERMUTATIONS = 40320
+"""Borne de calcul (8!), pas un paramètre scientifique : au-delà, la correspondance par
+permutations n'est pas tentée (ACE, NH2 et NME en demandent au plus 2)."""
+
+
+class CapTooLargeError(PepForgeError):
+    """Groupe terminal trop grand pour la correspondance par permutations."""
+
+
 @dataclass(frozen=True)
 class CapJudgement:
     """Jugement d'une extrémité : statut, message, et le groupe jugé."""
@@ -501,11 +529,22 @@ def heavy_atoms_match(
 ) -> dict[str, str] | None:
     """Correspondance atome observé → atome du CCD qui conserve les éléments et les liaisons
     (liaisons observées par les critères covalents sourcés), ou `None` s'il n'y en a aucune.
-    Les noms observés ne servent jamais : seuls les éléments et la connectivité décident."""
+    Les noms observés ne servent jamais : seuls les éléments et la connectivité décident.
+    Au-delà de `MAX_CAP_PERMUTATIONS` correspondances entre atomes d'un même élément,
+    `CapTooLargeError` est levée plutôt qu'un calcul sans fin."""
     heavy = [a for a in atoms if _is_heavy(a)]
     reference = list(component.heavy_atoms)
     if len(heavy) != len(reference):
         return None
+    if sorted(a.element.upper() for a in heavy) != sorted(component.heavy_atoms.values()):
+        return None
+    elements = list(component.heavy_atoms.values())
+    candidates = math.prod(math.factorial(elements.count(e)) for e in set(elements))
+    if candidates > MAX_CAP_PERMUTATIONS:
+        raise CapTooLargeError(
+            f"groupe terminal {component.comp_id} : {candidates} correspondances à essayer "
+            f"(plus de {MAX_CAP_PERMUTATIONS}) ; correspondance par graphe à implémenter"
+        )
     expected = {frozenset(bond) for bond in component.heavy_bonds}
     for order in permutations(reference):
         if any(
@@ -541,7 +580,10 @@ def judge_cap(
     `FAIL` si la déclaration vient du nom (voie structure 3D), `WARN` sinon.
     """
     what = f"extrémité {side} déclarée {declared_component.comp_id} ({residue.label})"
-    match = heavy_atoms_match(residue.atoms, declared_component, criteria)
+    try:
+        match = heavy_atoms_match(residue.atoms, declared_component, criteria)
+    except CapTooLargeError as exc:
+        return CapJudgement(Status.FAIL, f"{what} : non jugé, {exc}")
     if match is None:
         found = sorted(f"{a.name}({a.element})" for a in residue.atoms if _is_heavy(a))
         expected = ", ".join(f"{n}({e})" for n, e in declared_component.heavy_atoms.items())

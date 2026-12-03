@@ -16,6 +16,7 @@ from functools import lru_cache
 from types import MappingProxyType
 from typing import Any
 
+from pepforge.exceptions import ReferenceDataError
 from pepforge.residues.library import read_data_file
 
 CCD_TABLE = "ccd_components.yaml"
@@ -104,13 +105,17 @@ def _component(comp_id: str, raw: dict[str, Any]) -> CcdComponent:
 def load_ccd_components() -> CcdTable:
     """Table des composants du CCD versionné (lue une fois)."""
     data = read_data_file(CCD_TABLE)
-    components = data["components"]
+    components = data.get("components")
     if not isinstance(components, dict) or not components:
-        raise ValueError(f"{CCD_TABLE} : aucun composant")
+        raise ReferenceDataError(f"{CCD_TABLE} : aucun composant")
+    if not str(data.get("source") or "").strip():
+        raise ReferenceDataError(f"{CCD_TABLE} : source absente")
     for comp_id, raw in components.items():
         for center in raw["stereo_centers"]:
             if len(center["neighbours"]) != 3 or center["ideal_volume_sign"] not in (1, -1):
-                raise ValueError(f"{CCD_TABLE} : centre {comp_id}:{center['atom']} invalide")
+                raise ReferenceDataError(
+                    f"{CCD_TABLE} : centre {comp_id}:{center['atom']} invalide"
+                )
     return CcdTable(
         components=MappingProxyType({k: _component(k, v) for k, v in components.items()}),
         source=str(data["source"]),

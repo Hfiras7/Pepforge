@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import hashlib
+import itertools
 import math
 from pathlib import Path
 from typing import Any
@@ -692,3 +693,133 @@ def test_in_the_structure_route_a_name_discord_fails_through_the_check(
     result = terminal_caps(_renamed_cap(capped_l, "NH2", "NME"))
     assert result.status is Status.FAIL
     assert "nom NME discordant (déclaration tirée du nom : échec)" in result.message
+
+
+# --- Revue de code (/code-review, niveau high, 3 décembre 2026) ------------------------------
+
+
+def test_an_nme_methyl_named_by_an_engine_is_neither_missing_nor_misjudged(
+    capped_l: StructureInput,
+) -> None:
+    """Constat 1 : NME écrit `N`, `CH3` (noms de tleap ou CHARMM-GUI). Les groupes terminaux
+    ne sont pas jugés par nom d'atome dans `missing_heavy_atoms`, mais par `terminal_caps`."""
+    n = _nh2_n(capped_l)
+    nme = _cap(
+        "NME",
+        [_atom("N", "N", "NME", (n.x, n.y, n.z)), _atom("CH3", "C", "NME", (n.x + 1.45, n.y, n.z))],
+    )
+    missing = missing_heavy_atoms([nme])
+    assert missing.status is Status.PASS
+    assert missing.details["groupes_terminaux_jugés_par_terminal_caps"] == nme.label
+    assert _judge(capped_l, C_SIDE, "NME", nme).status is Status.PASS
+    assert missing_heavy_atoms([nme], caps=frozenset()).status is Status.FAIL
+
+
+def test_a_cap_too_large_for_permutations_fails_without_hanging(capped_l: StructureInput) -> None:
+    """Constat 2 : un groupe conjugué volumineux n'est pas jugé par permutations (borne de
+    calcul), il rend un `FAIL` « non jugé » au lieu de bloquer l'étape."""
+    from types import MappingProxyType
+
+    from pepforge.residues.ccd import CcdComponent
+
+    names = [f"C{i}" for i in range(9)]
+    big = CcdComponent(
+        comp_id="BIG",
+        name="groupe synthétique",
+        sha256="",
+        pdbx_modified_date="",
+        heavy_atoms=MappingProxyType({name: "C" for name in names}),
+        heavy_bonds=tuple(itertools.pairwise(names)),
+        hydrogens=(),
+        leaving_atoms=(),
+        stereo_centers=(),
+    )
+    atoms = [_atom(name, "C", "BIG", (1.5 * i, 0.0, 0.0)) for i, name in enumerate(names)]
+    judgement = judge_cap(
+        N_SIDE,
+        big,
+        _cap("BIG", atoms),
+        _junction(capped_l, N_SIDE),
+        CRITERIA,
+        declaration_from_name=True,
+    )
+    assert judgement.status is Status.FAIL
+    assert "non jugé" in judgement.message and "à implémenter" in judgement.message
+
+
+def test_a_selection_refusal_survives_pickling() -> None:
+    """Constat 3 : motifs et catégories conservés par `pickle` et `copy`."""
+    import copy
+    import pickle
+
+    error = SelectionRefusedError("m", ("a",), (RefusalCategory.MIXED,))
+    for clone in (pickle.loads(pickle.dumps(error)), copy.copy(error)):
+        assert str(clone) == "m"
+        assert clone.reasons == ("a",) and clone.categories == (RefusalCategory.MIXED,)
+
+
+def test_an_invalid_ccd_table_is_a_reference_data_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Constat 4 : exception dédiée (règle de code 5), jamais un `ValueError` nu."""
+    from pepforge.exceptions import ReferenceDataError
+    from pepforge.residues import ccd
+
+    for data in ({"source": "s", "components": {}}, {"components": {"ALA": {}}}):
+        monkeypatch.setattr(ccd, "read_data_file", lambda name, data=data: data)
+        ccd.load_ccd_components.cache_clear()
+        with pytest.raises(ReferenceDataError):
+            ccd.load_ccd_components()
+    monkeypatch.undo()
+    ccd.load_ccd_components.cache_clear()
+    assert len(ccd.load_ccd_components().components) == 25
+
+
+def test_missing_ideal_coordinates_are_refused_by_the_derivation(tmp_path: Path) -> None:
+    """Constat 5 : `?` dans les coordonnées idéales d'un centre → refus, jamais un signe."""
+    pytest.importorskip("gemmi")
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "ccd_components", root / "validation" / "ccd_components.py"
+    )
+    assert spec is not None and spec.loader is not None
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    source = root / "src" / "pepforge" / "residues" / "data" / "ccd" / "ALA.cif"
+    lines = source.read_text(encoding="ascii").splitlines()
+    for i, line in enumerate(lines):
+        tokens = line.split()
+        if tokens[:2] == ["ALA", "CA"] and len(tokens) == 21:
+            tokens[15:18] = ["?", "?", "?"]
+            lines[i] = " ".join(tokens)
+    copy_path = tmp_path / "ALA.cif"
+    copy_path.write_text("\n".join(lines) + "\n", encoding="ascii")
+    with pytest.raises(ValueError, match="coordonnées idéales absentes"):
+        script.component(copy_path)
+
+
+def test_the_expected_step_5_line_never_accompanies_a_failure(capped_l: StructureInput) -> None:
+    """Constat 6 : avec un échec réel, le message ne dit pas « comportement attendu »."""
+    produced = [check(capped_l) for check in STRUCTURE_INPUT_CHECKS]
+    produced = [
+        CheckResult(CHIRALITY, Status.FAIL, "inversé") if r.check_id == CHIRALITY else r
+        for r in produced
+    ]
+    produced += [
+        CheckResult(c.control_id, Status.PASS, "simulé")
+        for c in requested(LEVEL0)
+        if c.control_id.startswith(("inventory.", "script."))
+    ]
+    verdict = level_verdict(LEVEL0, produced, InputRoute.STRUCTURE_3D, FREE)
+    assert verdict.blocked
+    assert "comportement attendu" not in verdict.message
+
+
+def test_a_refusal_is_recorded_only_when_the_altloc_check_is_requested(tmp_path: Path) -> None:
+    """Constat 8 : sans `structure.altlocs_resolved` parmi les contrôles, aucun résultat
+    n'est ajouté pour lui ; le refus est relevé tel quel."""
+    junction_only = [c for c in STRUCTURE_INPUT_CHECKS if c.check_id != ALTLOCS_RESOLVED]
+    context = StageContext(config=_capped(tmp_path), workdir=tmp_path, journal=Journal())
+    with pytest.raises(SelectionRefusedError):
+        run_structure_input(None, context, checks=junction_only)
+    assert "input.structure" not in context.check_results

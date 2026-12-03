@@ -495,6 +495,8 @@ flowchart LR
 - [ ] **Coordonnée aberrante** (ancienne partie de `structure.geometry`, ARCHITECTURE 18.2 point 7) : **à définir avec une source**, aucun seuil choisi par défaut.
 - [x] Axe objectif (Q-M42b-8) : `Control.goals` ; objectif lu dans la configuration, jamais déduit ; `structure.clashes_interface` et `experiment.affinity` `NOT_APPLICABLE` pour un peptide libre, `FAIL` « pas encore implémenté » pour un complexe (12 pour l'interface).
 - [x] Validations du module 3 (157/157), de l'étape C (339/339), de l'étape A (252/252) et de l'étape B (149/149) : mêmes verdicts ; cinq fichiers de l'étape A intacts ; catalogue A4 synchronisé (111).
+- [x] Tests : 1 589 réussis et 4 sautés sous Linux en local ; `tests/test_module04_structure_checks.py` (55) et `tests/test_ccd_components.py` (9). Défauts injectés : 47 (44 détectés au premier passage ; S13, S14 et S22 ont révélé trois lacunes, comblées par trois tests), puis 9 sur les corrections de la revue : 56 sur 56 détectés.
+- [x] Revue de code (`/code-review`, niveau high, 3 décembre 2026) : 8 constats, tous corrigés : groupes terminaux jugés par nom dans `missing_heavy_atoms` (NME `CH3` d'un moteur, important : renvoyés à `terminal_caps`), permutations sans borne (`CapTooLargeError`, `FAIL` « non jugé »), `SelectionRefusedError` non sérialisable (`__reduce__`), `ValueError` nu au chargement du CCD (`ReferenceDataError`, source exigée), coordonnées idéales `?` (refus à la dérivation), « comportement attendu » à côté d'un échec (supprimé), docstring du deutérium, refus inscrit pour un contrôle non demandé.
 
 **M4.4 — Validation et bilan** (non commencée)
 

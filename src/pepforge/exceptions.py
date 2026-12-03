@@ -170,3 +170,7 @@ class SelectionRefusedError(StructureError):
         super().__init__(message)
         self.reasons = reasons
         self.categories = categories
+
+    def __reduce__(self) -> str | tuple[object, ...]:
+        """Copie et sérialisation (`pickle`, processus parallèles) avec motifs et catégories."""
+        return (type(self), (str(self), self.reasons, self.categories))

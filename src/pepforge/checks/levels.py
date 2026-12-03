@@ -760,7 +760,13 @@ class LevelVerdict:
             )
         else:
             verdict = "non atteint, sans blocage de l'étape ni de l'audit"
-        awaiting = self.awaiting_steps if not self.reached else {}
+        # Le « comportement attendu » n'est dit que si rien d'autre n'empêche le niveau :
+        # jamais à côté d'un échec de l'audit ou d'une étape arrêtée.
+        awaiting = (
+            self.awaiting_steps
+            if not self.reached and not self.blocked and not self.stage_failures
+            else {}
+        )
         outside_failed = sum(r.status is Status.FAIL for r in self.outside_catalogue)
         outside_other = sum(
             r.status not in (Status.PASS, Status.FAIL) for r in self.outside_catalogue
