@@ -561,6 +561,23 @@ flowchart LR
 
 **Revue** : inspection visuelle d'au moins une structure par peptide de référence (PyMOL ou VMD), consignée dans la PR.
 
+### M5.1 — Hydrogènes et extrémités (lancée par Firas le 3 décembre 2026, 22 h 17 UTC)
+
+Cadrage accepté le 3 décembre 2026 (17 h 35 UTC, Q-M5-1 à Q-M5-9) ; M5.0 (sources, table attendue) acceptée à 22 h 17 UTC avec les décisions Q-M5.0-1 à Q-M5.0-9. Q-M5.0-10 (accès aux publications) reste sans réponse : rien n'est écrit sans lecture.
+
+**Livrables** : `residues/data/hydrogens.yaml` (convention « noyau », longueurs X–H de reduce, règles des groupes que le CCD ne décrit pas en chaîne, retraits par état du module 2, refus) ; `residues/data/ccd_hydrogens.yaml`, table dérivée des 25 CIF par `validation/ccd_hydrogens.py` ; `residues.hydrogens` (`residue_roles`, `expected_hydrogens`) ; `build.hydrogens.HydrogenPlacer` (`StructureModifier`) ; `pipeline.HydrogenStage` et le contrôle `structure.hydrogens` (`HYDROGEN_CHECKS`), jugé par cette étape et retiré de l'étape d'entrée (`STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS`), si bien que l'audit n'en reçoit qu'un résultat.
+
+**Critères d'acceptation**
+
+- [x] Inventaire attendu égal à la table de M5.0, comptée à la main : 12 peptides de référence, `capped_l_peptide` (36) et Ac-GGG-NHMe (16, Q-M5.0-8) ; tous les états du module 2 ont une règle (test).
+- [x] H amide sur la bissectrice extérieure de C(i−1)–N–Cα (Q-M5-1), aucun sur l'azote de Pro et HYP ; direction du CCD et longueur du jeu « noyau » (Q-M5.0-2 b), longueur du CCD rapportée quand elle diffère ; NH3+ N-terminal tétraédrique décalé (Q-M5.0-3), noms H1, H2, H3 en attente de la carte de décision ; Lys neutre sans HZ3, journalisé (Q-M5.0-4) ; Arg neutre refusée (Q-M5.0-5) ; H d'aldéhyde d'ACE retiré par règle (Q-M5.0-6). Chaque règle est relue sur la structure produite par un test géométrique.
+- [x] H du fichier retirés puis replacés, écart rapporté par résidu (Q-M5-5 b) ; dièdre des groupes qui tournent repris du CCD, sans optimisation, écrit dans le contrôle (limitation).
+- [x] Contrôle `structure.hydrogens` : `PASS` sur `capped_l_peptide` et sur H-ACTIG-OH (pH 2, 7,4, 12) ; `FAIL` sur H manquant, H en trop, longueur fausse, H plus proche d'un autre atome lourd.
+- [x] Défauts injectés : 32 sur 32 tués par une assertion d'un test désigné.
+- [x] Validations inchangées : module 3 157/157, étape C 339/339, étape A 252/252, étape B 149/149, catalogue A4 synchronisé (111), module 04 248/248, table `ccd_components` conforme.
+
+**Limitations** : un seul peptide par préparation (complexe : étape 12) ; `structure.clashes_intrachain` reste `NOT_VERIFIED` (Q-M5.0-1 : aucun seuil avant la lecture de Williams 2018) ; longueurs tirées du code de reduce, tableau de Williams 2018 non lu ; aucun constructeur encore (M5.2) : les peptides de référence ne sont vérifiés que par l'inventaire attendu, pas sur une structure construite ; aucun fichier réel versionné et extractible ne porte d'hydrogènes (l'écart fichier / placés est testé sur une structure modifiée).
+
 ---
 
 ## Étape 6 — Adaptateur CHARMM36m

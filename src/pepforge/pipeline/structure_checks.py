@@ -44,12 +44,19 @@ from pepforge.io.peptide_extraction import (
 )
 from pepforge.pipeline.stage import StageContext, run_stage
 from pepforge.pipeline.stages import (
+    HydrogenOutput,
     SelectedExtractionRefusedError,
     StructureInput,
     StructureInputStage,
     unassessed_junctions,
 )
 from pepforge.residues.ccd import CcdComponent, CcdTable, load_ccd_components
+from pepforge.residues.hydrogens import (
+    Placement,
+    expected_hydrogens,
+    load_ccd_geometry,
+    load_hydrogen_rules,
+)
 from pepforge.residues.structure_components import (
     CovalentCriteria,
     StructureComponents,
@@ -876,3 +883,134 @@ STRUCTURE_INPUT_CHECKS: tuple[Check[StructureInput], ...] = (
     ),
 )
 """Contrôles à passer à `run_stage` avec `StructureInputStage` (ou `run_structure_input`)."""
+
+
+STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS: tuple[Check[StructureInput], ...] = tuple(
+    check for check in STRUCTURE_INPUT_CHECKS if check.check_id != HYDROGENS
+)
+"""Contrôles de `StructureInputStage` quand l'étape des hydrogènes suit (module 5, M5.1) :
+`structure.hydrogens` est alors jugé par `HydrogenStage` (`HYDROGEN_CHECKS`), et un seul
+résultat est produit pour ce contrôle (l'audit refuse deux résultats pour un même contrôle).
+Sans étape des hydrogènes, `STRUCTURE_INPUT_CHECKS` garde le résultat « non vérifié »."""
+
+BOND_TOLERANCE = 1e-3
+"""Écart toléré (Å) entre une liaison X–H relue et la longueur du jeu « noyau » : arrondi
+de l'écriture des coordonnées, pas un seuil chimique (les longueurs sont imposées)."""
+
+ROTATING_GROUPS_LIMITATION = (
+    "dièdre des groupes qui tournent (CH3, OH, SH, NH3+ de Lys) repris du CCD idéal, sans "
+    "optimisation (décision de Firas, Q-M5-1)"
+)
+
+
+def hydrogens(output: HydrogenOutput) -> CheckResult:
+    """`structure.hydrogens` (M5.1) : inventaire attendu contre structure produite.
+
+    Pour chaque résidu : hydrogènes attendus pour son rôle et l'état de protonation du
+    module 2 (noms), puis chaque liaison X–H relue contre la longueur du jeu « noyau », et
+    l'atome lourd le plus proche de chaque H, qui doit être son porteur. `FAIL` au premier
+    écart, tous les écarts rapportés.
+    """
+    rules, ccd = load_hydrogen_rules(), load_ccd_geometry()
+    atoms: dict[str, list[Atom]] = {}
+    for atom in output.structure.atoms:
+        atoms.setdefault(atom.residue_id.label(), []).append(atom)
+    heavy_all = [a for a in output.structure.atoms if _is_heavy(a)]
+    problems: list[str] = []
+    differences: list[str] = []
+    total = 0
+    for site in output.sites:
+        expected = expected_hydrogens(site.role, rules, ccd)
+        comp = ccd.get(site.role.comp_id)
+        assert comp is not None
+        present = {a.name: a for a in atoms.get(site.label, []) if not _is_heavy(a)}
+        heavy = {a.name: a for a in atoms.get(site.label, []) if _is_heavy(a)}
+        names = [h.name for h in expected]
+        missing = [n for n in names if n not in present]
+        extra = sorted(set(present) - set(names))
+        if missing:
+            problems.append(f"{site.label} : hydrogène(s) manquant(s) {', '.join(missing)}")
+        if extra:
+            problems.append(f"{site.label} : hydrogène(s) en trop {', '.join(extra)}")
+        for h in expected:
+            hydrogen = present.get(h.name)
+            parent = heavy.get(h.parent)
+            if hydrogen is None:
+                continue
+            total += 1
+            if parent is None:
+                problems.append(f"{site.label}:{h.name} : porteur {h.parent} absent")
+                continue
+            ideal_parent = comp.atoms[h.parent]
+            length = rules.length(ideal_parent.element, ideal_parent.aromatic, h.ammonium)
+            measured = math.dist(
+                (hydrogen.x, hydrogen.y, hydrogen.z), (parent.x, parent.y, parent.z)
+            )
+            if abs(measured - length) > BOND_TOLERANCE:
+                problems.append(
+                    f"{site.label}:{h.name}–{h.parent} {measured:.3f} Å, attendu {length:.2f} Å"
+                )
+            nearest = min(
+                heavy_all,
+                key=lambda a: math.dist((hydrogen.x, hydrogen.y, hydrogen.z), (a.x, a.y, a.z)),
+            )
+            if (
+                nearest is not parent
+                and math.dist(
+                    (hydrogen.x, hydrogen.y, hydrogen.z), (nearest.x, nearest.y, nearest.z)
+                )
+                < measured - BOND_TOLERANCE
+            ):
+                problems.append(
+                    f"{site.label}:{h.name} plus proche de {nearest.residue_id.label()}:"
+                    f"{nearest.name} que de son porteur {h.parent}"
+                )
+            if h.placement is Placement.CCD and h.name in comp.atoms:
+                ideal = comp.atoms[h.name].ideal
+                ccd_length = math.dist(ideal, ideal_parent.ideal)
+                if round(ccd_length, 2) != round(length, 2):
+                    differences.append(
+                        f"{site.label}:{h.name} CCD {ccd_length:.3f} Å, jeu noyau {length:.2f} Å"
+                    )
+    file_gaps = [
+        f"{r.label} : fichier {len(r.from_file)} ({' '.join(r.from_file) or 'aucun'}), "
+        f"placés {len(r.placed)}"
+        for r in output.placement.residues
+        if set(r.from_file) != set(r.placed)
+    ]
+    details = {
+        "convention": "noyau (Q-M5.0-1)",
+        "longueurs": rules.lengths_source,
+        "hydrogènes_jugés": str(total),
+        "limitation": ROTATING_GROUPS_LIMITATION,
+        "longueurs_du_CCD_écartées": "; ".join(differences) or "aucune",
+        "écart_fichier_placés": "; ".join(file_gaps) or "aucun",
+    }
+    if problems:
+        return CheckResult(
+            HYDROGENS,
+            Status.FAIL,
+            _join(problems),
+            checklist_item=_HYDROGENS_ITEM,
+            details=details,
+        )
+    return CheckResult(
+        HYDROGENS,
+        Status.PASS,
+        f"{total} hydrogènes conformes à l'état de protonation du module 2 au pH "
+        f"{output.protonation.ph:g} (noms, porteurs, longueurs du jeu « noyau ») ; "
+        + ROTATING_GROUPS_LIMITATION,
+        checklist_item=_HYDROGENS_ITEM,
+        details=details,
+    )
+
+
+HYDROGEN_CHECKS: tuple[Check[HydrogenOutput], ...] = (
+    Check(
+        HYDROGENS,
+        "hydrogènes cohérents avec le pH retenu (inventaire, porteurs, longueurs)",
+        hydrogens,
+        checklist_item=_HYDROGENS_ITEM,
+    ),
+)
+"""Contrôles de `HydrogenStage` (module 5, M5.1)."""

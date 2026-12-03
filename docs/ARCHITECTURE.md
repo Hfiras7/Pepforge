@@ -266,6 +266,7 @@ Pour chaque module : ce qu'il reçoit, ce qu'il rend, les erreurs qu'il lève, e
 - **Entrées** : fichiers `residues/data/*.yaml`, chacun avec un champ `source`. **Sorties** : `ResidueLibrary`.
 - **Erreurs** : `UnknownResidueError`, `UnknownTerminusError` ; depuis l'étape 2, `ReferenceDataError` (pKa manquant ou sans source, résidu ou extrémité non classé, fichier incohérent), `ChemistryError` (état qui n'appartient pas au groupe, état sur un site non ionisable, pH égal au pKa ou tautomère d'histidine sans état imposé), `UnsupportedFeatureError` (peptide cyclique ou modifié), `ConfigurationError` (pH hors de 0 à 14).
 - **Étape 2** : `ionizable_groups.yaml` (groupes, états, charges formelles, pKa et sources, fenêtre d'alerte justifiée) et `residues.protonation` : `load_ionizable_groups`, `assign_protonation(peptide, ph) -> ProtonationResult`, `theoretical_net_charge(peptide, ph) -> float`. Chaque résidu standard et chaque extrémité est classé ionisable ou non : rien n'est supposé neutre faute d'être cité.
+- **Étape 5 (M5.1)** : `hydrogens.yaml` (convention « noyau », longueurs X–H de reduce, règles du H amide, du NH3+ N-terminal et du NH2 terminal, retraits par état, refus d'Arg neutre) et `ccd_hydrogens.yaml` (table dérivée des CIF par `validation/ccd_hydrogens.py`, recomparée par un test). `residues.hydrogens` : `residue_roles(protonation)` et `expected_hydrogens(role)`, l'inventaire attendu des hydrogènes, avec leur porteur et leur règle de placement.
 - **Ne fait jamais** : contenir des paramètres de champ de force (ceux-ci vivent dans `forcefields/data/`).
 
 ### 5.5 `checks` — contrôles qualité
@@ -312,6 +313,7 @@ Pour chaque module : ce qu'il reçoit, ce qu'il rend, les erreurs qu'il lève, e
 - **Interfaces** : `StructureBuilder.build(peptide, journal) -> Structure` ; `StructureModifier.apply(structure, journal) -> Structure`.
 - **Erreurs** : `StructureError`, `ChemistryError`.
 - **Garanties** : structure d'entrée jamais modifiée sur place ; extrémités conservées ; chaque transformation journalisée.
+- **Étape 5 (M5.1)** : `HydrogenPlacer(sites)`, un `StructureModifier` : les H des résidus du peptide sont retirés puis replacés d'après `expected_hydrogens`, insérés après les atomes lourds de leur résidu, numéros réattribués ; l'écart fichier / placés est rapporté par résidu et journalisé (`place_hydrogens`, `hydrogen_naming_convention`, `renumber_atoms`).
 - **Ne fait jamais** : utiliser une nomenclature de champ de force.
 
 ### 5.9 `forcefields` — adaptateurs de champ de force
@@ -333,6 +335,7 @@ Pour chaque module : ce qu'il reçoit, ce qu'il rend, les erreurs qu'il lève, e
 - **Interfaces** : `Stage[In, Out]` (`name`, `run(data, context) -> Out`), `StageContext`, `run_stage(stage, data, context, checks)`.
 - **Rôle** : choisir les composants d'après `PrepConfig`, les enchaîner, appliquer les contrôles après chaque étape.
 - **Étapes** : `SequenceInputStage` (étape 1, mode séquence), `ProtonationStage` (étape 2) et, depuis B2, `StructureInputStage` (étape 1, mode structure) : `PrepConfig.input_structure` (chemin ou URL, `retrieve_input_structure`) et `structure_selection` → `StructureInput` (structure sélectionnée, `AltlocSelection`, résultats d'extraction par chaîne, statut des jonctions avant la sélection). Ordre : bloc complet, SHA-256 du **contenu décompressé** (décision de Firas du 1er décembre 2026, comme le README des structures de référence et la table B0 ; `RetrievedFile.content_sha256`) : un même contenu recompressé autrement est accepté, l'empreinte des octets reçus d'un `.gz` n'est que journalisée (`received_sha256`), et un écart est refusé en disant si la révision a changé, est inchangée ou non déclarée, modèle déclaré (jamais le premier par défaut), révision, statut d'avant la sélection au journal, choix des altlocs, extraction existante avec les décisions par chaîne.
+- **Étape 5 (M5.1)** : `HydrogenStage` (`HydrogenInput` : `StructureInput` et `ProtonationResult` du même peptide) → `HydrogenOutput`, contrôlée par `HYDROGEN_CHECKS` (`structure.hydrogens`). L'étape d'entrée tourne alors avec `STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS`, pour que l'audit ne reçoive qu'un résultat de `structure.hydrogens`. Un seul peptide par préparation jusqu'à l'étape 12.
 - **Ne fait jamais** : contenir de la chimie. Toute logique scientifique vit dans les modules des couches inférieures.
 
 ### 5.12 `cli` — interface en ligne de commande
@@ -621,6 +624,13 @@ M4.4 vérifie, sur des fichiers réels et synthétiques, que les contrôles du m
 - **Chaînes refusées par l'extraction** (HYP de 1G1Z et de 1AS5, extrémités non observées) : jugées par les fonctions pures sur les résidus du rapport d'extraction ; le contrôle de bout en bout de HYP reste un critère de l'étape qui étendra la bibliothèque.
 
 **Résultat** (3 décembre 2026, Python 3.13.18, gemmi 0.7.5) : 248 contrôles, aucun échec ; hors réseau, 240 et 6 sautés nommés. Défauts injectés : 30 sur 30 détectés (20 dans `src/`, par les tests, dont 15 aussi par la validation ; 10 dans la table, par la validation).
+
+### 7.9 Hydrogènes (module 5, M5.1)
+
+- **Inventaire attendu** : la table de M5.0, comptée à la main (12 peptides de référence, `capped_l_peptide`, Ac-GGG-NHMe), est rejouée par `expected_hydrogens` sur la sortie réelle du module 2.
+- **Géométrie relue** : chaque règle (bissectrice, NH3+ tétraédrique, NH2 terminal, miroir du NH2+ de Pro, direction du CCD à la longueur « noyau ») est mesurée sur la structure produite par des fonctions de test indépendantes du code.
+- **Données** : `ccd_hydrogens.yaml` régénérée et recomparée ; valeurs de `hydrogens.yaml` épinglées à leur source par un test.
+- **Défauts injectés** (copie isolée, `mutants_m51.py` hors dépôt) : 32 sur 32 tués par une assertion d'un test désigné (11 dans les données, 21 dans `src/`).
 
 ---
 

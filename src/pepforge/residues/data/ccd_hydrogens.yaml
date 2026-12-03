@@ -1,0 +1,2743 @@
+# Table DÉRIVÉE, ne pas modifier à la main : produite par validation/ccd_hydrogens.py
+# depuis les CIF du CCD versionnés dans ccd/ (provenance : ccd/provenance.md), et
+# recomparée aux CIF par tests/test_hydrogens_data.py.
+version: 1
+source: wwPDB Chemical Component Dictionary (CCD), fichiers individuels https://files.rcsb.org/ligands/download/<ID>.cif
+  versionnés dans ccd/ (SHA256SUMS, provenance.tsv) ; coordonnées idéales pdbx_model_Cartn_*_ideal ; Westbrook
+  J. D. et al., Bioinformatics 31(8), 1274-1278 (2015), DOI 10.1093/bioinformatics/btu789
+derived_by: validation/ccd_hydrogens.py
+components:
+  ACE:
+    sha256: 463cfab0e3ed37e0c6308546855d30c14408b2031fe9c0996acd67185c314074
+    atoms:
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.133, 0.453, 0.0]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-1.113, -0.252, 0.0]
+      CH3:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.241, -0.167, 0.0]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.24, 1.528, 0.0]
+      H1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.36, -0.785, 0.89]
+      H2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.36, -0.785, -0.89]
+      H3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.995, 0.62, 0.0]
+    bonds:
+    - [C, O]
+    - [C, CH3]
+    - [C, H]
+    - [CH3, H1]
+    - [CH3, H2]
+    - [CH3, H3]
+  ALA:
+    sha256: 6d32b34d4f7b3ddf0cd3dff3f98ddaf7649bc5303ff9a8bd95ba62283f47a1ca
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-0.966, 0.493, 1.5]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.257, 0.418, 0.692]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.094, 0.017, -0.716]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-1.056, -0.682, -0.923]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.204, -0.62, 1.296]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [0.661, 0.439, -1.742]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.383, -0.425, 1.482]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-0.676, 0.661, 2.452]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.746, 1.392, 0.682]
+      HB1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.459, -0.33, 2.316]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.715, -1.594, 1.307]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.113, -0.676, 0.697]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [0.435, 0.182, -2.647]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, HB1]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [OXT, HXT]
+  ARG:
+    sha256: 191c437cfa501e0a87d275ca3d39974a1a9c8dc704df61bfc442a4c314e196ac
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-0.469, 1.11, -0.993]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.004, 2.294, -1.708]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.907, 2.521, -2.901]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-1.827, 1.789, -3.242]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.475, 2.15, -2.127]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.745, 1.017, -3.13]
+      CD:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [3.21, 0.954, -3.557]
+      NE:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [4.071, 0.726, -2.421]
+      CZ:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [5.469, 0.624, -2.528]
+      NH1:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [6.259, 0.404, -1.405]
+      NH2:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [6.078, 0.744, -3.773]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-0.588, 3.659, -3.574]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.058, 0.903, -0.109]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.024, 0.452, -1.494]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.103, 3.152, -1.034]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.086, 1.988, -1.23]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.814, 3.099, -2.563]
+      HG2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.136, 1.17, -4.029]
+      HG3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.447, 0.054, -2.698]
+      HD2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [3.348, 0.133, -4.269]
+      HD3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [3.505, 1.88, -4.062]
+      HE:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [3.674, 0.627, -1.479]
+      HH11:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [7.271, 0.331, -1.484]
+      HH12:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [5.858, 0.307, -0.476]
+      HH21:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [5.53, 0.906, -4.614]
+      HH22:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [7.088, 0.675, -3.874]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.149, 3.855, -4.355]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD]
+    - [CG, HG2]
+    - [CG, HG3]
+    - [CD, NE]
+    - [CD, HD2]
+    - [CD, HD3]
+    - [NE, CZ]
+    - [NE, HE]
+    - [CZ, NH1]
+    - [CZ, NH2]
+    - [NH1, HH11]
+    - [NH1, HH12]
+    - [NH2, HH21]
+    - [NH2, HH22]
+    - [OXT, HXT]
+  ASN:
+    sha256: 81491bbdb49f96e2945192c07510324d206298d3479029b76defba2ed6ab2dc7
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-0.293, 1.686, 0.094]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.448, 0.292, -0.34]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-1.846, -0.179, -0.031]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-2.51, 0.402, 0.794]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.562, -0.588, 0.401]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.96, -0.197, -0.002]
+      OD1:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [2.132, 0.697, -0.804]
+      ND2:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [3.019, -0.841, 0.527]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-2.353, -1.243, -0.673]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.904, 2.297, -0.427]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-0.453, 1.776, 1.086]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.27, 0.223, -1.413]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.442, -0.451, 1.476]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.389, -1.633, 0.146]
+      HD21:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.881, -1.556, 1.168]
+      HD22:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [3.919, -0.59, 0.268]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-3.254, -1.508, -0.441]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, OD1]
+    - [CG, ND2]
+    - [ND2, HD21]
+    - [ND2, HD22]
+    - [OXT, HXT]
+  ASP:
+    sha256: 82c4a2d0b5eda0a32c36f106f0bb00edbc5bc51172db414fdc494025b7b8c858
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-0.317, 1.688, 0.066]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.47, 0.286, -0.344]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-1.868, -0.18, -0.029]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-2.534, 0.415, 0.786]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.539, -0.58, 0.413]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.938, -0.195, 0.004]
+      OD1:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [2.109, 0.681, -0.81]
+      OD2:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [2.992, -0.826, 0.543]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-2.374, -1.256, -0.652]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.928, 2.289, -0.467]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-0.478, 1.795, 1.056]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.292, 0.199, -1.416]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.419, -0.425, 1.485]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.367, -1.63, 0.176]
+      HD2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [3.869, -0.545, 0.25]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-3.275, -1.517, -0.416]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, OD1]
+    - [CG, OD2]
+    - [OD2, HD2]
+    - [OXT, HXT]
+  CYS:
+    sha256: b28c79381f9f41fe57a9e97468fc8101d5fd1064272a22da1eed6d05d27a24cc
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.585, 0.483, -0.081]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.141, 0.45, 0.186]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.095, 0.006, 1.606]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.685, -0.742, 2.143]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.533, -0.53, -0.774]
+      SG:
+        element: S
+        leaving: false
+        aromatic: false
+        ideal: [-0.247, 0.004, -2.484]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.174, 0.443, 2.275]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.928, -0.454, 0.063]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.693, 0.682, -1.065]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.277, 1.446, 0.042]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.114, -1.526, -0.63]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.604, -0.554, -0.575]
+      HG:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.904, -0.965, -3.145]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.326, 0.158, 3.186]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, SG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [SG, HG]
+    - [OXT, HXT]
+  GLN:
+    sha256: b542ea5c013fbe0c7acee8e3f42d5dc4e392bd16c0aa545edbf6cb3c335ca30f
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.858, -0.148, 1.125]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.517, 0.451, 1.112]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.236, 0.022, 2.344]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-0.005, -1.049, 2.851]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.236, -0.013, -0.135]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.529, 0.421, -1.385]
+      CD:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.213, -0.036, -2.614]
+      OE1:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-1.252, -0.65, -2.5]
+      NE2:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [0.277, 0.236, -3.839]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.165, 0.831, 2.878]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.729, -1.148, 1.137]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [2.286, 0.078, 0.24]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.605, 1.537, 1.099]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.324, -1.1, -0.122]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.231, 0.431, -0.144]
+      HG2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.617, 1.508, -1.398]
+      HG3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.524, -0.023, -1.375]
+      HE21:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.2, -0.058, -4.63]
+      HE22:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.109, 0.727, -3.93]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.649, 0.556, 3.669]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD]
+    - [CG, HG2]
+    - [CG, HG3]
+    - [CD, OE1]
+    - [CD, NE2]
+    - [NE2, HE21]
+    - [NE2, HE22]
+    - [OXT, HXT]
+  GLU:
+    sha256: 99fa19054d31b07e7101b33ad9cc847cc6a209da60de279aed5e6a9236bb6da4
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.199, 1.867, -0.117]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.138, 0.515, 0.453]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [2.364, -0.26, 0.041]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [3.01, 0.096, -0.916]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.113, -0.2, -0.062]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-1.36, 0.517, 0.461]
+      CD:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-2.593, -0.187, -0.046]
+      OE1:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-2.485, -1.161, -0.753]
+      OE2:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-3.811, 0.269, 0.287]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [2.737, -1.345, 0.737]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.237, 1.834, -1.125]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [0.421, 2.427, 0.197]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.098, 0.58, 1.54]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.117, -0.187, -1.152]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.113, -1.231, 0.289]
+      HG2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.357, 0.504, 1.551]
+      HG3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.36, 1.548, 0.109]
+      HE2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-4.571, -0.215, -0.062]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [3.53, -1.809, 0.435]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD]
+    - [CG, HG2]
+    - [CG, HG3]
+    - [CD, OE1]
+    - [CD, OE2]
+    - [OE2, HE2]
+    - [OXT, HXT]
+  GLY:
+    sha256: c49458946b0ebc057db6ad0a4e1557a1caaed4c80a203accd458efddccbf92ff
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.931, 0.09, -0.034]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.761, -0.799, -0.008]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.498, 0.029, -0.005]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-0.429, 1.235, -0.023]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.697, -0.574, 0.018]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.91, 0.738, 0.738]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [2.788, -0.442, -0.037]
+      HA2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.772, -1.44, -0.889]
+      HA3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.793, -1.415, 0.891]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-2.477, -0.002, 0.019]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, HA2]
+    - [CA, HA3]
+    - [C, O]
+    - [C, OXT]
+    - [OXT, HXT]
+  HIS:
+    sha256: 89355e09d9c622dd514738e559d7a75ab0a1659df9a179978e88e1a44704a46f
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-0.04, -1.21, 0.053]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.172, -1.709, 0.652]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.083, -3.207, 0.905]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.04, -3.77, 1.222]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.484, -0.975, 1.962]
+      CG:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [2.94, -1.06, 2.353]
+      ND1:
+        element: N
+        leaving: false
+        aromatic: true
+        ideal: [3.38, -2.075, 3.129]
+      CD2:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [3.96, -0.251, 2.046]
+      CE1:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [4.693, -1.908, 3.317]
+      NE2:
+        element: N
+        leaving: false
+        aromatic: true
+        ideal: [5.058, -0.801, 2.662]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [2.247, -3.882, 0.744]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.102, -1.155, -0.95]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-0.715, -0.741, 0.634]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.965, -1.558, -0.089]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.215, 0.087, 1.879]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.859, -1.368, 2.775]
+      HD1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.828, -2.838, 3.511]
+      HD2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [4.108, 0.647, 1.479]
+      HE1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [5.34, -2.55, 3.892]
+      HE2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [6.002, -0.428, 2.627]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [2.188, -4.848, 0.901]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, ND1]
+    - [CG, CD2]
+    - [ND1, CE1]
+    - [ND1, HD1]
+    - [CD2, NE2]
+    - [CD2, HD2]
+    - [CE1, NE2]
+    - [CE1, HE1]
+    - [NE2, HE2]
+    - [OXT, HXT]
+  HYP:
+    sha256: 4150e8042bfe6d386eec2ca80ff0dfbeea3c67284d84b84c19c2aa90257d912d
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [0.168, 1.36, -0.282]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.384, -0.003, -0.493]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-1.811, -0.072, -0.013]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-2.233, 0.764, 0.75]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.515, -0.924, 0.359]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.847, -0.159, 0.505]
+      CD:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.64, 1.159, -0.271]
+      OD1:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [2.917, -0.911, -0.071]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-2.614, -1.063, -0.433]
+      H:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-0.107, 1.981, -1.028]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.325, -0.278, -1.546]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.066, -1.092, 1.337]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.678, -1.873, -0.153]
+      HG:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.052, 0.048, 1.555]
+      HD22:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.018, 1.065, -1.289]
+      HD23:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.132, 1.985, 0.243]
+      HD1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [3.78, -0.479, -0.009]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-3.52, -1.066, -0.098]
+    bonds:
+    - [N, CA]
+    - [N, CD]
+    - [N, H]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD]
+    - [CG, OD1]
+    - [CG, HG]
+    - [CD, HD22]
+    - [CD, HD23]
+    - [OD1, HD1]
+    - [OXT, HXT]
+  ILE:
+    sha256: 8166adcc6acb4661f4a167b0a4295879612dfad3f1a6b6f1b7bd0589c5bded93
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-1.944, 0.335, -0.343]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.487, 0.519, -0.369]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.066, -0.032, -1.657]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-0.484, -0.958, -2.203]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.14, -0.219, 0.814]
+      CG1:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.421, 0.341, 2.122]
+      CG2:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.658, -0.027, 0.788]
+      CD1:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.206, -0.397, 3.305]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [1.171, 0.504, -2.197]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.112, -0.656, -0.41]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-2.256, 0.622, 0.572]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.253, 1.582, -0.299]
+      HB:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.092, -1.281, 0.744]
+      HG12:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.502, 0.204, 2.141]
+      HG13:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.188, 1.403, 2.192]
+      HG21:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.891, 1.034, 0.857]
+      HG22:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.105, -0.554, 1.631]
+      HG23:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.059, -0.427, -0.143]
+      HD11:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.193, 0.001, 4.237]
+      HD12:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.026, -1.46, 3.235]
+      HD13:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.287, -0.261, 3.286]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.527, 0.15, -3.024]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG1]
+    - [CB, CG2]
+    - [CB, HB]
+    - [CG1, CD1]
+    - [CG1, HG12]
+    - [CG1, HG13]
+    - [CG2, HG21]
+    - [CG2, HG22]
+    - [CG2, HG23]
+    - [CD1, HD11]
+    - [CD1, HD12]
+    - [CD1, HD13]
+    - [OXT, HXT]
+  LEU:
+    sha256: fc56e022bc8baa25dc6e543b2c46664e365779aa1dda9831576fdf10b30ab84b
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-1.661, 0.627, -0.406]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.205, 0.441, -0.467]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.18, -0.055, -1.836]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-0.591, -0.731, -2.474]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.221, -0.583, 0.585]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.17, -0.079, 1.976]
+      CD1:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.256, -1.104, 3.029]
+      CD2:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.526, 1.254, 2.25]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [1.382, 0.254, -2.348]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.077, -0.272, -0.592]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.884, 0.858, 0.55]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.291, 1.391, -0.271]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.301, -0.722, 0.54]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.275, -1.534, 0.39]
+      HG:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.25, 0.058, 2.021]
+      HD11:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.022, -0.745, 4.019]
+      HD12:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.24, -2.055, 2.833]
+      HD13:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.336, -1.243, 2.984]
+      HD21:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.606, 1.115, 2.205]
+      HD22:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.222, 1.984, 1.5]
+      HD23:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.247, 1.613, 3.241]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.63, -0.064, -3.226]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD1]
+    - [CG, CD2]
+    - [CG, HG]
+    - [CD1, HD11]
+    - [CD1, HD12]
+    - [CD1, HD13]
+    - [CD2, HD21]
+    - [CD2, HD22]
+    - [CD2, HD23]
+    - [OXT, HXT]
+  LYS:
+    sha256: 318a0f6fa8f98682b35e1793517d5b683b9045c1e6174bc564b7d43e07e4c07c
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.422, 1.796, 0.198]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.394, 0.355, 0.484]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [2.657, -0.284, -0.032]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [3.316, 0.275, -0.876]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.184, -0.278, -0.206]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-1.102, 0.282, 0.407]
+      CD:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-2.313, -0.351, -0.283]
+      CE:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-3.598, 0.208, 0.329]
+      NZ:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-4.761, -0.4, -0.332]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [3.05, -1.476, 0.446]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.489, 1.891, -0.804]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [0.521, 2.162, 0.464]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.322, 0.2, 1.56]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.21, -0.047, -1.27]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.211, -1.359, -0.068]
+      HG2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.128, 0.05, 1.471]
+      HG3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.13, 1.363, 0.269]
+      HD2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.287, -0.12, -1.348]
+      HD3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.285, -1.432, -0.145]
+      HE2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-3.625, -0.023, 1.394]
+      HE3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-3.626, 1.289, 0.192]
+      HZ1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-4.736, -0.185, -1.318]
+      HZ2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-4.735, -1.4, -0.205]
+      HZ3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-5.609, -0.031, 0.071]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [3.861, -1.886, 0.115]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD]
+    - [CG, HG2]
+    - [CG, HG3]
+    - [CD, CE]
+    - [CD, HD2]
+    - [CD, HD3]
+    - [CE, NZ]
+    - [CE, HE2]
+    - [CE, HE3]
+    - [NZ, HZ1]
+    - [NZ, HZ2]
+    - [NZ, HZ3]
+    - [OXT, HXT]
+  MET:
+    sha256: a89adea8738d069b0a7bb0c3efc26b362dcc624ef9abd3b3f4bfaedd785f3afd
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-1.816, 0.142, -1.166]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.392, 0.499, -1.214]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.206, 0.002, -2.504]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-0.236, -0.989, -3.033]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.334, -0.145, -0.032]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.273, 0.359, 1.277]
+      SD:
+        element: S
+        leaving: false
+        aromatic: false
+        ideal: [0.589, -0.405, 2.678]
+      CE:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.314, 0.353, 4.056]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [1.232, 0.661, -3.066]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.865, -0.864, -1.22]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-2.149, 0.399, -0.248]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.287, 1.582, -1.158]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.391, 0.119, -0.068]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.229, -1.229, -0.088]
+      HG2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.33, 0.094, 1.313]
+      HG3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.168, 1.442, 1.333]
+      HE1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.09, -0.01, 5.0]
+      HE2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.207, 1.436, 4.008]
+      HE3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.369, 0.088, 3.988]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.616, 0.342, -3.894]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, SD]
+    - [CG, HG2]
+    - [CG, HG3]
+    - [SD, CE]
+    - [CE, HE1]
+    - [CE, HE2]
+    - [CE, HE3]
+    - [OXT, HXT]
+  MSE:
+    sha256: 2f8373207105fd6e18aa25ec22cfb229987da61cc79a3980e64d7ee31fb4d31c
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.869, 0.121, -1.981]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.52, -0.459, -1.96]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.232, -0.028, -3.192]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.011, 1.037, -3.706]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.173, -0.828, -3.717]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.222, 0.023, -0.713]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.541, -0.414, 0.538]
+      SE:
+        element: SE
+        leaving: false
+        aromatic: false
+        ideal: [-0.41, 0.204, 2.135]
+      CE:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.876, -0.552, 3.405]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.753, 1.123, -1.999]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [2.297, -0.105, -1.096]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.593, -1.547, -1.94]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.656, -0.551, -4.508]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.223, -0.408, -0.696]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.296, 1.11, -0.732]
+      HG2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.542, 0.016, 0.521]
+      HG3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.614, -1.501, 0.557]
+      HE1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.554, -0.332, 4.423]
+      HE2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.931, -1.632, 3.267]
+      HE3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.858, -0.113, 3.231]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [OXT, HXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, SE]
+    - [CG, HG2]
+    - [CG, HG3]
+    - [SE, CE]
+    - [CE, HE1]
+    - [CE, HE2]
+    - [CE, HE3]
+  NH2:
+    sha256: 201cd96928975d125408ecda11d69139f08280cfef91f86c8f9b4e5e464fd627
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [0.0, 0.0, 0.0]
+      HN1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.385, -0.545, -0.771]
+      HN2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.02, 0.0, 0.0]
+    bonds:
+    - [N, HN1]
+    - [N, HN2]
+  NME:
+    sha256: fb95b4cd28ade57c1c72e41fbdbdc243bb5770d4f8d45586f6a1c52d21767447
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [0.72, 0.0, -0.067]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.747, -0.0, 0.011]
+      HN1:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.105, 0.832, 0.356]
+      HN2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.105, -0.831, 0.356]
+      H1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.138, -0.872, -0.513]
+      H2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.055, -0.036, 1.056]
+      H3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.135, 0.907, -0.452]
+    bonds:
+    - [N, C]
+    - [N, HN1]
+    - [N, HN2]
+    - [C, H1]
+    - [C, H2]
+    - [C, H3]
+  PHE:
+    sha256: 002c626d24aec78fd622459d4f4470c682c7c3f9f97d32414fec4313d780496e
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.317, 0.962, 1.014]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.02, 0.426, 1.3]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.109, 0.047, 2.756]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.879, -0.317, 3.346]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.27, -0.809, 0.434]
+      CG:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-0.181, -0.43, -1.02]
+      CD1:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [1.031, -0.498, -1.68]
+      CD2:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-1.314, -0.018, -1.698]
+      CE1:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [1.112, -0.15, -3.015]
+      CE2:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-1.231, 0.333, -3.032]
+      CZ:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-0.018, 0.265, -3.691]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.286, 0.113, 3.396]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.975, 0.23, 1.235]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.365, 1.104, 0.017]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.77, 1.184, 1.076]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.48, -1.568, 0.659]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.262, -1.207, 0.646]
+      HD1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.915, -0.824, -1.152]
+      HD2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.262, 0.034, -1.183]
+      HE1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.06, -0.203, -3.53]
+      HE2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.116, 0.659, -3.56]
+      HZ:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.045, 0.538, -4.734]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.343, -0.13, 4.33]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD1]
+    - [CG, CD2]
+    - [CD1, CE1]
+    - [CD1, HD1]
+    - [CD2, CE2]
+    - [CD2, HD2]
+    - [CE1, CZ]
+    - [CE1, HE1]
+    - [CE2, CZ]
+    - [CE2, HE2]
+    - [CZ, HZ]
+    - [OXT, HXT]
+  PRO:
+    sha256: 08674e4d60bc40ad5702b8de6e5e4abb66c2bbb603832c021c31194f4b4e593c
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [-0.816, 1.108, 0.254]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.001, -0.107, 0.509]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [1.408, 0.091, 0.005]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [1.65, 0.98, -0.777]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.703, -1.227, -0.286]
+      CG:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-2.163, -0.753, -0.439]
+      CD:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-2.218, 0.614, 0.276]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [2.391, -0.721, 0.424]
+      H:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-0.707, 1.708, 1.057]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.009, -0.343, 1.573]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.24, -1.345, -1.266]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.666, -2.165, 0.267]
+      HG2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.416, -0.638, -1.493]
+      HG3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.843, -1.458, 0.04]
+      HD2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.872, 1.3, -0.263]
+      HD3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.559, 0.492, 1.304]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [3.293, -0.594, 0.101]
+    bonds:
+    - [N, CA]
+    - [N, CD]
+    - [N, H]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD]
+    - [CG, HG2]
+    - [CG, HG3]
+    - [CD, HD2]
+    - [CD, HD3]
+    - [OXT, HXT]
+  SER:
+    sha256: 46db0296a07732854d2c3ca67ed0f74f4c82ddc5698d0e59f433039a5d7c88a0
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.525, 0.493, -0.608]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.1, 0.469, -0.252]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.053, 0.004, 1.173]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.751, -0.76, 1.649]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.642, -0.489, -1.184]
+      OG:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-0.496, -0.049, -2.535]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.084, 0.44, 1.913]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.867, -0.449, -0.499]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.574, 0.707, -1.593]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.316, 1.471, -0.354]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.225, -1.491, -1.081]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.699, -0.507, -0.92]
+      HG:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.978, -0.679, -3.088]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.183, 0.142, 2.828]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, OG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [OG, HG]
+    - [OXT, HXT]
+  THR:
+    sha256: feb75dfac5bfcc7045de7a75a31575f3bf3e5b411716a06e92712924759dd554
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.543, -0.702, 0.43]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.122, -0.706, 0.056]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.038, -0.09, -1.309]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.732, 0.761, -1.683]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.675, 0.104, 1.079]
+      OG1:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [-0.193, 1.448, 1.103]
+      CG2:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.511, -0.521, 2.466]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.039, -0.488, -2.11]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.839, 0.261, 0.434]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.593, -1.025, 1.385]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.245, -1.732, 0.038]
+      HB:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.729, 0.101, 0.802]
+      HG1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.74, 1.406, 1.352]
+      HG21:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.08, 0.056, 3.194]
+      HG22:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.879, -1.547, 2.448]
+      HG23:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.542, -0.518, 2.743]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.143, -0.092, -2.986]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, OG1]
+    - [CB, CG2]
+    - [CB, HB]
+    - [OG1, HG1]
+    - [CG2, HG21]
+    - [CG2, HG22]
+    - [CG2, HG23]
+    - [OXT, HXT]
+  TRP:
+    sha256: 4cea7e281ee404f3e72fc20d3ba98064373cdd9309a7f5c75479a04c4b6e36d6
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.278, 1.121, 2.059]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.008, 0.417, 1.97]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.49, 0.076, 3.357]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.308, -0.13, 4.24]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.168, -0.868, 1.161]
+      CG:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [0.65, -0.526, -0.225]
+      CD1:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [1.928, -0.418, -0.622]
+      CD2:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-0.186, -0.256, -1.396]
+      NE1:
+        element: N
+        leaving: false
+        aromatic: true
+        ideal: [1.978, -0.095, -1.951]
+      CE2:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [0.701, 0.014, -2.454]
+      CE3:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-1.564, -0.21, -1.615]
+      CZ2:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [0.19, 0.314, -3.712]
+      CZ3:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-2.044, 0.086, -2.859]
+      CH2:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-1.173, 0.348, -3.907]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.806, 0.001, 3.61]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.921, 0.493, 2.518]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.611, 1.237, 1.113]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.74, 1.058, 1.479]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.9, -1.509, 1.652]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.786, -1.39, 1.095]
+      HD1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.789, -0.564, 0.012]
+      HE1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.791, 0.036, -2.462]
+      HE3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.248, -0.413, -0.804]
+      HZ2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.86, 0.521, -4.534]
+      HZ3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-3.11, 0.116, -3.029]
+      HH2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.567, 0.582, -4.885]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-2.115, -0.217, 4.5]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD1]
+    - [CG, CD2]
+    - [CD1, NE1]
+    - [CD1, HD1]
+    - [CD2, CE2]
+    - [CD2, CE3]
+    - [NE1, CE2]
+    - [NE1, HE1]
+    - [CE2, CZ2]
+    - [CE3, CZ3]
+    - [CE3, HE3]
+    - [CZ2, CH2]
+    - [CZ2, HZ2]
+    - [CZ3, CH2]
+    - [CZ3, HZ3]
+    - [CH2, HH2]
+    - [OXT, HXT]
+  TYR:
+    sha256: fa0ef32f9d623e087a527b0a146c0494a5a656037c6448d956072dd2406fa554
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.32, 0.952, 1.428]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.018, 0.429, 1.734]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.103, 0.094, 3.201]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.886, -0.254, 3.799]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.274, -0.831, 0.907]
+      CG:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-0.189, -0.496, -0.559]
+      CD1:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [1.022, -0.589, -1.219]
+      CD2:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-1.324, -0.102, -1.244]
+      CE1:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [1.103, -0.282, -2.563]
+      CE2:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-1.247, 0.21, -2.587]
+      CZ:
+        element: C
+        leaving: false
+        aromatic: true
+        ideal: [-0.032, 0.118, -3.252]
+      OH:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.044, 0.42, -4.574]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.279, 0.184, 3.842]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.977, 0.225, 1.669]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.365, 1.063, 0.426]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.767, 1.183, 1.489]
+      HB2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.473, -1.585, 1.152]
+      HB3:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.268, -1.219, 1.134]
+      HD1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.905, -0.902, -0.683]
+      HD2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.269, -0.031, -0.727]
+      HE1:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [2.049, -0.354, -3.078]
+      HE2:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-2.132, 0.523, -3.121]
+      HH:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.123, -0.399, -5.059]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.333, -0.03, 4.784]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG]
+    - [CB, HB2]
+    - [CB, HB3]
+    - [CG, CD1]
+    - [CG, CD2]
+    - [CD1, CE1]
+    - [CD1, HD1]
+    - [CD2, CE2]
+    - [CD2, HD2]
+    - [CE1, CZ]
+    - [CE1, HE1]
+    - [CE2, CZ]
+    - [CE2, HE2]
+    - [CZ, OH]
+    - [OH, HH]
+    - [OXT, HXT]
+  VAL:
+    sha256: 9c3c807970c817b1e1a4b43164db91a5bf1e7bf438b3269c5649f6ce84d4c0ed
+    atoms:
+      N:
+        element: N
+        leaving: false
+        aromatic: false
+        ideal: [1.564, -0.642, 0.454]
+      CA:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [0.145, -0.698, 0.079]
+      C:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.037, -0.093, -1.288]
+      O:
+        element: O
+        leaving: false
+        aromatic: false
+        ideal: [0.703, 0.784, -1.664]
+      CB:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.682, 0.086, 1.098]
+      CG1:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.497, -0.528, 2.487]
+      CG2:
+        element: C
+        leaving: false
+        aromatic: false
+        ideal: [-0.218, 1.543, 1.119]
+      OXT:
+        element: O
+        leaving: true
+        aromatic: false
+        ideal: [-1.022, -0.529, -2.089]
+      H:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [1.825, 0.332, 0.455]
+      H2:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [1.624, -0.959, 1.41]
+      HA:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.186, -1.736, 0.064]
+      HB:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.736, 0.044, 0.82]
+      HG11:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-1.087, 0.031, 3.214]
+      HG12:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.828, -1.566, 2.472]
+      HG13:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.555, -0.486, 2.765]
+      HG21:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [0.835, 1.585, 1.397]
+      HG22:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.35, 1.981, 0.13]
+      HG23:
+        element: H
+        leaving: false
+        aromatic: false
+        ideal: [-0.808, 2.103, 1.845]
+      HXT:
+        element: H
+        leaving: true
+        aromatic: false
+        ideal: [-1.139, -0.14, -2.967]
+    bonds:
+    - [N, CA]
+    - [N, H]
+    - [N, H2]
+    - [CA, C]
+    - [CA, CB]
+    - [CA, HA]
+    - [C, O]
+    - [C, OXT]
+    - [CB, CG1]
+    - [CB, CG2]
+    - [CB, HB]
+    - [CG1, HG11]
+    - [CG1, HG12]
+    - [CG1, HG13]
+    - [CG2, HG21]
+    - [CG2, HG22]
+    - [CG2, HG23]
+    - [OXT, HXT]
