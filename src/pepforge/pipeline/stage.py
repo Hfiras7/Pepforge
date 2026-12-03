@@ -9,7 +9,9 @@ même façon :
 3. conservation des résultats dans le contexte (pour le rapport) ;
 4. arrêt par `QualityCheckError` si un contrôle est en échec. Un résultat « non
    vérifié » (`Status.NOT_VERIFIED`) n'arrête pas l'étape : il est journalisé, et son
-   poids selon le niveau demandé relève de `pepforge.checks.levels.audit`.
+   poids selon le niveau demandé relève de `pepforge.checks.levels.audit`. Un résultat
+   « non applicable » (`Status.NOT_APPLICABLE`) rendu par un contrôle d'étape est refusé
+   comme un échec : seul l'audit pose cet état, à partir de la voie d'entrée (M4.2a).
 
 Une étape ne connaît ni l'étape précédente ni la suivante : seuls les types
 échangés les relient. C'est ce qui permet de modifier ou remplacer un module
@@ -76,7 +78,13 @@ def run_stage(
         warnings=warnings,
         not_verified=unverified,
     )
-    failed = failures(results)
+    failed = [f"{r.check_id} : {r.message}" for r in failures(results)]
+    failed += [
+        f"{r.check_id} : « non applicable » rendu par un contrôle d'étape, état réservé à "
+        "l'audit des niveaux (incohérent)"
+        for r in results
+        if r.status is Status.NOT_APPLICABLE
+    ]
     if failed:
-        raise QualityCheckError(stage.name, [f"{r.check_id} : {r.message}" for r in failed])
+        raise QualityCheckError(stage.name, failed)
     return output

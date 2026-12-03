@@ -24,7 +24,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from pepforge.checks.base import CheckResult, Status
-from pepforge.config import ValidationLevel
+from pepforge.config import INPUT_ROUTE_LABELS, InputRoute, ValidationLevel
+
+ALL_ROUTES: frozenset[InputRoute] = frozenset(InputRoute)
+"""Les trois voies d'entrée : contrôle exigé quelle que soit l'entrée de la préparation."""
+
+STRUCTURE_3D_ONLY: frozenset[InputRoute] = frozenset({InputRoute.STRUCTURE_3D})
+"""Voie structure 3D seule : contrôle propre à une structure importée (jonctions, altlocs)."""
 
 
 @dataclass(frozen=True)
@@ -55,6 +61,18 @@ class Control:
     pour chaque contrôle du catalogue (module 4, M4.1) ; une description, jamais une valeur
     numérique de référence."""
 
+    routes: frozenset[InputRoute] = field(kw_only=True)
+    """Voies d'entrée auxquelles le contrôle s'applique (module 4, M4.2a ; Q-M42-1). Obligatoire,
+    sans valeur par défaut : un contrôle qui ne les déclare pas ne se construit pas. Pour une
+    autre voie, l'audit le rend « non applicable », jamais réussi ni passé sous silence."""
+
+    def __post_init__(self) -> None:
+        if not self.routes or not all(isinstance(r, InputRoute) for r in self.routes):
+            raise ValueError(
+                f"contrôle {self.control_id!r} : `routes` doit nommer au moins une voie "
+                "`InputRoute`"
+            )
+
 
 UNDECIDED_DETAIL = "non_décidées"
 """Clé des détails d'un résultat « non vérifié » : éléments non jugés **sans** décision
@@ -70,6 +88,7 @@ CONTROLS: tuple[Control, ...] = (
         "séquence et ordre des résidus",
         available=True,
         checklist_item="structure.residue_count",
+        routes=ALL_ROUTES,
         expected_face=(
             "codes et ordre des résidus du `Peptide` (`checks.inventory.expected_from_peptide`)"
         ),
@@ -80,6 +99,7 @@ CONTROLS: tuple[Control, ...] = (
         "nombre d'atomes par résidu",
         available=True,
         checklist_item="structure.missing_atoms",
+        routes=ALL_ROUTES,
         expected_face=(
             "nombre d'atomes de chaque résidu d'après le `Peptide` et la bibliothèque de résidus"
         ),
@@ -89,6 +109,7 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "liaisons du squelette, donc absence de rupture de chaîne",
         available=True,
+        routes=ALL_ROUTES,
         expected_face=("une liaison C(i)–N(i+1) par paire de résidus consécutifs du `Peptide`"),
     ),
     Control(
@@ -96,6 +117,7 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "extrémité N conforme au patch demandé",
         available=True,
+        routes=ALL_ROUTES,
         expected_face=(
             "extrémité N déclarée dans le `Peptide` (clé interne, pas un nom de champ de force)"
         ),
@@ -105,6 +127,7 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "extrémité C conforme au patch demandé",
         available=True,
+        routes=ALL_ROUTES,
         expected_face=(
             "extrémité C déclarée dans le `Peptide` (clé interne, pas un nom de champ de force)"
         ),
@@ -115,6 +138,7 @@ CONTROLS: tuple[Control, ...] = (
         "ponts disulfure effectivement présents",
         available=True,
         checklist_item="structure.links_and_modifications",
+        routes=ALL_ROUTES,
         expected_face=("ponts disulfure déclarés dans le `Peptide`"),
     ),
     Control(
@@ -123,6 +147,7 @@ CONTROLS: tuple[Control, ...] = (
         "charge nette relue dans le fichier produit",
         available=True,
         checklist_item="parametrisation.net_charge",
+        routes=ALL_ROUTES,
         expected_face=(
             "charge nette du `Peptide` calculée par le module 2 (protonation au pH retenu)"
         ),
@@ -132,6 +157,7 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "nombre de termes CMAP, aucun omis silencieusement",
         available=True,
+        routes=ALL_ROUTES,
         expected_face=(
             "termes CMAP attendus depuis le `Peptide` et le `ParameterSet` (aucun pour un résidu "
             "aza-β³)"
@@ -149,21 +175,23 @@ CONTROLS: tuple[Control, ...] = (
         available=True,
         checklist_item="structure.junction_geometry",
         not_verified_fails_from=ValidationLevel.STRUCTURAL_COHERENCE,
+        routes=STRUCTURE_3D_ONLY,
         expected_face=(
             "statut de chaque jonction (étape A) contre les références publiées de "
             "`structure_geometry.yaml` ; sans référence (`not_assessable`) : décision justifiée "
             "`accept_not_assessable`, ou jugement par l'étape 11D"
         ),
     ),
-    # Déclarés au catalogue en M4.1, écrits en M4.2 : d'ici là, l'audit les rapporte en
+    # Déclarés au catalogue en M4.1, écrits en M4.2b : d'ici là, l'audit les rapporte en
     # échec « pas encore implémenté », jamais en silence.
     Control(
         "structure.altlocs_resolved",
         ValidationLevel.FILE_CONFORMITY,
         "conformations alternatives résolues dans les chaînes sélectionnées",
         available=False,
-        pending_step="4 (M4.2, contrôles de structure)",
+        pending_step="4 (M4.2b, contrôles de structure)",
         checklist_item="structure.altlocs",
+        routes=STRUCTURE_3D_ONLY,
         expected_face=(
             "aucun indicateur d'altloc dans les chaînes sélectionnées par le bloc "
             "`structure_selection` (étape B)"
@@ -174,8 +202,9 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "aucun atome lourd manquant, d'après le dictionnaire des composants de la wwPDB",
         available=False,
-        pending_step="4 (M4.2, contrôles de structure)",
+        pending_step="4 (M4.2b, contrôles de structure)",
         checklist_item="structure.missing_atoms",
+        routes=ALL_ROUTES,
         expected_face=(
             "atomes lourds de chaque composant d'après le dictionnaire des composants de la wwPDB"
             " (CCD versionné), hors atomes partants"
@@ -186,8 +215,9 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "extrémités jugées sur les atomes du groupe terminal, pas sur son nom",
         available=False,
-        pending_step="4 (M4.2, contrôles de structure)",
+        pending_step="4 (M4.2b, contrôles de structure)",
         checklist_item="structure.termini",
+        routes=ALL_ROUTES,
         expected_face=(
             "groupe terminal déclaré dans le `Peptide`, reconnu par ses atomes lourds (NH2 : un N"
             " seul ; NME : N–C), le nom n'étant qu'un indice"
@@ -198,8 +228,9 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "configuration des centres chiraux conforme au dictionnaire des composants",
         available=False,
-        pending_step="4 (M4.2, contrôles de structure)",
+        pending_step="4 (M4.2b, contrôles de structure)",
         checklist_item="structure.stereochemistry",
+        routes=ALL_ROUTES,
         expected_face=(
             "configuration R/S de `pdbx_stereo_config` du CCD (Cα des acides aminés chiraux, CB "
             "de THR et d'ILE)"
@@ -210,8 +241,9 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.FILE_CONFORMITY,
         "hydrogènes présents et cohérents avec le pH retenu",
         available=False,
-        pending_step="4 (M4.2, contrôles de structure ; jugés après l'étape 5)",
+        pending_step="4 (M4.2b, contrôles de structure ; jugés après l'étape 5)",
         checklist_item="structure.hydrogens_ph",
+        routes=ALL_ROUTES,
         expected_face=(
             "hydrogènes attendus pour l'état de protonation du module 2 au pH retenu (jugés après"
             " l'étape 5)"
@@ -224,6 +256,7 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="4 (contrôles de structure)",
         checklist_item="structure.clashes",
+        routes=ALL_ROUTES,
         expected_face=(
             "aucune coordonnée aberrante ni chevauchement ; seuil à tirer d'une source publiée "
             "(non vérifié avant l'étape 5)"
@@ -240,6 +273,7 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="7",
         checklist_item="parametrisation.net_charge",
+        routes=ALL_ROUTES,
         expected_face=(
             "charge du `Peptide` par le module 2 ; complexe : par chaîne, puis au total"
         ),
@@ -251,6 +285,7 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="7",
         checklist_item="structure.missing_atoms",
+        routes=ALL_ROUTES,
         expected_face=("atomes attendus depuis le `Peptide` et la bibliothèque de résidus"),
     ),
     Control(
@@ -260,6 +295,7 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="7",
         checklist_item="parametrisation.missing_parameters",
+        routes=ALL_ROUTES,
         expected_face=(
             "aucun paramètre manquant ; rattaché à `energy.single_point` et à la relecture du "
             "journal de `psfgen`"
@@ -272,6 +308,7 @@ CONTROLS: tuple[Control, ...] = (
         available=False,
         pending_step="7",
         checklist_item="structure.termini",
+        routes=ALL_ROUTES,
         expected_face=(
             "NH2 → amide, NME → N-méthylamide (règle d'atomes lourds) ; noms propres au moteur "
             "fixés à l'étape 6"
@@ -284,6 +321,7 @@ CONTROLS: tuple[Control, ...] = (
         "énergie en point unique, chargement du système sans paramètre manquant",
         available=False,
         pending_step="7 (topologie pour NAMD)",
+        routes=ALL_ROUTES,
         expected_face=(
             "système chargé par le moteur sans paramètre manquant, énergie en point unique finie"
         ),
@@ -294,6 +332,7 @@ CONTROLS: tuple[Control, ...] = (
         "minimisation courte qui converge",
         available=False,
         pending_step="9 (protocole de simulation)",
+        routes=ALL_ROUTES,
         expected_face=("minimisation courte convergée selon le critère du protocole (étape 9)"),
     ),
     Control(
@@ -302,6 +341,7 @@ CONTROLS: tuple[Control, ...] = (
         "géométrie conservée après minimisation",
         available=False,
         pending_step="9 (protocole de simulation)",
+        routes=ALL_ROUTES,
         expected_face=("géométrie de départ conservée après minimisation"),
     ),
     # Niveau 2 : cohérence structurale.
@@ -311,6 +351,7 @@ CONTROLS: tuple[Control, ...] = (
         "dynamique courte : liaison N–N stable, ω proche de la planéité",
         available=False,
         pending_step="9 (protocole de simulation)",
+        routes=ALL_ROUTES,
         expected_face=(
             "liaison N–N stable et ω proche de la planéité au cours d'une dynamique courte"
         ),
@@ -321,6 +362,7 @@ CONTROLS: tuple[Control, ...] = (
         "géométrie du résidu aza comparée au fragment capé optimisé en quantique",
         available=False,
         pending_step="11D (dérivation quantique)",
+        routes=ALL_ROUTES,
         expected_face=(
             "géométrie du fragment capé optimisée au niveau de théorie de la bibliothèque (étape "
             "11D)"
@@ -333,6 +375,7 @@ CONTROLS: tuple[Control, ...] = (
         "profils de torsion du champ de force contre quantique, dont N–N",
         available=False,
         pending_step="11D (dérivation quantique)",
+        routes=ALL_ROUTES,
         expected_face=("profils de torsion quantiques de la bibliothèque, dont N–N (étape 11D)"),
     ),
     Control(
@@ -341,6 +384,7 @@ CONTROLS: tuple[Control, ...] = (
         "répliques indépendantes convergeant vers les mêmes populations",
         available=False,
         pending_step="14 (analyses)",
+        routes=ALL_ROUTES,
         expected_face=("mêmes populations conformationnelles entre répliques indépendantes"),
     ),
     Control(
@@ -349,6 +393,7 @@ CONTROLS: tuple[Control, ...] = (
         "peptide témoin non modifié, en CHARMM36m pur, mêmes conditions",
         available=False,
         pending_step="14 (analyses)",
+        routes=ALL_ROUTES,
         expected_face=(
             "comportement du peptide témoin non modifié, en CHARMM36m pur, dans les mêmes "
             "conditions"
@@ -361,6 +406,7 @@ CONTROLS: tuple[Control, ...] = (
         "confrontation aux données RMN du peptide",
         available=False,
         pending_step="hors outil : confrontation manuelle",
+        routes=ALL_ROUTES,
         expected_face=("données RMN du peptide (confrontation manuelle)"),
     ),
     Control(
@@ -369,6 +415,7 @@ CONTROLS: tuple[Control, ...] = (
         "confrontation aux mesures d'affinité et de spécificité du complexe",
         available=False,
         pending_step="hors outil : confrontation manuelle",
+        routes=ALL_ROUTES,
         expected_face=("mesures d'affinité et de spécificité du complexe (confrontation manuelle)"),
     ),
 )
@@ -392,12 +439,21 @@ def unavailable(level: ValidationLevel) -> tuple[Control, ...]:
     return tuple(c for c in requested(level) if not c.available)
 
 
-def audit(level: ValidationLevel, produced: Iterable[CheckResult]) -> list[CheckResult]:
+def audit(
+    level: ValidationLevel, produced: Iterable[CheckResult], route: InputRoute
+) -> list[CheckResult]:
     """Confronte les contrôles exigés par `level` aux résultats réellement produits.
+
+    `route` est la voie d'entrée de la préparation (`PrepConfig.input_route()`), argument
+    obligatoire : l'applicabilité d'un contrôle se lit dans la configuration et dans
+    `Control.routes`, jamais dans l'absence d'un résultat.
 
     Retourne un résultat par contrôle exigé :
 
-    - le résultat produit lui-même, s'il existe ;
+    - pour un contrôle qui ne s'applique pas à `route` : `NOT_APPLICABLE` s'il n'a rien
+      produit, ou un `FAIL` « incohérent » si un résultat a été produit malgré tout ;
+    - le résultat produit lui-même, s'il existe ; un `NOT_APPLICABLE` produit pour un
+      contrôle applicable est un `FAIL` « incohérent » (seul l'audit pose cet état) ;
     - un `FAIL` « pas encore implémenté » si l'outil ne sait pas le faire ;
     - un `FAIL` « demandé mais non exécuté » sinon, c'est-à-dire quand l'outil
       saurait le faire mais que l'étape ne l'a pas lancé.
@@ -410,11 +466,28 @@ def audit(level: ValidationLevel, produced: Iterable[CheckResult]) -> list[Check
     qu'un élément n'a pas de décision explicite (`UNDECIDED_DETAIL`), il devient un
     `FAIL` ; sinon il reste « non vérifié », décisions comprises dans ses détails.
     """
+    if not isinstance(route, InputRoute):
+        raise TypeError(f"`route` doit être une `InputRoute`, pas {route!r}")
     by_id = {result.check_id: result for result in produced}
     results: list[CheckResult] = []
     for control in requested(level):
         existing = by_id.get(control.control_id)
+        if route not in control.routes:
+            results.append(_not_applicable(control, level, route, existing))
+            continue
         if existing is not None:
+            if existing.status is Status.NOT_APPLICABLE:
+                results.append(
+                    _inconsistent(
+                        control,
+                        level,
+                        route,
+                        existing,
+                        "« non applicable » rendu par un contrôle d'étape, alors que le "
+                        f"contrôle s'applique à la {INPUT_ROUTE_LABELS[route]}",
+                    )
+                )
+                continue
             results.append(_weigh_not_verified(control, level, existing))
             continue
         if not control.available:
@@ -436,10 +509,130 @@ def audit(level: ValidationLevel, produced: Iterable[CheckResult]) -> list[Check
                     "niveau_du_contrôle": str(int(control.level)),
                     "disponible": str(control.available),
                     "face_attendue": control.expected_face,
+                    **_route_details(control, route),
                 },
             )
         )
     return results
+
+
+@dataclass(frozen=True)
+class LevelVerdict:
+    """Verdict d'un niveau demandé, avec le décompte complet de l'audit.
+
+    Règle (Firas, 3 décembre 2026) : **un niveau est atteint si et seulement si tous les
+    contrôles applicables à la voie sont `PASS`**. Un contrôle `NOT_APPLICABLE` n'est jamais
+    compté réussi, mais il ne bloque pas le niveau ; son nombre est toujours affiché, pour qu'il
+    ne disparaisse pas du décompte. Conséquence de la lecture littérale : un `WARN` ou un
+    `NOT_VERIFIED` applicable suffit à rendre le niveau non atteint, même quand il ne bloque
+    pas l'étape (`run_stage`).
+    """
+
+    level: ValidationLevel
+    route: InputRoute
+    reached: bool
+    results: tuple[CheckResult, ...]
+    """Sortie complète de `audit`, un résultat par contrôle exigé."""
+
+    counts: dict[Status, int]
+    """Nombre de résultats par état, les cinq états toujours présents (zéro compris)."""
+
+    @property
+    def applicable(self) -> int:
+        """Nombre de contrôles applicables à la voie (tous sauf `NOT_APPLICABLE`)."""
+        return len(self.results) - self.counts[Status.NOT_APPLICABLE]
+
+    @property
+    def message(self) -> str:
+        """Verdict lisible : atteint ou non, avec les cinq décomptes et la voie."""
+        verdict = "atteint" if self.reached else "non atteint"
+        counts = self.counts
+        return (
+            f"niveau {int(self.level)} {verdict} ({INPUT_ROUTE_LABELS[self.route]}) : "
+            f"{counts[Status.PASS]} réussi(s) sur {self.applicable} contrôle(s) applicable(s), "
+            f"{counts[Status.FAIL]} échec(s), {counts[Status.NOT_VERIFIED]} non vérifié(s), "
+            f"{counts[Status.WARN]} avertissement(s), "
+            f"{counts[Status.NOT_APPLICABLE]} non applicable(s)"
+        )
+
+
+def level_verdict(
+    level: ValidationLevel, produced: Iterable[CheckResult], route: InputRoute
+) -> LevelVerdict:
+    """Audite `produced` puis rend le verdict du niveau (règle de `LevelVerdict`).
+
+    L'audit est refait ici plutôt que reçu : le verdict ne peut pas porter sur une liste
+    tronquée. Un niveau sans aucun contrôle applicable n'est jamais atteint.
+    """
+    results = tuple(audit(level, produced, route))
+    counts = {status: 0 for status in Status}
+    for result in results:
+        counts[result.status] += 1
+    applicable = len(results) - counts[Status.NOT_APPLICABLE]
+    reached = applicable > 0 and counts[Status.PASS] == applicable
+    return LevelVerdict(level=level, route=route, reached=reached, results=results, counts=counts)
+
+
+def _route_details(control: Control, route: InputRoute) -> dict[str, str]:
+    """Détails communs : voie de la préparation et voies d'application du contrôle."""
+    return {
+        "voie": route.value,
+        "voies_du_contrôle": ", ".join(r.value for r in InputRoute if r in control.routes),
+    }
+
+
+def _not_applicable(
+    control: Control, level: ValidationLevel, route: InputRoute, existing: CheckResult | None
+) -> CheckResult:
+    """Contrôle hors de la voie : « non applicable », ou « incohérent » s'il a produit."""
+    if existing is not None:
+        return _inconsistent(
+            control,
+            level,
+            route,
+            existing,
+            f"résultat produit alors que le contrôle ne s'applique pas à la "
+            f"{INPUT_ROUTE_LABELS[route]}",
+        )
+    return CheckResult(
+        check_id=control.control_id,
+        status=Status.NOT_APPLICABLE,
+        message=(
+            f"niveau {int(control.level)} — {control.label} : non applicable "
+            f"({INPUT_ROUTE_LABELS[route]})"
+        ),
+        checklist_item=control.checklist_item,
+        details={
+            "niveau_demandé": str(int(level)),
+            "niveau_du_contrôle": str(int(control.level)),
+            "face_attendue": control.expected_face,
+            **_route_details(control, route),
+        },
+    )
+
+
+def _inconsistent(
+    control: Control,
+    level: ValidationLevel,
+    route: InputRoute,
+    existing: CheckResult,
+    reason: str,
+) -> CheckResult:
+    """`FAIL` « incohérent » : le résultat produit contredit l'applicabilité du catalogue."""
+    return CheckResult(
+        check_id=control.control_id,
+        status=Status.FAIL,
+        message=f"niveau {int(control.level)} — {control.label} : incohérent, {reason}",
+        checklist_item=control.checklist_item,
+        details={
+            "niveau_demandé": str(int(level)),
+            "niveau_du_contrôle": str(int(control.level)),
+            "face_attendue": control.expected_face,
+            "statut_produit": existing.status.value,
+            "message_produit": existing.message,
+            **_route_details(control, route),
+        },
+    )
 
 
 def _weigh_not_verified(

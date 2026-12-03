@@ -33,7 +33,7 @@ from pepforge.checks import (
     unavailable,
 )
 from pepforge.checks.levels import CONTROLS
-from pepforge.config import PrepConfig, StructureSelection, ValidationLevel
+from pepforge.config import InputRoute, PrepConfig, StructureSelection, ValidationLevel
 from pepforge.exceptions import ConfigurationError, ExtractionRefusedError
 from pepforge.io import ExtractionReport, extract_peptides, read_structure
 from pepforge.io.junction_geometry import JunctionGeometryStatus as S
@@ -78,7 +78,11 @@ def _result(status: Status, **details: str) -> CheckResult:
 
 
 def _weighed(level: ValidationLevel, result: CheckResult) -> CheckResult:
-    (weighed,) = [r for r in audit(level, [result]) if r.check_id == JUNCTION_ASSESSMENT]
+    (weighed,) = [
+        r
+        for r in audit(level, [result], InputRoute.STRUCTURE_3D)
+        if r.check_id == JUNCTION_ASSESSMENT
+    ]
     return weighed
 
 
@@ -87,7 +91,7 @@ def _weighed(level: ValidationLevel, result: CheckResult) -> CheckResult:
 
 def test_not_verified_is_a_distinct_state_never_counted_as_passed() -> None:
     values = {s.value for s in Status}
-    assert values == {"pass", "warn", "fail", "not_verified"}
+    assert values == {"pass", "warn", "fail", "not_verified", "not_applicable"}
     result = _result(Status.NOT_VERIFIED)
     assert result.status is not Status.PASS
     assert failures([result]) == []
@@ -131,7 +135,9 @@ def test_the_catalogue_carries_the_junction_assessment_and_the_m4_2_controls() -
 
 
 def test_a_pending_m4_2_control_fails_in_the_audit_never_silently() -> None:
-    results = {r.check_id: r for r in audit(ValidationLevel.FILE_CONFORMITY, [])}
+    results = {
+        r.check_id: r for r in audit(ValidationLevel.FILE_CONFORMITY, [], InputRoute.STRUCTURE_3D)
+    }
     assert results["structure.chirality"].status is Status.FAIL
     assert "pas encore implémenté" in results["structure.chirality"].message
     assert "M4.2" in results["structure.chirality"].message
@@ -142,7 +148,11 @@ def test_an_unexecuted_junction_assessment_stays_a_failure() -> None:
     for level in ValidationLevel:
         if JUNCTION_ASSESSMENT not in requested(level):
             continue
-        (missing,) = [r for r in audit(level, []) if r.check_id == JUNCTION_ASSESSMENT]
+        (missing,) = [
+            r
+            for r in audit(level, [], InputRoute.STRUCTURE_3D)
+            if r.check_id == JUNCTION_ASSESSMENT
+        ]
         assert missing.status is Status.FAIL
         assert "demandé mais non exécuté" in missing.message
 
@@ -413,7 +423,7 @@ def test_end_of_script_controls_fail_not_yet_implemented_7_with_their_face(
     """Jusqu'à l'étape 7, chaque contrôle de fin de script est un `FAIL` « pas encore
     implémenté (7) » à tout niveau, jamais un silence ni un « non vérifié »."""
     by_id = {c.control_id: c for c in CONTROLS}
-    results = {r.check_id: r for r in audit(level, [])}
+    results = {r.check_id: r for r in audit(level, [], InputRoute.STRUCTURE_3D)}
     for control_id in SCRIPT_CONTROLS:
         result = results[control_id]
         assert result.status is Status.FAIL

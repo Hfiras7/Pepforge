@@ -39,6 +39,16 @@ class Status(StrEnum):
     par `pepforge.checks.levels.audit`. Un contrôle **non exécuté** reste un `FAIL`
     (règle inchangée, arbitrage Q-M4-1 de Firas, 2 décembre 2026)."""
 
+    NOT_APPLICABLE = "not_applicable"
+    """Contrôle du catalogue qui ne s'applique pas à la voie d'entrée de la préparation
+    (`pepforge.config.InputRoute`), par exemple les jonctions d'une structure importée pour une
+    préparation partie d'une séquence (module 4, M4.2a). Distinct des quatre autres états et
+    **jamais compté comme réussi** ; il ne bloque pas le niveau, et son nombre est toujours
+    affiché dans le verdict (`pepforge.checks.levels.level_verdict`). Seul
+    `pepforge.checks.levels.audit` le pose, à partir de la voie lue dans la configuration et du
+    champ `Control.routes` : il ne se déduit jamais de l'absence d'un résultat, et un contrôle
+    d'étape qui le rendrait est refusé par `pepforge.pipeline.run_stage`."""
+
 
 @dataclass(frozen=True)
 class CheckResult:
@@ -79,3 +89,8 @@ def failures(results: Iterable[CheckResult]) -> list[CheckResult]:
 def not_verified(results: Iterable[CheckResult]) -> list[CheckResult]:
     """Résultats « non vérifié », dans l'ordre d'exécution : jamais comptés comme réussis."""
     return [result for result in results if result.status is Status.NOT_VERIFIED]
+
+
+def not_applicable(results: Iterable[CheckResult]) -> list[CheckResult]:
+    """Résultats « non applicable », dans l'ordre : jamais comptés comme réussis."""
+    return [result for result in results if result.status is Status.NOT_APPLICABLE]
