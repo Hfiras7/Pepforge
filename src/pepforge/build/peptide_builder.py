@@ -43,6 +43,7 @@ from pepforge.exceptions import (
 )
 from pepforge.report.journal import Journal
 from pepforge.residues.backbone import (
+    BACKBONE_GEOMETRY,
     BackboneGeometry,
     BuildValue,
     Conformation,
@@ -179,6 +180,16 @@ class _Unit:
     number: int
     cap: bool
     class_name: str | None
+
+
+def _labels(peptide: Peptide) -> list[str]:
+    """Étiquettes des unités à construire (groupes terminaux compris), pour les messages."""
+    labels = [f"{residue.code}{n}" for n, residue in enumerate(peptide.residues, start=1)]
+    if peptide.n_terminus.key in CAP_COMPONENTS:
+        labels.insert(0, f"{CAP_COMPONENTS[peptide.n_terminus.key]}0")
+    if peptide.c_terminus.key in CAP_COMPONENTS:
+        labels.append(f"{CAP_COMPONENTS[peptide.c_terminus.key]}{len(peptide) + 1}")
+    return labels
 
 
 def check_buildable(peptide: Peptide, geometry: BackboneGeometry, ccd: CcdGeometry) -> None:
@@ -379,15 +390,18 @@ class PeptideBuilder:
     def _construct(self, peptide: Peptide, journal: Journal) -> BuiltPeptide:
         geometry = self.geometry or load_backbone_geometry()
         ccd = self.ccd or load_ccd_geometry()
+        origin = BACKBONE_GEOMETRY if self.geometry is None else "géométrie fournie au constructeur"
+        if not geometry.conformations:
+            raise ReferenceDataError(f"{origin} : aucune conformation définie")
         conformation = geometry.conformations.get(self.conformation)
         if conformation is None:
             # Garde explicite (D26, Firas, 4 décembre 2026, 8 h 40 UTC) : jamais de KeyError.
             # La conformation vaut pour toute la chaîne : aucun résidu n'est construit.
             raise ConfigurationError(
                 f"conformation {self.conformation!r} inconnue : clé "
-                f"conformations.{self.conformation} absente de backbone_geometry.yaml ; "
-                f"résidus concernés : tous (1 à {len(peptide)}), aucun construit ; à nommer "
-                "parmi " + ", ".join(sorted(geometry.conformations))
+                f"conformations.{self.conformation} absente de {origin} ; résidus concernés, "
+                f"aucun construit : {', '.join(_labels(peptide))} ; à nommer parmi "
+                + ", ".join(sorted(geometry.conformations))
             )
         protonated = self.protonation.peptide
         same = (

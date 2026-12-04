@@ -779,7 +779,15 @@ def test_unknown_or_missing_conformation_is_a_configuration_error() -> None:
     assert type(caught.value) is ConfigurationError, f"refus non nommé : {caught.value!r}"
     message = str(caught.value)
     assert "clé conformations.beta_sheet absente de backbone_geometry.yaml" in message
-    assert "résidus concernés : tous (1 à 3), aucun construit" in message
+    assert "résidus concernés, aucun construit : ACE0, GLY1, GLY2, GLY3, NH24" in message
+    geometry = load_backbone_geometry()
+    injected = dataclasses.replace(geometry, conformations={HELIX: geometry.conformation(HELIX)})
+    with pytest.raises(ConfigurationError, match="absente de géométrie fournie au constructeur"):
+        PeptideBuilder(EXTENDED, protonation, geometry=injected).build(peptide, Journal())
+    with pytest.raises(ReferenceDataError, match="aucune conformation définie"):
+        PeptideBuilder(
+            HELIX, protonation, geometry=dataclasses.replace(geometry, conformations={})
+        ).build(peptide, Journal())
     with pytest.raises(TypeError):
         PeptideBuilder(protonation=protonation)  # type: ignore[call-arg]
 
