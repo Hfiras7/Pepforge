@@ -28,6 +28,7 @@ from pepforge.report.journal import Journal
 from pepforge.residues import backbone
 from pepforge.residues.backbone import Conformation, load_backbone_geometry
 from pepforge.residues.library import read_data_file
+from pepforge.residues.structure_components import load_covalent_criteria
 from test_peptide_builder import (
     _angle,
     _dihedral,
@@ -251,7 +252,9 @@ def test_gpg_deviations_and_limitations_are_reported(pucker: str) -> None:
     assert "angles H–C–X non réajustés au pucker construit : A:PRO2, écart maximal" in limitations
     assert ("angles fixés UP" in limitations) == (pucker == "DOWN")
     (entry,) = [e for e in journal.entries if e.action == "build_peptide"]
-    (ring,) = entry.parameters["proline_rings"]
+    rings = entry.parameters["proline_rings"]
+    assert len(rings) == 1
+    ring = rings[0]
     assert ring["residue"] == "A:PRO2" and ring["pucker"] == pucker
     assert ring["c_n_cd"] == pytest.approx(129.4, abs=ANGLE_TOL)
     assert "Ho B. K." in entry.parameters["proline_ring_source"]
@@ -297,10 +300,16 @@ def test_closure_bounds_inside_builds_outside_refuses(side: int, pucker: str) ->
     xyz = _xyz(built.structure)
     chi2 = _dihedral(xyz[(2, "CA")], xyz[(2, "CB")], xyz[(2, "CG")], xyz[(2, "CD")])
     assert (chi2 > 0) == (pucker == "UP")
-    assert any("PLANAR" in d for d in built.deviations)  # |χ2| ≤ 10° au bord
-    with pytest.raises(BuildRefusedError) as error:
+    assert any("PLANAR" in d for d in built.deviations)  # |χ2| < 10° au bord (Ho p. 1012)
+    # Au-delà de la borne : refus nommé, jamais une exception Python non nommée (Firas).
+    try:
         _gpg("probe", pucker, geometry=_probe(round(bound - 0.01 * inward, 4)))
-    assert error.value.refusal == "proline_ring_no_closure"
+    except Exception as caught:  # le type exact est l'objet du test
+        error: Exception | None = caught
+    else:
+        error = None
+    assert isinstance(error, BuildRefusedError), f"refus non nommé : {error!r}"
+    assert error.refusal == "proline_ring_no_closure"
 
 
 def test_missing_pucker_is_a_named_configuration_error() -> None:
@@ -351,6 +360,27 @@ def test_n_terminal_free_proline_is_refused_and_acetylated_proline_is_built() ->
     assert _dihedral(xyz[(0, "C")], xyz[(1, "N")], xyz[(1, "CA")], xyz[(1, "C")]) == pytest.approx(
         -62.0, abs=ANGLE_TOL
     )
+    # Carbonyle d'ACE avant Pro : CA–C–O déduit, écart rapporté sur ACE0.
+    assert any(
+        d.startswith("A:ACE0 : CA–C–O 121.8° déduit de la planéité (Q3)") for d in built.deviations
+    )
+    # Seul ACE précède Pro : la limitation de MacArthur et Thornton est sans objet.
+    assert peptide_builder.PROLINE_HELIX_LIMITATION not in built.limitations
+
+
+@pytest.mark.parametrize("pucker", ["UP", "DOWN"])
+def test_contact_guard_skips_the_c_cd_pair_bonded_through_n(pucker: str) -> None:
+    """C(i−1)–Cδ(i) est lié par deux liaisons à travers N (C–N–Cδ) : jamais évalué ni rapporté
+    parmi les contacts les plus proches, comme les autres paires 1-3 de jonction."""
+    built, journal = _gpg(HELIX, pucker)
+    (entry,) = [e for e in journal.entries if e.action == "build_peptide"]
+    assert not any("A:GLY1:C–A:PRO2:CD" in c for c in entry.parameters["closest_contacts"])
+    pairs = peptide_builder.contact_pairs(
+        tuple(a for a in built.structure.atoms if a.element != "H"),
+        frozenset({(0, 1), (1, 2), (2, 3), (3, 4)}),
+        load_covalent_criteria(),
+    )
+    assert not any(p.label == "A:GLY1:C–A:PRO2:CD" for p in pairs)
 
 
 # --- Données ---------------------------------------------------------------------------------
@@ -386,6 +416,7 @@ def test_ring_data_and_sources() -> None:
         "cd_n_ca": 111.6,
     }
     assert ring.n_ca_ho.value == N_CA_HO and ring.phi_to_chi5 == 60.0
+    assert ring.planar_chi2 == 10.0  # Ho p. 1012 : PLANAR (−10° < χ2 < 10°)
     assert {p: v.value for p, v in ring.chi1_published.items()} == CHI1_PUBLISHED
     assert "10.1110/ps.041156905" in ring.source and "p. 1016" in ring.source
 
@@ -397,6 +428,8 @@ def test_ring_data_and_sources() -> None:
         ("proline_ring.lengths.cb_cd", [1.5, 0.01], "inconnue"),
         ("proline_ring.fixed_angles.n_ca_cb", [103.7, 0.0], "non positif"),
         ("proline_ring.phi_to_chi5", "60", "nombre"),
+        ("proline_ring.planar_chi2", "_DELETE", "planar_chi2"),
+        ("proline_ring.planar_chi2_source", "_DELETE", "planar_chi2_source"),
         ("proline_ring.source", " ", "source"),
         ("proline_ring.chi1_published", {"UP": [-24.9, 8.3]}, "chi1_published"),
         ("proline_ring.pucker", "UP", "inconnue"),
@@ -418,3 +451,11 @@ def test_malformed_ring_data_is_refused(
 def test_data_file_is_not_modified_by_the_tests() -> None:
     data = read_data_file(backbone.BACKBONE_GEOMETRY)
     assert copy.deepcopy(data)["proline_ring"]["phi_to_chi5"] == 60.0
+
+
+def test_close_ring_refuses_an_unknown_pucker_by_a_named_error() -> None:
+    """Garde propre à `_close_ring` : un pucker hors de UP/DOWN n'atteint jamais les tables."""
+    ring = load_backbone_geometry().proline_ring
+    origin = (0.0, 0.0, 0.0)
+    with pytest.raises(ConfigurationError, match=r"fermeture du cycle de A:PRO2 : pucker 'up'"):
+        peptide_builder._close_ring(origin, origin, origin, origin, -62.0, "up", ring, "A:PRO2")

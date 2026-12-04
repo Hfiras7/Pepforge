@@ -90,8 +90,6 @@ RING_HYDROGENS_LIMITATION = (
     "H du cycle de Pro placés par la direction du CCD idéal transportée (M5.1) : angles "
     "H–C–X non réajustés au pucker construit"
 )
-PLANAR_CHI2 = 10.0
-"""|χ2| ≤ 10° : « PLANAR » selon Ho et al. 2005 (p. 1012) ; rapporté, jamais un refus."""
 
 CONTACT_REFUSAL = (
     "contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)"
@@ -288,6 +286,10 @@ une paire 1-4, évaluée."""
 
 NME_BONDED_PAIR = ("C", "C")
 
+PROLINE_BONDED_PAIR = ("C", "CD")
+"""C(k)–Cδ(k+1) quand k+1 est Pro (M5.2.2) : deux liaisons à travers N (C–N–Cδ), distance
+imposée par la construction du cycle ; non évaluée par la garde, comme les paires ci-dessus."""
+
 ORIENTATION_POINTS: tuple[Vec, Vec] = ((-1.0, 1.0, 0.0), (0.0, 1.0, 0.0))
 ORIENTATION_DIHEDRAL = 180.0
 """Points et dièdre fictifs du premier placement : ils n'orientent que la molécule entière
@@ -333,6 +335,7 @@ def contact_pairs(
             if (low.residue_number, high.residue_number) in junctions and (
                 (low.name, high.name) in JUNCTION_BONDED_PAIRS
                 or ((low.name, high.name) == NME_BONDED_PAIR and high.residue_name == "NME")
+                or ((low.name, high.name) == PROLINE_BONDED_PAIR and high.residue_name == PROLINE)
             ):
                 continue
             if criteria.is_metal(first.element) or criteria.is_metal(second.element):
@@ -500,7 +503,11 @@ class PeptideBuilder:
                         for name in data.fixed_angles
                     )
                 )
-            if conformation.phi < 0:
+            # MacArthur et Thornton 1991 portent sur le résidu qui précède Pro : sans objet
+            # quand seul le groupe ACE la précède.
+            if conformation.phi < 0 and any(
+                u.comp_id == PROLINE and not u.cap and not prev.cap for prev, u in pairwise(units)
+            ):
                 limitations.append(PROLINE_HELIX_LIMITATION)
         labels = [f"{self.chain_id}:{u.comp_id}{u.number}" for u in units]
         roles = residue_roles(self.protonation)
@@ -596,6 +603,29 @@ class PeptideBuilder:
                         f"(colonne {ca_c_class}, Q-M5.2.0-7) au lieu de {column.value:.3f} Å "
                         f"(colonne {unit.class_name}), écart {ca_c.value - column.value:+.3f} Å"
                     )
+
+        # Carbonyle dont CA–C–O est déduit de la planéité (rules.carbonyl_ca_c_o_from_planarity,
+        # Q3 de M5.2.2) : l'écart à la colonne est rapporté pour chaque carbonyle concerné,
+        # quelle que soit la classe listée, groupe ACE compris.
+        for unit, following in pairwise(units):
+            if following.cap:
+                if peptide.c_terminus.key == FREE_ACID:
+                    continue
+                following_class = cap_class
+            else:
+                assert following.class_name is not None
+                following_class = following.class_name
+            if following_class not in geometry.ca_c_o_from_planarity:
+                continue
+            deduced = geometry.carbonyl(following_class)["ca_c_o"]
+            column = geometry.internal_value("ca_c_o", following_class)
+            if deduced.value != column.value:
+                deviations.append(
+                    f"{self.chain_id}:{unit.comp_id}{unit.number} : CA–C–O "
+                    f"{deduced.value:.1f}° déduit de la planéité (Q3) au lieu de "
+                    f"{column.value:.1f}° (colonne {following_class}), écart "
+                    f"{deduced.value - column.value:+.1f}°"
+                )
 
         first = residues[0]
         first_class = first.class_name
@@ -809,20 +839,11 @@ class PeptideBuilder:
                     f"{label} : {name} {measures[name]:.1f}° (libre) contre {value.value}° "
                     f"({pucker}, tableau 2), écart {measures[name] - value.value:+.1f}°"
                 )
-            if abs(measures["chi2"]) <= PLANAR_CHI2:
+            if abs(measures["chi2"]) < ring.planar_chi2:
                 deviations.append(
                     f"{label} : χ2 {measures['chi2']:.1f}° : « PLANAR » selon Ho et al. 2005 "
-                    f"(|χ2| ≤ {PLANAR_CHI2}°), pucker {pucker} retenu par le signe"
-                )
-            previous = units[index - 1]
-            carbonyl = geometry.carbonyl("proline")["ca_c_o"]
-            column = geometry.internal_value("ca_c_o", "proline")
-            if carbonyl.value != column.value:
-                deviations.append(
-                    f"{self.chain_id}:{previous.comp_id}{previous.number} : CA–C–O "
-                    f"{carbonyl.value:.1f}° déduit de la planéité (Q3) au lieu de "
-                    f"{column.value:.1f}° (colonne Proline), écart "
-                    f"{carbonyl.value - column.value:+.1f}°"
+                    f"(|χ2| < {ring.planar_chi2}°, p. 1012), pucker {pucker} retenu par le "
+                    "signe"
                 )
         return reports
 
@@ -894,6 +915,12 @@ def _close_ring(
     A cos χ1 + B sin χ1 = D, deux solutions ou aucune. La solution retenue est celle dont χ2
     porte le signe du pucker déclaré.
     """
+    if pucker not in PUCKERS:
+        # Garde nommée de la fonction elle-même (la déclaration est déjà vérifiée par
+        # `_puckers`) : jamais une KeyError plus loin.
+        raise ConfigurationError(
+            f"fermeture du cycle de {label} : pucker {pucker!r} hors de {list(PUCKERS)}"
+        )
     lengths, fixed = ring.lengths, ring.fixed_angles
     cd = _place(c, ca, n, lengths["cd_n"].value, fixed["cd_n_ca"].value, phi + 180.0)
     cb = _place(cd, n, ca, lengths["ca_cb"].value, fixed["n_ca_cb"].value, phi + ring.phi_to_chi5)

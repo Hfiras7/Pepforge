@@ -184,10 +184,15 @@ proline_ring:
   phi_to_chi5_source: >-
     Ho et al. 2005, p. 1012 et figure 2B : φ = χ5 − 60° pour un azote plan et un Cα
     tétraédrique. Relation géométrique de l'article, pas une mesure.
+  planar_chi2: 10.0
+  planar_chi2_source: >-
+    Ho et al. 2005, p. 1012 : « UP (χ2 > 10°), DOWN (χ2 < −10°), and PLANAR (−10° < χ2 <
+    10°) ». Seuil de compte rendu seulement : un |χ2| inférieur est rapporté « PLANAR »,
+    jamais refusé ; le pucker retenu reste celui déclaré (signe de χ2).
   pucker_definition_source: >-
     Pucker déclaré par résidu (UP ou DOWN), jamais déduit ni choisi par défaut ; la solution
     retenue est celle dont χ2 = Cα–Cβ–Cγ–Cδ a le signe du pucker (UP χ2 > 0, DOWN χ2 < 0 ;
-    Ho et al. p. 1012). |χ2| ≤ 10° (« PLANAR » selon Ho) est rapporté.
+    Ho et al. p. 1012). |χ2| < planar_chi2 (« PLANAR » selon Ho) est rapporté, jamais refusé.
   figure_2a_limitation: >-
     Plage de fermeture calculée (bornes exactes) : −92,0° à −28,0° avec N–Cα 1,468 (valeurs
     retenues ; −91,97° et −28,03°), −92,2° à −27,8° avec la géométrie propre de Ho (N–Cα

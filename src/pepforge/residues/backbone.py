@@ -89,6 +89,9 @@ class ProlineRing:
     free_angles_published: Mapping[str, Mapping[str, BuildValue]]
     chi1_published: Mapping[str, BuildValue]
     phi_to_chi5: float
+    planar_chi2: float
+    """|χ2| strictement inférieur : « PLANAR » selon Ho et al. 2005 (p. 1012) ; rapporté seul."""
+
     pucker_definition: str
     figure_2a_limitation: str
 
@@ -159,7 +162,9 @@ class BackboneGeometry:
         }
         if following_class in self.ca_c_o_from_planarity:
             # Q3 de M5.2.2 : valeur déduite de la planéité, l'écart à la colonne est rapporté
-            # par le constructeur ; la garde ci-dessous reste appliquée sans exception.
+            # par le constructeur. La garde ci-dessous reste exécutée, mais pour une classe
+            # déduite elle est satisfaite par construction : aucune borne n'est posée sur la
+            # valeur déduite (point ouvert, aucune source lue pour une telle borne).
             deduced = round(self.planarity_sum - values["ca_c_n"].value - values["o_c_n"].value, 6)
             values["ca_c_o"] = BuildValue(
                 deduced,
@@ -365,6 +370,8 @@ def _proline_ring(raw: Mapping[str, Any]) -> ProlineRing:
     chi1_source = _text(raw, "chi1_published_source", where)
     phi_to_chi5 = _number(raw.get("phi_to_chi5"), f"{where}phi_to_chi5")
     _text(raw, "phi_to_chi5_source", where)
+    planar_chi2 = _number(raw.get("planar_chi2"), f"{where}planar_chi2")
+    _text(raw, "planar_chi2_source", where)
     known = {
         "source",
         "lengths",
@@ -381,6 +388,8 @@ def _proline_ring(raw: Mapping[str, Any]) -> ProlineRing:
         "chi1_published_source",
         "phi_to_chi5",
         "phi_to_chi5_source",
+        "planar_chi2",
+        "planar_chi2_source",
         "pucker_definition_source",
         "figure_2a_limitation",
     }
@@ -415,6 +424,7 @@ def _proline_ring(raw: Mapping[str, Any]) -> ProlineRing:
             {p: _pair(by_pucker_chi1, p, f"{where}chi1_published.", chi1_source) for p in PUCKERS}
         ),
         phi_to_chi5=phi_to_chi5,
+        planar_chi2=planar_chi2,
         pucker_definition=_text(raw, "pucker_definition_source", where),
         figure_2a_limitation=_text(raw, "figure_2a_limitation", where),
     )

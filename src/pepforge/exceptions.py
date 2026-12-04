@@ -46,7 +46,7 @@ class BuildRefusedError(UnsupportedFeatureError):
 
     `refusal` est un identifiant stable du motif (`proline_ring_no_closure`,
     `disulfide_not_built`...) ; le message commence par le libellé nommé du refus
-    (module 5, M5.2.1 : « Pro : géométrie de cycle sans source », par exemple).
+    (module 5, M5.2.2 : « Pro : φ hors de la plage de fermeture du cycle », par exemple).
     """
 
     def __init__(self, message: str, refusal: str) -> None:
