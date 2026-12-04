@@ -127,12 +127,14 @@ rules:
     (ase/data/__init__.py, archive PyPI ase-3.30.0.tar.gz) et RDKit
     (Code/GraphMol/atomic_data.cpp, branche master relue le 28/11/2026, version non relevée),
     concordantes ; l'article de Cordero et al. 2008 reste à lire. Tolérance = convention
-    d'Open Babel, pas une constante physique. Ce n'est jamais un jugement de chevauchement :
-    structure.clashes_intrachain reste NOT_VERIFIED tant que Williams 2018 n'est pas lu.
-    Limitation : contacts O(i−1)–chaîne latérale de 2,0 à 2,3 Å en hélice, sous la garde,
-    non jugés tant que clashes_intrachain est NOT_VERIFIED (Firas, 4 décembre 2026,
-    8 h 40 UTC). Cause : chaînes latérales du CCD idéal sans rotamère ; étape « rotamères »
-    à proposer.
+    d'Open Babel, pas une constante physique. Ce n'est jamais un jugement de chevauchement,
+    qui appartient à structure.clashes_intrachain (M5.3, steric_overlap.yaml). Garde
+    conservée comme pré-filtre de construction (décision de Firas Q-M5.3-6, 4 décembre 2026,
+    14 h 30 UTC) : chaque refus rapporte les chevauchements que clashes_intrachain aurait
+    trouvés sur le peptide construit sans la garde. Les contacts O(i−1)–chaîne latérale de
+    2,0 à 2,3 Å en hélice, sous la garde, sont jugés par clashes_intrachain (FAIL attendus
+    pour Ac-KDEY-NH2 et Ac-ACTIG-NH2, validation/data/module05_overlaps_expected.yaml).
+    Cause : chaînes latérales du CCD idéal sans rotamère ; renvoyée à l'étape 5R.
 
 # Cycle pyrrolidine de Pro (M5.2.2, décisions Q1 à Q6 de Firas, 4 décembre 2026, 9 h 28 et
 # 9 h 51 UTC). Méthode de Ho, Coutsias, Seok et Dill 2005 : le squelette est construit au φ

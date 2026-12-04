@@ -1,0 +1,155 @@
+# Chevauchements intrachaîne (module 5, M5.3) : rayons de van der Waals, borne et paires
+# exclues, chacun avec sa source lue. Aucun paramètre de champ de force.
+#
+# Décisions de Firas du 4 décembre 2026, 14 h 30 UTC (Q-M5.3-1 à 8, selon les
+# recommandations de la présentation M5.3). Les trois articles ont été lus dans les PDF
+# déposés par Firas, identifiés par leur SHA-256 :
+#   - Word J. M., Lovell S. C., LaBean T. H. et al., « Visualizing and Quantifying Molecular
+#     Goodness-of-Fit: Small-probe Contact Dots with Explicit Hydrogen Atoms », J. Mol. Biol.
+#     285, 1711-1733 (1999), Article No. jmbi.1998.2400 ; PDF SHA-256
+#     fe68f091210c9c793c7ef69baf76bcdb035ed05fc11abe56259eff517d10569a ;
+#   - Williams C. J., Headd J. J. et al., « MolProbity: More and better reference data for
+#     improved all-atom structure validation », Protein Science (2018), DOI
+#     10.1002/pro.3330 ; lu dans le MANUSCRIT ACCEPTÉ (73 pages, « Page n of 92 », reçu le
+#     6 octobre 2017, accepté le 23 octobre 2017), pas dans la version mise en page : les pages
+#     citées sont celles du manuscrit ; PDF SHA-256
+#     79e2c2a69be8fb9461f117a46485bd0b195c0a5c4e6b44d80fab43156d3b1719 ;
+#   - Chen V. B., Arendall W. B. III et al., « MolProbity: all-atom structure validation for
+#     macromolecular crystallography », Acta Cryst. D66, 12-21 (2010), DOI
+#     10.1107/S0907444909042073 ; PDF SHA-256
+#     303ef59686c896953f3a396ec61aff19758021a8cd4369d088bdeda84cf10e22.
+# Aucune valeur de ce fichier n'est tirée d'un logiciel (probe, reduce, MolProbity), sauf le
+# classement « polaire » de l'hydrogène porté par S, cité comme code de reduce.
+version: 1
+
+# Chevauchement d'une paire : r1 + r2 − d. Calcul par paires (Q-M5.3-5) : ce n'est PAS une
+# équation des articles. Probe mesure par points (sonde de 0,25 Å de rayon, Word 1999a
+# p. 1713 ; boule de 0,5 Å de diamètre, Chen 2010 p. 14), avec l'occlusion OneDotEach
+# (Williams, manuscrit p. 12). Limitation écrite : ni mesure par points ni occlusion.
+overlap_rule: >-
+  chevauchement d'une paire = r1 + r2 − d, calcul par paires (décision de Firas Q-M5.3-5) ;
+  pas une équation des articles ; limitation : ni mesure par points (Word 1999a p. 1713,
+  Chen 2010 p. 14) ni occlusion OneDotEach (Williams 2018, manuscrit accepté p. 12)
+
+# Rayons de van der Waals, en Å : Williams 2018, tableau II « Atomic radii used in Probe »,
+# colonne « nuclear » (manuscrit accepté p. 60), cohérente avec les longueurs X–H du jeu
+# « noyau » de hydrogens.yaml (Williams, tableau I, colonne noyau, manuscrit p. 59).
+radii:
+  H: 1.17
+  H_aromatic: 1.00
+  H_polar: 1.00
+  C: 1.70
+  C_aromatic: 1.75
+  N: 1.55
+  O: 1.40
+  P: 1.80
+  S: 1.80
+  SE: 1.90
+radii_source: >-
+  Williams et al. 2018 (Protein Science, DOI 10.1002/pro.3330), manuscrit
+  accepté, tableau II, colonne « nuclear », p. 60 (PDF SHA-256
+  79e2c2a69be8fb9461f117a46485bd0b195c0a5c4e6b44d80fab43156d3b1719) ; décision de Firas
+  Q-M5.3-2
+# « Carbonyl carbons are given the smaller "C" radius » (Williams, sous le tableau II,
+# manuscrit p. 60) : le C carbonyle prend le rayon C.
+carbonyl_carbon: C
+carbonyl_carbon_source: >-
+  Williams 2018, manuscrit accepté p. 60, note du tableau II : « Carbonyl carbons are given
+  the smaller "C" radius »
+# Classes : C et H « aromatiques » selon le drapeau aromatique du CCD versionné
+# (pdbx_aromatic_flag, table dérivée ccd_hydrogens.yaml) ; un H est aromatique si son porteur
+# est un C aromatique. Les articles ne définissent pas la liste des atomes aromatiques.
+aromatic_rule: >-
+  drapeau aromatique du CCD versionné (pdbx_aromatic_flag) : C aromatique s'il porte le
+  drapeau ; H aromatique si son porteur est un C aromatique ; les articles ne donnent pas la
+  liste des atomes aromatiques
+# H polaire : H porté par N ou O, et par S. Les articles ne définissent pas « H polar » ; le
+# code de reduce type « Hpol » le H amide (StdResH.cpp ligne 102), le HG de Ser (ligne 366)
+# et le HG de Cys (ligne 408) ; SHA-256 du fichier
+# c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d (copie du 3 décembre
+# 2026, /mnt/project-files/module-05/m5.0/sources-reduce-probe/). Valeur de logiciel, citée
+# comme telle.
+polar_hydrogen_parents: [N, O, S]
+polar_hydrogen_source: >-
+  code de reduce (StdResH.cpp, SHA-256
+  c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d) : type « Hpol » du H
+  amide (ligne 102), du HG de Ser (ligne 366) et du HG de Cys (ligne 408) ; les articles ne
+  définissent pas « H polar »
+# Écarts rapportés, sans effet sur le calcul.
+radii_deviations:
+  - >-
+    Word 1999a, tableau 1 (p. 1715) : C 1,75 et C carbonyle 1,65 Å, contre C 1,70 et
+    C aromatique 1,75 Å chez Williams 2018 (tableau II, colonne noyau, manuscrit p. 60) ; les
+    autres rayons (H 1,17, H aromatique 1,0, H polaire 1,0, N 1,55, O 1,4, P 1,8, S 1,8) sont
+    identiques
+  - >-
+    Williams 2018, manuscrit p. 22 : « The nuclear radii have not changed, but the new radii
+    for H atoms are larger than before by 0.05 Å » ; phrase ambiguë au regard de l'écart sur
+    C ci-dessus, rapportée sans interprétation
+
+# Chevauchement sérieux : ≥ 0,4 Å hors liaison H (Q-M5.3-1).
+serious_overlap:
+  value: 0.4
+  comparison: ">="
+  source: >-
+    Word 1999a p. 1718 (« a "serious clash" is defined as a non-H-bond overlap of 0.4 Å or
+    greater ») ; Williams 2018, manuscrit accepté p. 6 (clashscore : chevauchements ≥ 0,4 Å
+    pour 1000 atomes) ; décision de Firas Q-M5.3-1
+  inconsistency: >-
+    « > 0,4 Å » chez Chen 2010 p. 14 (« overlap by more than 0.4 Å ») et chez Williams 2018,
+    manuscrit p. 14 (« >0.4Å overlap counts as serious ») : incohérence entre les sources et
+    dans Williams lui-même ; le verdict de chaque peptide de référence est comparé sous les
+    deux lectures (test)
+
+# Paires exclues : séparées par trois liaisons ou moins (Q-M5.3-3).
+excluded_bond_separation: 3
+excluded_bond_separation_source: >-
+  Word 1999a p. 1714 : « A uniform criterion of >3 bonds for all atoms is best when
+  evaluating individual residue conformations » ; le défaut de Probe (plus de quatre liaisons
+  si l'un des atomes est un H) n'est pas retenu ; décision de Firas Q-M5.3-3
+
+# Liaisons H (Q-M5.3-4), Word 1999a p. 1715 : « if the gap between dots on the H and the
+# acceptor atom of an H-bond is less than an acceptable lower limit, then that dot is
+# penalized as a clash ; the lower limit is set as −0.8 Å for charged salt links and −0.6 Å
+# for other H-bonds ». Une paire H polaire – accepteur est donc en chevauchement si son
+# chevauchement dépasse strictement la limite (écart « less than » −0,6). Seule la paire
+# H – accepteur relève de cette règle : une paire donneur lourd – accepteur est un contact
+# ordinaire (lecture littérale de « the H and the acceptor atom »).
+hydrogen_bond:
+  limit: 0.6
+  salt_link_limit: 0.8
+  comparison: ">"
+  source: >-
+    Word 1999a p. 1715 (limites −0,6 Å et −0,8 Å pour les ponts salins chargés, écart entre
+    le H et l'accepteur) ; décision de Firas Q-M5.3-4
+  # Accepteurs : « In addition to O and unprotonated His N, potential H-bond acceptors are
+  # taken to include S and also the faces of aromatic rings » (Word 1999a p. 1715).
+  acceptor_elements: [O, S]
+  his_ring_nitrogens: [ND1, NE2]
+  acceptor_source: >-
+    Word 1999a p. 1715 : O, N de His non protoné, S, faces des cycles aromatiques ; N de His
+    non protoné selon l'état du module 2 (aucun H attendu sur ND1 ou NE2)
+  aromatic_faces: >-
+    faces des cycles aromatiques non modélisées (calcul par paires d'atomes) : un contact
+    H – cycle est jugé comme un contact ordinaire, plus sévère que Probe ; limitation
+  # « CH groups have not been treated as H-bond donors » (Word 1999a p. 1717).
+  donor_source: >-
+    donneur : H polaire seulement ; Word 1999a p. 1717 : « CH groups have not been treated as
+    H-bond donors in the present implementations of our algorithms »
+  # Pont salin : H porté par un atome d'un groupe chargé +, accepteur d'un groupe chargé −,
+  # charges des états retenus par le module 2. Atomes des groupes : noms du CCD, la charge
+  # étant délocalisée sur les atomes listés (carboxylate, guanidinium, imidazolium).
+  salt_link_rule: >-
+    pont salin : H porté par un atome d'un groupe de charge +1 et accepteur d'un groupe de
+    charge −1, charges des états du module 2 ; lecture de « charged salt links » (Word 1999a
+    p. 1715)
+  charged_group_atoms:
+    n_terminal_amine: [N]
+    c_terminal_carboxyl: [O, OXT]
+    asp_side_chain: [OD1, OD2]
+    glu_side_chain: [OE1, OE2]
+    his_side_chain: [ND1, NE2]
+    cys_side_chain: [SG]
+    tyr_side_chain: [OH]
+    lys_side_chain: [NZ]
+    arg_side_chain: [NE, NH1, NH2]

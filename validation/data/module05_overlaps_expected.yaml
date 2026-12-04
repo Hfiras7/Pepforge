@@ -1,0 +1,1014 @@
+# Table attendue des chevauchements intrachaîne (module 5, M5.3) sur les peptides de
+# référence de validation/module05_builder.py, dans les deux conformations, et Ac-GPG-NH2 en
+# hélice (UP, DOWN). Les six peptides étendus refusés par la garde covalent_contact_possible
+# sont construits sans la garde pour ce calcul (refused_today) : leurs chevauchements sont
+# ceux que le refus doit rapporter (décision de Firas Q-M5.3-6).
+#
+# Produite par un calcul INDÉPENDANT du code de src/pepforge (hors construction) :
+# /mnt/project-files/module-05/m5.3/implementation/attendu_independant.py (topologie par
+# distances dans un résidu et liaison C(i)–N(i+1) seule, atomes aromatiques écrits à la main,
+# charges déduites des H présents), règles arrêtées par Firas le 4 décembre 2026, 14 h 30 UTC
+# (Q-M5.3-1 à 8). Valeurs arrondies à 0,01 Å ; count : borne ≥ 0,4 Å ; count_strict :
+# lecture > 0,4 Å (Q-M5.3-1). Les FAIL sont des résultats attendus, listés et renvoyés à
+# l'étape 5R (décision de Firas) : aucun n'est un succès.
+# bonds : séparation en liaisons, « > 4 » au-delà de 4 ; hydrogen_bond_limit : limite de la
+# paire H polaire – accepteur (Word 1999a p. 1715), null pour une autre paire.
+version: 1
+cases:
+- case: H-GGG-OH_pH7.4_extended
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:GLY3:O
+    - A:GLY3:H
+    overlap: 0.06
+    distance: 2.34
+    bonds: 4
+    hydrogen_bond_limit: 0.6
+  serious: []
+- case: H-GGG-OH_pH7.4_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:GLY1:H3
+    - A:GLY2:H
+    overlap: 0.13
+    distance: 1.87
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious: []
+- case: Ac-GGG-NH2_pH7.4_extended
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:GLY3:O
+    - A:GLY3:H
+    overlap: 0.05
+    distance: 2.35
+    bonds: 4
+    hydrogen_bond_limit: 0.6
+  serious: []
+- case: Ac-GGG-NH2_pH7.4_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:ACE0:O
+    - A:GLY1:C
+    overlap: 0.08
+    distance: 3.02
+    bonds: 4
+    hydrogen_bond_limit: null
+  serious: []
+- case: Ac-GGG-NHMe_pH7.4_extended
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:GLY3:O
+    - A:GLY3:H
+    overlap: 0.05
+    distance: 2.35
+    bonds: 4
+    hydrogen_bond_limit: 0.6
+  serious: []
+- case: Ac-GGG-NHMe_pH7.4_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:ACE0:O
+    - A:GLY1:C
+    overlap: 0.08
+    distance: 3.02
+    bonds: 4
+    hydrogen_bond_limit: null
+  serious: []
+- case: Ac-KDEY-NH2_pH7.4_extended
+  refused_today: covalent_contact_possible
+  status: fail
+  count: 18
+  count_strict: 18
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id001
+    - A:LYS1:O
+    - A:ASP2:OD1
+    overlap: 1.61
+    distance: 1.19
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id001
+    overlap: 1.61
+    distance: 1.19
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:O
+    - A:LYS1:HG3
+    overlap: 1.26
+    distance: 1.31
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ASP2:O
+    - A:GLU3:HG3
+    overlap: 1.26
+    distance: 1.31
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU3:O
+    - A:TYR4:CD1
+    overlap: 1.24
+    distance: 1.91
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU3:O
+    - A:TYR4:CG
+    overlap: 1.09
+    distance: 2.06
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:O
+    - A:LYS1:CG
+    overlap: 1.0
+    distance: 2.1
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ASP2:O
+    - A:GLU3:CG
+    overlap: 1.0
+    distance: 2.1
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:LYS1:O
+    - A:ASP2:CG
+    overlap: 0.99
+    distance: 2.11
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU3:C
+    - A:TYR4:CD1
+    overlap: 0.99
+    distance: 2.46
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:LYS1:C
+    - A:ASP2:OD1
+    overlap: 0.89
+    distance: 2.21
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:C
+    - A:LYS1:HG3
+    overlap: 0.87
+    distance: 2.0
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ASP2:C
+    - A:GLU3:HG3
+    overlap: 0.87
+    distance: 2.0
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU3:O
+    - A:TYR4:CE1
+    overlap: 0.77
+    distance: 2.38
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU3:C
+    - A:TYR4:CG
+    overlap: 0.75
+    distance: 2.7
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:LYS1:C
+    - A:ASP2:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:C
+    - A:LYS1:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ASP2:C
+    - A:GLU3:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU3:O
+    - A:TYR4:CD2
+    overlap: 0.52
+    distance: 2.63
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+- case: Ac-KDEY-NH2_pH7.4_alpha_helix
+  refused_today: null
+  status: fail
+  count: 6
+  count_strict: 6
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id002
+    - A:ACE0:O
+    - A:TYR4:CD1
+    overlap: 1.14
+    distance: 2.01
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id002
+    overlap: 1.14
+    distance: 2.01
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:O
+    - A:TYR4:HD1
+    overlap: 0.9
+    distance: 1.5
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:O
+    - A:TYR4:CE1
+    overlap: 0.86
+    distance: 2.29
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:C
+    - A:TYR4:CE1
+    overlap: 0.58
+    distance: 2.87
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:C
+    - A:TYR4:CD1
+    overlap: 0.54
+    distance: 2.91
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:C
+    - A:TYR4:HE1
+    overlap: 0.49
+    distance: 2.21
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+- case: Ac-EEEE-NH2_pH7.4_extended
+  refused_today: null
+  status: fail
+  count: 16
+  count_strict: 16
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id003
+    - A:GLU3:O
+    - A:GLU4:HG3
+    overlap: 1.26
+    distance: 1.31
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id003
+    overlap: 1.26
+    distance: 1.31
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU2:O
+    - A:GLU3:HG3
+    overlap: 1.26
+    distance: 1.31
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU1:O
+    - A:GLU2:HG3
+    overlap: 1.26
+    distance: 1.31
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:O
+    - A:GLU1:HG3
+    overlap: 1.26
+    distance: 1.31
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU1:O
+    - A:GLU2:CG
+    overlap: 1.0
+    distance: 2.1
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:O
+    - A:GLU1:CG
+    overlap: 1.0
+    distance: 2.1
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU3:O
+    - A:GLU4:CG
+    overlap: 1.0
+    distance: 2.1
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU2:O
+    - A:GLU3:CG
+    overlap: 1.0
+    distance: 2.1
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU1:C
+    - A:GLU2:HG3
+    overlap: 0.87
+    distance: 2.0
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU2:C
+    - A:GLU3:HG3
+    overlap: 0.87
+    distance: 2.0
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:C
+    - A:GLU1:HG3
+    overlap: 0.87
+    distance: 2.0
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU3:C
+    - A:GLU4:HG3
+    overlap: 0.87
+    distance: 2.0
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU1:C
+    - A:GLU2:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU3:C
+    - A:GLU4:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:C
+    - A:GLU1:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLU2:C
+    - A:GLU3:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+- case: Ac-EEEE-NH2_pH7.4_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:ACE0:O
+    - A:GLU4:HG3
+    overlap: 0.25
+    distance: 2.32
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious: []
+- case: H-GDG-OH_pH2.0_extended
+  refused_today: covalent_contact_possible
+  status: fail
+  count: 4
+  count_strict: 4
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id004
+    - A:GLY1:O
+    - A:ASP2:OD1
+    overlap: 1.61
+    distance: 1.19
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id004
+    overlap: 1.61
+    distance: 1.19
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY1:O
+    - A:ASP2:CG
+    overlap: 0.99
+    distance: 2.11
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY1:C
+    - A:ASP2:OD1
+    overlap: 0.89
+    distance: 2.21
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY1:C
+    - A:ASP2:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+- case: H-GDG-OH_pH2.0_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:ASP2:N
+    - A:ASP2:OD1
+    overlap: 0.18
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+  serious: []
+- case: Ac-GHG-NH2_pH5.0_extended
+  refused_today: null
+  status: fail
+  count: 3
+  count_strict: 3
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id005
+    - A:HIS2:ND1
+    - A:GLY3:H
+    overlap: 0.67
+    distance: 1.88
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id005
+    overlap: 0.67
+    distance: 1.88
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:HIS2:CG
+    - A:GLY3:H
+    overlap: 0.51
+    distance: 2.24
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:HIS2:ND1
+    - A:GLY3:N
+    overlap: 0.41
+    distance: 2.69
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+- case: Ac-GHG-NH2_pH5.0_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:GLY1:O
+    - A:HIS2:C
+    overlap: 0.13
+    distance: 2.97
+    bonds: 4
+    hydrogen_bond_limit: null
+  serious: []
+- case: Ac-GHG-NH2_pH7.4_his_epsilon_extended
+  refused_today: null
+  status: fail
+  count: 3
+  count_strict: 3
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id006
+    - A:HIS2:ND1
+    - A:GLY3:H
+    overlap: 0.67
+    distance: 1.88
+    bonds: '> 4'
+    hydrogen_bond_limit: 0.6
+  serious:
+  - pair: *id006
+    overlap: 0.67
+    distance: 1.88
+    bonds: '> 4'
+    hydrogen_bond_limit: 0.6
+  - pair:
+    - A:HIS2:CG
+    - A:GLY3:H
+    overlap: 0.51
+    distance: 2.24
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:HIS2:ND1
+    - A:GLY3:N
+    overlap: 0.41
+    distance: 2.69
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+- case: Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:GLY1:O
+    - A:HIS2:C
+    overlap: 0.13
+    distance: 2.97
+    bonds: 4
+    hydrogen_bond_limit: null
+  serious: []
+- case: H-CG-OH_pH7.4_extended
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:CYS1:SG
+    - A:CYS1:H1
+    overlap: 0.23
+    distance: 2.57
+    bonds: 4
+    hydrogen_bond_limit: 0.6
+  serious: []
+- case: H-CG-OH_pH7.4_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:CYS1:SG
+    - A:CYS1:H1
+    overlap: 0.23
+    distance: 2.57
+    bonds: 4
+    hydrogen_bond_limit: 0.6
+  serious: []
+- case: H-CGC-OH_pH7.4_extended
+  refused_today: covalent_contact_possible
+  status: fail
+  count: 2
+  count_strict: 2
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id007
+    - A:GLY2:O
+    - A:CYS3:SG
+    overlap: 1.21
+    distance: 1.99
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id007
+    overlap: 1.21
+    distance: 1.99
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY2:C
+    - A:CYS3:SG
+    overlap: 0.76
+    distance: 2.74
+    bonds: 4
+    hydrogen_bond_limit: null
+- case: H-CGC-OH_pH7.4_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:CYS1:SG
+    - A:CYS1:H1
+    overlap: 0.23
+    distance: 2.57
+    bonds: 4
+    hydrogen_bond_limit: 0.6
+  serious: []
+- case: Ac-RGDS-NH2_pH7.4_extended
+  refused_today: covalent_contact_possible
+  status: fail
+  count: 6
+  count_strict: 6
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id008
+    - A:GLY2:O
+    - A:ASP3:OD1
+    overlap: 1.61
+    distance: 1.19
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id008
+    overlap: 1.61
+    distance: 1.19
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY2:O
+    - A:ASP3:CG
+    overlap: 0.99
+    distance: 2.11
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY2:C
+    - A:ASP3:OD1
+    overlap: 0.89
+    distance: 2.21
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ASP3:O
+    - A:SER4:OG
+    overlap: 0.71
+    distance: 2.09
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY2:C
+    - A:ASP3:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ASP3:C
+    - A:SER4:OG
+    overlap: 0.41
+    distance: 2.69
+    bonds: 4
+    hydrogen_bond_limit: null
+- case: Ac-RGDS-NH2_pH7.4_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:ARG1:HG2
+    - A:GLY2:N
+    overlap: 0.27
+    distance: 2.45
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious: []
+- case: H-RGDS-OH_pH7.4_extended
+  refused_today: covalent_contact_possible
+  status: fail
+  count: 6
+  count_strict: 6
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id009
+    - A:GLY2:O
+    - A:ASP3:OD1
+    overlap: 1.61
+    distance: 1.19
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id009
+    overlap: 1.61
+    distance: 1.19
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY2:O
+    - A:ASP3:CG
+    overlap: 0.99
+    distance: 2.11
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY2:C
+    - A:ASP3:OD1
+    overlap: 0.89
+    distance: 2.21
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ASP3:O
+    - A:SER4:OG
+    overlap: 0.71
+    distance: 2.09
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY2:C
+    - A:ASP3:CG
+    overlap: 0.63
+    distance: 2.77
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ASP3:C
+    - A:SER4:OG
+    overlap: 0.41
+    distance: 2.69
+    bonds: 4
+    hydrogen_bond_limit: null
+- case: H-RGDS-OH_pH7.4_alpha_helix
+  refused_today: null
+  status: pass
+  count: 0
+  count_strict: 0
+  worst:
+    pair:
+    - A:ARG1:HG2
+    - A:GLY2:N
+    overlap: 0.27
+    distance: 2.45
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious: []
+- case: Ac-ACTIG-NH2_pH7.4_extended
+  refused_today: covalent_contact_possible
+  status: fail
+  count: 17
+  count_strict: 17
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id010
+    - A:ALA1:O
+    - A:CYS2:SG
+    overlap: 1.21
+    distance: 1.99
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id010
+    overlap: 1.21
+    distance: 1.99
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:THR3:O
+    - A:ILE4:HG12
+    overlap: 1.21
+    distance: 1.36
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:CYS2:O
+    - A:THR3:HG23
+    overlap: 1.21
+    distance: 1.36
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:THR3:O
+    - A:ILE4:CG1
+    overlap: 1.05
+    distance: 2.05
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:CYS2:O
+    - A:THR3:CG2
+    overlap: 1.05
+    distance: 2.05
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:THR3:C
+    - A:ILE4:HG12
+    overlap: 0.93
+    distance: 1.94
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:CYS2:C
+    - A:THR3:HG23
+    overlap: 0.93
+    distance: 1.94
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ILE4:HG23
+    - A:GLY5:N
+    overlap: 0.88
+    distance: 1.84
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ILE4:HG23
+    - A:GLY5:H
+    overlap: 0.86
+    distance: 1.31
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ILE4:CG2
+    - A:GLY5:H
+    overlap: 0.77
+    distance: 1.93
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ALA1:C
+    - A:CYS2:SG
+    overlap: 0.76
+    distance: 2.74
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:THR3:C
+    - A:ILE4:CG1
+    overlap: 0.7
+    distance: 2.7
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:CYS2:C
+    - A:THR3:CG2
+    overlap: 0.7
+    distance: 2.7
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ILE4:CG2
+    - A:GLY5:N
+    overlap: 0.66
+    distance: 2.59
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:CYS2:O
+    - A:THR3:HG22
+    overlap: 0.5
+    distance: 2.07
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:THR3:O
+    - A:ILE4:HG13
+    overlap: 0.5
+    distance: 2.07
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ILE4:HG22
+    - A:ILE4:HD13
+    overlap: 0.47
+    distance: 1.87
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+- case: Ac-ACTIG-NH2_pH7.4_alpha_helix
+  refused_today: null
+  status: fail
+  count: 3
+  count_strict: 3
+  cause: χ du CCD idéal sans rotamère (Q-M5.2-2) ; renvoyé à l'étape 5R (rotamères)
+  worst:
+    pair: &id011
+    - A:ACE0:O
+    - A:THR3:HG1
+    overlap: 0.8
+    distance: 1.6
+    bonds: '> 4'
+    hydrogen_bond_limit: 0.6
+  serious:
+  - pair: *id011
+    overlap: 0.8
+    distance: 1.6
+    bonds: '> 4'
+    hydrogen_bond_limit: 0.6
+  - pair:
+    - A:ACE0:O
+    - A:THR3:OG1
+    overlap: 0.49
+    distance: 2.31
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ILE4:HG22
+    - A:ILE4:HD13
+    overlap: 0.47
+    distance: 1.87
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+- case: Ac-GPG-NH2_pH7.4_alpha_helix_UP
+  refused_today: null
+  status: fail
+  count: 1
+  count_strict: 1
+  cause: 'ψ(i−1) en région α devant Pro : conflit entre Cδ de Pro et l''azote amide (et Cβ) du résidu qui précède,
+    MacArthur et Thornton 1991, J. Mol. Biol. 218, 397-412, p. 401, fig. 5 ; renvoyé à l''étape 5R'
+  worst:
+    pair: &id012
+    - A:GLY1:N
+    - A:PRO2:CD
+    overlap: 0.49
+    distance: 2.76
+    bonds: 4
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id012
+    overlap: 0.49
+    distance: 2.76
+    bonds: 4
+    hydrogen_bond_limit: null
+- case: Ac-GPG-NH2_pH7.4_alpha_helix_DOWN
+  refused_today: null
+  status: fail
+  count: 3
+  count_strict: 3
+  cause: 'ψ(i−1) en région α devant Pro : conflit entre Cδ de Pro et l''azote amide (et Cβ) du résidu qui précède,
+    MacArthur et Thornton 1991, J. Mol. Biol. 218, 397-412, p. 401, fig. 5 ; renvoyé à l''étape 5R'
+  worst:
+    pair: &id013
+    - A:GLY1:N
+    - A:PRO2:HD2
+    overlap: 0.71
+    distance: 2.01
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  serious:
+  - pair: *id013
+    overlap: 0.71
+    distance: 2.01
+    bonds: '> 4'
+    hydrogen_bond_limit: null
+  - pair:
+    - A:GLY1:N
+    - A:PRO2:CD
+    overlap: 0.49
+    distance: 2.76
+    bonds: 4
+    hydrogen_bond_limit: null
+  - pair:
+    - A:ACE0:C
+    - A:PRO2:HD2
+    overlap: 0.44
+    distance: 2.43
+    bonds: '> 4'
+    hydrogen_bond_limit: null

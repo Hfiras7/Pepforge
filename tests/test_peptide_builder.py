@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from contracts import assert_builder_contract
 from pepforge.build import (
@@ -36,6 +37,7 @@ from pepforge.exceptions import (
     ChemistryError,
     ConfigurationError,
     PepForgeError,
+    QualityCheckError,
     ReferenceDataError,
 )
 from pepforge.io.retrieval import load_local_file
@@ -651,8 +653,8 @@ def test_contact_guard_applies_to_the_helix_too(
     """Décision de Firas (4/12, 8 h 18 UTC) : même garde dans toutes les conformations.
 
     Les deux contacts courts de l'hélice sont évalués et rapportés au journal ; au-dessus de
-    leur borne, ils ne font pas refuser la construction et restent non jugés
-    (`structure.clashes_intrachain` `NOT_VERIFIED`).
+    leur borne, ils ne font pas refuser la construction ; depuis M5.3, ils sont jugés par
+    `structure.clashes_intrachain` (`FAIL` attendus, table `module05_overlaps_expected.yaml`).
     """
     built, journal = _build(sequence, HELIX)
     entry = next(e for e in journal.entries if e.action == "build_peptide")
@@ -825,10 +827,44 @@ def _end_to_end(
     )
     (peptide,) = structure_input.peptides
     protonated = ProtonationStage().run(peptide, context)
-    output = run_stage(
-        HydrogenStage(), HydrogenInput(structure_input, protonated), context, HYDROGEN_CHECKS
-    )
+    data = HydrogenInput(structure_input, protonated)
+    try:
+        output = run_stage(HydrogenStage(), data, context, HYDROGEN_CHECKS)
+    except QualityCheckError:
+        # Seul un chevauchement (M5.3, FAIL attendu de la table) est accepté : les résultats
+        # sont enregistrés avant l'arrêt ; la structure hydrogénée est refaite dans un
+        # contexte à part, pour les comptes, sans toucher au journal de la préparation.
+        failed = {
+            r.check_id
+            for rs in context.check_results.values()
+            for r in rs
+            if r.status.value == "fail"
+        }
+        if failed != {"structure.clashes_intrachain"}:
+            raise
+        output = HydrogenStage().run(data, StageContext(config=context.config, workdir=path.parent))
     return context, output.structure
+
+
+def _slug(sequence: str, ph: float, protonation: dict[str, str], conformation: str) -> str:
+    """Nom du cas dans `module05_overlaps_expected.yaml` (même forme que la validation)."""
+    states = "_".join(protonation.values())
+    return f"{sequence}_pH{ph}{'_' + states if states else ''}_{conformation}"
+
+
+OVERLAPS_EXPECTED = {
+    case["case"]: case
+    for case in yaml.safe_load(
+        (
+            Path(__file__).parent.parent / "validation" / "data" / "module05_overlaps_expected.yaml"
+        ).read_text(encoding="utf-8")
+    )["cases"]
+}
+"""Table attendue des chevauchements (M5.3), calculée hors dépôt par un code indépendant."""
+
+
+def _clash_status(case: str) -> Status:
+    return Status.FAIL if OVERLAPS_EXPECTED[case]["status"] == "fail" else Status.PASS
 
 
 @pytest.mark.parametrize(("sequence", "ph", "protonation", "heavy", "hydrogens", "conf"), CASES)
@@ -850,7 +886,7 @@ def test_written_file_passes_the_structure_checks(
         "structure.missing_heavy_atoms": Status.PASS,
         "structure.terminal_caps": Status.PASS,
         "structure.chirality": Status.PASS,
-        "structure.clashes_intrachain": Status.NOT_VERIFIED,  # Williams 2018 non lu
+        "structure.clashes_intrachain": _clash_status(_slug(sequence, ph, protonation, conf)),
         "structure.hydrogens": Status.PASS,
     }
     elements = [a.element for a in rehydrogenated.atoms]
@@ -877,7 +913,7 @@ def test_written_mmcif_passes_the_structure_checks(tmp_path: Path, sequence: str
     built, _ = _build(sequence, HELIX, ph)
     context, _ = _end_to_end(built, tmp_path, ph, {}, "mmcif")
     statuses = {r.status for rs in context.check_results.values() for r in rs}
-    assert statuses == {Status.PASS, Status.NOT_VERIFIED}
+    assert statuses == {Status.PASS}
 
 
 def test_atoms_are_heavy_atoms_of_the_ccd_in_its_order() -> None:

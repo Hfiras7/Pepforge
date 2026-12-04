@@ -466,9 +466,11 @@ CONTROLS: tuple[Control, ...] = (
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "aucun recouvrement > 0,4 Å entre atomes non liés d'une chaîne (Chen et al. 2010, "
-            "DOI 10.1107/S0907444909042073), hydrogènes explicites ; rayons de van der Waals à "
-            "déterminer ; non vérifié avant l'étape 5"
+            "aucun chevauchement sérieux (≥ 0,4 Å, Word et al. 1999a p. 1718 ; liaison H "
+            "au-delà de 0,6 Å, 0,8 Å pour un pont salin, p. 1715) entre atomes d'une chaîne "
+            "séparés par plus de trois liaisons, hydrogènes explicites, rayons de Williams et "
+            "al. 2018 (tableau II, colonne noyau) ; jugé par l'étape des hydrogènes (M5.3), "
+            "non vérifié sans elle"
         ),
     ),
     Control(

@@ -236,7 +236,7 @@ def test_gpg_written_file_passes_the_structure_checks(tmp_path: Path, pucker: st
         "structure.missing_heavy_atoms": Status.PASS,
         "structure.terminal_caps": Status.PASS,
         "structure.chirality": Status.PASS,
-        "structure.clashes_intrachain": Status.NOT_VERIFIED,
+        "structure.clashes_intrachain": Status.FAIL,  # attendu (M5.3), MacArthur 1991 fig. 5
         "structure.hydrogens": Status.PASS,
     }
     elements = [a.element for a in rehydrogenated.atoms]
