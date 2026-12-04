@@ -2,7 +2,7 @@ provenance:
   python: 3.13.18
   gemmi: 0.7.5
   pyyaml: 6.0.3
-  commit: f3dd56c40fa1a0ff8ed432cd1dac32fe84e9eda2
+  commit: 716cc99d085280c2f4d87ce72ad7749873141d18
   working_tree_modified:
   - validation/results/etape_a_junctions.yaml
   - validation/results/etape_b_selection.yaml
