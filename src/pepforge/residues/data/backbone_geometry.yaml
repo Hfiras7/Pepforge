@@ -86,8 +86,10 @@ rules:
     Q3 de M5.2.2 (Firas, 4 décembre 2026, 9 h 28 UTC) : pour le carbonyle qui précède Pro,
     CA–C–O = 360,0 − CA–C–N − O–C–N = 360,0 − 117,1 − 121,1 = 121,8°, valeur déduite de la
     planéité, jamais une mesure ; l'écart de +1,6° à la colonne Proline (120,2°) est
-    rapporté à chaque construction. La garde de somme à 360,0° reste appliquée à toutes les
-    classes, sans exception.
+    rapporté à chaque construction, en degrés et en σ (+0,67 σ pour σ = 2,4°, Engh et Huber
+    2012, colonne Proline ; Firas, 4 décembre 2026, 13 h 15 UTC). La garde de somme à 360,0°
+    reste exécutée pour toutes les classes ; pour une valeur déduite, elle est satisfaite par
+    construction. Point ouvert : valeur déduite de la planéité, aucune borne sourcée.
   carbonyl_planarity_tolerance: 0.05
   carbonyl_planarity_tolerance_source: >-
     Les angles du tableau sont donnés au dixième de degré : une somme exacte à l'arrondi près

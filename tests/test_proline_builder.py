@@ -55,6 +55,12 @@ N_CA_HO = 1.464  # Ho et al. 2005, tableau 1 (figure 2A)
 C_N_CA_PRO = 119.3  # structure_geometry.yaml, colonne Proline (trans)
 CA_C_O_BEFORE_PRO = 121.8  # 360,0 − 117,1 − 121,1 (Q3)
 CHI1_PUBLISHED = {"UP": -24.9, "DOWN": 27.5}
+# Ho et al. 2005, tableau 2 : angles laissés libres par la fermeture, par pucker.
+FREE_PUBLISHED = {
+    "UP": {"cb_cg_cd": (104.0, 2.4), "cg_cd_n": (102.6, 1.3)},
+    "DOWN": {"cb_cg_cd": (104.4, 2.4), "cg_cd_n": (102.8, 1.2)},
+}
+CA_C_O_PROLINE_COLUMN = (120.2, 2.4)  # Engh et Huber 2012, tableau 18.3.2.3, colonne Proline
 
 # Table attendue Ac-GPG-NH2 (M5.2.0, §3.1) : 19 atomes lourds, 18 H, charge 0.
 HEAVY, HYDROGENS = 19, 18
@@ -323,6 +329,8 @@ def test_missing_pucker_is_a_named_configuration_error() -> None:
         ({"PRO2": "up"}, "pucker inconnu"),
         ({"PRO2": "UP", "PRO3": "UP"}, "PRO3, qui n'est pas une Pro"),
         ({"PRO1": "UP"}, "non déclaré pour PRO2"),
+        ({"PRO2": "UP", "GLY1": "UP"}, "GLY1, qui n'est pas une Pro"),
+        ({"PRO2": "UP", "PRO7": "DOWN"}, "PRO7, qui n'est pas une Pro"),
     ],
 )
 def test_wrong_pucker_declarations_are_named_errors(puckers: dict[str, str], message: str) -> None:
@@ -459,3 +467,108 @@ def test_close_ring_refuses_an_unknown_pucker_by_a_named_error() -> None:
     origin = (0.0, 0.0, 0.0)
     with pytest.raises(ConfigurationError, match=r"fermeture du cycle de A:PRO2 : pucker 'up'"):
         peptide_builder._close_ring(origin, origin, origin, origin, -62.0, "up", ring, "A:PRO2")
+
+
+# --- Écarts rapportés : valeur, signe (construit − référence), référence et source -----------
+
+
+def _reported(journal: Journal, measure: str) -> dict[str, Any]:
+    (entry,) = [e for e in journal.entries if e.action == "build_peptide"]
+    found = [r for r in entry.parameters["reported_deviations"] if r["measure"] == measure]
+    assert len(found) == 1, found
+    return dict(found[0])
+
+
+@pytest.mark.parametrize("pucker", ["UP", "DOWN"])
+def test_n_ca_deviation_is_built_minus_ho_with_its_source(pucker: str) -> None:
+    built, journal = _gpg(HELIX, pucker)
+    xyz = _xyz(built.structure)
+    measured = _dist(xyz[(2, "N")], xyz[(2, "CA")])
+    entry = _reported(journal, "n_ca")
+    assert entry["residue"] == "A:PRO2" and entry["unit"] == "Å"
+    assert entry["reference"] == N_CA_HO and entry["reference_sigma"] == 0.012
+    assert entry["built"] == pytest.approx(measured, abs=LENGTH_TOL)
+    assert entry["difference"] == pytest.approx(N_CA_EH - N_CA_HO, abs=LENGTH_TOL)  # +0,004
+    assert entry["difference"] > 0
+    assert "Ho et al. 2005, tableau 1" in entry["source"]
+    assert any(d.endswith("écart +0.004 Å") and "N–Cα" in d for d in built.deviations)
+
+
+@pytest.mark.parametrize("pucker", ["UP", "DOWN"])
+def test_chi1_deviation_is_built_minus_ho_with_its_source(pucker: str) -> None:
+    built, journal = _gpg(HELIX, pucker)
+    xyz = _xyz(built.structure)
+    chi1 = _dihedral(xyz[(2, "N")], xyz[(2, "CA")], xyz[(2, "CB")], xyz[(2, "CG")])
+    entry = _reported(journal, "chi1")
+    assert entry["reference"] == CHI1_PUBLISHED[pucker]
+    assert entry["built"] == pytest.approx(chi1, abs=ANGLE_TOL)
+    assert entry["difference"] == pytest.approx(chi1 - CHI1_PUBLISHED[pucker], abs=ANGLE_TOL)
+    assert (entry["difference"] > 0) == (pucker == "UP")  # UP +2,2° ; DOWN −2,4°
+    assert "Ho et al. 2005, tableau 2" in entry["source"]
+    text = f"écart {chi1 - CHI1_PUBLISHED[pucker]:+.1f}°, non jugé"
+    assert any("χ1" in d and text in d for d in built.deviations)
+
+
+@pytest.mark.parametrize("pucker", ["UP", "DOWN"])
+def test_free_angle_deviations_are_built_minus_table_2_with_their_source(pucker: str) -> None:
+    built, journal = _gpg(HELIX, pucker)
+    xyz = _xyz(built.structure)
+    measured = {
+        "cb_cg_cd": _angle(xyz[(2, "CB")], xyz[(2, "CG")], xyz[(2, "CD")]),
+        "cg_cd_n": _angle(xyz[(2, "CG")], xyz[(2, "CD")], xyz[(2, "N")]),
+    }
+    for name, (value, sigma) in FREE_PUBLISHED[pucker].items():
+        entry = _reported(journal, name)
+        assert (entry["reference"], entry["reference_sigma"]) == (value, sigma)
+        assert entry["built"] == pytest.approx(measured[name], abs=ANGLE_TOL)
+        assert entry["difference"] == pytest.approx(measured[name] - value, abs=ANGLE_TOL)
+        assert entry["difference"] < 0  # angles libres construits plus fermés que le tableau 2
+        assert "Ho et al. 2005, tableau 2" in entry["source"]
+        text = f"{name} {measured[name]:.1f}° (libre) contre {value}° ({pucker}, tableau 2), "
+        text += f"écart {measured[name] - value:+.1f}°"
+        assert f"A:PRO2 : {text}" in built.deviations
+
+
+@pytest.mark.parametrize("pucker", ["UP", "DOWN"])
+def test_deduced_ca_c_o_deviation_in_degrees_and_sigma_is_an_open_point(pucker: str) -> None:
+    built, journal = _gpg(HELIX, pucker)
+    xyz = _xyz(built.structure)
+    measured = _angle(xyz[(1, "CA")], xyz[(1, "C")], xyz[(1, "O")])
+    entry = _reported(journal, "ca_c_o")
+    value, sigma = CA_C_O_PROLINE_COLUMN
+    assert entry["residue"] == "A:GLY1"
+    assert (entry["reference"], entry["reference_sigma"]) == (value, sigma)
+    assert entry["built"] == pytest.approx(measured, abs=ANGLE_TOL)
+    assert entry["difference"] == pytest.approx(CA_C_O_BEFORE_PRO - value, abs=1e-9)  # +1,6°
+    assert entry["difference_in_sigma"] == pytest.approx(
+        (CA_C_O_BEFORE_PRO - value) / sigma, abs=1e-4
+    )
+    assert "Proline (297)" in entry["source"] and "p. 482" in entry["source"]
+    (line,) = [d for d in built.deviations if "CA–C–O" in d]
+    assert "écart +1.6° (+0.67 σ, σ = 2.4°, Engh et Huber 2012, colonne proline)" in line
+    assert line.endswith("point ouvert : valeur déduite de la planéité, aucune borne sourcée")
+
+
+@pytest.mark.parametrize("pucker", ["UP", "DOWN"])
+def test_journal_chi5_is_cd_n_ca_cb_and_equals_phi_plus_60(pucker: str) -> None:
+    built, journal = _gpg(HELIX, pucker)
+    xyz = _xyz(built.structure)
+    (entry,) = [e for e in journal.entries if e.action == "build_peptide"]
+    (ring,) = entry.parameters["proline_rings"]
+    assert ring["chi5_atoms"] == "CD-N-CA-CB"
+    independent = _dihedral(xyz[(2, "CD")], xyz[(2, "N")], xyz[(2, "CA")], xyz[(2, "CB")])
+    assert ring["chi5"] == pytest.approx(independent, abs=ANGLE_TOL)
+    assert ring["chi5"] == pytest.approx(-62.0 + 60.0, abs=ANGLE_TOL)  # χ5 = φ + 60 (Ho p. 1012)
+
+
+@pytest.mark.parametrize("section", ["chi1_published", "free_angles_published"])
+def test_an_extra_pucker_key_in_the_ring_data_is_refused(
+    monkeypatch: pytest.MonkeyPatch, section: str
+) -> None:
+    """Une clé de pucker en trop dans les données (ici « PLANAR ») n'est jamais ignorée."""
+    data = load_backbone_geometry()  # chargement de référence : la clé n'y est pas
+    assert "PLANAR" not in getattr(data.proline_ring, section)
+    raw = read_data_file(backbone.BACKBONE_GEOMETRY)["proline_ring"][section]
+    extra = {**copy.deepcopy(raw), "PLANAR": copy.deepcopy(raw["UP"])}
+    with pytest.raises(ReferenceDataError, match=f"proline_ring.{section}"):
+        _load_with(monkeypatch, _set(f"proline_ring.{section}", extra))

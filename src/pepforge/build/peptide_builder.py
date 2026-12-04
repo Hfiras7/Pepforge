@@ -76,7 +76,12 @@ BACKBONE_ATOMS = frozenset({"N", "CA", "C", "O", "OXT"})
 """Atomes placés par les règles du squelette ; les autres atomes lourds viennent du CCD."""
 
 PROLINE = "PRO"
+CHI5_ATOMS = "CD-N-CA-CB"
+"""Ordre des atomes de χ5 (Ho et al. 2005, fig. 1A) : χ5 = φ + 60° pour un azote plan."""
 PROLINE_REFUSAL = "Pro : φ hors de la plage de fermeture du cycle"
+DEDUCED_CA_C_O_OPEN_POINT = "point ouvert : valeur déduite de la planéité, aucune borne sourcée"
+"""Q3 de M5.2.2 (Firas, 4 décembre 2026, 14 h 15 heure de Tunis) : aucune borne n'est posée
+sur CA–C–O déduit ; l'écart à la colonne est rapporté en degrés et en σ."""
 """Libellé du refus de Pro sans fermeture (Q4 de M5.2.2, Firas, 4 décembre 2026, 9 h 28 UTC) :
 fondé sur l'absence de solution seule, jamais sur une borne lue sur une figure ; φ n'est
 jamais remplacé."""
@@ -201,7 +206,12 @@ class RingReport:
     measures: Mapping[str, float]
 
     def as_dict(self) -> dict[str, object]:
-        return {"residue": self.label, "pucker": self.pucker, **self.measures}
+        return {
+            "residue": self.label,
+            "pucker": self.pucker,
+            "chi5_atoms": CHI5_ATOMS,
+            **self.measures,
+        }
 
 
 @dataclass(frozen=True)
@@ -465,8 +475,11 @@ class PeptideBuilder:
         check_buildable(peptide, geometry, ccd)
         puckers = self._puckers(peptide)
         units = self._units(peptide, geometry)
-        positions, deviations = self._backbone(units, peptide, geometry, ccd, conformation)
-        rings = self._rings(units, positions, puckers, geometry, conformation, deviations)
+        reported: list[dict[str, object]] = []
+        positions, deviations = self._backbone(
+            units, peptide, geometry, ccd, conformation, reported
+        )
+        rings = self._rings(units, positions, puckers, geometry, conformation, deviations, reported)
         atoms = self._atoms(units, positions, ccd)
         criteria = self.covalent or load_covalent_criteria()
         pairs = contact_pairs(
@@ -538,6 +551,7 @@ class PeptideBuilder:
             rules={k: v for k, v in geometry.rules.items()},
             heavy_atoms=len(atoms),
             deviations=list(deviations),
+            reported_deviations=reported,
             limitations=list(limitations),
             contact_guard=contact_guard_bound(criteria),
             contact_guard_rule=geometry.rules["contact_guard_source"],
@@ -576,6 +590,7 @@ class PeptideBuilder:
         geometry: BackboneGeometry,
         ccd: CcdGeometry,
         conformation: Conformation,
+        reported: list[dict[str, object]],
     ) -> tuple[list[dict[str, Vec]], list[str]]:
         """Positions du squelette (et des atomes de groupes terminaux), unité par unité."""
         phi, psi, omega = conformation.phi, conformation.psi, conformation.omega
@@ -620,12 +635,16 @@ class PeptideBuilder:
             deduced = geometry.carbonyl(following_class)["ca_c_o"]
             column = geometry.internal_value("ca_c_o", following_class)
             if deduced.value != column.value:
+                where = f"{self.chain_id}:{unit.comp_id}{unit.number}"
+                entry = _reported(where, "ca_c_o", deduced.value, column, "°")
                 deviations.append(
-                    f"{self.chain_id}:{unit.comp_id}{unit.number} : CA–C–O "
-                    f"{deduced.value:.1f}° déduit de la planéité (Q3) au lieu de "
-                    f"{column.value:.1f}° (colonne {following_class}), écart "
-                    f"{deduced.value - column.value:+.1f}°"
+                    f"{where} : CA–C–O {deduced.value:.1f}° déduit de la planéité (Q3) au lieu "
+                    f"de {column.value:.1f}° (colonne {following_class}), écart "
+                    f"{entry['difference']:+.1f}° ({entry['difference_in_sigma']:+.2f} σ, "
+                    f"σ = {column.sigma}°, Engh et Huber 2012, colonne {following_class}) ; "
+                    f"{DEDUCED_CA_C_O_OPEN_POINT}"
                 )
+                reported.append(entry)
 
         first = residues[0]
         first_class = first.class_name
@@ -807,6 +826,7 @@ class PeptideBuilder:
         geometry: BackboneGeometry,
         conformation: Conformation,
         deviations: list[str],
+        reported: list[dict[str, object]],
     ) -> list[RingReport]:
         """Cycle de chaque Pro (Ho et al. 2005), ajouté à `positions` ; compte rendu par résidu."""
         reports: list[RingReport] = []
@@ -823,22 +843,26 @@ class PeptideBuilder:
             )
             here.update(atoms)
             reports.append(RingReport(label, unit.number, pucker, measures))
-            n_ca = geometry.internal_value("n_ca", "proline").value
-            ho_n_ca = ring.n_ca_ho.value
-            published = ring.chi1_published[pucker].value
+            # Écart = construit − référence ; référence et source recopiées dans le journal.
+            n_ca = _reported(label, "n_ca", measures["n_ca"], ring.n_ca_ho, "Å")
             deviations.append(
-                f"{label} : N–Cα {n_ca:.3f} Å (Engh et Huber, Q1) au lieu de {ho_n_ca:.3f} Å "
-                f"(Ho et al. 2005), écart {n_ca - ho_n_ca:+.3f} Å"
+                f"{label} : N–Cα {measures['n_ca']:.3f} Å (Engh et Huber, Q1) au lieu de "
+                f"{ring.n_ca_ho.value:.3f} Å (Ho et al. 2005), écart {n_ca['difference']:+.3f} Å"
             )
+            published = ring.chi1_published[pucker]
+            chi1 = _reported(label, "chi1", measures["chi1"], published, "°")
             deviations.append(
-                f"{label} : χ1 {measures['chi1']:.1f}° ({pucker}) contre {published}° (Ho et al. "
-                f"2005, tableau 2), écart {measures['chi1'] - published:+.1f}°, non jugé"
+                f"{label} : χ1 {measures['chi1']:.1f}° ({pucker}) contre {published.value}° (Ho "
+                f"et al. 2005, tableau 2), écart {chi1['difference']:+.1f}°, non jugé"
             )
+            reported.extend((n_ca, chi1))
             for name, value in ring.free_angles_published[pucker].items():
+                free = _reported(label, name, measures[name], value, "°")
                 deviations.append(
                     f"{label} : {name} {measures[name]:.1f}° (libre) contre {value.value}° "
-                    f"({pucker}, tableau 2), écart {measures[name] - value.value:+.1f}°"
+                    f"({pucker}, tableau 2), écart {free['difference']:+.1f}°"
                 )
+                reported.append(free)
             if abs(measures["chi2"]) < ring.planar_chi2:
                 deviations.append(
                     f"{label} : χ2 {measures['chi2']:.1f}° : « PLANAR » selon Ho et al. 2005 "
@@ -962,12 +986,32 @@ def _close_ring(
         "chi3": round(_dihedral(cb, cg, cd, n), 4),
         "chi4": round(_dihedral(cg, cd, n, ca), 4),
         "chi5": round(_dihedral(cd, n, ca, cb), 4),
+        "n_ca": round(_distance(n, ca), 6),
         "cb_cg_cd": round(_angle(cb, cg, cd), 4),
         "cg_cd_n": round(_angle(cg, cd, n), 4),
         "c_n_cd": round(_angle(c_prev, n, cd), 4),
         "c_ca_cb": round(_angle(c, ca, cb), 4),
     }
     return {"CB": cb, "CG": cg, "CD": cd}, report
+
+
+def _reported(
+    where: str, measure: str, built: float, reference: BuildValue, unit: str
+) -> dict[str, object]:
+    """Écart rapporté (jamais jugé) : construit − référence, en unité et en σ de la référence,
+    avec la référence et sa source telles qu'elles sont lues dans les données."""
+    difference = round(built - reference.value, 6)
+    return {
+        "residue": where,
+        "measure": measure,
+        "built": round(built, 6),
+        "reference": reference.value,
+        "reference_sigma": reference.sigma,
+        "difference": difference,
+        "difference_in_sigma": round(difference / reference.sigma, 4),
+        "unit": unit,
+        "source": reference.source,
+    }
 
 
 def _add3(a: Vec, b: Vec) -> Vec:
