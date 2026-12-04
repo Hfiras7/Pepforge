@@ -773,8 +773,13 @@ def test_other_named_refusals() -> None:
 def test_unknown_or_missing_conformation_is_a_configuration_error() -> None:
     peptide = parse_sequence("Ac-GGG-NH2", notation="one_letter")
     protonation = _protonate(peptide, 7.4, {})
-    with pytest.raises(ConfigurationError, match="beta_sheet"):
+    with pytest.raises(Exception) as caught:
         PeptideBuilder("beta_sheet", protonation).build(peptide, Journal())
+    # Refus nommé, jamais une KeyError (D26, Firas, 4 décembre 2026, 8 h 40 UTC).
+    assert type(caught.value) is ConfigurationError, f"refus non nommé : {caught.value!r}"
+    message = str(caught.value)
+    assert "clé conformations.beta_sheet absente de backbone_geometry.yaml" in message
+    assert "résidus concernés : tous (1 à 3), aucun construit" in message
     with pytest.raises(TypeError):
         PeptideBuilder(protonation=protonation)  # type: ignore[call-arg]
 

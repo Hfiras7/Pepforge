@@ -112,11 +112,17 @@ rules:
     Règle de construction provisoire, borne à sourcer (Firas, 4 décembre 2026, 8 h 18 UTC) :
     une structure construite dont deux atomes lourds de résidus différents (liaison
     peptidique exceptée) sont à d ≤ r1 + r2 + tolérance de covalent_geometry.yaml est
-    refusée (covalent_contact_possible), dans toutes les conformations. Rayons de Cordero et
-    al. 2008 relus dans deux copies concordantes, article non lu ; tolérance = convention
+    refusée (covalent_contact_possible), dans toutes les conformations. Rayons : copies de la
+    table de Cordero et al. 2008 (Dalton Trans., 2832-2838), relues dans ASE 3.30.0
+    (ase/data/__init__.py, archive PyPI ase-3.30.0.tar.gz) et RDKit
+    (Code/GraphMol/atomic_data.cpp, branche master relue le 28/11/2026, version non relevée),
+    concordantes ; l'article de Cordero et al. 2008 reste à lire. Tolérance = convention
     d'Open Babel, pas une constante physique. Ce n'est jamais un jugement de chevauchement :
     structure.clashes_intrachain reste NOT_VERIFIED tant que Williams 2018 n'est pas lu.
-    Cause : chaînes latérales du CCD idéal sans rotamère ; étape « rotamères » à proposer.
+    Limitation : contacts O(i−1)–chaîne latérale de 2,0 à 2,3 Å en hélice, sous la garde,
+    non jugés tant que clashes_intrachain est NOT_VERIFIED (Firas, 4 décembre 2026,
+    8 h 40 UTC). Cause : chaînes latérales du CCD idéal sans rotamère ; étape « rotamères »
+    à proposer.
 
 # Conformations demandables. Aucune n'est choisie par défaut : l'appelant la nomme.
 conformations:

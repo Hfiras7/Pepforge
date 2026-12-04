@@ -971,3 +971,16 @@ def test_a_declared_connection_to_a_removed_hydrogen_is_dropped_and_journaled(
     entries = [e for e in journal.entries if e.action == "drop_connection"]
     assert len(entries) == 1
     assert entries[0].parameters["atoms"] == ["A:CYS2:HN"]
+
+
+def test_missing_heavy_atom_is_a_named_refusal_with_residue_and_atom() -> None:
+    """Garde « atome lourd absent » de `HydrogenPlacer`, visée directement (D25, Firas,
+    4 décembre 2026, 8 h 40 UTC) : refus nommé `StructureError` qui donne le résidu et
+    l'atome en cause, jamais une exception Python non nommée."""
+    atoms = [a for a in _ideal_residue("ALA", 2) if a.name != "CB"]
+    structure = Structure(atoms=(_previous_carbon("ALA"), *atoms))
+    placer = HydrogenPlacer((ResidueSite("A:ALA2", ResidueRole("ALA"), "A:GLY1"),))
+    with pytest.raises(Exception) as caught:
+        placer.place(structure, Journal())
+    assert type(caught.value) is StructureError, f"refus non nommé : {caught.value!r}"
+    assert str(caught.value) == "A:ALA2 : atome lourd CB absent, hydrogènes non placés"

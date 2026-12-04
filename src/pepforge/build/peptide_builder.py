@@ -379,10 +379,15 @@ class PeptideBuilder:
     def _construct(self, peptide: Peptide, journal: Journal) -> BuiltPeptide:
         geometry = self.geometry or load_backbone_geometry()
         ccd = self.ccd or load_ccd_geometry()
-        if self.conformation not in geometry.conformations:
+        conformation = geometry.conformations.get(self.conformation)
+        if conformation is None:
+            # Garde explicite (D26, Firas, 4 décembre 2026, 8 h 40 UTC) : jamais de KeyError.
+            # La conformation vaut pour toute la chaîne : aucun résidu n'est construit.
             raise ConfigurationError(
-                f"conformation {self.conformation!r} inconnue ; à nommer parmi "
-                + ", ".join(sorted(geometry.conformations))
+                f"conformation {self.conformation!r} inconnue : clé "
+                f"conformations.{self.conformation} absente de backbone_geometry.yaml ; "
+                f"résidus concernés : tous (1 à {len(peptide)}), aucun construit ; à nommer "
+                "parmi " + ", ".join(sorted(geometry.conformations))
             )
         protonated = self.protonation.peptide
         same = (
@@ -403,7 +408,6 @@ class PeptideBuilder:
                 "différents)"
             )
         check_buildable(peptide, geometry, ccd)
-        conformation = geometry.conformations[self.conformation]
         units = self._units(peptide, geometry)
         positions, deviations = self._backbone(units, peptide, geometry, ccd, conformation)
         atoms = self._atoms(units, positions, ccd)
