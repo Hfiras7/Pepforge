@@ -12,14 +12,17 @@ from pepforge.build.peptide_builder import (
     CONTACT_REFUSAL,
     PROLINE_REFUSAL,
     BuiltPeptide,
+    ContactPair,
     PeptideBuilder,
     check_buildable,
+    contact_pairs,
 )
 
 __all__ = [
     "CONTACT_REFUSAL",
     "PROLINE_REFUSAL",
     "BuiltPeptide",
+    "ContactPair",
     "HydrogenPlacement",
     "HydrogenPlacer",
     "PeptideBuilder",
@@ -28,5 +31,6 @@ __all__ = [
     "StructureBuilder",
     "StructureModifier",
     "check_buildable",
+    "contact_pairs",
     "place_by_internal",
 ]

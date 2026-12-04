@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import math
 import platform
+import re
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -68,12 +69,13 @@ TABLE: list[tuple[str, float, dict[str, str], int, int]] = [
 ]
 # Refus attendus : (séquence, conformation) → identifiant ; le reste doit être construit.
 REFUSED = {
-    ("Ac-KDEY-NH2", "extended"): "covalent_contact_possible",
-    ("H-GDG-OH", "extended"): "covalent_contact_possible",
-    ("H-CGC-OH", "extended"): "covalent_contact_possible",
-    ("Ac-RGDS-NH2", "extended"): "covalent_contact_possible",
-    ("H-RGDS-OH", "extended"): "covalent_contact_possible",
-    ("Ac-ACTIG-NH2", "extended"): "covalent_contact_possible",
+    # (séquence, conformation) → (identifiant, paire, distance en Å) : table de M5.2.1.
+    ("Ac-KDEY-NH2", "extended"): ("covalent_contact_possible", "A:LYS1:O–A:ASP2:OD1", 1.19),
+    ("H-GDG-OH", "extended"): ("covalent_contact_possible", "A:GLY1:O–A:ASP2:OD1", 1.19),
+    ("H-CGC-OH", "extended"): ("covalent_contact_possible", "A:GLY2:O–A:CYS3:SG", 1.99),
+    ("Ac-RGDS-NH2", "extended"): ("covalent_contact_possible", "A:GLY2:O–A:ASP3:OD1", 1.19),
+    ("H-RGDS-OH", "extended"): ("covalent_contact_possible", "A:GLY2:O–A:ASP3:OD1", 1.19),
+    ("Ac-ACTIG-NH2", "extended"): ("covalent_contact_possible", "A:ALA1:O–A:CYS2:SG", 1.99),
 }
 OTHER_REFUSALS = [
     ("Ac-GPG-NH2", "extended", None, "proline_ring_unsourced"),
@@ -104,8 +106,18 @@ def _slug(sequence: str, ph: float, protonation: dict[str, str], conformation: s
     return f"{sequence}_pH{ph}{'_' + states if states else ''}_{conformation}"
 
 
+JUNCTION_PAIRS = {("C", "N"), ("O", "N"), ("CA", "N"), ("CH3", "N"), ("C", "CA"), ("C", "C")}
+"""Paires liées par une ou deux liaisons à travers la jonction, recopiées en clair."""
+
+CONTACT_PATTERN = re.compile(r"(A:\S+–A:\S+) à (\d+\.\d+) Å ≤ (\d+\.\d+) Å")
+
+
 def _shortest_contacts(structure: Structure, count: int = 3) -> list[dict[str, Any]]:
-    """Paires d'atomes lourds de résidus différents, liaison C(i)–N(i+1) exceptée."""
+    """Paires d'atomes lourds de résidus différents les plus proches (rapportées, non jugées).
+
+    Calcul indépendant du constructeur ; paires de `JUNCTION_PAIRS` entre résidus
+    consécutifs exceptées.
+    """
     heavy = [a for a in structure.atoms if a.element != "H"]
     pairs = []
     for i, first in enumerate(heavy):
@@ -113,9 +125,9 @@ def _shortest_contacts(structure: Structure, count: int = 3) -> list[dict[str, A
             if first.residue_number == second.residue_number:
                 continue
             low, high = sorted((first, second), key=lambda a: a.residue_number)
-            if high.residue_number - low.residue_number == 1 and (low.name, high.name) == (
-                "C",
-                "N",
+            if (
+                high.residue_number - low.residue_number == 1
+                and (low.name, high.name) in JUNCTION_PAIRS
             ):
                 continue
             d = math.dist((first.x, first.y, first.z), (second.x, second.y, second.z))
@@ -217,15 +229,33 @@ def main() -> int:
         for sequence, ph, protonation, heavy, hydrogens in TABLE:
             for conformation in CONFORMATIONS:
                 name = _slug(sequence, ph, protonation, conformation)
-                expected_refusal = REFUSED.get((sequence, conformation))
+                expected = REFUSED.get((sequence, conformation))
+                expected_refusal = expected[0] if expected else None
                 try:
                     built = _build(sequence, conformation, ph, protonation)
                 except BuildRefusedError as error:
                     ledger.check(
                         f"{name} : refus attendu", expected_refusal == error.refusal, error.refusal
                     )
+                    pairs = [
+                        {"pair": m[0], "distance": float(m[1]), "bound": float(m[2])}
+                        for m in CONTACT_PATTERN.findall(str(error))
+                    ]
+                    if expected:
+                        ledger.check(
+                            f"{name} : paire et distance du refus",
+                            [(q["pair"], q["distance"]) for q in pairs]
+                            == [(expected[1], expected[2])],
+                            pairs,
+                        )
                     report["refusals"].append(
-                        {"case": name, "refusal": error.refusal, "message": str(error)}
+                        {
+                            "case": name,
+                            "conformation": conformation,
+                            "refusal": error.refusal,
+                            "pairs": pairs,
+                            "message": str(error),
+                        }
                     )
                     continue
                 ledger.check(f"{name} : construit", expected_refusal is None, "construit")
@@ -257,7 +287,12 @@ def main() -> int:
             except BuildRefusedError as error:
                 ledger.check(f"{name} : refus attendu", error.refusal == refusal, error.refusal)
                 report["refusals"].append(
-                    {"case": name, "refusal": error.refusal, "message": str(error)}
+                    {
+                        "case": name,
+                        "conformation": conformation,
+                        "refusal": error.refusal,
+                        "message": str(error),
+                    }
                 )
             else:
                 ledger.check(f"{name} : refus attendu", False, "construit")
@@ -270,6 +305,10 @@ def main() -> int:
         "failed": failed,
         "built": len(built_names),
         "refused": len(report["refusals"]),
+        "refused_by_conformation": {
+            c: [r["case"] for r in report["refusals"] if r["conformation"] == c]
+            for c in CONFORMATIONS
+        },
     }
     report["checks"] = ledger.checks
     OUTPUT.write_text(

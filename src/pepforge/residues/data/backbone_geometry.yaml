@@ -101,6 +101,16 @@ rules:
     rotamères ; repère local sur CA, N et C, transporté du fragment idéal à la structure
     (χ et angle N–CA–CB du CCD conservés). Limitation écrite ; les chevauchements sont jugés
     par structure.clashes_intrachain, jamais corrigés en silence.
+  contact_guard: covalent_geometry
+  contact_guard_source: >-
+    Règle de construction provisoire, borne à sourcer (Firas, 4 décembre 2026, 8 h 18 UTC) :
+    une structure construite dont deux atomes lourds de résidus différents (liaison
+    peptidique exceptée) sont à d ≤ r1 + r2 + tolérance de covalent_geometry.yaml est
+    refusée (covalent_contact_possible), dans toutes les conformations. Rayons de Cordero et
+    al. 2008 relus dans deux copies concordantes, article non lu ; tolérance = convention
+    d'Open Babel, pas une constante physique. Ce n'est jamais un jugement de chevauchement :
+    structure.clashes_intrachain reste NOT_VERIFIED tant que Williams 2018 n'est pas lu.
+    Cause : chaînes latérales du CCD idéal sans rotamère ; étape « rotamères » à proposer.
 
 # Conformations demandables. Aucune n'est choisie par défaut : l'appelant la nomme.
 conformations:

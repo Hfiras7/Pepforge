@@ -37,6 +37,7 @@ GENERAL = "general"
 OWN = "own"
 FOLLOWING = "following"
 CCD_IDEAL = "ccd_ideal"
+COVALENT_GEOMETRY = "covalent_geometry"
 
 EXTENDED = "extended"
 ALPHA_HELIX = "alpha_helix"
@@ -205,6 +206,7 @@ _RULE_CHOICES: Mapping[str, tuple[str, ...]] = MappingProxyType(
         "free_acid": (CCD_IDEAL,),
         "cap_atoms": (CCD_IDEAL,),
         "side_chains": (CCD_IDEAL,),
+        "contact_guard": (COVALENT_GEOMETRY,),
     }
 )
 """Règles que le constructeur sait appliquer : toute autre valeur est refusée, jamais ignorée."""

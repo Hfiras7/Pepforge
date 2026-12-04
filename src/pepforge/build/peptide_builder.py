@@ -70,8 +70,23 @@ PROLINE = "PRO"
 PROLINE_REFUSAL = "Pro : géométrie de cycle sans source"
 """Libellé du refus de Pro (Firas, 4 décembre 2026, 0 h 00 et 0 h 41 UTC)."""
 
-CONTACT_REFUSAL = "contact covalent possible entre résidus"
-"""Libellé du refus d'une structure que l'étape C refuserait à la relecture (Firas, à trancher)."""
+CONTACT_REFUSAL = (
+    "contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)"
+)
+"""Libellé de la garde de contact (Firas, 4 décembre 2026, 8 h 18 UTC) : garde provisoire,
+appliquée à toutes les conformations ; jamais un jugement de chevauchement, qui reste à
+`structure.clashes_intrachain` (`NOT_VERIFIED` tant que Williams 2018 n'est pas lu)."""
+
+
+def contact_guard_bound(criteria: CovalentCriteria) -> str:
+    """Borne de la garde de contact et sa provenance, lues dans `covalent_geometry.yaml`."""
+    return (
+        f"d ≤ r1 + r2 + {criteria.tolerance} Å (covalent_geometry.yaml) ; rayons : "
+        f"{' '.join(criteria.radii_source.split()[:12])}… ; tolérance : "
+        f"{' '.join(criteria.tolerance_source.split()[:12])}… ; règle de construction "
+        "provisoire, borne à sourcer, jamais un jugement de chevauchement"
+    )
+
 
 CONFORMATION_METADATA = "builder_conformation"
 """Clé de `Structure.metadata` : conformation demandée au constructeur."""
@@ -80,8 +95,9 @@ N_TERMINI = frozenset({FREE_AMINE, ACETYL})
 C_TERMINI = frozenset({FREE_ACID, AMIDE, N_METHYLAMIDE})
 
 SIDE_CHAIN_LIMITATION = (
-    "chaînes latérales du CCD idéal, sans bibliothèque de rotamères (Q-M5.2-2) : les "
-    "chevauchements sont jugés par structure.clashes_intrachain, jamais ajustés"
+    "chaînes latérales du CCD idéal, sans bibliothèque de rotamères (Q-M5.2-2) : cause des "
+    "contacts courts (refus covalent_contact_possible en forme étendue) ; les chevauchements "
+    "sont jugés par structure.clashes_intrachain (NOT_VERIFIED), jamais ajustés"
 )
 FREE_ACID_LIMITATION = (
     "C-terminal libre : géométrie lourde du CCD idéal (C, O, OXT), celle de l'acide neutre, "
@@ -214,20 +230,39 @@ def check_buildable(peptide: Peptide, geometry: BackboneGeometry, ccd: CcdGeomet
             )
 
 
-def covalent_contacts(
-    atoms: Sequence[Atom], junctions: frozenset[tuple[int, int]], criteria: CovalentCriteria
-) -> list[str]:
-    """Paires d'atomes lourds de résidus différents à une distance de liaison possible.
+JUNCTION_BONDED_PAIRS = frozenset(
+    {("C", "N"), ("O", "N"), ("CA", "N"), ("CH3", "N"), ("C", "CA"), ("C", "C")}
+)
+"""Paires (résidu k, résidu k+1) liées par une ou deux liaisons à travers la jonction : C–N,
+puis O–N, CA–N, CH3–N (ACE), C–CA et C–C (méthyle de NME). Leur distance est imposée par
+les valeurs de construction elles-mêmes ; elles ne sont pas évaluées par la garde."""
 
-    Critère de distance de l'étape C (`find_contacts`, `covalent_geometry.yaml`) :
-    `d ≤ r1 + r2 + tolerance`, sur des atomes de résidus différents, la liaison peptidique
-    C(k)–N(k+1) entre les numéros de `junctions` exceptée ; sous `min_distance`, la paire est
-    nommée « recouvrement », comme à l'étape C. Un métal, que l'étape C ne rattache jamais,
-    ne peut pas figurer dans un peptide construit (vingt standards, ACE, NH2, NME) : il lève
-    `ReferenceDataError` plutôt qu'un jugement approché. Aucune paire n'est corrigée.
+
+@dataclass(frozen=True)
+class ContactPair:
+    """Paire d'atomes lourds de résidus différents évaluée par la garde de contact."""
+
+    label: str
+    distance: float
+    bound: float
+
+    def describe(self) -> str:
+        return f"{self.label} à {self.distance:.2f} Å (borne {self.bound:.2f} Å)"
+
+
+def contact_pairs(
+    atoms: Sequence[Atom], junctions: frozenset[tuple[int, int]], criteria: CovalentCriteria
+) -> list[ContactPair]:
+    """Toutes les paires évaluées par la garde, de la plus proche de sa borne à la plus loin.
+
+    Paires d'atomes lourds de résidus différents, celles de `JUNCTION_BONDED_PAIRS` entre
+    les numéros de `junctions` exceptées ; borne `r1 + r2 + tolerance` de
+    `covalent_geometry.yaml` (même distance que l'étape C). Règle de construction
+    provisoire, borne à sourcer : jamais un jugement de chevauchement. Un métal ne peut pas
+    figurer dans un peptide construit (vingt standards, ACE, NH2, NME) : `ReferenceDataError`.
     """
     heavy = [a for a in atoms if a.element != "H"]
-    found: list[str] = []
+    found: list[ContactPair] = []
     for i, first in enumerate(heavy):
         for second in heavy[i + 1 :]:
             if first.residue_number == second.residue_number:
@@ -236,7 +271,7 @@ def covalent_contacts(
             if (low.residue_number, high.residue_number) in junctions and (
                 low.name,
                 high.name,
-            ) == ("C", "N"):
+            ) in JUNCTION_BONDED_PAIRS:
                 continue
             if criteria.is_metal(first.element) or criteria.is_metal(second.element):
                 raise ReferenceDataError(
@@ -244,19 +279,26 @@ def covalent_contacts(
                     f"{high.residue_number} : métal dans un peptide construit"
                 )
             distance = _distance((first.x, first.y, first.z), (second.x, second.y, second.z))
-            limit = criteria.max_distance(first.element, second.element)
-            if distance <= limit:
-                kind = (
-                    f"recouvrement (sous {criteria.min_distance} Å) "
-                    if distance < criteria.min_distance
-                    else ""
-                )
-                found.append(
+            found.append(
+                ContactPair(
                     f"{low.chain_id}:{low.residue_name}{low.residue_number}:{low.name}–"
-                    f"{high.chain_id}:{high.residue_name}{high.residue_number}:{high.name} "
-                    f"{kind}à {distance:.2f} Å ≤ {limit:.2f} Å"
+                    f"{high.chain_id}:{high.residue_name}{high.residue_number}:{high.name}",
+                    distance,
+                    criteria.max_distance(first.element, second.element),
                 )
-    return found
+            )
+    return sorted(found, key=lambda pair: (pair.distance - pair.bound, pair.label))
+
+
+def covalent_contacts(
+    atoms: Sequence[Atom], junctions: frozenset[tuple[int, int]], criteria: CovalentCriteria
+) -> list[str]:
+    """Paires à la borne ou en deçà (`d ≤ borne`) : chacune fait refuser la construction."""
+    return [
+        f"{pair.label} à {pair.distance:.2f} Å ≤ {pair.bound:.2f} Å"
+        for pair in contact_pairs(atoms, junctions, criteria)
+        if pair.distance <= pair.bound
+    ]
 
 
 def _states(peptide: Peptide) -> list[str | None]:
@@ -340,14 +382,14 @@ class PeptideBuilder:
         positions, deviations = self._backbone(units, peptide, geometry, ccd, conformation)
         atoms = self._atoms(units, positions, ccd)
         criteria = self.covalent or load_covalent_criteria()
-        contacts = covalent_contacts(atoms, frozenset(pairwise(u.number for u in units)), criteria)
+        pairs = contact_pairs(atoms, frozenset(pairwise(u.number for u in units)), criteria)
+        contacts = [p for p in pairs if p.distance <= p.bound]
         if contacts:
             raise BuildRefusedError(
                 f"{CONTACT_REFUSAL} : "
-                + " ; ".join(contacts)
-                + f" (somme des rayons covalents + {criteria.tolerance} Å, critère de l'étape C, "
-                "covalent_geometry.yaml) ; chaînes latérales du CCD idéal, sans rotamère "
-                f"(Q-M5.2-2), conformation {conformation.key}",
+                + " ; ".join(f"{p.label} à {p.distance:.2f} Å ≤ {p.bound:.2f} Å" for p in contacts)
+                + f" ({contact_guard_bound(criteria)}) ; cause : chaînes latérales du CCD "
+                f"idéal, sans rotamère (Q-M5.2-2) ; conformation {conformation.key}",
                 "covalent_contact_possible",
             )
         structure = Structure(
@@ -387,6 +429,9 @@ class PeptideBuilder:
             heavy_atoms=len(atoms),
             deviations=list(deviations),
             limitations=list(limitations),
+            contact_guard=contact_guard_bound(criteria),
+            contact_guard_rule=geometry.rules["contact_guard_source"],
+            closest_contacts=[p.describe() for p in pairs[:3]],
         )
         journal.entries.extend(hydrogen_journal.entries)
         return BuiltPeptide(

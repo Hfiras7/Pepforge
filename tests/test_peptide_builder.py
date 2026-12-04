@@ -25,6 +25,7 @@ from pepforge.build import (
     PeptideBuilder,
     StructureBuilder,
     check_buildable,
+    peptide_builder,
 )
 from pepforge.checks import Status
 from pepforge.config import PrepConfig, SimulationGoal, StructureSelection, ValidationLevel
@@ -35,6 +36,7 @@ from pepforge.exceptions import (
     BuildRefusedError,
     ChemistryError,
     ConfigurationError,
+    PepForgeError,
     ReferenceDataError,
     UnsupportedFeatureError,
 )
@@ -224,6 +226,11 @@ def _build(
         peptide, journal
     )
     return built, journal
+
+
+def _build_into(sequence: str, conformation: str, journal: Journal) -> BuiltPeptide:
+    peptide = parse_sequence(sequence, notation="one_letter")
+    return PeptideBuilder(conformation, _protonate(peptide, 7.4, {})).construct(peptide, journal)
 
 
 def _xyz(structure: Structure) -> dict[tuple[int, str], Vec]:
@@ -651,6 +658,87 @@ def test_contact_criterion_is_that_of_step_c() -> None:
     criteria = load_covalent_criteria()
     assert criteria.max_distance("O", "O") == pytest.approx(0.66 + 0.66 + 0.45)
     assert criteria.max_distance("O", "S") == pytest.approx(0.66 + 1.05 + 0.45)
+    assert criteria.max_distance("O", "C") == pytest.approx(0.66 + 0.76 + 0.45)
+
+
+@pytest.mark.parametrize(
+    ("sequence", "pair", "distance", "bound"),
+    [
+        ("Ac-KDEY-NH2", "A:ACE0:O–A:TYR4:CD1", 2.01, 1.87),
+        ("Ac-ACTIG-NH2", "A:ACE0:O–A:THR3:OG1", 2.31, 1.77),
+    ],
+)
+def test_contact_guard_applies_to_the_helix_too(
+    sequence: str, pair: str, distance: float, bound: float
+) -> None:
+    """Décision de Firas (4/12, 8 h 18 UTC) : même garde dans toutes les conformations.
+
+    Les deux contacts courts de l'hélice sont évalués et rapportés au journal ; au-dessus de
+    leur borne, ils ne font pas refuser la construction et restent non jugés
+    (`structure.clashes_intrachain` `NOT_VERIFIED`).
+    """
+    built, journal = _build(sequence, HELIX)
+    entry = next(e for e in journal.entries if e.action == "build_peptide")
+    expected = f"{pair} à {distance:.2f} Å (borne {bound:.2f} Å)"
+    assert expected in entry.parameters["closest_contacts"]
+    assert "règle de construction provisoire, borne à sourcer" in entry.parameters["contact_guard"]
+    assert "provisoire" in entry.parameters["contact_guard_rule"]
+    pairs = {
+        p.label: p
+        for p in peptide_builder.contact_pairs(
+            built.structure.atoms,
+            frozenset((i, i + 1) for i in range(7)),
+            load_covalent_criteria(),
+        )
+    }
+    assert pairs[pair].distance == pytest.approx(distance, abs=0.005)
+    assert pairs[pair].bound == pytest.approx(bound)
+    assert pairs[pair].distance > pairs[pair].bound
+
+
+def test_contact_guard_is_never_an_overlap_judgement() -> None:
+    with pytest.raises(BuildRefusedError) as error:
+        _build("Ac-RGDS-NH2", EXTENDED)
+    message = str(error.value)
+    assert "règle de construction provisoire, borne à sourcer" in message
+    assert "recouvrement" not in message and "chevauchement" not in message.split("jamais")[0]
+    assert "rotamère" in message
+
+
+# --- Défauts survivants de la campagne M5.2.1 (accord de Firas, 4/12, 8 h 18 UTC) -----------
+
+
+def test_d34_a_missing_side_chain_atom_is_refused_by_the_heavy_atom_guard(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Garde des atomes lourds attendus (`_atoms`) : un atome du CCD non construit est refusé."""
+    original = PeptideBuilder._side_chain
+
+    def without_og(comp: Any, placed: Any) -> dict[str, Any]:
+        out = original(comp, placed)
+        out.pop("OG", None)
+        return out
+
+    monkeypatch.setattr(PeptideBuilder, "_side_chain", staticmethod(without_og))
+    journal = Journal()
+    with pytest.raises(PepForgeError) as error:
+        _build_into("Ac-GSG-NH2", HELIX, journal)
+    assert isinstance(error.value, ReferenceDataError)
+    assert "atomes lourds construits" in str(error.value) and "OG" in str(error.value)
+    assert [e.action for e in journal.entries] == ["build_refused"]
+
+
+def test_d49_hydrogen_placement_is_journaled_after_the_build() -> None:
+    """Critère de l'étape 5 : toute modification de structure est journalisée."""
+    built, journal = _build("Ac-GSG-NH2", HELIX)
+    actions = [e.action for e in journal.entries]
+    assert actions[0] == "build_peptide"
+    placed = [e for e in journal.entries if e.action == "place_hydrogens"]
+    assert len(placed) == 5  # ACE, GLY1, SER2, GLY3, NH2
+    assert "renumber_atoms" in actions
+    assert sum(len(r.placed) for r in built.placement.residues) == sum(
+        1 for a in built.structure.atoms if a.element == "H"
+    )
 
 
 def _replace(sequence: str, **changes: Any) -> Peptide:
