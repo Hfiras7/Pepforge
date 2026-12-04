@@ -344,7 +344,7 @@ files:
   checks:
   - check: lecture
     ok: true
-    detail: 'lecture refusée (/tmp/tmpx67gz0f4/2BEG.pdb : l''en-tête NUMMDL annonce 10 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
+    detail: 'lecture refusée (/tmp/tmplb8ktrhp/2BEG.pdb : l''en-tête NUMMDL annonce 10 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
   chains: {}
 - file: 1AS5.cif
   checks:
@@ -389,7 +389,7 @@ files:
   checks:
   - check: lecture
     ok: true
-    detail: 'lecture refusée (/tmp/tmpx67gz0f4/2n0n_M1.pdb : l''en-tête NUMMDL annonce 20 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
+    detail: 'lecture refusée (/tmp/tmplb8ktrhp/2n0n_M1.pdb : l''en-tête NUMMDL annonce 20 modèle(s), le fichier en contient 1 (fichier tronqué ou en-tête incohérent)) ; module 3 : refusée aussi'
   chains: {}
 - file: 7DDO.pdb
   checks:

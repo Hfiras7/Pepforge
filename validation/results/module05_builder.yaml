@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 901db4f18bcdc49b38c5a446705698e4b07e61f2
+  commit: c5839a65df92ff88a43518e8407546989fa5d703
   working_tree_modified:
   - validation/results/etape_a_junctions.yaml
   - validation/results/etape_b_selection.yaml
@@ -631,7 +631,9 @@ peptides:
     Å'
   - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
     Å'
-  - 'A:GLY1 : CA–C–O 121.8° déduit de la planéité (Q3) au lieu de 120.2° (colonne proline), écart +1.6°'
+  - 'A:GLY1 : CA–C–O 121.8° déduit de la planéité (Q3) au lieu de 120.2° (colonne proline), écart +1.6°
+    (+0.67 σ, σ = 2.4°, Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Proline (297) ») ; point ouvert
+    : valeur déduite de la planéité, aucune borne sourcée'
   - 'A:PRO2 : N–Cα 1.468 Å (Engh et Huber, Q1) au lieu de 1.464 Å (Ho et al. 2005), écart +0.004 Å'
   - 'A:PRO2 : χ1 -22.7° (UP) contre -24.9° (Ho et al. 2005, tableau 2), écart +2.2°, non jugé'
   - 'A:PRO2 : cb_cg_cd 103.7° (libre) contre 104.0° (UP, tableau 2), écart -0.3°'
@@ -688,7 +690,9 @@ peptides:
     Å'
   - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
     Å'
-  - 'A:GLY1 : CA–C–O 121.8° déduit de la planéité (Q3) au lieu de 120.2° (colonne proline), écart +1.6°'
+  - 'A:GLY1 : CA–C–O 121.8° déduit de la planéité (Q3) au lieu de 120.2° (colonne proline), écart +1.6°
+    (+0.67 σ, σ = 2.4°, Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Proline (297) ») ; point ouvert
+    : valeur déduite de la planéité, aucune borne sourcée'
   - 'A:PRO2 : N–Cα 1.468 Å (Engh et Huber, Q1) au lieu de 1.464 Å (Ho et al. 2005), écart +0.004 Å'
   - 'A:PRO2 : χ1 25.1° (DOWN) contre 27.5° (Ho et al. 2005, tableau 2), écart -2.4°, non jugé'
   - 'A:PRO2 : cb_cg_cd 103.7° (libre) contre 104.4° (DOWN, tableau 2), écart -0.7°'

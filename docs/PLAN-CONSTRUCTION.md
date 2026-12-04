@@ -586,7 +586,7 @@ Cadrage accepté le 3 décembre 2026 (17 h 35 UTC, Q-M5-1 à Q-M5-9) ; M5.0 (sou
 
 ### M5.2 — Constructeur 3D (M5.2.0 acceptée par Firas le 4 décembre 2026, 0 h 00 UTC ; M5.2.1 lancée à 0 h 41 UTC, sans Pro)
 
-**Statut : M5.2.1 TERMINÉE** (PR #28, fusionnée le 4 décembre 2026 : eac9d96, arbre identique à la tête testée, accepté par Firas à 9 h 12 UTC). M5.2 reste **EN COURS** : M5.2.2 (Pro) ci-dessous.
+**Statut : M5.2.1 TERMINÉE** (PR #28, fusionnée le 4 décembre 2026 : eac9d96, arbre identique à la tête testée, accepté par Firas à 9 h 12 UTC). **M5.2.2 TERMINÉE** (PR #29, acceptée par Firas le 4 décembre 2026 à 13 h 15 UTC avec trois points réglés avant la fusion). M5.2 est terminée ; l'étape 5 reste ouverte jusqu'à son bilan.
 
 **Sources lues** : tableau 18.3.2.3 d'Engh et Huber (*International Tables for Crystallography*, vol. F, éd. 2012, p. 482, PDF fourni par Firas, SHA-256 b626b61d…), dont les douze valeurs de jonction sont identiques à `structure_geometry.yaml` ; IUPAC-IUB 1970 (forme étendue, règle 3.2.1, note iii) ; Barlow et Thornton 1988 (hélice α, −62°, −41°, résumé PubMed).
 
@@ -612,7 +612,7 @@ Cadrage accepté le 3 décembre 2026 (17 h 35 UTC, Q-M5-1 à Q-M5-9) ; M5.0 (sou
 
 #### M5.2.2 — Construction de Pro (présentation acceptée par Firas le 4 décembre 2026, 9 h 28 UTC ; code autorisé à 9 h 51 UTC)
 
-**Statut : EN COURS** (PR distincte, non fusionnée avant l'accord de Firas).
+**Statut : TERMINÉE** (PR #29, acceptée par Firas le 4 décembre 2026 à 13 h 15 UTC ; fusionnée après la CI 5/5, arbre identique à la tête testée).
 
 **Sources lues** : Ho, Coutsias, Seok et Dill 2005 (*Protein Sci.* 14, 1011-1018 ; tableaux 1 p. 1013 et 2 p. 1016, méthode p. 1014-1016, figure 2A p. 1014) ; MacArthur et Thornton 1991 (*J. Mol. Biol.* 218, 397-412 ; p. 401, fig. 5) ; colonne Proline du tableau 18.3.2.3 (éd. 2012, p. 482).
 
@@ -635,8 +635,9 @@ Cadrage accepté le 3 décembre 2026 (17 h 35 UTC, Q-M5-1 à Q-M5-9) ; M5.0 (sou
   - un test par survivant : écarts rapportés (P10, P24, P25, P26 : valeur, signe construit − référence, référence et source dans le journal, `reported_deviations`, qui porte aussi CA–C de la colonne Peptide ; CA–C–O mesuré sur les atomes placés) ; χ5 du journal (P37 : `chi5_atoms` « CD-N-CA-CB », χ5 = φ + 60) ;
   - P39 : clé de pucker en trop dans les données refusée par un test ; `proline_puckers` nommant un résidu qui n'est pas Pro ou un résidu absent : `ConfigurationError` nommée (tests GLY1, PRO3, PRO7) ;
   - CA–C–O déduit : écart rapporté en degrés et en σ (+1,6°, +0,67 σ, σ = 2,4°, Engh et Huber 2012, colonne Proline) ; **point ouvert : valeur déduite de la planéité, aucune borne sourcée** ;
-  - validations relancées sur la tête finale.
-- [ ] Vérificateur ; CI 5/5.
+  - défauts relancés sur c5839a6 : **107, 101 tués, 6 arrêtés par une garde nommée, aucun survivant** (P10, P24, P25, P26, P37, P39 tués par les tests ajoutés ; P48 à P53 ajoutés pour les écarts structurés, χ5 et le point ouvert ; aucune exception non nommée) ;
+  - validations relancées sur la tête finale du code (c5839a6) : module 3 157, étape C 339, étape A 252, étape B 149, module 4 248, module 5 151 (22 construits, 9 refusés), A4 111, tables CCD conformes.
+- [x] Vérificateur ; CI 5/5.
 
 **Limitations** : plage de fermeture calculée plus large d'environ 2° aux bornes que la figure 2A (cause non trouvée) ; Pro DOWN construit avec les angles UP ; angles libres du cycle rapportés face au tableau 2, jamais ajustés ; χ1 construit à environ 2° des moyennes de Ho, rapporté, non jugé ; résidu qui précède Pro en hélice dans la région α évitée (MacArthur et Thornton 1991, p. 401, fig. 5), garde de contact appliquée, `clashes_intrachain` `NOT_VERIFIED` ; H du cycle non réajustés au pucker ; Pro N-terminal libre refusé ; cis-Pro non construit (aucune conformation cis).
 
