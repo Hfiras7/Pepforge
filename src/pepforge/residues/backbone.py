@@ -1,4 +1,4 @@
-"""Géométrie de construction du squelette (module 5, M5.2.1).
+"""Géométrie de construction du squelette (module 5, M5.2.1 ; cycle de Pro, M5.2.2).
 
 Une seule source de nombres : `data/backbone_geometry.yaml` pour les valeurs internes au
 résidu (N–CA, CA–C, C–O, N–CA–C, CA–C–O ; tableau 18.3.2.3, éd. 2012), les règles de
@@ -63,6 +63,39 @@ class Conformation:
     source: str
 
 
+PUCKERS = ("UP", "DOWN")
+"""Puckers du cycle de Pro (Ho et al. 2005), déclarés par résidu, jamais choisis par défaut."""
+
+RING_LENGTHS = ("ca_cb", "cb_cg", "cg_cd", "cd_n")
+RING_FIXED_ANGLES = ("n_ca_cb", "ca_cb_cg", "cd_n_ca")
+RING_FREE_ANGLES = ("cb_cg_cd", "cg_cd_n")
+
+
+@dataclass(frozen=True)
+class ProlineRing:
+    """Géométrie du cycle de Pro (Ho et al. 2005, M5.2.2) : valeurs utilisées et rapportées."""
+
+    source: str
+    lengths: Mapping[str, BuildValue]
+    n_ca_ho: BuildValue
+    """N–Cα du tableau 1 de Ho : rapporté seulement (Q1 : N–CA d'Engh et Huber utilisé)."""
+
+    fixed_angles: Mapping[str, BuildValue]
+    """Moyennes UP du tableau 2, pour les deux puckers (Q2)."""
+
+    down_angles: Mapping[str, BuildValue]
+    """Moyennes DOWN du tableau 2 : rapportées, jamais utilisées."""
+
+    free_angles_published: Mapping[str, Mapping[str, BuildValue]]
+    chi1_published: Mapping[str, BuildValue]
+    phi_to_chi5: float
+    planar_chi2: float
+    """|χ2| strictement inférieur : « PLANAR » selon Ho et al. 2005 (p. 1012) ; rapporté seul."""
+
+    pucker_definition: str
+    figure_2a_limitation: str
+
+
 @dataclass(frozen=True)
 class BackboneGeometry:
     """Valeurs et règles de construction du squelette, avec leurs sources."""
@@ -76,6 +109,10 @@ class BackboneGeometry:
     oxygen_dihedral: float
     """Dièdre N(i+1)–CA(i)–C(i)–O(i) imposé par la planéité du carbonyle (règle)."""
     conformations: Mapping[str, Conformation]
+    proline_ring: ProlineRing
+    ca_c_o_from_planarity: frozenset[str]
+    """Classes (résidu i+1) dont CA–C–O est déduit de la planéité (Q3 de M5.2.2)."""
+
     junction: PeptideGeometryCriteria
     standard_codes: frozenset[str]
     """Acides aminés standards de la bibliothèque (classe `general` sauf Gly et Pro)."""
@@ -123,6 +160,19 @@ class BackboneGeometry:
             "ca_c_n": self.junction_value("ca_c_n", following_class),
             "o_c_n": self.junction_value("o_c_n", following_class),
         }
+        if following_class in self.ca_c_o_from_planarity:
+            # Q3 de M5.2.2 : valeur déduite de la planéité, l'écart à la colonne est rapporté
+            # par le constructeur. La garde ci-dessous reste exécutée, mais pour une classe
+            # déduite elle est satisfaite par construction : aucune borne n'est posée sur la
+            # valeur déduite (point ouvert, aucune source lue pour une telle borne).
+            deduced = round(self.planarity_sum - values["ca_c_n"].value - values["o_c_n"].value, 6)
+            values["ca_c_o"] = BuildValue(
+                deduced,
+                values["ca_c_o"].sigma,
+                f"déduit de la planéité ({self.planarity_sum} − CA–C–N − O–C–N), "
+                f"rules.carbonyl_ca_c_o_from_planarity ; colonne {following_class} : "
+                f"{values['ca_c_o'].value}",
+            )
         total = values["ca_c_n"].value + values["o_c_n"].value + values["ca_c_o"].value
         if abs(total - self.planarity_sum) > self.planarity_tolerance:
             raise ReferenceDataError(
@@ -214,6 +264,8 @@ _RULE_CHOICES: Mapping[str, tuple[str, ...]] = MappingProxyType(
 """Règles que le constructeur sait appliquer : toute autre valeur est refusée, jamais ignorée."""
 
 _PLANARITY_KEYS = (
+    "carbonyl_ca_c_o_from_planarity",
+    "carbonyl_ca_c_o_from_planarity_source",
     "carbonyl_oxygen_dihedral",
     "carbonyl_oxygen_dihedral_source",
     "carbonyl_planarity_sum",
@@ -273,6 +325,128 @@ def _conformations(raw: Mapping[str, Any], trans_min_abs: float) -> dict[str, Co
     return out
 
 
+def _pair(raw: Mapping[str, Any], key: str, where: str, source: str) -> BuildValue:
+    pair = raw.get(key)
+    if not isinstance(pair, list) or len(pair) != 2:
+        raise ReferenceDataError(
+            f"{BACKBONE_GEOMETRY} : « {where}{key} » attendu [valeur, écart type]"
+        )
+    value, sigma = _number(pair[0], f"{where}{key}"), _number(pair[1], f"{where}{key}")
+    if not sigma > 0:
+        raise ReferenceDataError(f"{BACKBONE_GEOMETRY} : « {where}{key} » écart type non positif")
+    return BuildValue(value, sigma, source)
+
+
+def _pairs(
+    raw: Mapping[str, Any], key: str, names: tuple[str, ...], where: str, source: str
+) -> Mapping[str, BuildValue]:
+    section = _section(raw, key, where)
+    unknown = sorted(set(section) - set(names))
+    if unknown:
+        raise ReferenceDataError(
+            f"{BACKBONE_GEOMETRY} : « {where}{key} » clé(s) inconnue(s) {unknown}"
+        )
+    return MappingProxyType({n: _pair(section, n, f"{where}{key}.", source) for n in names})
+
+
+def _proline_ring(raw: Mapping[str, Any]) -> ProlineRing:
+    """Section `proline_ring` : toute valeur absente ou inconnue est refusée, jamais devinée."""
+    where = "proline_ring."
+    source = _text(raw, "source", where)
+    lengths = _pairs(raw, "lengths", RING_LENGTHS, where, _text(raw, "lengths_source", where))
+    if any(v.value <= 0 for v in lengths.values()):
+        raise ReferenceDataError(f"{BACKBONE_GEOMETRY} : longueur du cycle non positive")
+    by_pucker_free = _section(raw, "free_angles_published", where)
+    by_pucker_chi1 = _section(raw, "chi1_published", where)
+    for name, section in (
+        ("free_angles_published", by_pucker_free),
+        ("chi1_published", by_pucker_chi1),
+    ):
+        if set(section) != set(PUCKERS):
+            raise ReferenceDataError(
+                f"{BACKBONE_GEOMETRY} : « {where}{name} » attendu {list(PUCKERS)}"
+            )
+    free_source = _text(raw, "free_angles_published_source", where)
+    chi1_source = _text(raw, "chi1_published_source", where)
+    phi_to_chi5 = _number(raw.get("phi_to_chi5"), f"{where}phi_to_chi5")
+    _text(raw, "phi_to_chi5_source", where)
+    planar_chi2 = _number(raw.get("planar_chi2"), f"{where}planar_chi2")
+    _text(raw, "planar_chi2_source", where)
+    known = {
+        "source",
+        "lengths",
+        "lengths_source",
+        "n_ca_ho",
+        "n_ca_ho_source",
+        "fixed_angles",
+        "fixed_angles_source",
+        "down_angles",
+        "down_angles_source",
+        "free_angles_published",
+        "free_angles_published_source",
+        "chi1_published",
+        "chi1_published_source",
+        "phi_to_chi5",
+        "phi_to_chi5_source",
+        "planar_chi2",
+        "planar_chi2_source",
+        "pucker_definition_source",
+        "figure_2a_limitation",
+    }
+    unknown = sorted(str(k) for k in raw if k not in known)
+    if unknown:
+        raise ReferenceDataError(
+            f"{BACKBONE_GEOMETRY} : « proline_ring » clé(s) inconnue(s) {unknown}"
+        )
+    return ProlineRing(
+        source=source,
+        lengths=lengths,
+        n_ca_ho=_pair(raw, "n_ca_ho", where, _text(raw, "n_ca_ho_source", where)),
+        fixed_angles=_pairs(
+            raw, "fixed_angles", RING_FIXED_ANGLES, where, _text(raw, "fixed_angles_source", where)
+        ),
+        down_angles=_pairs(
+            raw, "down_angles", RING_FIXED_ANGLES, where, _text(raw, "down_angles_source", where)
+        ),
+        free_angles_published=MappingProxyType(
+            {
+                p: _pairs(
+                    by_pucker_free,
+                    p,
+                    RING_FREE_ANGLES,
+                    f"{where}free_angles_published.",
+                    free_source,
+                )
+                for p in PUCKERS
+            }
+        ),
+        chi1_published=MappingProxyType(
+            {p: _pair(by_pucker_chi1, p, f"{where}chi1_published.", chi1_source) for p in PUCKERS}
+        ),
+        phi_to_chi5=phi_to_chi5,
+        planar_chi2=planar_chi2,
+        pucker_definition=_text(raw, "pucker_definition_source", where),
+        figure_2a_limitation=_text(raw, "figure_2a_limitation", where),
+    )
+
+
+def _from_planarity(raw: Mapping[str, Any], classes: frozenset[str]) -> frozenset[str]:
+    value = raw.get("carbonyl_ca_c_o_from_planarity")
+    if not isinstance(value, list) or any(not isinstance(v, str) for v in value):
+        raise ReferenceDataError(
+            f"{BACKBONE_GEOMETRY} : « rules.carbonyl_ca_c_o_from_planarity » attendu une liste "
+            "de classes"
+        )
+    unknown = sorted(set(value) - classes)
+    if unknown:
+        raise ReferenceDataError(
+            f"{BACKBONE_GEOMETRY} : « rules.carbonyl_ca_c_o_from_planarity » classe(s) inconnue(s) "
+            f"{unknown}"
+        )
+    _text(raw, "carbonyl_ca_c_o_from_planarity_source", "rules.")
+    return frozenset(value)
+
+
 @lru_cache(maxsize=1)
 def load_backbone_geometry() -> BackboneGeometry:
     """Charge et vérifie `backbone_geometry.yaml` (lu une fois)."""
@@ -315,6 +489,8 @@ def load_backbone_geometry() -> BackboneGeometry:
         planarity_tolerance=tolerance,
         oxygen_dihedral=oxygen,
         conformations=MappingProxyType(conformations),
+        proline_ring=_proline_ring(_section(data, "proline_ring", "")),
+        ca_c_o_from_planarity=_from_planarity(raw_rules, frozenset(junction.classes)),
         junction=junction,
         standard_codes=frozenset(
             code for code, residue in load_default_library().residues.items() if residue.standard

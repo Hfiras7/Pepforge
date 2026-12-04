@@ -1,4 +1,4 @@
-"""Constructeur 3D d'un peptide à partir de sa séquence protonée (module 5, M5.2.1).
+"""Constructeur 3D d'un peptide à partir de sa séquence protonée (module 5, M5.2.1 et M5.2.2).
 
 Décisions de Firas (3 et 4 décembre 2026) :
 
@@ -12,8 +12,13 @@ Décisions de Firas (3 et 4 décembre 2026) :
   carboxylate libre du CCD idéal (règles de construction, Q-M5.2.0-4 et Q-M5.2.0-8) ;
 - hydrogènes placés par `HydrogenPlacer` (M5.1) selon la protonation du module 2.
 
-Refus nommés (`BuildRefusedError`), jamais une construction approchée : Pro (« Pro :
-géométrie de cycle sans source »), pont disulfure déclaré (Q-M5.2.0-5), résidu sans
+Pro (M5.2.2, décisions Q1 à Q6 de Firas du 4 décembre 2026) : cycle fermé par la méthode de
+Ho et al. 2005 au φ demandé, pucker UP ou DOWN déclaré par résidu (`proline_puckers`), jamais
+déduit ; aucune solution : refus nommé « Pro : φ hors de la plage de fermeture du cycle ».
+
+Refus nommés (`BuildRefusedError`), jamais une construction approchée : Pro sans fermeture
+ou au pucker introuvable, Pro N-terminal libre (φ non défini), pont disulfure déclaré
+(Q-M5.2.0-5), résidu sans
 géométrie de squelette sourcée (HYP, MSE, N-méthylés, aza-β³), cyclisation, modification,
 extrémité non chimique ou inconnue.
 
@@ -44,9 +49,11 @@ from pepforge.exceptions import (
 from pepforge.report.journal import Journal
 from pepforge.residues.backbone import (
     BACKBONE_GEOMETRY,
+    PUCKERS,
     BackboneGeometry,
     BuildValue,
     Conformation,
+    ProlineRing,
     load_backbone_geometry,
 )
 from pepforge.residues.hydrogens import (
@@ -69,8 +76,25 @@ BACKBONE_ATOMS = frozenset({"N", "CA", "C", "O", "OXT"})
 """Atomes placés par les règles du squelette ; les autres atomes lourds viennent du CCD."""
 
 PROLINE = "PRO"
-PROLINE_REFUSAL = "Pro : géométrie de cycle sans source"
-"""Libellé du refus de Pro (Firas, 4 décembre 2026, 0 h 00 et 0 h 41 UTC)."""
+CHI5_ATOMS = "CD-N-CA-CB"
+"""Ordre des atomes de χ5 (Ho et al. 2005, fig. 1A) : χ5 = φ + 60° pour un azote plan."""
+PROLINE_REFUSAL = "Pro : φ hors de la plage de fermeture du cycle"
+"""Libellé du refus de Pro sans fermeture (Q4 de M5.2.2, Firas, 4 décembre 2026, 9 h 28 UTC) :
+fondé sur l'absence de solution seule, jamais sur une borne lue sur une figure ; φ n'est
+jamais remplacé."""
+DEDUCED_CA_C_O_OPEN_POINT = "point ouvert : valeur déduite de la planéité, aucune borne sourcée"
+"""Revue de Firas de M5.2.2 (4 décembre 2026, 13 h 15 UTC) : aucune borne n'est posée sur
+CA–C–O déduit ; l'écart à la colonne est rapporté en degrés et en σ."""
+
+PROLINE_HELIX_LIMITATION = (
+    "résidu qui précède Pro en hélice : région α évitée dans les protéines (MacArthur et "
+    "Thornton 1991, J. Mol. Biol. 218, 397-412, p. 401, fig. 5), construite quand même ; la "
+    "garde de contact s'applique, structure.clashes_intrachain reste NOT_VERIFIED (Q6)"
+)
+RING_HYDROGENS_LIMITATION = (
+    "H du cycle de Pro placés par la direction du CCD idéal transportée (M5.1) : angles "
+    "H–C–X non réajustés au pucker construit"
+)
 
 CONTACT_REFUSAL = (
     "contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)"
@@ -173,6 +197,25 @@ class BuiltPeptide:
 
 
 @dataclass(frozen=True)
+class RingReport:
+    """Cycle de Pro construit : pucker déclaré, dièdres χ1 à χ5 et angles mesurés (degrés),
+    `n_ca` mesuré (Å) ; l'ordre des atomes de χ5 est `CHI5_ATOMS`."""
+
+    label: str
+    number: int
+    pucker: str
+    measures: Mapping[str, float]
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "residue": self.label,
+            "pucker": self.pucker,
+            "chi5_atoms": CHI5_ATOMS,
+            **self.measures,
+        }
+
+
+@dataclass(frozen=True)
 class _Unit:
     """Résidu ou groupe terminal à construire : étiquette, composant, numéro, classe."""
 
@@ -227,12 +270,11 @@ def check_buildable(peptide: Peptide, geometry: BackboneGeometry, ccd: CcdGeomet
                 "terminus_not_built",
             )
     for position, residue in enumerate(peptide.residues, start=1):
-        if residue.code == PROLINE:
+        if residue.code == PROLINE and position == 1 and peptide.n_terminus.key == FREE_AMINE:
             raise BuildRefusedError(
-                f"{PROLINE_REFUSAL} : {residue.code}{position} non construit (cycle du CCD idéal "
-                "issu du composant libre, φ = −21,9° ; méthode de Ho et al. 2005 en attente "
-                "d'accord)",
-                "proline_ring_unsourced",
+                f"Pro N-terminal libre : {residue.code}{position} non construit, φ n'est pas "
+                "défini sans C(i−1) et la fermeture de Ho et al. 2005 en dépend",
+                "proline_n_terminal_no_phi",
             )
         if geometry.residue_class(residue.code) is None:
             raise BuildRefusedError(
@@ -254,6 +296,10 @@ partie que si k+1 est NME (son atome C est le méthyle, lié à N) : entre deux 
 une paire 1-4, évaluée."""
 
 NME_BONDED_PAIR = ("C", "C")
+
+PROLINE_BONDED_PAIR = ("C", "CD")
+"""C(k)–Cδ(k+1) quand k+1 est Pro (M5.2.2) : deux liaisons à travers N (C–N–Cδ), distance
+imposée par la construction du cycle ; non évaluée par la garde, comme les paires ci-dessus."""
 
 ORIENTATION_POINTS: tuple[Vec, Vec] = ((-1.0, 1.0, 0.0), (0.0, 1.0, 0.0))
 ORIENTATION_DIHEDRAL = 180.0
@@ -300,6 +346,7 @@ def contact_pairs(
             if (low.residue_number, high.residue_number) in junctions and (
                 (low.name, high.name) in JUNCTION_BONDED_PAIRS
                 or ((low.name, high.name) == NME_BONDED_PAIR and high.residue_name == "NME")
+                or ((low.name, high.name) == PROLINE_BONDED_PAIR and high.residue_name == PROLINE)
             ):
                 continue
             if criteria.is_metal(first.element) or criteria.is_metal(second.element):
@@ -361,10 +408,15 @@ class PeptideBuilder:
     `conformation` est une clé de `backbone_geometry.yaml` (`extended`, `alpha_helix`),
     obligatoire : aucune conformation n'est choisie par défaut. `protonation` est celle du
     module 2 pour ce peptide ; le peptide reçu par `build` doit être le même.
+    `proline_puckers` déclare le pucker de chaque Pro (`{"PRO2": "UP"}`).
     """
 
     conformation: str
     protonation: ProtonationResult
+    proline_puckers: Mapping[str, str] | None = None
+    """Pucker de chaque Pro, par étiquette `PRO<position>` (`UP` ou `DOWN`) : obligatoire pour
+    chaque Pro, jamais choisi par défaut (M5.2.2)."""
+
     geometry: BackboneGeometry | None = None
     ccd: CcdGeometry | None = None
     covalent: CovalentCriteria | None = None
@@ -422,8 +474,13 @@ class PeptideBuilder:
                 "différents)"
             )
         check_buildable(peptide, geometry, ccd)
+        puckers = self._puckers(peptide)
         units = self._units(peptide, geometry)
-        positions, deviations = self._backbone(units, peptide, geometry, ccd, conformation)
+        reported: list[dict[str, object]] = []
+        positions, deviations = self._backbone(
+            units, peptide, geometry, ccd, conformation, reported
+        )
+        rings = self._rings(units, positions, puckers, geometry, conformation, deviations, reported)
         atoms = self._atoms(units, positions, ccd)
         criteria = self.covalent or load_covalent_criteria()
         pairs = contact_pairs(
@@ -447,6 +504,25 @@ class PeptideBuilder:
         limitations = [SIDE_CHAIN_LIMITATION]
         if peptide.c_terminus.key == FREE_ACID:
             limitations.append(FREE_ACID_LIMITATION)
+        if rings:
+            limitations.append(geometry.proline_ring.figure_2a_limitation)
+            if any(r.pucker == "DOWN" for r in rings):
+                data = geometry.proline_ring
+                limitations.append(
+                    "Pro DOWN construit avec les angles fixés UP de Ho et al. 2005 (Q2) : "
+                    + " ; ".join(
+                        f"{name} {data.fixed_angles[name].value} au lieu de "
+                        f"{data.down_angles[name].value} (DOWN), écart "
+                        f"{data.fixed_angles[name].value - data.down_angles[name].value:+.1f}°"
+                        for name in data.fixed_angles
+                    )
+                )
+            # MacArthur et Thornton 1991 portent sur le résidu qui précède Pro : sans objet
+            # quand seul le groupe ACE la précède.
+            if conformation.phi < 0 and any(
+                u.comp_id == PROLINE and not u.cap and not prev.cap for prev, u in pairwise(units)
+            ):
+                limitations.append(PROLINE_HELIX_LIMITATION)
         labels = [f"{self.chain_id}:{u.comp_id}{u.number}" for u in units]
         roles = residue_roles(self.protonation)
         if len(roles) != len(units):
@@ -461,9 +537,11 @@ class PeptideBuilder:
         # échec du placement ne laisse jamais une entrée « construit » sans « refusé ».
         hydrogen_journal = Journal()
         placement = HydrogenPlacer(sites).place(structure, hydrogen_journal)
+        for built_ring in rings:
+            limitations.append(self._ring_hydrogens(placement.structure, built_ring.number, ccd))
         journal.record(
             "build_peptide",
-            "squelette par coordonnées internes, sans optimisation (M5.2.1)",
+            "squelette par coordonnées internes, sans optimisation (M5.2.1 ; Pro : M5.2.2)",
             conformation=conformation.key,
             phi=conformation.phi,
             psi=conformation.psi,
@@ -474,10 +552,13 @@ class PeptideBuilder:
             rules={k: v for k, v in geometry.rules.items()},
             heavy_atoms=len(atoms),
             deviations=list(deviations),
+            reported_deviations=reported,
             limitations=list(limitations),
             contact_guard=contact_guard_bound(criteria),
             contact_guard_rule=geometry.rules["contact_guard_source"],
             closest_contacts=[p.describe() for p in pairs[:3]],
+            proline_rings=[r.as_dict() for r in rings],
+            proline_ring_source=geometry.proline_ring.source if rings else "",
         )
         journal.entries.extend(hydrogen_journal.entries)
         return BuiltPeptide(
@@ -510,6 +591,7 @@ class PeptideBuilder:
         geometry: BackboneGeometry,
         ccd: CcdGeometry,
         conformation: Conformation,
+        reported: list[dict[str, object]],
     ) -> tuple[list[dict[str, Vec]], list[str]]:
         """Positions du squelette (et des atomes de groupes terminaux), unité par unité."""
         phi, psi, omega = conformation.phi, conformation.psi, conformation.omega
@@ -532,6 +614,15 @@ class PeptideBuilder:
             if unit.class_name != ca_c_class:
                 column = geometry.internal_value("ca_c", unit.class_name or "")
                 if column.value != ca_c.value:
+                    reported.append(
+                        _reported(
+                            f"{self.chain_id}:{unit.comp_id}{unit.number}",
+                            "ca_c",
+                            ca_c.value,
+                            column,
+                            "Å",
+                        )
+                    )
                     deviations.append(
                         f"{self.chain_id}:{unit.comp_id}{unit.number} : CA–C {ca_c.value:.3f} Å "
                         f"(colonne {ca_c_class}, Q-M5.2.0-7) au lieu de {column.value:.3f} Å "
@@ -642,6 +733,34 @@ class PeptideBuilder:
                     ca_i, c_i, n_cap, n_c, junction("c_n_ca", cap_class), omega
                 )
             positions[index + 1] = cap_positions
+
+        # Carbonyle dont CA–C–O est déduit de la planéité (rules.carbonyl_ca_c_o_from_planarity,
+        # Q3 de M5.2.2) : l'écart à la colonne est rapporté pour chaque carbonyle concerné,
+        # quelle que soit la classe listée, groupe ACE compris ; l'angle est mesuré sur les
+        # atomes placés.
+        for index, (unit, following) in enumerate(pairwise(units)):
+            if following.cap:
+                if peptide.c_terminus.key == FREE_ACID:
+                    continue
+                following_class = cap_class
+            else:
+                assert following.class_name is not None
+                following_class = following.class_name
+            if following_class not in geometry.ca_c_o_from_planarity:
+                continue
+            column = geometry.internal_value("ca_c_o", following_class)
+            placed = positions[index]
+            measured = _angle(placed["CH3" if unit.cap else "CA"], placed["C"], placed["O"])
+            where = f"{self.chain_id}:{unit.comp_id}{unit.number}"
+            entry = _reported(where, "ca_c_o", measured, column, "°")
+            citation = column.source.partition(" ». ")[0] + " »"
+            deviations.append(
+                f"{where} : CA–C–O {measured:.1f}° déduit de la planéité (Q3) au lieu de "
+                f"{column.value:.1f}° (colonne {following_class}), écart "
+                f"{entry['difference']:+.1f}° ({entry['difference_in_sigma']:+.2f} σ, "
+                f"σ = {column.sigma}°, {citation}) ; {DEDUCED_CA_C_O_OPEN_POINT}"
+            )
+            reported.append(entry)
         return positions, deviations
 
     def _atoms(
@@ -653,7 +772,7 @@ class PeptideBuilder:
             if comp is None:
                 raise ReferenceDataError(f"{unit.comp_id} : composant absent du CCD versionné")
             coords = dict(placed)
-            if not unit.cap:
+            if not unit.cap and unit.comp_id != PROLINE:
                 coords.update(self._side_chain(comp, placed))
             for name, ideal_atom in comp.atoms.items():
                 if ideal_atom.element == "H" or name not in coords:
@@ -686,6 +805,111 @@ class PeptideBuilder:
                 )
         return tuple(atoms)
 
+    def _puckers(self, peptide: Peptide) -> dict[int, str]:
+        """Pucker déclaré de chaque Pro ; absent, inconnu ou sans Pro : `ConfigurationError`."""
+        declared = dict(self.proline_puckers or {})
+        prolines = {
+            f"{PROLINE}{n}": n for n, r in enumerate(peptide.residues, start=1) if r.code == PROLINE
+        }
+        missing = sorted(set(prolines) - set(declared))
+        if missing:
+            raise ConfigurationError(
+                f"pucker du cycle non déclaré pour {', '.join(missing)} : UP ou DOWN à nommer "
+                "dans proline_puckers, jamais choisi par défaut (M5.2.2)"
+            )
+        extra = sorted(set(declared) - set(prolines))
+        if extra:
+            raise ConfigurationError(
+                f"proline_puckers nomme {', '.join(extra)}, qui n'est pas une Pro du peptide"
+            )
+        wrong = sorted(f"{k}={v!r}" for k, v in declared.items() if v not in PUCKERS)
+        if wrong:
+            raise ConfigurationError(
+                f"pucker inconnu ({', '.join(wrong)}) : attendu {' ou '.join(PUCKERS)}"
+            )
+        return {n: declared[label] for label, n in prolines.items()}
+
+    def _rings(
+        self,
+        units: Sequence[_Unit],
+        positions: list[dict[str, Vec]],
+        puckers: Mapping[int, str],
+        geometry: BackboneGeometry,
+        conformation: Conformation,
+        deviations: list[str],
+        reported: list[dict[str, object]],
+    ) -> list[RingReport]:
+        """Cycle de chaque Pro (Ho et al. 2005), ajouté à `positions` ; compte rendu par résidu."""
+        reports: list[RingReport] = []
+        ring = geometry.proline_ring
+        for index, unit in enumerate(units):
+            if unit.cap or unit.comp_id != PROLINE:
+                continue
+            label = f"{self.chain_id}:{unit.comp_id}{unit.number}"
+            pucker = puckers[unit.number]
+            here = positions[index]
+            c_prev = positions[index - 1]["C"]
+            atoms, measures = _close_ring(
+                c_prev, here["N"], here["CA"], here["C"], conformation.phi, pucker, ring, label
+            )
+            here.update(atoms)
+            reports.append(RingReport(label, unit.number, pucker, measures))
+            # Écart = construit − référence ; référence et source recopiées dans le journal.
+            n_ca = _reported(label, "n_ca", measures["n_ca"], ring.n_ca_ho, "Å")
+            deviations.append(
+                f"{label} : N–Cα {measures['n_ca']:.3f} Å (Engh et Huber, Q1) au lieu de "
+                f"{ring.n_ca_ho.value:.3f} Å (Ho et al. 2005), écart {n_ca['difference']:+.3f} Å"
+            )
+            published = ring.chi1_published[pucker]
+            chi1 = _reported(label, "chi1", measures["chi1"], published, "°")
+            deviations.append(
+                f"{label} : χ1 {measures['chi1']:.1f}° ({pucker}) contre {published.value}° (Ho "
+                f"et al. 2005, tableau 2), écart {chi1['difference']:+.1f}°, non jugé"
+            )
+            reported.extend((n_ca, chi1))
+            for name, value in ring.free_angles_published[pucker].items():
+                free = _reported(label, name, measures[name], value, "°")
+                deviations.append(
+                    f"{label} : {name} {measures[name]:.1f}° (libre) contre {value.value}° "
+                    f"({pucker}, tableau 2), écart {free['difference']:+.1f}°"
+                )
+                reported.append(free)
+            if abs(measures["chi2"]) < ring.planar_chi2:
+                deviations.append(
+                    f"{label} : χ2 {measures['chi2']:.1f}° : « PLANAR » selon Ho et al. 2005 "
+                    f"(|χ2| < {ring.planar_chi2}°, p. 1012), pucker {pucker} retenu par le "
+                    "signe"
+                )
+        return reports
+
+    def _ring_hydrogens(self, structure: Structure, number: int, ccd: CcdGeometry) -> str:
+        """Limitation chiffrée : écart maximal des angles H–C–X (X lourd lié) au CCD idéal."""
+        comp = ccd.get(PROLINE)
+        assert comp is not None
+        atoms = {
+            a.name: (a.x, a.y, a.z)
+            for a in structure.atoms
+            if a.residue_number == number and a.chain_id == self.chain_id
+        }
+        worst, where = 0.0, ""
+        for name, atom in comp.atoms.items():
+            if atom.element != "H" or atom.leaving or name not in atoms:
+                continue
+            (parent,) = (n for n in comp.neighbours(name))
+            if parent not in ("CB", "CG", "CD"):
+                continue
+            for other in comp.neighbours(parent):
+                if other == name or comp.atoms[other].element == "H" or other not in atoms:
+                    continue
+                built = _angle(atoms[name], atoms[parent], atoms[other])
+                ideal = _angle(atom.ideal, comp.atoms[parent].ideal, comp.atoms[other].ideal)
+                if abs(built - ideal) > abs(worst):
+                    worst, where = built - ideal, f"{name}–{parent}–{other}"
+        return (
+            f"{RING_HYDROGENS_LIMITATION} : {self.chain_id}:{PROLINE}{number}, écart maximal "
+            f"{worst:+.1f}° ({where}) au CCD idéal"
+        )
+
     @staticmethod
     def _side_chain(comp: IdealComponent, placed: Mapping[str, Vec]) -> dict[str, Vec]:
         """Atomes lourds hors squelette, transportés du repère idéal (CA, N, C) au repère bâti."""
@@ -707,3 +931,103 @@ class PeptideBuilder:
                 for i in range(3)
             )
         return out
+
+
+def _close_ring(
+    c_prev: Vec,
+    n: Vec,
+    ca: Vec,
+    c: Vec,
+    phi: float,
+    pucker: str,
+    ring: ProlineRing,
+    label: str,
+) -> tuple[dict[str, Vec], dict[str, float]]:
+    """Cycle de Pro par la méthode de Ho et al. 2005 (p. 1014-1016), sans ajustement.
+
+    Cδ dans le plan C(i−1)–N–Cα, opposé à C(i−1) (azote plan) ; Cβ au dièdre
+    χ5 = Cδ–N–Cα–Cβ = φ + `phi_to_chi5` ; Cγ sur le cercle d'axe Cα–Cβ, fermé à |Cγ–Cδ| :
+    A cos χ1 + B sin χ1 = D, deux solutions ou aucune. La solution retenue est celle dont χ2
+    porte le signe du pucker déclaré.
+    """
+    if pucker not in PUCKERS:
+        # Garde nommée de la fonction elle-même (la déclaration est déjà vérifiée par
+        # `_puckers`) : jamais une KeyError plus loin.
+        raise ConfigurationError(
+            f"fermeture du cycle de {label} : pucker {pucker!r} hors de {list(PUCKERS)}"
+        )
+    lengths, fixed = ring.lengths, ring.fixed_angles
+    cd = _place(c, ca, n, lengths["cd_n"].value, fixed["cd_n_ca"].value, phi + 180.0)
+    cb = _place(cd, n, ca, lengths["ca_cb"].value, fixed["n_ca_cb"].value, phi + ring.phi_to_chi5)
+
+    def gamma(chi1: float) -> Vec:
+        return _place(n, ca, cb, lengths["cb_cg"].value, fixed["ca_cb_cg"].value, chi1)
+
+    g0, g90, g180 = gamma(0.0), gamma(90.0), gamma(180.0)
+    centre = tuple((g0[i] + g180[i]) / 2.0 for i in range(3))
+    a = _sub(g0, centre)  # type: ignore[arg-type]
+    b = _sub(g90, centre)  # type: ignore[arg-type]
+    p = _sub(centre, cd)  # type: ignore[arg-type]
+    big_a, big_b = 2.0 * _dot(p, a), 2.0 * _dot(p, b)
+    big_d = lengths["cg_cd"].value ** 2 - _dot(p, p) - _dot(a, a)
+    radius = math.hypot(big_a, big_b)
+    if radius < 1e-12 or abs(big_d) > radius:
+        raise BuildRefusedError(
+            f"{PROLINE_REFUSAL} : {label}, φ = {phi}° : aucune solution de fermeture (Ho et "
+            "al. 2005, p. 1015-1016) ; φ n'est jamais remplacé (Q4)",
+            "proline_ring_no_closure",
+        )
+    base, half = math.atan2(big_b, big_a), math.acos(big_d / radius)
+    found: list[tuple[float, Vec]] = []
+    for chi in (base + half, base - half):
+        cg = _add3(centre, _add3(_scale3(a, math.cos(chi)), _scale3(b, math.sin(chi))))  # type: ignore[arg-type]
+        found.append((_dihedral(ca, cb, cg, cd), cg))
+    wanted = [(chi2, cg) for chi2, cg in found if (chi2 > 0.0) == (pucker == "UP") and chi2 != 0.0]
+    if not wanted:
+        raise BuildRefusedError(
+            f"Pro : aucune fermeture au pucker déclaré : {label}, {pucker}, χ2 des solutions "
+            + ", ".join(f"{chi2:.1f}°" for chi2, _ in found),
+            "proline_pucker_mismatch",
+        )
+    chi2, cg = wanted[0]
+    report = {
+        "phi": phi,
+        "chi1": round(_dihedral(n, ca, cb, cg), 4),
+        "chi2": round(chi2, 4),
+        "chi3": round(_dihedral(cb, cg, cd, n), 4),
+        "chi4": round(_dihedral(cg, cd, n, ca), 4),
+        "chi5": round(_dihedral(cd, n, ca, cb), 4),
+        "n_ca": round(_distance(n, ca), 6),
+        "cb_cg_cd": round(_angle(cb, cg, cd), 4),
+        "cg_cd_n": round(_angle(cg, cd, n), 4),
+        "c_n_cd": round(_angle(c_prev, n, cd), 4),
+        "c_ca_cb": round(_angle(c, ca, cb), 4),
+    }
+    return {"CB": cb, "CG": cg, "CD": cd}, report
+
+
+def _reported(
+    where: str, measure: str, built: float, reference: BuildValue, unit: str
+) -> dict[str, object]:
+    """Écart rapporté (jamais jugé) : construit − référence, en unité et en σ de la référence,
+    avec la référence et sa source telles qu'elles sont lues dans les données."""
+    difference = round(built - reference.value, 6)
+    return {
+        "residue": where,
+        "measure": measure,
+        "built": round(built, 6),
+        "reference": reference.value,
+        "reference_sigma": reference.sigma,
+        "difference": difference,
+        "difference_in_sigma": round(difference / reference.sigma, 4),
+        "unit": unit,
+        "source": reference.source,
+    }
+
+
+def _add3(a: Vec, b: Vec) -> Vec:
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+def _scale3(a: Vec, k: float) -> Vec:
+    return (a[0] * k, a[1] * k, a[2] * k)

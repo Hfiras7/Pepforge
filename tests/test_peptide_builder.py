@@ -20,7 +20,6 @@ import pytest
 from contracts import assert_builder_contract
 from pepforge.build import (
     CONTACT_REFUSAL,
-    PROLINE_REFUSAL,
     BuiltPeptide,
     PeptideBuilder,
     StructureBuilder,
@@ -38,7 +37,6 @@ from pepforge.exceptions import (
     ConfigurationError,
     PepForgeError,
     ReferenceDataError,
-    UnsupportedFeatureError,
 )
 from pepforge.io.retrieval import load_local_file
 from pepforge.io.sequence import parse_sequence
@@ -295,12 +293,6 @@ def test_carbonyl_angles_sum_to_360(class_name: str) -> None:
     assert total == pytest.approx(360.0, abs=1e-9)
     expected = CARBONYL[class_name]
     assert sum(expected[k] for k in ("ca_c_n", "o_c_n", "ca_c_o")) == pytest.approx(360.0)
-
-
-def test_proline_carbonyl_is_refused_at_358_4_degrees() -> None:
-    """117,1 + 121,1 + 120,2 = 358,4° : la colonne Proline n'est pas plane, jamais utilisée."""
-    with pytest.raises(ReferenceDataError, match=r"358\.4"):
-        load_backbone_geometry().carbonyl("proline")
 
 
 def test_residue_classes() -> None:
@@ -626,23 +618,6 @@ def test_a_declared_bridge_is_a_named_refusal() -> None:
 # --- Refus nommés ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("conf", [EXTENDED, HELIX])
-def test_proline_is_a_named_refusal(conf: str) -> None:
-    peptide = parse_sequence("Ac-GPG-NH2", notation="one_letter")
-    protonation = _protonate(peptide, 7.4, {})
-    assert protonation.net_charge == 0  # charges.yaml
-    journal = Journal()
-    with pytest.raises(BuildRefusedError) as error:
-        PeptideBuilder(conf, protonation).construct(peptide, journal)
-    assert str(error.value).startswith(PROLINE_REFUSAL)
-    assert PROLINE_REFUSAL == "Pro : géométrie de cycle sans source"
-    assert error.value.refusal == "proline_ring_unsourced"
-    assert isinstance(error.value, UnsupportedFeatureError)
-    (entry,) = journal.entries
-    assert entry.action == "build_refused"
-    assert entry.parameters["refusal"] == "proline_ring_unsourced"
-
-
 @pytest.mark.parametrize("sequence", sorted(CONTACT_REFUSED))
 def test_extended_side_chain_contact_is_a_named_refusal(sequence: str) -> None:
     """φ = 180° et χ1 du CCD : O(i−1) à distance de liaison ; refus, jamais un ajustement."""
@@ -808,9 +783,9 @@ def test_histidine_without_tautomer_is_refused_before_building() -> None:
 def test_build_refused_error_survives_pickling() -> None:
     import pickle
 
-    error = BuildRefusedError("message", "proline_ring_unsourced")
+    error = BuildRefusedError("message", "proline_ring_no_closure")
     copy_ = pickle.loads(pickle.dumps(error))
-    assert (str(copy_), copy_.refusal) == ("message", "proline_ring_unsourced")
+    assert (str(copy_), copy_.refusal) == ("message", "proline_ring_no_closure")
 
 
 # --- Bout en bout : inventaire attendu contre fichier produit -------------------------------

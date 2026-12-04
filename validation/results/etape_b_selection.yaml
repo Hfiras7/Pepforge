@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   gemmi: 0.7.5
-  commit: 716cc99d085280c2f4d87ce72ad7749873141d18
+  commit: c5839a65df92ff88a43518e8407546989fa5d703
   expected_table: validation/data/etape_b_selection_expected.yaml
   expected_table_sha256: 7eeb6d5fea97948516135b9a0ae5cf7e798db232da7b2c00f9d9fcd3af31dcf8
   files:
