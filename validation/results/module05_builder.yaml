@@ -1,14 +1,12 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 28d3f664800c53e0462032e1fa52c630f6d0609a
+  commit: 589c94a03a3a546b83d01edbf7f39d4690f3939b
   working_tree_modified:
-  - src/pepforge/build/__init__.py
-  - src/pepforge/build/peptide_builder.py
-  - src/pepforge/residues/backbone.py
-  - src/pepforge/residues/data/backbone_geometry.yaml
-  - tests/test_peptide_builder.py
-  - validation/module05_builder.py
+  - validation/results/etape_a_junctions.yaml
+  - validation/results/etape_b_selection.yaml
+  - validation/results/etape_c_connectivity.yaml
+  - validation/results/module04_checks.yaml
 peptides:
 - case: H-GGG-OH_pH7.4_extended
   heavy_atoms: 13

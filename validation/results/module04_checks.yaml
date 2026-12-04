@@ -2,8 +2,11 @@ provenance:
   python: 3.13.18
   gemmi: 0.7.5
   pyyaml: 6.0.3
-  commit: ca89ba6e386c829e59d29516687a39aac610422e
-  working_tree_modified: []
+  commit: 589c94a03a3a546b83d01edbf7f39d4690f3939b
+  working_tree_modified:
+  - validation/results/etape_a_junctions.yaml
+  - validation/results/etape_b_selection.yaml
+  - validation/results/etape_c_connectivity.yaml
   expected_table: validation/data/module04_checks_expected.yaml
   expected_table_sha256: e31d8afca3e97d6a101c33e1c8d136bff2e8c335ccc996f33f18e495f999d336
 altlocs:

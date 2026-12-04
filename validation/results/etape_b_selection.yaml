@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   gemmi: 0.7.5
-  commit: 6ddc8e7c6b6f498df17093436dc4a95ff9767a80
+  commit: 589c94a03a3a546b83d01edbf7f39d4690f3939b
   expected_table: validation/data/etape_b_selection_expected.yaml
   expected_table_sha256: 7eeb6d5fea97948516135b9a0ae5cf7e798db232da7b2c00f9d9fcd3af31dcf8
   files:
@@ -604,7 +604,7 @@ checks:
 - check: 'C-3 : bloc invalide refusé (« Clés inconnues dans `structure_selection` »)'
   ok: true
   detail: 'Clés inconnues dans `structure_selection` : [''chain''] (clés possibles : sha256, revision,
-    model, chains, decisions, altlocs, mixed_conformations)'
+    model, chains, decisions, altlocs, mixed_conformations, accept_not_assessable)'
 - check: 'C-3 : bloc invalide refusé (« étiquette d''altloc invalide »)'
   ok: true
   detail: 'sélection : étiquette d''altloc invalide 1 pour ''B'' (un caractère, sans espace)'
@@ -1367,7 +1367,7 @@ cases:
   blocks:
   - expected: Clés inconnues dans `structure_selection`
     message: 'Clés inconnues dans `structure_selection` : [''chain''] (clés possibles : sha256, revision,
-      model, chains, decisions, altlocs, mixed_conformations)'
+      model, chains, decisions, altlocs, mixed_conformations, accept_not_assessable)'
   - expected: étiquette d'altloc invalide
     message: 'sélection : étiquette d''altloc invalide 1 pour ''B'' (un caractère, sans espace)'
 - id: C-4
