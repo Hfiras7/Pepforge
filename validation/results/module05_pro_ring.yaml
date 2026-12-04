@@ -1,0 +1,5266 @@
+summary:
+  source: 'Ho et al. 2005, Protein Sci. 14, 1011-1018 : tableaux 1 (p. 1013) et 2
+    (p. 1016), figure 2A (p. 1014)'
+  step_deg: 0.5
+  ho_2005:
+    closure_range: &id001
+    - -92.0
+    - -28.0
+    chi1_extremes: &id002
+      UP:
+        min: -30.6726
+        max: 15.4151
+      DOWN:
+        min: -15.4151
+        max: 30.6726
+    planar_by_ho_definition: &id003
+    - - -92.0
+      - -91.5
+    - - -28.5
+      - -28.0
+  pepforge:
+    closure_range: &id004
+    - -91.5
+    - -28.5
+    chi1_extremes: &id005
+      UP:
+        min: -30.4181
+        max: 13.8282
+      DOWN:
+        min: -13.8282
+        max: 30.4181
+    planar_by_ho_definition: &id006
+    - - -91.5
+      - -91.0
+    - - -29.0
+      - -28.5
+environment:
+  python: 3.13.18
+  commit: eac9d96f7cfaa2eafb3ca4c2cbb400216324b825
+curves:
+  ho_2005:
+    n_ca: 1.464
+    closure_range: *id001
+    chi1_extremes: *id002
+    planar_by_ho_definition: *id003
+    at_helix_phi:
+    - pucker: DOWN
+      chi1: 25.3141
+      chi2: -39.0265
+      chi3: 36.9657
+      chi4: -21.7296
+      chi5: -2.0
+      cb_cg_cd: 103.4209
+      cg_cd_n: 101.9641
+      cg_cd: 1.513
+    - pucker: UP
+      chi1: -22.8904
+      chi2: 39.0265
+      chi3: -39.1486
+      chi4: 25.6037
+      chi5: -2.0
+      cb_cg_cd: 103.4209
+      cg_cd_n: 101.0264
+      cg_cd: 1.513
+    at_published_mean_phi:
+      UP:
+        phi: -58.9
+        chi1_published: -24.9
+        solution:
+          pucker: UP
+          chi1: -24.8022
+          chi2: 39.0781
+          chi3: -37.5097
+          chi4: 22.6375
+          chi5: 1.1
+          cb_cg_cd: 103.3983
+          cg_cd_n: 101.7584
+          cg_cd: 1.513
+      DOWN:
+        phi: -69.8
+        chi1_published: 27.5
+        solution:
+          pucker: DOWN
+          chi1: 28.8825
+          chi2: -37.2851
+          chi3: 30.9193
+          chi4: -12.968
+          chi5: -9.8
+          cb_cg_cd: 104.1634
+          cg_cd_n: 103.511
+          cg_cd: 1.513
+    extended_phi_180: []
+    points:
+    - phi: -92.0
+      solutions:
+      - pucker: DOWN
+        chi1: 20.9388
+        chi2: -4.5898
+        chi3: -13.3581
+        chi4: 28.1027
+        chi5: -32.0
+        cb_cg_cd: 111.6125
+        cg_cd_n: 100.3383
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 15.4151
+        chi2: 4.5898
+        chi3: -22.0995
+        chi4: 33.2423
+        chi5: -32.0
+        cb_cg_cd: 111.6125
+        cg_cd_n: 98.7167
+        cg_cd: 1.513
+    - phi: -91.5
+      solutions:
+      - pucker: DOWN
+        chi1: 22.938
+        chi2: -8.3189
+        chi3: -9.5204
+        chi4: 25.5368
+        chi5: -31.5
+        cb_cg_cd: 111.358
+        cg_cd_n: 101.0439
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 12.9171
+        chi2: 8.3189
+        chi3: -25.3748
+        chi4: 34.8761
+        chi5: -31.5
+        cb_cg_cd: 111.358
+        cg_cd_n: 98.1429
+        cg_cd: 1.513
+    - phi: -91.0
+      solutions:
+      - pucker: DOWN
+        chi1: 24.1825
+        chi2: -10.792
+        chi3: -6.8754
+        chi4: 23.6664
+        chi5: -31.0
+        cb_cg_cd: 111.1075
+        cg_cd_n: 101.5149
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 11.1707
+        chi2: 10.792
+        chi3: -27.4574
+        chi4: 35.8128
+        chi5: -31.0
+        cb_cg_cd: 111.1075
+        cg_cd_n: 97.8013
+        cg_cd: 1.513
+    - phi: -90.5
+      solutions:
+      - pucker: DOWN
+        chi1: 25.1245
+        chi2: -12.7618
+        chi3: -4.7075
+        chi4: 22.0725
+        chi5: -30.5
+        cb_cg_cd: 110.861
+        cg_cd_n: 101.8874
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 9.724
+        chi2: 12.7618
+        chi3: -29.0629
+        chi4: 36.4716
+        chi5: -30.5
+        cb_cg_cd: 110.861
+        cg_cd_n: 97.5556
+        cg_cd: 1.513
+    - phi: -90.0
+      solutions:
+      - pucker: DOWN
+        chi1: 25.8885
+        chi2: -14.4362
+        chi3: -2.8192
+        chi4: 20.6396
+        chi5: -30.0
+        cb_cg_cd: 110.6186
+        cg_cd_n: 102.1997
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 8.4522
+        chi2: 14.4362
+        chi3: -30.3888
+        chi4: 36.9676
+        chi5: -30.0
+        cb_cg_cd: 110.6186
+        cg_cd_n: 97.3675
+        cg_cd: 1.513
+    - phi: -89.5
+      solutions:
+      - pucker: DOWN
+        chi1: 26.5307
+        chi2: -15.9089
+        chi3: -1.1216
+        chi4: 19.3162
+        chi5: -29.5
+        cb_cg_cd: 110.3802
+        cg_cd_n: 102.4692
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 7.2994
+        chi2: 15.9089
+        chi3: -31.5241
+        chi4: 37.3529
+        chi5: -29.5
+        cb_cg_cd: 110.3802
+        cg_cd_n: 97.2196
+        cg_cd: 1.513
+    - phi: -89.0
+      solutions:
+      - pucker: DOWN
+        chi1: 27.0822
+        chi2: -17.232
+        chi3: 0.4346
+        chi4: 18.0734
+        chi5: -29.0
+        cb_cg_cd: 110.1458
+        cg_cd_n: 102.7058
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 6.2344
+        chi2: 17.232
+        chi3: -32.5181
+        chi4: 37.656
+        chi5: -29.0
+        cb_cg_cd: 110.1458
+        cg_cd_n: 97.1022
+        cg_cd: 1.513
+    - phi: -88.5
+      solutions:
+      - pucker: DOWN
+        chi1: 27.5625
+        chi2: -18.4378
+        chi3: 1.8801
+        chi4: 16.8936
+        chi5: -28.5
+        cb_cg_cd: 109.9153
+        cg_cd_n: 102.9157
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 5.2378
+        chi2: 18.4378
+        chi3: -33.4015
+        chi4: 37.8948
+        chi5: -28.5
+        cb_cg_cd: 109.9153
+        cg_cd_n: 97.009
+        cg_cd: 1.513
+    - phi: -88.0
+      solutions:
+      - pucker: DOWN
+        chi1: 27.9844
+        chi2: -19.5483
+        chi3: 3.2356
+        chi4: 15.7648
+        chi5: -28.0
+        cb_cg_cd: 109.6889
+        cg_cd_n: 103.1031
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 4.2967
+        chi2: 19.5483
+        chi3: -34.195
+        chi4: 38.0812
+        chi5: -28.0
+        cb_cg_cd: 109.6889
+        cg_cd_n: 96.9359
+        cg_cd: 1.513
+    - phi: -87.5
+      solutions:
+      - pucker: DOWN
+        chi1: 28.3575
+        chi2: -20.5791
+        chi3: 4.5158
+        chi4: 14.6787
+        chi5: -27.5
+        cb_cg_cd: 109.4665
+        cg_cd_n: 103.271
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 3.4018
+        chi2: 20.5791
+        chi3: -34.9133
+        chi4: 38.2238
+        chi5: -27.5
+        cb_cg_cd: 109.4665
+        cg_cd_n: 96.8797
+        cg_cd: 1.513
+    - phi: -87.0
+      solutions:
+      - pucker: DOWN
+        chi1: 28.6885
+        chi2: -21.5416
+        chi3: 5.7317
+        chi4: 13.6288
+        chi5: -27.0
+        cb_cg_cd: 109.2481
+        cg_cd_n: 103.4218
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 2.5461
+        chi2: 21.5416
+        chi3: -35.5675
+        chi4: 38.3287
+        chi5: -27.0
+        cb_cg_cd: 109.2481
+        cg_cd_n: 96.8382
+        cg_cd: 1.513
+    - phi: -86.5
+      solutions:
+      - pucker: DOWN
+        chi1: 28.9828
+        chi2: -22.4449
+        chi3: 6.8915
+        chi4: 12.6106
+        chi5: -26.5
+        cb_cg_cd: 109.0337
+        cg_cd_n: 103.5574
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 1.7244
+        chi2: 22.4449
+        chi3: -36.1659
+        chi4: 38.401
+        chi5: -26.5
+        cb_cg_cd: 109.0337
+        cg_cd_n: 96.8096
+        cg_cd: 1.513
+    - phi: -86.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.2445
+        chi2: -23.296
+        chi3: 8.002
+        chi4: 11.6201
+        chi5: -26.0
+        cb_cg_cd: 108.8233
+        cg_cd_n: 103.679
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 0.9327
+        chi2: 23.296
+        chi3: -36.7151
+        chi4: 38.4442
+        chi5: -26.0
+        cb_cg_cd: 108.8233
+        cg_cd_n: 96.7924
+        cg_cd: 1.513
+    - phi: -85.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.477
+        chi2: -24.1004
+        chi3: 9.0683
+        chi4: 10.6545
+        chi5: -25.5
+        cb_cg_cd: 108.6168
+        cg_cd_n: 103.788
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 0.1675
+        chi2: 24.1004
+        chi3: -37.2204
+        chi4: 38.4615
+        chi5: -25.5
+        cb_cg_cd: 108.6168
+        cg_cd_n: 96.7855
+        cg_cd: 1.513
+    - phi: -85.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.6831
+        chi2: -24.8629
+        chi3: 10.0949
+        chi4: 9.7114
+        chi5: -25.0
+        cb_cg_cd: 108.4144
+        cg_cd_n: 103.8852
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -0.5739
+        chi2: 24.8629
+        chi3: -37.6862
+        chi4: 38.4553
+        chi5: -25.0
+        cb_cg_cd: 108.4144
+        cg_cd_n: 96.788
+        cg_cd: 1.513
+    - phi: -84.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.865
+        chi2: -25.5872
+        chi3: 11.0853
+        chi4: 8.7886
+        chi5: -24.5
+        cb_cg_cd: 108.2159
+        cg_cd_n: 103.9716
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -1.2936
+        chi2: 25.5872
+        chi3: -38.116
+        chi4: 38.4277
+        chi5: -24.5
+        cb_cg_cd: 108.2159
+        cg_cd_n: 96.799
+        cg_cd: 1.513
+    - phi: -84.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.0247
+        chi2: -26.2766
+        chi3: 12.0425
+        chi4: 7.8845
+        chi5: -24.0
+        cb_cg_cd: 108.0214
+        cg_cd_n: 104.0479
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -1.9937
+        chi2: 26.2766
+        chi3: -38.513
+        chi4: 38.3804
+        chi5: -24.0
+        cb_cg_cd: 108.0214
+        cg_cd_n: 96.8177
+        cg_cd: 1.513
+    - phi: -83.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.1637
+        chi2: -26.9339
+        chi3: 12.9691
+        chi4: 6.9977
+        chi5: -23.5
+        cb_cg_cd: 107.8309
+        cg_cd_n: 104.1146
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -2.6757
+        chi2: 26.9339
+        chi3: -38.8797
+        chi4: 38.3148
+        chi5: -23.5
+        cb_cg_cd: 107.8309
+        cg_cd_n: 96.8437
+        cg_cd: 1.513
+    - phi: -83.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.2836
+        chi2: -27.5613
+        chi3: 13.8672
+        chi4: 6.127
+        chi5: -23.0
+        cb_cg_cd: 107.6444
+        cg_cd_n: 104.1724
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -3.3409
+        chi2: 27.5613
+        chi3: -39.2183
+        chi4: 38.2322
+        chi5: -23.0
+        cb_cg_cd: 107.6444
+        cg_cd_n: 96.8763
+        cg_cd: 1.513
+    - phi: -82.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.3855
+        chi2: -28.1611
+        chi3: 14.7389
+        chi4: 5.2714
+        chi5: -22.5
+        cb_cg_cd: 107.4618
+        cg_cd_n: 104.2217
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -3.9906
+        chi2: 28.1611
+        chi3: -39.5307
+        chi4: 38.1338
+        chi5: -22.5
+        cb_cg_cd: 107.4618
+        cg_cd_n: 96.9152
+        cg_cd: 1.513
+    - phi: -82.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.4706
+        chi2: -28.7349
+        chi3: 15.5858
+        chi4: 4.4298
+        chi5: -22.0
+        cb_cg_cd: 107.2833
+        cg_cd_n: 104.2629
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -4.6258
+        chi2: 28.7349
+        chi3: -39.8186
+        chi4: 38.0203
+        chi5: -22.0
+        cb_cg_cd: 107.2833
+        cg_cd_n: 96.9598
+        cg_cd: 1.513
+    - phi: -81.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.5397
+        chi2: -29.2844
+        chi3: 16.4092
+        chi4: 3.6017
+        chi5: -21.5
+        cb_cg_cd: 107.1087
+        cg_cd_n: 104.2965
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -5.2474
+        chi2: 29.2844
+        chi3: -40.0836
+        chi4: 37.8927
+        chi5: -21.5
+        cb_cg_cd: 107.1087
+        cg_cd_n: 97.0099
+        cg_cd: 1.513
+    - phi: -81.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.5937
+        chi2: -29.811
+        chi3: 17.2106
+        chi4: 2.7862
+        chi5: -21.0
+        cb_cg_cd: 106.9381
+        cg_cd_n: 104.3229
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -5.8562
+        chi2: 29.811
+        chi3: -40.3268
+        chi4: 37.7517
+        chi5: -21.0
+        cb_cg_cd: 106.9381
+        cg_cd_n: 97.065
+        cg_cd: 1.513
+    - phi: -80.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.6333
+        chi2: -30.3159
+        chi3: 17.9911
+        chi4: 1.9827
+        chi5: -20.5
+        cb_cg_cd: 106.7715
+        cg_cd_n: 104.3422
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -6.4529
+        chi2: 30.3159
+        chi3: -40.5494
+        chi4: 37.5979
+        chi5: -20.5
+        cb_cg_cd: 106.7715
+        cg_cd_n: 97.1248
+        cg_cd: 1.513
+    - phi: -80.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.6593
+        chi2: -30.8001
+        chi3: 18.7516
+        chi4: 1.1907
+        chi5: -20.0
+        cb_cg_cd: 106.6089
+        cg_cd_n: 104.3549
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -7.0381
+        chi2: 30.8001
+        chi3: -40.7525
+        chi4: 37.4319
+        chi5: -20.0
+        cb_cg_cd: 106.6089
+        cg_cd_n: 97.1891
+        cg_cd: 1.513
+    - phi: -79.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.6722
+        chi2: -31.2648
+        chi3: 19.4931
+        chi4: 0.4098
+        chi5: -19.5
+        cb_cg_cd: 106.4502
+        cg_cd_n: 104.3612
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -7.6125
+        chi2: 31.2648
+        chi3: -40.937
+        chi4: 37.2542
+        chi5: -19.5
+        cb_cg_cd: 106.4502
+        cg_cd_n: 97.2577
+        cg_cd: 1.513
+    - phi: -79.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.6726
+        chi2: -31.7108
+        chi3: 20.2164
+        chi4: -0.3606
+        chi5: -19.0
+        cb_cg_cd: 106.2956
+        cg_cd_n: 104.3614
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -8.1765
+        chi2: 31.7108
+        chi3: -41.1038
+        chi4: 37.0653
+        chi5: -19.0
+        cb_cg_cd: 106.2956
+        cg_cd_n: 97.3302
+        cg_cd: 1.513
+    - phi: -78.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.661
+        chi2: -32.139
+        chi3: 20.9223
+        chi4: -1.1207
+        chi5: -18.5
+        cb_cg_cd: 106.1449
+        cg_cd_n: 104.3557
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -8.7305
+        chi2: 32.139
+        chi3: -41.2535
+        chi4: 36.8656
+        chi5: -18.5
+        cb_cg_cd: 106.1449
+        cg_cd_n: 97.4064
+        cg_cd: 1.513
+    - phi: -78.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.6378
+        chi2: -32.55
+        chi3: 21.6114
+        chi4: -1.871
+        chi5: -18.0
+        cb_cg_cd: 105.9983
+        cg_cd_n: 104.3444
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -9.275
+        chi2: 32.55
+        chi3: -41.3868
+        chi4: 36.6554
+        chi5: -18.0
+        cb_cg_cd: 105.9983
+        cg_cd_n: 97.4862
+        cg_cd: 1.513
+    - phi: -77.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.6034
+        chi2: -32.9446
+        chi3: 22.2844
+        chi4: -2.6117
+        chi5: -17.5
+        cb_cg_cd: 105.8556
+        cg_cd_n: 104.3276
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -9.8103
+        chi2: 32.9446
+        chi3: -41.5044
+        chi4: 36.4351
+        chi5: -17.5
+        cb_cg_cd: 105.8556
+        cg_cd_n: 97.5693
+        cg_cd: 1.513
+    - phi: -77.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.5583
+        chi2: -33.3233
+        chi3: 22.9418
+        chi4: -3.3432
+        chi5: -17.0
+        cb_cg_cd: 105.7169
+        cg_cd_n: 104.3056
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -10.3368
+        chi2: 33.3233
+        chi3: -41.6068
+        chi4: 36.2051
+        chi5: -17.0
+        cb_cg_cd: 105.7169
+        cg_cd_n: 97.6555
+        cg_cd: 1.513
+    - phi: -76.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.5027
+        chi2: -33.6867
+        chi3: 23.5841
+        chi4: -4.0657
+        chi5: -16.5
+        cb_cg_cd: 105.5822
+        cg_cd_n: 104.2786
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -10.8547
+        chi2: 33.6867
+        chi3: -41.6946
+        chi4: 35.9655
+        chi5: -16.5
+        cb_cg_cd: 105.5822
+        cg_cd_n: 97.7448
+        cg_cd: 1.513
+    - phi: -76.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.4371
+        chi2: -34.0354
+        chi3: 24.2118
+        chi4: -4.7794
+        chi5: -16.0
+        cb_cg_cd: 105.4515
+        cg_cd_n: 104.2467
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -11.3644
+        chi2: 34.0354
+        chi3: -41.7681
+        chi4: 35.7167
+        chi5: -16.0
+        cb_cg_cd: 105.4515
+        cg_cd_n: 97.8368
+        cg_cd: 1.513
+    - phi: -75.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.3616
+        chi2: -34.3698
+        chi3: 24.8252
+        chi4: -5.4846
+        chi5: -15.5
+        cb_cg_cd: 105.3248
+        cg_cd_n: 104.2101
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -11.8662
+        chi2: 34.3698
+        chi3: -41.8279
+        chi4: 35.4589
+        chi5: -15.5
+        cb_cg_cd: 105.3248
+        cg_cd_n: 97.9315
+        cg_cd: 1.513
+    - phi: -75.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.2766
+        chi2: -34.6903
+        chi3: 25.4249
+        chi4: -6.1814
+        chi5: -15.0
+        cb_cg_cd: 105.2021
+        cg_cd_n: 104.169
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -12.3601
+        chi2: 34.6903
+        chi3: -41.8743
+        chi4: 35.1923
+        chi5: -15.0
+        cb_cg_cd: 105.2021
+        cg_cd_n: 98.0287
+        cg_cd: 1.513
+    - phi: -74.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.1823
+        chi2: -34.9973
+        chi3: 26.0112
+        chi4: -6.87
+        chi5: -14.5
+        cb_cg_cd: 105.0834
+        cg_cd_n: 104.1236
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -12.8465
+        chi2: 34.9973
+        chi3: -41.9077
+        chi4: 34.9171
+        chi5: -14.5
+        cb_cg_cd: 105.0834
+        cg_cd_n: 98.1282
+        cg_cd: 1.513
+    - phi: -74.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.0791
+        chi2: -35.2913
+        chi3: 26.5844
+        chi4: -7.5505
+        chi5: -14.0
+        cb_cg_cd: 104.9687
+        cg_cd_n: 104.074
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -13.3255
+        chi2: 35.2913
+        chi3: -41.9284
+        chi4: 34.6336
+        chi5: -14.0
+        cb_cg_cd: 104.9687
+        cg_cd_n: 98.2299
+        cg_cd: 1.513
+    - phi: -73.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.967
+        chi2: -35.5726
+        chi3: 27.1448
+        chi4: -8.2232
+        chi5: -13.5
+        cb_cg_cd: 104.858
+        cg_cd_n: 104.0203
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -13.7973
+        chi2: 35.5726
+        chi3: -41.9367
+        chi4: 34.3417
+        chi5: -13.5
+        cb_cg_cd: 104.858
+        cg_cd_n: 98.3337
+        cg_cd: 1.513
+    - phi: -73.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.8463
+        chi2: -35.8414
+        chi3: 27.6927
+        chi4: -8.8882
+        chi5: -13.0
+        cb_cg_cd: 104.7513
+        cg_cd_n: 103.9627
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -14.262
+        chi2: 35.8414
+        chi3: -41.933
+        chi4: 34.0418
+        chi5: -13.0
+        cb_cg_cd: 104.7513
+        cg_cd_n: 98.4394
+        cg_cd: 1.513
+    - phi: -72.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.7172
+        chi2: -36.0981
+        chi3: 28.2283
+        chi4: -9.5455
+        chi5: -12.5
+        cb_cg_cd: 104.6486
+        cg_cd_n: 103.9014
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -14.7199
+        chi2: 36.0981
+        chi3: -41.9174
+        chi4: 33.734
+        chi5: -12.5
+        cb_cg_cd: 104.6486
+        cg_cd_n: 98.547
+        cg_cd: 1.513
+    - phi: -72.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.5799
+        chi2: -36.3429
+        chi3: 28.752
+        chi4: -10.1954
+        chi5: -12.0
+        cb_cg_cd: 104.5499
+        cg_cd_n: 103.8364
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -15.171
+        chi2: 36.3429
+        chi3: -41.8902
+        chi4: 33.4184
+        chi5: -12.0
+        cb_cg_cd: 104.5499
+        cg_cd_n: 98.6562
+        cg_cd: 1.513
+    - phi: -71.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.4346
+        chi2: -36.5761
+        chi3: 29.2639
+        chi4: -10.8378
+        chi5: -11.5
+        cb_cg_cd: 104.4552
+        cg_cd_n: 103.768
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -15.6154
+        chi2: 36.5761
+        chi3: -41.8516
+        chi4: 33.0951
+        chi5: -11.5
+        cb_cg_cd: 104.4552
+        cg_cd_n: 98.767
+        cg_cd: 1.513
+    - phi: -71.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.2814
+        chi2: -36.7979
+        chi3: 29.7643
+        chi4: -11.4729
+        chi5: -11.0
+        cb_cg_cd: 104.3646
+        cg_cd_n: 103.6962
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -16.0533
+        chi2: 36.7979
+        chi3: -41.8018
+        chi4: 32.7642
+        chi5: -11.0
+        cb_cg_cd: 104.3646
+        cg_cd_n: 98.8793
+        cg_cd: 1.513
+    - phi: -70.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.1205
+        chi2: -37.0085
+        chi3: 30.2533
+        chi4: -12.1009
+        chi5: -10.5
+        cb_cg_cd: 104.2779
+        cg_cd_n: 103.6212
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -16.4848
+        chi2: 37.0085
+        chi3: -41.741
+        chi4: 32.4258
+        chi5: -10.5
+        cb_cg_cd: 104.2779
+        cg_cd_n: 98.9929
+        cg_cd: 1.513
+    - phi: -70.0
+      solutions:
+      - pucker: DOWN
+        chi1: 28.952
+        chi2: -37.2082
+        chi3: 30.7312
+        chi4: -12.7217
+        chi5: -10.0
+        cb_cg_cd: 104.1953
+        cg_cd_n: 103.5431
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -16.9099
+        chi2: 37.2082
+        chi3: -41.6694
+        chi4: 32.0801
+        chi5: -10.0
+        cb_cg_cd: 104.1953
+        cg_cd_n: 99.1077
+        cg_cd: 1.513
+    - phi: -69.5
+      solutions:
+      - pucker: DOWN
+        chi1: 28.776
+        chi2: -37.3971
+        chi3: 31.1981
+        chi4: -13.3354
+        chi5: -9.5
+        cb_cg_cd: 104.1167
+        cg_cd_n: 103.462
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -17.3287
+        chi2: 37.3971
+        chi3: -41.5872
+        chi4: 31.7272
+        chi5: -9.5
+        cb_cg_cd: 104.1167
+        cg_cd_n: 99.2236
+        cg_cd: 1.513
+    - phi: -69.0
+      solutions:
+      - pucker: DOWN
+        chi1: 28.5927
+        chi2: -37.5754
+        chi3: 31.6541
+        chi4: -13.9421
+        chi5: -9.0
+        cb_cg_cd: 104.0421
+        cg_cd_n: 103.378
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -17.7413
+        chi2: 37.5754
+        chi3: -41.4944
+        chi4: 31.367
+        chi5: -9.0
+        cb_cg_cd: 104.0421
+        cg_cd_n: 99.3406
+        cg_cd: 1.513
+    - phi: -68.5
+      solutions:
+      - pucker: DOWN
+        chi1: 28.4022
+        chi2: -37.7433
+        chi3: 32.0994
+        chi4: -14.542
+        chi5: -8.5
+        cb_cg_cd: 103.9716
+        cg_cd_n: 103.2913
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -18.1478
+        chi2: 37.7433
+        chi3: -41.3913
+        chi4: 30.9997
+        chi5: -8.5
+        cb_cg_cd: 103.9716
+        cg_cd_n: 99.4584
+        cg_cd: 1.513
+    - phi: -68.0
+      solutions:
+      - pucker: DOWN
+        chi1: 28.2047
+        chi2: -37.9008
+        chi3: 32.5342
+        chi4: -15.1349
+        chi5: -8.0
+        cb_cg_cd: 103.905
+        cg_cd_n: 103.202
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -18.5482
+        chi2: 37.9008
+        chi3: -41.2779
+        chi4: 30.6254
+        chi5: -8.0
+        cb_cg_cd: 103.905
+        cg_cd_n: 99.5771
+        cg_cd: 1.513
+    - phi: -67.5
+      solutions:
+      - pucker: DOWN
+        chi1: 28.0001
+        chi2: -38.0482
+        chi3: 32.9586
+        chi4: -15.7211
+        chi5: -7.5
+        cb_cg_cd: 103.8425
+        cg_cd_n: 103.1101
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -18.9425
+        chi2: 38.0482
+        chi3: -41.1544
+        chi4: 30.2441
+        chi5: -7.5
+        cb_cg_cd: 103.8425
+        cg_cd_n: 99.6964
+        cg_cd: 1.513
+    - phi: -67.0
+      solutions:
+      - pucker: DOWN
+        chi1: 27.7887
+        chi2: -38.1855
+        chi3: 33.3726
+        chi4: -16.3004
+        chi5: -7.0
+        cb_cg_cd: 103.784
+        cg_cd_n: 103.0158
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -19.3309
+        chi2: 38.1855
+        chi3: -41.0208
+        chi4: 29.8559
+        chi5: -7.0
+        cb_cg_cd: 103.784
+        cg_cd_n: 99.8163
+        cg_cd: 1.513
+    - phi: -66.5
+      solutions:
+      - pucker: DOWN
+        chi1: 27.5704
+        chi2: -38.3129
+        chi3: 33.7765
+        chi4: -16.8731
+        chi5: -6.5
+        cb_cg_cd: 103.7296
+        cg_cd_n: 102.9192
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -19.7133
+        chi2: 38.3129
+        chi3: -40.8772
+        chi4: 29.4609
+        chi5: -6.5
+        cb_cg_cd: 103.7296
+        cg_cd_n: 99.9368
+        cg_cd: 1.513
+    - phi: -66.0
+      solutions:
+      - pucker: DOWN
+        chi1: 27.3455
+        chi2: -38.4304
+        chi3: 34.1702
+        chi4: -17.4391
+        chi5: -6.0
+        cb_cg_cd: 103.6791
+        cg_cd_n: 102.8205
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -20.0898
+        chi2: 38.4304
+        chi3: -40.7238
+        chi4: 29.059
+        chi5: -6.0
+        cb_cg_cd: 103.6791
+        cg_cd_n: 100.0576
+        cg_cd: 1.513
+    - phi: -65.5
+      solutions:
+      - pucker: DOWN
+        chi1: 27.114
+        chi2: -38.5383
+        chi3: 34.5539
+        chi4: -17.9984
+        chi5: -5.5
+        cb_cg_cd: 103.6327
+        cg_cd_n: 102.7196
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -20.4604
+        chi2: 38.5383
+        chi3: -40.5606
+        chi4: 28.6504
+        chi5: -5.5
+        cb_cg_cd: 103.6327
+        cg_cd_n: 100.1787
+        cg_cd: 1.513
+    - phi: -65.0
+      solutions:
+      - pucker: DOWN
+        chi1: 26.8759
+        chi2: -38.6364
+        chi3: 34.9277
+        chi4: -18.5511
+        chi5: -5.0
+        cb_cg_cd: 103.5904
+        cg_cd_n: 102.6168
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -20.8251
+        chi2: 38.6364
+        chi3: -40.3877
+        chi4: 28.235
+        chi5: -5.0
+        cb_cg_cd: 103.5904
+        cg_cd_n: 100.3
+        cg_cd: 1.513
+    - phi: -64.5
+      solutions:
+      - pucker: DOWN
+        chi1: 26.6314
+        chi2: -38.725
+        chi3: 35.2916
+        chi4: -19.0972
+        chi5: -4.5
+        cb_cg_cd: 103.552
+        cg_cd_n: 102.5121
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -21.1839
+        chi2: 38.725
+        chi3: -40.2051
+        chi4: 27.813
+        chi5: -4.5
+        cb_cg_cd: 103.552
+        cg_cd_n: 100.4214
+        cg_cd: 1.513
+    - phi: -64.0
+      solutions:
+      - pucker: DOWN
+        chi1: 26.3805
+        chi2: -38.8041
+        chi3: 35.6458
+        chi4: -19.6367
+        chi5: -4.0
+        cb_cg_cd: 103.5177
+        cg_cd_n: 102.4056
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -21.5369
+        chi2: 38.8041
+        chi3: -40.0128
+        chi4: 27.3843
+        chi5: -4.0
+        cb_cg_cd: 103.5177
+        cg_cd_n: 100.5428
+        cg_cd: 1.513
+    - phi: -63.5
+      solutions:
+      - pucker: DOWN
+        chi1: 26.1232
+        chi2: -38.8738
+        chi3: 35.9902
+        chi4: -20.1697
+        chi5: -3.5
+        cb_cg_cd: 103.4875
+        cg_cd_n: 102.2975
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -21.8841
+        chi2: 38.8738
+        chi3: -39.8111
+        chi4: 26.949
+        chi5: -3.5
+        cb_cg_cd: 103.4875
+        cg_cd_n: 100.6641
+        cg_cd: 1.513
+    - phi: -63.0
+      solutions:
+      - pucker: DOWN
+        chi1: 25.8597
+        chi2: -38.934
+        chi3: 36.325
+        chi4: -20.6962
+        chi5: -3.0
+        cb_cg_cd: 103.4612
+        cg_cd_n: 102.1878
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -22.2254
+        chi2: 38.934
+        chi3: -39.5997
+        chi4: 26.5071
+        chi5: -3.0
+        cb_cg_cd: 103.4612
+        cg_cd_n: 100.7852
+        cg_cd: 1.513
+    - phi: -62.5
+      solutions:
+      - pucker: DOWN
+        chi1: 25.59
+        chi2: -38.9849
+        chi3: 36.6501
+        chi4: -21.2161
+        chi5: -2.5
+        cb_cg_cd: 103.439
+        cg_cd_n: 102.0766
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -22.5608
+        chi2: 38.9849
+        chi3: -39.3789
+        chi4: 26.0587
+        chi5: -2.5
+        cb_cg_cd: 103.439
+        cg_cd_n: 100.906
+        cg_cd: 1.513
+    - phi: -62.0
+      solutions:
+      - pucker: DOWN
+        chi1: 25.3141
+        chi2: -39.0265
+        chi3: 36.9657
+        chi4: -21.7296
+        chi5: -2.0
+        cb_cg_cd: 103.4209
+        cg_cd_n: 101.9641
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -22.8904
+        chi2: 39.0265
+        chi3: -39.1486
+        chi4: 25.6037
+        chi5: -2.0
+        cb_cg_cd: 103.4209
+        cg_cd_n: 101.0264
+        cg_cd: 1.513
+    - phi: -61.5
+      solutions:
+      - pucker: DOWN
+        chi1: 25.0322
+        chi2: -39.0589
+        chi3: 37.2717
+        chi4: -22.2366
+        chi5: -1.5
+        cb_cg_cd: 103.4067
+        cg_cd_n: 101.8503
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -23.2142
+        chi2: 39.0589
+        chi3: -38.9088
+        chi4: 25.1421
+        chi5: -1.5
+        cb_cg_cd: 103.4067
+        cg_cd_n: 101.1463
+        cg_cd: 1.513
+    - phi: -61.0
+      solutions:
+      - pucker: DOWN
+        chi1: 24.7441
+        chi2: -39.0819
+        chi3: 37.5682
+        chi4: -22.737
+        chi5: -1.0
+        cb_cg_cd: 103.3966
+        cg_cd_n: 101.7353
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -23.532
+        chi2: 39.0819
+        chi3: -38.6596
+        chi4: 24.6741
+        chi5: -1.0
+        cb_cg_cd: 103.3966
+        cg_cd_n: 101.2657
+        cg_cd: 1.513
+    - phi: -60.5
+      solutions:
+      - pucker: DOWN
+        chi1: 24.45
+        chi2: -39.0958
+        chi3: 37.8552
+        chi4: -23.231
+        chi5: -0.5
+        cb_cg_cd: 103.3906
+        cg_cd_n: 101.6192
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -23.844
+        chi2: 39.0958
+        chi3: -38.4009
+        chi4: 24.1996
+        chi5: -0.5
+        cb_cg_cd: 103.3906
+        cg_cd_n: 101.3843
+        cg_cd: 1.513
+    - phi: -60.0
+      solutions:
+      - pucker: DOWN
+        chi1: 24.15
+        chi2: -39.1004
+        chi3: 38.1328
+        chi4: -23.7185
+        chi5: 0.0
+        cb_cg_cd: 103.3886
+        cg_cd_n: 101.5022
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -24.15
+        chi2: 39.1004
+        chi3: -38.1328
+        chi4: 23.7185
+        chi5: 0.0
+        cb_cg_cd: 103.3886
+        cg_cd_n: 101.5022
+        cg_cd: 1.513
+    - phi: -59.5
+      solutions:
+      - pucker: DOWN
+        chi1: 23.844
+        chi2: -39.0958
+        chi3: 38.4009
+        chi4: -24.1996
+        chi5: 0.5
+        cb_cg_cd: 103.3906
+        cg_cd_n: 101.3843
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -24.45
+        chi2: 39.0958
+        chi3: -37.8552
+        chi4: 23.231
+        chi5: 0.5
+        cb_cg_cd: 103.3906
+        cg_cd_n: 101.6192
+        cg_cd: 1.513
+    - phi: -59.0
+      solutions:
+      - pucker: DOWN
+        chi1: 23.532
+        chi2: -39.0819
+        chi3: 38.6596
+        chi4: -24.6741
+        chi5: 1.0
+        cb_cg_cd: 103.3966
+        cg_cd_n: 101.2657
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -24.7441
+        chi2: 39.0819
+        chi3: -37.5682
+        chi4: 22.737
+        chi5: 1.0
+        cb_cg_cd: 103.3966
+        cg_cd_n: 101.7353
+        cg_cd: 1.513
+    - phi: -58.5
+      solutions:
+      - pucker: DOWN
+        chi1: 23.2142
+        chi2: -39.0589
+        chi3: 38.9088
+        chi4: -25.1421
+        chi5: 1.5
+        cb_cg_cd: 103.4067
+        cg_cd_n: 101.1463
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.0322
+        chi2: 39.0589
+        chi3: -37.2717
+        chi4: 22.2366
+        chi5: 1.5
+        cb_cg_cd: 103.4067
+        cg_cd_n: 101.8503
+        cg_cd: 1.513
+    - phi: -58.0
+      solutions:
+      - pucker: DOWN
+        chi1: 22.8904
+        chi2: -39.0265
+        chi3: 39.1486
+        chi4: -25.6037
+        chi5: 2.0
+        cb_cg_cd: 103.4209
+        cg_cd_n: 101.0264
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.3141
+        chi2: 39.0265
+        chi3: -36.9657
+        chi4: 21.7296
+        chi5: 2.0
+        cb_cg_cd: 103.4209
+        cg_cd_n: 101.9641
+        cg_cd: 1.513
+    - phi: -57.5
+      solutions:
+      - pucker: DOWN
+        chi1: 22.5608
+        chi2: -38.9849
+        chi3: 39.3789
+        chi4: -26.0587
+        chi5: 2.5
+        cb_cg_cd: 103.439
+        cg_cd_n: 100.906
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.59
+        chi2: 38.9849
+        chi3: -36.6501
+        chi4: 21.2161
+        chi5: 2.5
+        cb_cg_cd: 103.439
+        cg_cd_n: 102.0766
+        cg_cd: 1.513
+    - phi: -57.0
+      solutions:
+      - pucker: DOWN
+        chi1: 22.2254
+        chi2: -38.934
+        chi3: 39.5997
+        chi4: -26.5071
+        chi5: 3.0
+        cb_cg_cd: 103.4612
+        cg_cd_n: 100.7852
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.8597
+        chi2: 38.934
+        chi3: -36.325
+        chi4: 20.6962
+        chi5: 3.0
+        cb_cg_cd: 103.4612
+        cg_cd_n: 102.1878
+        cg_cd: 1.513
+    - phi: -56.5
+      solutions:
+      - pucker: DOWN
+        chi1: 21.8841
+        chi2: -38.8738
+        chi3: 39.8111
+        chi4: -26.949
+        chi5: 3.5
+        cb_cg_cd: 103.4875
+        cg_cd_n: 100.6641
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.1232
+        chi2: 38.8738
+        chi3: -35.9902
+        chi4: 20.1697
+        chi5: 3.5
+        cb_cg_cd: 103.4875
+        cg_cd_n: 102.2975
+        cg_cd: 1.513
+    - phi: -56.0
+      solutions:
+      - pucker: DOWN
+        chi1: 21.5369
+        chi2: -38.8041
+        chi3: 40.0128
+        chi4: -27.3843
+        chi5: 4.0
+        cb_cg_cd: 103.5177
+        cg_cd_n: 100.5428
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.3805
+        chi2: 38.8041
+        chi3: -35.6458
+        chi4: 19.6367
+        chi5: 4.0
+        cb_cg_cd: 103.5177
+        cg_cd_n: 102.4056
+        cg_cd: 1.513
+    - phi: -55.5
+      solutions:
+      - pucker: DOWN
+        chi1: 21.1839
+        chi2: -38.725
+        chi3: 40.2051
+        chi4: -27.813
+        chi5: 4.5
+        cb_cg_cd: 103.552
+        cg_cd_n: 100.4214
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.6314
+        chi2: 38.725
+        chi3: -35.2916
+        chi4: 19.0972
+        chi5: 4.5
+        cb_cg_cd: 103.552
+        cg_cd_n: 102.5121
+        cg_cd: 1.513
+    - phi: -55.0
+      solutions:
+      - pucker: DOWN
+        chi1: 20.8251
+        chi2: -38.6364
+        chi3: 40.3877
+        chi4: -28.235
+        chi5: 5.0
+        cb_cg_cd: 103.5904
+        cg_cd_n: 100.3
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.8759
+        chi2: 38.6364
+        chi3: -34.9277
+        chi4: 18.5511
+        chi5: 5.0
+        cb_cg_cd: 103.5904
+        cg_cd_n: 102.6168
+        cg_cd: 1.513
+    - phi: -54.5
+      solutions:
+      - pucker: DOWN
+        chi1: 20.4604
+        chi2: -38.5383
+        chi3: 40.5606
+        chi4: -28.6504
+        chi5: 5.5
+        cb_cg_cd: 103.6327
+        cg_cd_n: 100.1787
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.114
+        chi2: 38.5383
+        chi3: -34.5539
+        chi4: 17.9984
+        chi5: 5.5
+        cb_cg_cd: 103.6327
+        cg_cd_n: 102.7196
+        cg_cd: 1.513
+    - phi: -54.0
+      solutions:
+      - pucker: DOWN
+        chi1: 20.0898
+        chi2: -38.4304
+        chi3: 40.7238
+        chi4: -29.059
+        chi5: 6.0
+        cb_cg_cd: 103.6791
+        cg_cd_n: 100.0576
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.3455
+        chi2: 38.4304
+        chi3: -34.1702
+        chi4: 17.4391
+        chi5: 6.0
+        cb_cg_cd: 103.6791
+        cg_cd_n: 102.8205
+        cg_cd: 1.513
+    - phi: -53.5
+      solutions:
+      - pucker: DOWN
+        chi1: 19.7133
+        chi2: -38.3129
+        chi3: 40.8772
+        chi4: -29.4609
+        chi5: 6.5
+        cb_cg_cd: 103.7296
+        cg_cd_n: 99.9368
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.5704
+        chi2: 38.3129
+        chi3: -33.7765
+        chi4: 16.8731
+        chi5: 6.5
+        cb_cg_cd: 103.7296
+        cg_cd_n: 102.9192
+        cg_cd: 1.513
+    - phi: -53.0
+      solutions:
+      - pucker: DOWN
+        chi1: 19.3309
+        chi2: -38.1855
+        chi3: 41.0208
+        chi4: -29.8559
+        chi5: 7.0
+        cb_cg_cd: 103.784
+        cg_cd_n: 99.8163
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.7887
+        chi2: 38.1855
+        chi3: -33.3726
+        chi4: 16.3004
+        chi5: 7.0
+        cb_cg_cd: 103.784
+        cg_cd_n: 103.0158
+        cg_cd: 1.513
+    - phi: -52.5
+      solutions:
+      - pucker: DOWN
+        chi1: 18.9425
+        chi2: -38.0482
+        chi3: 41.1544
+        chi4: -30.2441
+        chi5: 7.5
+        cb_cg_cd: 103.8425
+        cg_cd_n: 99.6964
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.0001
+        chi2: 38.0482
+        chi3: -32.9586
+        chi4: 15.7211
+        chi5: 7.5
+        cb_cg_cd: 103.8425
+        cg_cd_n: 103.1101
+        cg_cd: 1.513
+    - phi: -52.0
+      solutions:
+      - pucker: DOWN
+        chi1: 18.5482
+        chi2: -37.9008
+        chi3: 41.2779
+        chi4: -30.6254
+        chi5: 8.0
+        cb_cg_cd: 103.905
+        cg_cd_n: 99.5771
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.2047
+        chi2: 37.9008
+        chi3: -32.5342
+        chi4: 15.1349
+        chi5: 8.0
+        cb_cg_cd: 103.905
+        cg_cd_n: 103.202
+        cg_cd: 1.513
+    - phi: -51.5
+      solutions:
+      - pucker: DOWN
+        chi1: 18.1478
+        chi2: -37.7433
+        chi3: 41.3913
+        chi4: -30.9997
+        chi5: 8.5
+        cb_cg_cd: 103.9716
+        cg_cd_n: 99.4584
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.4022
+        chi2: 37.7433
+        chi3: -32.0994
+        chi4: 14.542
+        chi5: 8.5
+        cb_cg_cd: 103.9716
+        cg_cd_n: 103.2913
+        cg_cd: 1.513
+    - phi: -51.0
+      solutions:
+      - pucker: DOWN
+        chi1: 17.7413
+        chi2: -37.5754
+        chi3: 41.4944
+        chi4: -31.367
+        chi5: 9.0
+        cb_cg_cd: 104.0421
+        cg_cd_n: 99.3406
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.5927
+        chi2: 37.5754
+        chi3: -31.6541
+        chi4: 13.9421
+        chi5: 9.0
+        cb_cg_cd: 104.0421
+        cg_cd_n: 103.378
+        cg_cd: 1.513
+    - phi: -50.5
+      solutions:
+      - pucker: DOWN
+        chi1: 17.3287
+        chi2: -37.3971
+        chi3: 41.5872
+        chi4: -31.7272
+        chi5: 9.5
+        cb_cg_cd: 104.1167
+        cg_cd_n: 99.2236
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.776
+        chi2: 37.3971
+        chi3: -31.1981
+        chi4: 13.3354
+        chi5: 9.5
+        cb_cg_cd: 104.1167
+        cg_cd_n: 103.462
+        cg_cd: 1.513
+    - phi: -50.0
+      solutions:
+      - pucker: DOWN
+        chi1: 16.9099
+        chi2: -37.2082
+        chi3: 41.6694
+        chi4: -32.0801
+        chi5: 10.0
+        cb_cg_cd: 104.1953
+        cg_cd_n: 99.1077
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.952
+        chi2: 37.2082
+        chi3: -30.7312
+        chi4: 12.7217
+        chi5: 10.0
+        cb_cg_cd: 104.1953
+        cg_cd_n: 103.5431
+        cg_cd: 1.513
+    - phi: -49.5
+      solutions:
+      - pucker: DOWN
+        chi1: 16.4848
+        chi2: -37.0085
+        chi3: 41.741
+        chi4: -32.4258
+        chi5: 10.5
+        cb_cg_cd: 104.2779
+        cg_cd_n: 98.9929
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.1205
+        chi2: 37.0085
+        chi3: -30.2533
+        chi4: 12.1009
+        chi5: 10.5
+        cb_cg_cd: 104.2779
+        cg_cd_n: 103.6212
+        cg_cd: 1.513
+    - phi: -49.0
+      solutions:
+      - pucker: DOWN
+        chi1: 16.0533
+        chi2: -36.7979
+        chi3: 41.8018
+        chi4: -32.7642
+        chi5: 11.0
+        cb_cg_cd: 104.3646
+        cg_cd_n: 98.8793
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.2814
+        chi2: 36.7979
+        chi3: -29.7643
+        chi4: 11.4729
+        chi5: 11.0
+        cb_cg_cd: 104.3646
+        cg_cd_n: 103.6962
+        cg_cd: 1.513
+    - phi: -48.5
+      solutions:
+      - pucker: DOWN
+        chi1: 15.6154
+        chi2: -36.5761
+        chi3: 41.8516
+        chi4: -33.0951
+        chi5: 11.5
+        cb_cg_cd: 104.4552
+        cg_cd_n: 98.767
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.4346
+        chi2: 36.5761
+        chi3: -29.2639
+        chi4: 10.8378
+        chi5: 11.5
+        cb_cg_cd: 104.4552
+        cg_cd_n: 103.768
+        cg_cd: 1.513
+    - phi: -48.0
+      solutions:
+      - pucker: DOWN
+        chi1: 15.171
+        chi2: -36.3429
+        chi3: 41.8902
+        chi4: -33.4184
+        chi5: 12.0
+        cb_cg_cd: 104.5499
+        cg_cd_n: 98.6562
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.5799
+        chi2: 36.3429
+        chi3: -28.752
+        chi4: 10.1954
+        chi5: 12.0
+        cb_cg_cd: 104.5499
+        cg_cd_n: 103.8364
+        cg_cd: 1.513
+    - phi: -47.5
+      solutions:
+      - pucker: DOWN
+        chi1: 14.7199
+        chi2: -36.0981
+        chi3: 41.9174
+        chi4: -33.734
+        chi5: 12.5
+        cb_cg_cd: 104.6486
+        cg_cd_n: 98.547
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.7172
+        chi2: 36.0981
+        chi3: -28.2283
+        chi4: 9.5455
+        chi5: 12.5
+        cb_cg_cd: 104.6486
+        cg_cd_n: 103.9014
+        cg_cd: 1.513
+    - phi: -47.0
+      solutions:
+      - pucker: DOWN
+        chi1: 14.262
+        chi2: -35.8414
+        chi3: 41.933
+        chi4: -34.0418
+        chi5: 13.0
+        cb_cg_cd: 104.7513
+        cg_cd_n: 98.4394
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.8463
+        chi2: 35.8414
+        chi3: -27.6927
+        chi4: 8.8882
+        chi5: 13.0
+        cb_cg_cd: 104.7513
+        cg_cd_n: 103.9627
+        cg_cd: 1.513
+    - phi: -46.5
+      solutions:
+      - pucker: DOWN
+        chi1: 13.7973
+        chi2: -35.5726
+        chi3: 41.9367
+        chi4: -34.3417
+        chi5: 13.5
+        cb_cg_cd: 104.858
+        cg_cd_n: 98.3337
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.967
+        chi2: 35.5726
+        chi3: -27.1448
+        chi4: 8.2232
+        chi5: 13.5
+        cb_cg_cd: 104.858
+        cg_cd_n: 104.0203
+        cg_cd: 1.513
+    - phi: -46.0
+      solutions:
+      - pucker: DOWN
+        chi1: 13.3255
+        chi2: -35.2913
+        chi3: 41.9284
+        chi4: -34.6336
+        chi5: 14.0
+        cb_cg_cd: 104.9687
+        cg_cd_n: 98.2299
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.0791
+        chi2: 35.2913
+        chi3: -26.5844
+        chi4: 7.5505
+        chi5: 14.0
+        cb_cg_cd: 104.9687
+        cg_cd_n: 104.074
+        cg_cd: 1.513
+    - phi: -45.5
+      solutions:
+      - pucker: DOWN
+        chi1: 12.8465
+        chi2: -34.9973
+        chi3: 41.9077
+        chi4: -34.9171
+        chi5: 14.5
+        cb_cg_cd: 105.0834
+        cg_cd_n: 98.1282
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.1823
+        chi2: 34.9973
+        chi3: -26.0112
+        chi4: 6.87
+        chi5: 14.5
+        cb_cg_cd: 105.0834
+        cg_cd_n: 104.1236
+        cg_cd: 1.513
+    - phi: -45.0
+      solutions:
+      - pucker: DOWN
+        chi1: 12.3601
+        chi2: -34.6903
+        chi3: 41.8743
+        chi4: -35.1923
+        chi5: 15.0
+        cb_cg_cd: 105.2021
+        cg_cd_n: 98.0287
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.2766
+        chi2: 34.6903
+        chi3: -25.4249
+        chi4: 6.1814
+        chi5: 15.0
+        cb_cg_cd: 105.2021
+        cg_cd_n: 104.169
+        cg_cd: 1.513
+    - phi: -44.5
+      solutions:
+      - pucker: DOWN
+        chi1: 11.8662
+        chi2: -34.3698
+        chi3: 41.8279
+        chi4: -35.4589
+        chi5: 15.5
+        cb_cg_cd: 105.3248
+        cg_cd_n: 97.9315
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.3616
+        chi2: 34.3698
+        chi3: -24.8252
+        chi4: 5.4846
+        chi5: 15.5
+        cb_cg_cd: 105.3248
+        cg_cd_n: 104.2101
+        cg_cd: 1.513
+    - phi: -44.0
+      solutions:
+      - pucker: DOWN
+        chi1: 11.3644
+        chi2: -34.0354
+        chi3: 41.7681
+        chi4: -35.7167
+        chi5: 16.0
+        cb_cg_cd: 105.4515
+        cg_cd_n: 97.8368
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.4371
+        chi2: 34.0354
+        chi3: -24.2118
+        chi4: 4.7794
+        chi5: 16.0
+        cb_cg_cd: 105.4515
+        cg_cd_n: 104.2467
+        cg_cd: 1.513
+    - phi: -43.5
+      solutions:
+      - pucker: DOWN
+        chi1: 10.8547
+        chi2: -33.6867
+        chi3: 41.6946
+        chi4: -35.9655
+        chi5: 16.5
+        cb_cg_cd: 105.5822
+        cg_cd_n: 97.7448
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.5027
+        chi2: 33.6867
+        chi3: -23.5841
+        chi4: 4.0657
+        chi5: 16.5
+        cb_cg_cd: 105.5822
+        cg_cd_n: 104.2786
+        cg_cd: 1.513
+    - phi: -43.0
+      solutions:
+      - pucker: DOWN
+        chi1: 10.3368
+        chi2: -33.3233
+        chi3: 41.6068
+        chi4: -36.2051
+        chi5: 17.0
+        cb_cg_cd: 105.7169
+        cg_cd_n: 97.6555
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.5583
+        chi2: 33.3233
+        chi3: -22.9418
+        chi4: 3.3432
+        chi5: 17.0
+        cb_cg_cd: 105.7169
+        cg_cd_n: 104.3056
+        cg_cd: 1.513
+    - phi: -42.5
+      solutions:
+      - pucker: DOWN
+        chi1: 9.8103
+        chi2: -32.9446
+        chi3: 41.5044
+        chi4: -36.4351
+        chi5: 17.5
+        cb_cg_cd: 105.8556
+        cg_cd_n: 97.5693
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.6034
+        chi2: 32.9446
+        chi3: -22.2844
+        chi4: 2.6117
+        chi5: 17.5
+        cb_cg_cd: 105.8556
+        cg_cd_n: 104.3276
+        cg_cd: 1.513
+    - phi: -42.0
+      solutions:
+      - pucker: DOWN
+        chi1: 9.275
+        chi2: -32.55
+        chi3: 41.3868
+        chi4: -36.6554
+        chi5: 18.0
+        cb_cg_cd: 105.9983
+        cg_cd_n: 97.4862
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.6378
+        chi2: 32.55
+        chi3: -21.6114
+        chi4: 1.871
+        chi5: 18.0
+        cb_cg_cd: 105.9983
+        cg_cd_n: 104.3444
+        cg_cd: 1.513
+    - phi: -41.5
+      solutions:
+      - pucker: DOWN
+        chi1: 8.7305
+        chi2: -32.139
+        chi3: 41.2535
+        chi4: -36.8656
+        chi5: 18.5
+        cb_cg_cd: 106.1449
+        cg_cd_n: 97.4064
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.661
+        chi2: 32.139
+        chi3: -20.9223
+        chi4: 1.1207
+        chi5: 18.5
+        cb_cg_cd: 106.1449
+        cg_cd_n: 104.3557
+        cg_cd: 1.513
+    - phi: -41.0
+      solutions:
+      - pucker: DOWN
+        chi1: 8.1765
+        chi2: -31.7108
+        chi3: 41.1038
+        chi4: -37.0653
+        chi5: 19.0
+        cb_cg_cd: 106.2956
+        cg_cd_n: 97.3302
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.6726
+        chi2: 31.7108
+        chi3: -20.2164
+        chi4: 0.3606
+        chi5: 19.0
+        cb_cg_cd: 106.2956
+        cg_cd_n: 104.3614
+        cg_cd: 1.513
+    - phi: -40.5
+      solutions:
+      - pucker: DOWN
+        chi1: 7.6125
+        chi2: -31.2648
+        chi3: 40.937
+        chi4: -37.2542
+        chi5: 19.5
+        cb_cg_cd: 106.4502
+        cg_cd_n: 97.2577
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.6722
+        chi2: 31.2648
+        chi3: -19.4931
+        chi4: -0.4098
+        chi5: 19.5
+        cb_cg_cd: 106.4502
+        cg_cd_n: 104.3612
+        cg_cd: 1.513
+    - phi: -40.0
+      solutions:
+      - pucker: DOWN
+        chi1: 7.0381
+        chi2: -30.8001
+        chi3: 40.7525
+        chi4: -37.4319
+        chi5: 20.0
+        cb_cg_cd: 106.6089
+        cg_cd_n: 97.1891
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.6593
+        chi2: 30.8001
+        chi3: -18.7516
+        chi4: -1.1907
+        chi5: 20.0
+        cb_cg_cd: 106.6089
+        cg_cd_n: 104.3549
+        cg_cd: 1.513
+    - phi: -39.5
+      solutions:
+      - pucker: DOWN
+        chi1: 6.4529
+        chi2: -30.3159
+        chi3: 40.5494
+        chi4: -37.5979
+        chi5: 20.5
+        cb_cg_cd: 106.7715
+        cg_cd_n: 97.1248
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.6333
+        chi2: 30.3159
+        chi3: -17.9911
+        chi4: -1.9827
+        chi5: 20.5
+        cb_cg_cd: 106.7715
+        cg_cd_n: 104.3422
+        cg_cd: 1.513
+    - phi: -39.0
+      solutions:
+      - pucker: DOWN
+        chi1: 5.8562
+        chi2: -29.811
+        chi3: 40.3268
+        chi4: -37.7517
+        chi5: 21.0
+        cb_cg_cd: 106.9381
+        cg_cd_n: 97.065
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.5937
+        chi2: 29.811
+        chi3: -17.2106
+        chi4: -2.7862
+        chi5: 21.0
+        cb_cg_cd: 106.9381
+        cg_cd_n: 104.3229
+        cg_cd: 1.513
+    - phi: -38.5
+      solutions:
+      - pucker: DOWN
+        chi1: 5.2474
+        chi2: -29.2844
+        chi3: 40.0836
+        chi4: -37.8927
+        chi5: 21.5
+        cb_cg_cd: 107.1087
+        cg_cd_n: 97.0099
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.5397
+        chi2: 29.2844
+        chi3: -16.4092
+        chi4: -3.6017
+        chi5: 21.5
+        cb_cg_cd: 107.1087
+        cg_cd_n: 104.2965
+        cg_cd: 1.513
+    - phi: -38.0
+      solutions:
+      - pucker: DOWN
+        chi1: 4.6258
+        chi2: -28.7349
+        chi3: 39.8186
+        chi4: -38.0203
+        chi5: 22.0
+        cb_cg_cd: 107.2833
+        cg_cd_n: 96.9598
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.4706
+        chi2: 28.7349
+        chi3: -15.5858
+        chi4: -4.4298
+        chi5: 22.0
+        cb_cg_cd: 107.2833
+        cg_cd_n: 104.2629
+        cg_cd: 1.513
+    - phi: -37.5
+      solutions:
+      - pucker: DOWN
+        chi1: 3.9906
+        chi2: -28.1611
+        chi3: 39.5307
+        chi4: -38.1338
+        chi5: 22.5
+        cb_cg_cd: 107.4618
+        cg_cd_n: 96.9152
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.3855
+        chi2: 28.1611
+        chi3: -14.7389
+        chi4: -5.2714
+        chi5: 22.5
+        cb_cg_cd: 107.4618
+        cg_cd_n: 104.2217
+        cg_cd: 1.513
+    - phi: -37.0
+      solutions:
+      - pucker: DOWN
+        chi1: 3.3409
+        chi2: -27.5613
+        chi3: 39.2183
+        chi4: -38.2322
+        chi5: 23.0
+        cb_cg_cd: 107.6444
+        cg_cd_n: 96.8763
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.2836
+        chi2: 27.5613
+        chi3: -13.8672
+        chi4: -6.127
+        chi5: 23.0
+        cb_cg_cd: 107.6444
+        cg_cd_n: 104.1724
+        cg_cd: 1.513
+    - phi: -36.5
+      solutions:
+      - pucker: DOWN
+        chi1: 2.6757
+        chi2: -26.9339
+        chi3: 38.8797
+        chi4: -38.3148
+        chi5: 23.5
+        cb_cg_cd: 107.8309
+        cg_cd_n: 96.8437
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.1637
+        chi2: 26.9339
+        chi3: -12.9691
+        chi4: -6.9977
+        chi5: 23.5
+        cb_cg_cd: 107.8309
+        cg_cd_n: 104.1146
+        cg_cd: 1.513
+    - phi: -36.0
+      solutions:
+      - pucker: DOWN
+        chi1: 1.9937
+        chi2: -26.2766
+        chi3: 38.513
+        chi4: -38.3804
+        chi5: 24.0
+        cb_cg_cd: 108.0214
+        cg_cd_n: 96.8177
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.0247
+        chi2: 26.2766
+        chi3: -12.0425
+        chi4: -7.8845
+        chi5: 24.0
+        cb_cg_cd: 108.0214
+        cg_cd_n: 104.0479
+        cg_cd: 1.513
+    - phi: -35.5
+      solutions:
+      - pucker: DOWN
+        chi1: 1.2936
+        chi2: -25.5872
+        chi3: 38.116
+        chi4: -38.4277
+        chi5: 24.5
+        cb_cg_cd: 108.2159
+        cg_cd_n: 96.799
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.865
+        chi2: 25.5872
+        chi3: -11.0853
+        chi4: -8.7886
+        chi5: 24.5
+        cb_cg_cd: 108.2159
+        cg_cd_n: 103.9716
+        cg_cd: 1.513
+    - phi: -35.0
+      solutions:
+      - pucker: DOWN
+        chi1: 0.5739
+        chi2: -24.8629
+        chi3: 37.6862
+        chi4: -38.4553
+        chi5: 25.0
+        cb_cg_cd: 108.4144
+        cg_cd_n: 96.788
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.6831
+        chi2: 24.8629
+        chi3: -10.0949
+        chi4: -9.7114
+        chi5: 25.0
+        cb_cg_cd: 108.4144
+        cg_cd_n: 103.8852
+        cg_cd: 1.513
+    - phi: -34.5
+      solutions:
+      - pucker: DOWN
+        chi1: -0.1675
+        chi2: -24.1004
+        chi3: 37.2204
+        chi4: -38.4615
+        chi5: 25.5
+        cb_cg_cd: 108.6168
+        cg_cd_n: 96.7855
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.477
+        chi2: 24.1004
+        chi3: -9.0683
+        chi4: -10.6545
+        chi5: 25.5
+        cb_cg_cd: 108.6168
+        cg_cd_n: 103.788
+        cg_cd: 1.513
+    - phi: -34.0
+      solutions:
+      - pucker: DOWN
+        chi1: -0.9327
+        chi2: -23.296
+        chi3: 36.7151
+        chi4: -38.4442
+        chi5: 26.0
+        cb_cg_cd: 108.8233
+        cg_cd_n: 96.7924
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.2445
+        chi2: 23.296
+        chi3: -8.002
+        chi4: -11.6201
+        chi5: 26.0
+        cb_cg_cd: 108.8233
+        cg_cd_n: 103.679
+        cg_cd: 1.513
+    - phi: -33.5
+      solutions:
+      - pucker: DOWN
+        chi1: -1.7244
+        chi2: -22.4449
+        chi3: 36.1659
+        chi4: -38.401
+        chi5: 26.5
+        cb_cg_cd: 109.0337
+        cg_cd_n: 96.8096
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.9828
+        chi2: 22.4449
+        chi3: -6.8915
+        chi4: -12.6106
+        chi5: 26.5
+        cb_cg_cd: 109.0337
+        cg_cd_n: 103.5574
+        cg_cd: 1.513
+    - phi: -33.0
+      solutions:
+      - pucker: DOWN
+        chi1: -2.5461
+        chi2: -21.5416
+        chi3: 35.5675
+        chi4: -38.3287
+        chi5: 27.0
+        cb_cg_cd: 109.2481
+        cg_cd_n: 96.8382
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.6885
+        chi2: 21.5416
+        chi3: -5.7317
+        chi4: -13.6288
+        chi5: 27.0
+        cb_cg_cd: 109.2481
+        cg_cd_n: 103.4218
+        cg_cd: 1.513
+    - phi: -32.5
+      solutions:
+      - pucker: DOWN
+        chi1: -3.4018
+        chi2: -20.5791
+        chi3: 34.9133
+        chi4: -38.2238
+        chi5: 27.5
+        cb_cg_cd: 109.4665
+        cg_cd_n: 96.8797
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.3575
+        chi2: 20.5791
+        chi3: -4.5158
+        chi4: -14.6787
+        chi5: 27.5
+        cb_cg_cd: 109.4665
+        cg_cd_n: 103.271
+        cg_cd: 1.513
+    - phi: -32.0
+      solutions:
+      - pucker: DOWN
+        chi1: -4.2967
+        chi2: -19.5483
+        chi3: 34.195
+        chi4: -38.0812
+        chi5: 28.0
+        cb_cg_cd: 109.6889
+        cg_cd_n: 96.9359
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.9844
+        chi2: 19.5483
+        chi3: -3.2356
+        chi4: -15.7648
+        chi5: 28.0
+        cb_cg_cd: 109.6889
+        cg_cd_n: 103.1031
+        cg_cd: 1.513
+    - phi: -31.5
+      solutions:
+      - pucker: DOWN
+        chi1: -5.2378
+        chi2: -18.4378
+        chi3: 33.4015
+        chi4: -37.8948
+        chi5: 28.5
+        cb_cg_cd: 109.9153
+        cg_cd_n: 97.009
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.5625
+        chi2: 18.4378
+        chi3: -1.8801
+        chi4: -16.8936
+        chi5: 28.5
+        cb_cg_cd: 109.9153
+        cg_cd_n: 102.9157
+        cg_cd: 1.513
+    - phi: -31.0
+      solutions:
+      - pucker: DOWN
+        chi1: -6.2344
+        chi2: -17.232
+        chi3: 32.5181
+        chi4: -37.656
+        chi5: 29.0
+        cb_cg_cd: 110.1458
+        cg_cd_n: 97.1022
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.0822
+        chi2: 17.232
+        chi3: -0.4346
+        chi4: -18.0734
+        chi5: 29.0
+        cb_cg_cd: 110.1458
+        cg_cd_n: 102.7058
+        cg_cd: 1.513
+    - phi: -30.5
+      solutions:
+      - pucker: DOWN
+        chi1: -7.2994
+        chi2: -15.9089
+        chi3: 31.5241
+        chi4: -37.3529
+        chi5: 29.5
+        cb_cg_cd: 110.3802
+        cg_cd_n: 97.2196
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.5307
+        chi2: 15.9089
+        chi3: 1.1216
+        chi4: -19.3162
+        chi5: 29.5
+        cb_cg_cd: 110.3802
+        cg_cd_n: 102.4692
+        cg_cd: 1.513
+    - phi: -30.0
+      solutions:
+      - pucker: DOWN
+        chi1: -8.4522
+        chi2: -14.4362
+        chi3: 30.3888
+        chi4: -36.9676
+        chi5: 30.0
+        cb_cg_cd: 110.6186
+        cg_cd_n: 97.3675
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.8885
+        chi2: 14.4362
+        chi3: 2.8192
+        chi4: -20.6396
+        chi5: 30.0
+        cb_cg_cd: 110.6186
+        cg_cd_n: 102.1997
+        cg_cd: 1.513
+    - phi: -29.5
+      solutions:
+      - pucker: DOWN
+        chi1: -9.724
+        chi2: -12.7618
+        chi3: 29.0629
+        chi4: -36.4716
+        chi5: 30.5
+        cb_cg_cd: 110.861
+        cg_cd_n: 97.5556
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.1245
+        chi2: 12.7618
+        chi3: 4.7075
+        chi4: -22.0725
+        chi5: 30.5
+        cb_cg_cd: 110.861
+        cg_cd_n: 101.8874
+        cg_cd: 1.513
+    - phi: -29.0
+      solutions:
+      - pucker: DOWN
+        chi1: -11.1707
+        chi2: -10.792
+        chi3: 27.4574
+        chi4: -35.8128
+        chi5: 31.0
+        cb_cg_cd: 111.1075
+        cg_cd_n: 97.8013
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -24.1825
+        chi2: 10.792
+        chi3: 6.8754
+        chi4: -23.6664
+        chi5: 31.0
+        cb_cg_cd: 111.1075
+        cg_cd_n: 101.5149
+        cg_cd: 1.513
+    - phi: -28.5
+      solutions:
+      - pucker: DOWN
+        chi1: -12.9171
+        chi2: -8.3189
+        chi3: 25.3748
+        chi4: -34.8761
+        chi5: 31.5
+        cb_cg_cd: 111.358
+        cg_cd_n: 98.1429
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -22.938
+        chi2: 8.3189
+        chi3: 9.5204
+        chi4: -25.5368
+        chi5: 31.5
+        cb_cg_cd: 111.358
+        cg_cd_n: 101.0439
+        cg_cd: 1.513
+    - phi: -28.0
+      solutions:
+      - pucker: DOWN
+        chi1: -15.4151
+        chi2: -4.5898
+        chi3: 22.0995
+        chi4: -33.2423
+        chi5: 32.0
+        cb_cg_cd: 111.6125
+        cg_cd_n: 98.7167
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -20.9388
+        chi2: 4.5898
+        chi3: 13.3581
+        chi4: -28.1027
+        chi5: 32.0
+        cb_cg_cd: 111.6125
+        cg_cd_n: 100.3383
+        cg_cd: 1.513
+  pepforge:
+    n_ca: 1.468
+    closure_range: *id004
+    chi1_extremes: *id005
+    planar_by_ho_definition: *id006
+    at_helix_phi:
+    - pucker: DOWN
+      chi1: 25.1154
+      chi2: -38.7968
+      chi3: 36.7371
+      chi4: -21.5373
+      chi5: -2.0
+      cb_cg_cd: 103.6663
+      cg_cd_n: 101.9499
+      cg_cd: 1.513
+    - pucker: UP
+      chi1: -22.6958
+      chi2: 38.7968
+      chi3: -38.9254
+      chi4: 25.4086
+      chi5: -2.0
+      cb_cg_cd: 103.6663
+      cg_cd_n: 101.0185
+      cg_cd: 1.513
+    at_published_mean_phi:
+      UP:
+        phi: -58.9
+        chi1_published: -24.9
+        solution:
+          pucker: UP
+          chi1: -24.6046
+          chi2: 38.8488
+          chi3: -37.2827
+          chi4: 22.4447
+          chi5: 1.1
+          cb_cg_cd: 103.6438
+          cg_cd_n: 101.7456
+          cg_cd: 1.513
+      DOWN:
+        phi: -69.8
+        chi1_published: 27.5
+        solution:
+          pucker: DOWN
+          chi1: 28.668
+          chi2: -37.0391
+          chi3: 30.6651
+          chi4: -12.774
+          chi5: -9.8
+          cb_cg_cd: 104.4096
+          cg_cd_n: 103.4832
+          cg_cd: 1.513
+    extended_phi_180: []
+    points:
+    - phi: -91.5
+      solutions:
+      - pucker: DOWN
+        chi1: 21.9683
+        chi2: -6.7751
+        chi3: -11.0319
+        chi4: 26.3937
+        chi5: -31.5
+        cb_cg_cd: 111.6144
+        cg_cd_n: 100.7564
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 13.8282
+        chi2: 6.7751
+        chi3: -23.9437
+        chi4: 33.9786
+        chi5: -31.5
+        cb_cg_cd: 111.6144
+        cg_cd_n: 98.3964
+        cg_cd: 1.513
+    - phi: -91.0
+      solutions:
+      - pucker: DOWN
+        chi1: 23.4581
+        chi2: -9.6633
+        chi3: -7.9917
+        chi4: 24.2968
+        chi5: -31.0
+        cb_cg_cd: 111.3635
+        cg_cd_n: 101.302
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 11.8372
+        chi2: 9.6633
+        chi3: -26.4204
+        chi4: 35.1425
+        chi5: -31.0
+        cb_cg_cd: 111.3635
+        cg_cd_n: 97.9805
+        cg_cd: 1.513
+    - phi: -90.5
+      solutions:
+      - pucker: DOWN
+        chi1: 24.5162
+        chi2: -11.8314
+        chi3: -5.6347
+        chi4: 22.5961
+        chi5: -30.5
+        cb_cg_cd: 111.1166
+        cg_cd_n: 101.7107
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 10.2751
+        chi2: 11.8314
+        chi3: -28.2138
+        chi4: 35.9085
+        chi5: -30.5
+        cb_cg_cd: 111.1166
+        cg_cd_n: 97.699
+        cg_cd: 1.513
+    - phi: -90.0
+      solutions:
+      - pucker: DOWN
+        chi1: 25.3512
+        chi2: -13.6281
+        chi3: -3.6298
+        chi4: 21.0985
+        chi5: -30.0
+        cb_cg_cd: 110.8738
+        cg_cd_n: 102.0456
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 8.9332
+        chi2: 13.6281
+        chi3: -29.6551
+        chi4: 36.47
+        chi5: -30.0
+        cb_cg_cd: 110.8738
+        cg_cd_n: 97.4888
+        cg_cd: 1.513
+    - phi: -89.5
+      solutions:
+      - pucker: DOWN
+        chi1: 26.0424
+        chi2: -15.1858
+        chi3: -1.851
+        chi4: 19.7305
+        chi5: -29.5
+        cb_cg_cd: 110.6349
+        cg_cd_n: 102.331
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 7.7321
+        chi2: 15.1858
+        chi3: -30.8705
+        chi4: 36.9003
+        chi5: -29.5
+        cb_cg_cd: 110.6349
+        cg_cd_n: 97.3254
+        cg_cd: 1.513
+    - phi: -89.0
+      solutions:
+      - pucker: DOWN
+        chi1: 26.6304
+        chi2: -16.5724
+        chi3: -0.234
+        chi4: 18.455
+        chi5: -29.0
+        cb_cg_cd: 110.4001
+        cg_cd_n: 102.5797
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 6.6314
+        chi2: 16.5724
+        chi3: -31.9241
+        chi4: 37.2368
+        chi5: -29.0
+        cb_cg_cd: 110.4001
+        cg_cd_n: 97.1962
+        cg_cd: 1.513
+    - phi: -88.5
+      solutions:
+      - pucker: DOWN
+        chi1: 27.139
+        chi2: -17.8281
+        chi3: 1.2593
+        chi4: 17.2499
+        chi5: -28.5
+        cb_cg_cd: 110.1693
+        cg_cd_n: 102.7992
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 5.6073
+        chi2: 17.8281
+        chi3: -32.8541
+        chi4: 37.5015
+        chi5: -28.5
+        cb_cg_cd: 110.1693
+        cg_cd_n: 97.0938
+        cg_cd: 1.513
+    - phi: -88.0
+      solutions:
+      - pucker: DOWN
+        chi1: 27.5839
+        chi2: -18.979
+        chi3: 2.6537
+        chi4: 16.1008
+        chi5: -28.0
+        cb_cg_cd: 109.9426
+        cg_cd_n: 102.9945
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 4.644
+        chi2: 18.979
+        chi3: -33.6852
+        chi4: 37.7088
+        chi5: -28.0
+        cb_cg_cd: 109.9426
+        cg_cd_n: 97.0131
+        cg_cd: 1.513
+    - phi: -87.5
+      solutions:
+      - pucker: DOWN
+        chi1: 27.9759
+        chi2: -20.0433
+        chi3: 3.9663
+        chi4: 14.998
+        chi5: -27.5
+        cb_cg_cd: 109.7198
+        cg_cd_n: 103.1691
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 3.7309
+        chi2: 20.0433
+        chi3: -34.4348
+        chi4: 37.8686
+        chi5: -27.5
+        cb_cg_cd: 109.7198
+        cg_cd_n: 96.9505
+        cg_cd: 1.513
+    - phi: -87.0
+      solutions:
+      - pucker: DOWN
+        chi1: 28.323
+        chi2: -21.0344
+        chi3: 5.2096
+        chi4: 13.9342
+        chi5: -27.0
+        cb_cg_cd: 109.5011
+        cg_cd_n: 103.3257
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 2.86
+        chi2: 21.0344
+        chi3: -35.1153
+        chi4: 37.9881
+        chi5: -27.0
+        cb_cg_cd: 109.5011
+        cg_cd_n: 96.9036
+        cg_cd: 1.513
+    - phi: -86.5
+      solutions:
+      - pucker: DOWN
+        chi1: 28.631
+        chi2: -21.9622
+        chi3: 6.3933
+        chi4: 12.9041
+        chi5: -26.5
+        cb_cg_cd: 109.2863
+        cg_cd_n: 103.4662
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 2.0254
+        chi2: 21.9622
+        chi3: -35.7363
+        chi4: 38.0728
+        chi5: -26.5
+        cb_cg_cd: 109.2863
+        cg_cd_n: 96.8702
+        cg_cd: 1.513
+    - phi: -86.0
+      solutions:
+      - pucker: DOWN
+        chi1: 28.9048
+        chi2: -22.8347
+        chi3: 7.5246
+        chi4: 11.9034
+        chi5: -26.0
+        cb_cg_cd: 109.0756
+        cg_cd_n: 103.5924
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 1.2225
+        chi2: 22.8347
+        chi3: -36.3051
+        chi4: 38.1269
+        chi5: -26.0
+        cb_cg_cd: 109.0756
+        cg_cd_n: 96.8489
+        cg_cd: 1.513
+    - phi: -85.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.1478
+        chi2: -23.658
+        chi3: 8.6094
+        chi4: 10.9289
+        chi5: -25.5
+        cb_cg_cd: 108.8688
+        cg_cd_n: 103.7054
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: 0.4475
+        chi2: 23.658
+        chi3: -36.8277
+        chi4: 38.1537
+        chi5: -25.5
+        cb_cg_cd: 108.8688
+        cg_cd_n: 96.8383
+        cg_cd: 1.513
+    - phi: -85.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.3633
+        chi2: -24.4373
+        chi3: 9.6524
+        chi4: 9.9779
+        chi5: -25.0
+        cb_cg_cd: 108.666
+        cg_cd_n: 103.8063
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -0.3024
+        chi2: 24.4373
+        chi3: -37.3087
+        chi4: 38.156
+        chi5: -25.0
+        cb_cg_cd: 108.666
+        cg_cd_n: 96.8374
+        cg_cd: 1.513
+    - phi: -84.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.5536
+        chi2: -25.1767
+        chi3: 10.6576
+        chi4: 9.0481
+        chi5: -24.5
+        cb_cg_cd: 108.4673
+        cg_cd_n: 103.896
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -1.0297
+        chi2: 25.1767
+        chi3: -37.7522
+        chi4: 38.1359
+        chi5: -24.5
+        cb_cg_cd: 108.4673
+        cg_cd_n: 96.8453
+        cg_cd: 1.513
+    - phi: -84.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.7209
+        chi2: -25.8797
+        chi3: 11.6282
+        chi4: 8.1379
+        chi5: -24.0
+        cb_cg_cd: 108.2725
+        cg_cd_n: 103.9754
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -1.7365
+        chi2: 25.8797
+        chi3: -38.1614
+        chi4: 38.0954
+        chi5: -24.0
+        cb_cg_cd: 108.2725
+        cg_cd_n: 96.8613
+        cg_cd: 1.513
+    - phi: -83.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.8668
+        chi2: -26.5493
+        chi3: 12.5671
+        chi4: 7.2456
+        chi5: -23.5
+        cb_cg_cd: 108.0817
+        cg_cd_n: 104.0449
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -2.4245
+        chi2: 26.5493
+        chi3: -38.5391
+        chi4: 38.036
+        chi5: -23.5
+        cb_cg_cd: 108.0817
+        cg_cd_n: 96.8848
+        cg_cd: 1.513
+    - phi: -83.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.993
+        chi2: -27.188
+        chi3: 13.4765
+        chi4: 6.3699
+        chi5: -23.0
+        cb_cg_cd: 107.8949
+        cg_cd_n: 104.1054
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -3.0952
+        chi2: 27.188
+        chi3: -38.8876
+        chi4: 37.959
+        chi5: -23.0
+        cb_cg_cd: 107.8949
+        cg_cd_n: 96.915
+        cg_cd: 1.513
+    - phi: -82.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.1007
+        chi2: -27.7981
+        chi3: 14.3585
+        chi4: 5.5097
+        chi5: -22.5
+        cb_cg_cd: 107.7121
+        cg_cd_n: 104.1571
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -3.7498
+        chi2: 27.7981
+        chi3: -39.2091
+        chi4: 37.8657
+        chi5: -22.5
+        cb_cg_cd: 107.7121
+        cg_cd_n: 96.9517
+        cg_cd: 1.513
+    - phi: -82.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.191
+        chi2: -28.3814
+        chi3: 15.2149
+        chi4: 4.6641
+        chi5: -22.0
+        cb_cg_cd: 107.5333
+        cg_cd_n: 104.2007
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -4.3894
+        chi2: 28.3814
+        chi3: -39.5054
+        chi4: 37.7569
+        chi5: -22.0
+        cb_cg_cd: 107.5333
+        cg_cd_n: 96.9943
+        cg_cd: 1.513
+    - phi: -81.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.2651
+        chi2: -28.9396
+        chi3: 16.0472
+        chi4: 3.8322
+        chi5: -21.5
+        cb_cg_cd: 107.3585
+        cg_cd_n: 104.2365
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -5.0151
+        chi2: 28.9396
+        chi3: -39.7779
+        chi4: 37.6337
+        chi5: -21.5
+        cb_cg_cd: 107.3585
+        cg_cd_n: 97.0424
+        cg_cd: 1.513
+    - phi: -81.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.3236
+        chi2: -29.4743
+        chi3: 16.8568
+        chi4: 3.0133
+        chi5: -21.0
+        cb_cg_cd: 107.1877
+        cg_cd_n: 104.2649
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -5.6275
+        chi2: 29.4743
+        chi3: -40.0281
+        chi4: 37.4967
+        chi5: -21.0
+        cb_cg_cd: 107.1877
+        cg_cd_n: 97.0957
+        cg_cd: 1.513
+    - phi: -80.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.3676
+        chi2: -29.9866
+        chi3: 17.6449
+        chi4: 2.2067
+        chi5: -20.5
+        cb_cg_cd: 107.0209
+        cg_cd_n: 104.2862
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -6.2276
+        chi2: 29.9866
+        chi3: -40.2571
+        chi4: 37.3467
+        chi5: -20.5
+        cb_cg_cd: 107.0209
+        cg_cd_n: 97.1538
+        cg_cd: 1.513
+    - phi: -80.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.3975
+        chi2: -30.4779
+        chi3: 18.4126
+        chi4: 1.4119
+        chi5: -20.0
+        cb_cg_cd: 106.858
+        cg_cd_n: 104.3007
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -6.816
+        chi2: 30.4779
+        chi3: -40.4662
+        chi4: 37.1842
+        chi5: -20.0
+        cb_cg_cd: 106.858
+        cg_cd_n: 97.2165
+        cg_cd: 1.513
+    - phi: -79.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.4142
+        chi2: -30.9491
+        chi3: 19.1608
+        chi4: 0.6283
+        chi5: -19.5
+        cb_cg_cd: 106.6992
+        cg_cd_n: 104.3088
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -7.3931
+        chi2: 30.9491
+        chi3: -40.6561
+        chi4: 37.0097
+        chi5: -19.5
+        cb_cg_cd: 106.6992
+        cg_cd_n: 97.2835
+        cg_cd: 1.513
+    - phi: -79.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.4181
+        chi2: -31.4011
+        chi3: 19.8905
+        chi4: -0.1445
+        chi5: -19.0
+        cb_cg_cd: 106.5444
+        cg_cd_n: 104.3107
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -7.9597
+        chi2: 31.4011
+        chi3: -40.8279
+        chi4: 36.8239
+        chi5: -19.0
+        cb_cg_cd: 106.5444
+        cg_cd_n: 97.3545
+        cg_cd: 1.513
+    - phi: -78.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.4097
+        chi2: -31.8349
+        chi3: 20.6023
+        chi4: -0.9068
+        chi5: -18.5
+        cb_cg_cd: 106.3935
+        cg_cd_n: 104.3067
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -8.5161
+        chi2: 31.8349
+        chi3: -40.9823
+        chi4: 36.627
+        chi5: -18.5
+        cb_cg_cd: 106.3935
+        cg_cd_n: 97.4294
+        cg_cd: 1.513
+    - phi: -78.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.3896
+        chi2: -32.2512
+        chi3: 21.297
+        chi4: -1.6592
+        chi5: -18.0
+        cb_cg_cd: 106.2466
+        cg_cd_n: 104.2969
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -9.0627
+        chi2: 32.2512
+        chi3: -41.1199
+        chi4: 36.4195
+        chi5: -18.0
+        cb_cg_cd: 106.2466
+        cg_cd_n: 97.5078
+        cg_cd: 1.513
+    - phi: -77.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.3582
+        chi2: -32.6508
+        chi3: 21.9753
+        chi4: -2.4018
+        chi5: -17.5
+        cb_cg_cd: 106.1038
+        cg_cd_n: 104.2816
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -9.6001
+        chi2: 32.6508
+        chi3: -41.2416
+        chi4: 36.2018
+        chi5: -17.5
+        cb_cg_cd: 106.1038
+        cg_cd_n: 97.5896
+        cg_cd: 1.513
+    - phi: -77.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.3158
+        chi2: -33.0341
+        chi3: 22.6377
+        chi4: -3.1351
+        chi5: -17.0
+        cb_cg_cd: 105.9649
+        cg_cd_n: 104.2611
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -10.1284
+        chi2: 33.0341
+        chi3: -41.3477
+        chi4: 35.9741
+        chi5: -17.0
+        cb_cg_cd: 105.9649
+        cg_cd_n: 97.6746
+        cg_cd: 1.513
+    - phi: -76.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.2629
+        chi2: -33.402
+        chi3: 23.2848
+        chi4: -3.8592
+        chi5: -16.5
+        cb_cg_cd: 105.8301
+        cg_cd_n: 104.2354
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -10.6481
+        chi2: 33.402
+        chi3: -41.4389
+        chi4: 35.7368
+        chi5: -16.5
+        cb_cg_cd: 105.8301
+        cg_cd_n: 97.7626
+        cg_cd: 1.513
+    - phi: -76.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.1997
+        chi2: -33.7547
+        chi3: 23.9169
+        chi4: -4.5744
+        chi5: -16.0
+        cb_cg_cd: 105.6992
+        cg_cd_n: 104.2049
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -11.1593
+        chi2: 33.7547
+        chi3: -41.5157
+        chi4: 35.4902
+        chi5: -16.0
+        cb_cg_cd: 105.6992
+        cg_cd_n: 97.8535
+        cg_cd: 1.513
+    - phi: -75.5
+      solutions:
+      - pucker: DOWN
+        chi1: 30.1266
+        chi2: -34.093
+        chi3: 24.5347
+        chi4: -5.2809
+        chi5: -15.5
+        cb_cg_cd: 105.5723
+        cg_cd_n: 104.1696
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -11.6625
+        chi2: 34.093
+        chi3: -41.5785
+        chi4: 35.2344
+        chi5: -15.5
+        cb_cg_cd: 105.5723
+        cg_cd_n: 97.9471
+        cg_cd: 1.513
+    - phi: -75.0
+      solutions:
+      - pucker: DOWN
+        chi1: 30.0439
+        chi2: -34.4171
+        chi3: 25.1385
+        chi4: -5.979
+        chi5: -15.0
+        cb_cg_cd: 105.4495
+        cg_cd_n: 104.1298
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -12.1577
+        chi2: 34.4171
+        chi3: -41.6276
+        chi4: 34.9697
+        chi5: -15.0
+        cb_cg_cd: 105.4495
+        cg_cd_n: 98.0432
+        cg_cd: 1.513
+    - phi: -74.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.9518
+        chi2: -34.7276
+        chi3: 25.7286
+        chi4: -6.6687
+        chi5: -14.5
+        cb_cg_cd: 105.3306
+        cg_cd_n: 104.0856
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -12.6453
+        chi2: 34.7276
+        chi3: -41.6636
+        chi4: 34.6964
+        chi5: -14.5
+        cb_cg_cd: 105.3306
+        cg_cd_n: 98.1416
+        cg_cd: 1.513
+    - phi: -74.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.8506
+        chi2: -35.0248
+        chi3: 26.3054
+        chi4: -7.3504
+        chi5: -14.0
+        cb_cg_cd: 105.2158
+        cg_cd_n: 104.0372
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -13.1254
+        chi2: 35.0248
+        chi3: -41.6867
+        chi4: 34.4146
+        chi5: -14.0
+        cb_cg_cd: 105.2158
+        cg_cd_n: 98.2423
+        cg_cd: 1.513
+    - phi: -73.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.7405
+        chi2: -35.3091
+        chi3: 26.8693
+        chi4: -8.0241
+        chi5: -13.5
+        cb_cg_cd: 105.105
+        cg_cd_n: 103.9847
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -13.5981
+        chi2: 35.3091
+        chi3: -41.6972
+        chi4: 34.1244
+        chi5: -13.5
+        cb_cg_cd: 105.105
+        cg_cd_n: 98.3451
+        cg_cd: 1.513
+    - phi: -73.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.6216
+        chi2: -35.5808
+        chi3: 27.4206
+        chi4: -8.69
+        chi5: -13.0
+        cb_cg_cd: 104.9982
+        cg_cd_n: 103.9282
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -14.0638
+        chi2: 35.5808
+        chi3: -41.6955
+        chi4: 33.8261
+        chi5: -13.0
+        cb_cg_cd: 104.9982
+        cg_cd_n: 98.4499
+        cg_cd: 1.513
+    - phi: -72.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.4944
+        chi2: -35.8401
+        chi3: 27.9594
+        chi4: -9.3482
+        chi5: -12.5
+        cb_cg_cd: 104.8954
+        cg_cd_n: 103.868
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -14.5225
+        chi2: 35.8401
+        chi3: -41.6817
+        chi4: 33.5197
+        chi5: -12.5
+        cb_cg_cd: 104.8954
+        cg_cd_n: 98.5564
+        cg_cd: 1.513
+    - phi: -72.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.3588
+        chi2: -36.0875
+        chi3: 28.4861
+        chi4: -9.9988
+        chi5: -12.0
+        cb_cg_cd: 104.7966
+        cg_cd_n: 103.8042
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -14.9743
+        chi2: 36.0875
+        chi3: -41.6562
+        chi4: 33.2055
+        chi5: -12.0
+        cb_cg_cd: 104.7966
+        cg_cd_n: 98.6647
+        cg_cd: 1.513
+    - phi: -71.5
+      solutions:
+      - pucker: DOWN
+        chi1: 29.2151
+        chi2: -36.3231
+        chi3: 29.0009
+        chi4: -10.6419
+        chi5: -11.5
+        cb_cg_cd: 104.7018
+        cg_cd_n: 103.7368
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -15.4194
+        chi2: 36.3231
+        chi3: -41.6192
+        chi4: 32.8836
+        chi5: -11.5
+        cb_cg_cd: 104.7018
+        cg_cd_n: 98.7746
+        cg_cd: 1.513
+    - phi: -71.0
+      solutions:
+      - pucker: DOWN
+        chi1: 29.0635
+        chi2: -36.5471
+        chi3: 29.504
+        chi4: -11.2777
+        chi5: -11.0
+        cb_cg_cd: 104.611
+        cg_cd_n: 103.666
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -15.8578
+        chi2: 36.5471
+        chi3: -41.5709
+        chi4: 32.554
+        chi5: -11.0
+        cb_cg_cd: 104.611
+        cg_cd_n: 98.886
+        cg_cd: 1.513
+    - phi: -70.5
+      solutions:
+      - pucker: DOWN
+        chi1: 28.904
+        chi2: -36.7599
+        chi3: 29.9957
+        chi4: -11.9062
+        chi5: -10.5
+        cb_cg_cd: 104.5243
+        cg_cd_n: 103.592
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -16.2898
+        chi2: 36.7599
+        chi3: -41.5114
+        chi4: 32.2169
+        chi5: -10.5
+        cb_cg_cd: 104.5243
+        cg_cd_n: 98.9987
+        cg_cd: 1.513
+    - phi: -70.0
+      solutions:
+      - pucker: DOWN
+        chi1: 28.737
+        chi2: -36.9615
+        chi3: 30.4761
+        chi4: -12.5275
+        chi5: -10.0
+        cb_cg_cd: 104.4416
+        cg_cd_n: 103.5149
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -16.7153
+        chi2: 36.9615
+        chi3: -41.441
+        chi4: 31.8724
+        chi5: -10.0
+        cb_cg_cd: 104.4416
+        cg_cd_n: 99.1126
+        cg_cd: 1.513
+    - phi: -69.5
+      solutions:
+      - pucker: DOWN
+        chi1: 28.5624
+        chi2: -37.1523
+        chi3: 30.9453
+        chi4: -13.1417
+        chi5: -9.5
+        cb_cg_cd: 104.3629
+        cg_cd_n: 103.4348
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -17.1345
+        chi2: 37.1523
+        chi3: -41.3598
+        chi4: 31.5205
+        chi5: -9.5
+        cb_cg_cd: 104.3629
+        cg_cd_n: 99.2277
+        cg_cd: 1.513
+    - phi: -69.0
+      solutions:
+      - pucker: DOWN
+        chi1: 28.3804
+        chi2: -37.3323
+        chi3: 31.4036
+        chi4: -13.7488
+        chi5: -9.0
+        cb_cg_cd: 104.2882
+        cg_cd_n: 103.3518
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -17.5475
+        chi2: 37.3323
+        chi3: -41.268
+        chi4: 31.1614
+        chi5: -9.0
+        cb_cg_cd: 104.2882
+        cg_cd_n: 99.3438
+        cg_cd: 1.513
+    - phi: -68.5
+      solutions:
+      - pucker: DOWN
+        chi1: 28.1912
+        chi2: -37.5017
+        chi3: 31.8511
+        chi4: -14.349
+        chi5: -8.5
+        cb_cg_cd: 104.2176
+        cg_cd_n: 103.266
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -17.9542
+        chi2: 37.5017
+        chi3: -41.1657
+        chi4: 30.7952
+        chi5: -8.5
+        cb_cg_cd: 104.2176
+        cg_cd_n: 99.4608
+        cg_cd: 1.513
+    - phi: -68.0
+      solutions:
+      - pucker: DOWN
+        chi1: 27.9948
+        chi2: -37.6608
+        chi3: 32.288
+        chi4: -14.9423
+        chi5: -8.0
+        cb_cg_cd: 104.151
+        cg_cd_n: 103.1776
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -18.3548
+        chi2: 37.6608
+        chi3: -41.053
+        chi4: 30.4219
+        chi5: -8.0
+        cb_cg_cd: 104.151
+        cg_cd_n: 99.5787
+        cg_cd: 1.513
+    - phi: -67.5
+      solutions:
+      - pucker: DOWN
+        chi1: 27.7915
+        chi2: -37.8095
+        chi3: 32.7143
+        chi4: -15.5287
+        chi5: -7.5
+        cb_cg_cd: 104.0884
+        cg_cd_n: 103.0866
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -18.7493
+        chi2: 37.8095
+        chi3: -40.9301
+        chi4: 30.0415
+        chi5: -7.5
+        cb_cg_cd: 104.0884
+        cg_cd_n: 99.6972
+        cg_cd: 1.513
+    - phi: -67.0
+      solutions:
+      - pucker: DOWN
+        chi1: 27.5811
+        chi2: -37.9481
+        chi3: 33.1302
+        chi4: -16.1082
+        chi5: -7.0
+        cb_cg_cd: 104.0299
+        cg_cd_n: 102.9932
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -19.1378
+        chi2: 37.9481
+        chi3: -40.7971
+        chi4: 29.6542
+        chi5: -7.0
+        cb_cg_cd: 104.0299
+        cg_cd_n: 99.8163
+        cg_cd: 1.513
+    - phi: -66.5
+      solutions:
+      - pucker: DOWN
+        chi1: 27.364
+        chi2: -38.0767
+        chi3: 33.5358
+        chi4: -16.6811
+        chi5: -6.5
+        cb_cg_cd: 103.9753
+        cg_cd_n: 102.8975
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -19.5202
+        chi2: 38.0767
+        chi3: -40.654
+        chi4: 29.26
+        chi5: -6.5
+        cb_cg_cd: 103.9753
+        cg_cd_n: 99.9359
+        cg_cd: 1.513
+    - phi: -66.0
+      solutions:
+      - pucker: DOWN
+        chi1: 27.1401
+        chi2: -38.1953
+        chi3: 33.9312
+        chi4: -17.2472
+        chi5: -6.0
+        cb_cg_cd: 103.9249
+        cg_cd_n: 102.7996
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -19.8967
+        chi2: 38.1953
+        chi3: -40.5009
+        chi4: 28.8589
+        chi5: -6.0
+        cb_cg_cd: 103.9249
+        cg_cd_n: 100.056
+        cg_cd: 1.513
+    - phi: -65.5
+      solutions:
+      - pucker: DOWN
+        chi1: 26.9095
+        chi2: -38.3041
+        chi3: 34.3165
+        chi4: -17.8065
+        chi5: -5.5
+        cb_cg_cd: 103.8784
+        cg_cd_n: 102.6997
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -20.2673
+        chi2: 38.3041
+        chi3: -40.338
+        chi4: 28.451
+        chi5: -5.5
+        cb_cg_cd: 103.8784
+        cg_cd_n: 100.1763
+        cg_cd: 1.513
+    - phi: -65.0
+      solutions:
+      - pucker: DOWN
+        chi1: 26.6724
+        chi2: -38.4032
+        chi3: 34.6918
+        chi4: -18.3593
+        chi5: -5.0
+        cb_cg_cd: 103.836
+        cg_cd_n: 102.5977
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -20.6319
+        chi2: 38.4032
+        chi3: -40.1652
+        chi4: 28.0364
+        chi5: -5.0
+        cb_cg_cd: 103.836
+        cg_cd_n: 100.2968
+        cg_cd: 1.513
+    - phi: -64.5
+      solutions:
+      - pucker: DOWN
+        chi1: 26.4288
+        chi2: -38.4926
+        chi3: 35.0572
+        chi4: -18.9054
+        chi5: -4.5
+        cb_cg_cd: 103.7976
+        cg_cd_n: 102.4938
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -20.9906
+        chi2: 38.4926
+        chi3: -39.9827
+        chi4: 27.615
+        chi5: -4.5
+        cb_cg_cd: 103.7976
+        cg_cd_n: 100.4174
+        cg_cd: 1.513
+    - phi: -64.0
+      solutions:
+      - pucker: DOWN
+        chi1: 26.1787
+        chi2: -38.5724
+        chi3: 35.4127
+        chi4: -19.4449
+        chi5: -4.0
+        cb_cg_cd: 103.7633
+        cg_cd_n: 102.3882
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -21.3434
+        chi2: 38.5724
+        chi3: -39.7905
+        chi4: 27.187
+        chi5: -4.0
+        cb_cg_cd: 103.7633
+        cg_cd_n: 100.538
+        cg_cd: 1.513
+    - phi: -63.5
+      solutions:
+      - pucker: DOWN
+        chi1: 25.9223
+        chi2: -38.6427
+        chi3: 35.7583
+        chi4: -19.9778
+        chi5: -3.5
+        cb_cg_cd: 103.733
+        cg_cd_n: 102.2809
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -21.6904
+        chi2: 38.6427
+        chi3: -39.5886
+        chi4: 26.7523
+        chi5: -3.5
+        cb_cg_cd: 103.733
+        cg_cd_n: 100.6585
+        cg_cd: 1.513
+    - phi: -63.0
+      solutions:
+      - pucker: DOWN
+        chi1: 25.6595
+        chi2: -38.7035
+        chi3: 36.0943
+        chi4: -20.5042
+        chi5: -3.0
+        cb_cg_cd: 103.7067
+        cg_cd_n: 102.172
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -22.0314
+        chi2: 38.7035
+        chi3: -39.3771
+        chi4: 26.311
+        chi5: -3.0
+        cb_cg_cd: 103.7067
+        cg_cd_n: 100.7788
+        cg_cd: 1.513
+    - phi: -62.5
+      solutions:
+      - pucker: DOWN
+        chi1: 25.3906
+        chi2: -38.7548
+        chi3: 36.4205
+        chi4: -21.024
+        chi5: -2.5
+        cb_cg_cd: 103.6845
+        cg_cd_n: 102.0616
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -22.3666
+        chi2: 38.7548
+        chi3: -39.156
+        chi4: 25.8631
+        chi5: -2.5
+        cb_cg_cd: 103.6845
+        cg_cd_n: 100.8989
+        cg_cd: 1.513
+    - phi: -62.0
+      solutions:
+      - pucker: DOWN
+        chi1: 25.1154
+        chi2: -38.7968
+        chi3: 36.7371
+        chi4: -21.5373
+        chi5: -2.0
+        cb_cg_cd: 103.6663
+        cg_cd_n: 101.9499
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -22.6958
+        chi2: 38.7968
+        chi3: -38.9254
+        chi4: 25.4086
+        chi5: -2.0
+        cb_cg_cd: 103.6663
+        cg_cd_n: 101.0185
+        cg_cd: 1.513
+    - phi: -61.5
+      solutions:
+      - pucker: DOWN
+        chi1: 24.834
+        chi2: -38.8294
+        chi3: 37.0441
+        chi4: -22.044
+        chi5: -1.5
+        cb_cg_cd: 103.6522
+        cg_cd_n: 101.8369
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -23.0192
+        chi2: 38.8294
+        chi3: -38.6852
+        chi4: 24.9475
+        chi5: -1.5
+        cb_cg_cd: 103.6522
+        cg_cd_n: 101.1377
+        cg_cd: 1.513
+    - phi: -61.0
+      solutions:
+      - pucker: DOWN
+        chi1: 24.5466
+        chi2: -38.8527
+        chi3: 37.3414
+        chi4: -22.5442
+        chi5: -1.0
+        cb_cg_cd: 103.6421
+        cg_cd_n: 101.7227
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -23.3366
+        chi2: 38.8527
+        chi3: -38.4355
+        chi4: 24.4799
+        chi5: -1.0
+        cb_cg_cd: 103.6421
+        cg_cd_n: 101.2562
+        cg_cd: 1.513
+    - phi: -60.5
+      solutions:
+      - pucker: DOWN
+        chi1: 24.2531
+        chi2: -38.8667
+        chi3: 37.6293
+        chi4: -23.0379
+        chi5: -0.5
+        cb_cg_cd: 103.636
+        cg_cd_n: 101.6074
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -23.6481
+        chi2: 38.8667
+        chi3: -38.1763
+        chi4: 24.0058
+        chi5: -0.5
+        cb_cg_cd: 103.636
+        cg_cd_n: 101.3741
+        cg_cd: 1.513
+    - phi: -60.0
+      solutions:
+      - pucker: DOWN
+        chi1: 23.9536
+        chi2: -38.8713
+        chi3: 37.9075
+        chi4: -23.5251
+        chi5: 0.0
+        cb_cg_cd: 103.634
+        cg_cd_n: 101.4912
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -23.9536
+        chi2: 38.8713
+        chi3: -37.9075
+        chi4: 23.5251
+        chi5: 0.0
+        cb_cg_cd: 103.634
+        cg_cd_n: 101.4912
+        cg_cd: 1.513
+    - phi: -59.5
+      solutions:
+      - pucker: DOWN
+        chi1: 23.6481
+        chi2: -38.8667
+        chi3: 38.1763
+        chi4: -24.0058
+        chi5: 0.5
+        cb_cg_cd: 103.636
+        cg_cd_n: 101.3741
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -24.2531
+        chi2: 38.8667
+        chi3: -37.6293
+        chi4: 23.0379
+        chi5: 0.5
+        cb_cg_cd: 103.636
+        cg_cd_n: 101.6074
+        cg_cd: 1.513
+    - phi: -59.0
+      solutions:
+      - pucker: DOWN
+        chi1: 23.3366
+        chi2: -38.8527
+        chi3: 38.4355
+        chi4: -24.4799
+        chi5: 1.0
+        cb_cg_cd: 103.6421
+        cg_cd_n: 101.2562
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -24.5466
+        chi2: 38.8527
+        chi3: -37.3414
+        chi4: 22.5442
+        chi5: 1.0
+        cb_cg_cd: 103.6421
+        cg_cd_n: 101.7227
+        cg_cd: 1.513
+    - phi: -58.5
+      solutions:
+      - pucker: DOWN
+        chi1: 23.0192
+        chi2: -38.8294
+        chi3: 38.6852
+        chi4: -24.9475
+        chi5: 1.5
+        cb_cg_cd: 103.6522
+        cg_cd_n: 101.1377
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -24.834
+        chi2: 38.8294
+        chi3: -37.0441
+        chi4: 22.044
+        chi5: 1.5
+        cb_cg_cd: 103.6522
+        cg_cd_n: 101.8369
+        cg_cd: 1.513
+    - phi: -58.0
+      solutions:
+      - pucker: DOWN
+        chi1: 22.6958
+        chi2: -38.7968
+        chi3: 38.9254
+        chi4: -25.4086
+        chi5: 2.0
+        cb_cg_cd: 103.6663
+        cg_cd_n: 101.0185
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.1154
+        chi2: 38.7968
+        chi3: -36.7371
+        chi4: 21.5373
+        chi5: 2.0
+        cb_cg_cd: 103.6663
+        cg_cd_n: 101.9499
+        cg_cd: 1.513
+    - phi: -57.5
+      solutions:
+      - pucker: DOWN
+        chi1: 22.3666
+        chi2: -38.7548
+        chi3: 39.156
+        chi4: -25.8631
+        chi5: 2.5
+        cb_cg_cd: 103.6845
+        cg_cd_n: 100.8989
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.3906
+        chi2: 38.7548
+        chi3: -36.4205
+        chi4: 21.024
+        chi5: 2.5
+        cb_cg_cd: 103.6845
+        cg_cd_n: 102.0616
+        cg_cd: 1.513
+    - phi: -57.0
+      solutions:
+      - pucker: DOWN
+        chi1: 22.0314
+        chi2: -38.7035
+        chi3: 39.3771
+        chi4: -26.311
+        chi5: 3.0
+        cb_cg_cd: 103.7067
+        cg_cd_n: 100.7788
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.6595
+        chi2: 38.7035
+        chi3: -36.0943
+        chi4: 20.5042
+        chi5: 3.0
+        cb_cg_cd: 103.7067
+        cg_cd_n: 102.172
+        cg_cd: 1.513
+    - phi: -56.5
+      solutions:
+      - pucker: DOWN
+        chi1: 21.6904
+        chi2: -38.6427
+        chi3: 39.5886
+        chi4: -26.7523
+        chi5: 3.5
+        cb_cg_cd: 103.733
+        cg_cd_n: 100.6585
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.9223
+        chi2: 38.6427
+        chi3: -35.7583
+        chi4: 19.9778
+        chi5: 3.5
+        cb_cg_cd: 103.733
+        cg_cd_n: 102.2809
+        cg_cd: 1.513
+    - phi: -56.0
+      solutions:
+      - pucker: DOWN
+        chi1: 21.3434
+        chi2: -38.5724
+        chi3: 39.7905
+        chi4: -27.187
+        chi5: 4.0
+        cb_cg_cd: 103.7633
+        cg_cd_n: 100.538
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.1787
+        chi2: 38.5724
+        chi3: -35.4127
+        chi4: 19.4449
+        chi5: 4.0
+        cb_cg_cd: 103.7633
+        cg_cd_n: 102.3882
+        cg_cd: 1.513
+    - phi: -55.5
+      solutions:
+      - pucker: DOWN
+        chi1: 20.9906
+        chi2: -38.4926
+        chi3: 39.9827
+        chi4: -27.615
+        chi5: 4.5
+        cb_cg_cd: 103.7976
+        cg_cd_n: 100.4174
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.4288
+        chi2: 38.4926
+        chi3: -35.0572
+        chi4: 18.9054
+        chi5: 4.5
+        cb_cg_cd: 103.7976
+        cg_cd_n: 102.4938
+        cg_cd: 1.513
+    - phi: -55.0
+      solutions:
+      - pucker: DOWN
+        chi1: 20.6319
+        chi2: -38.4032
+        chi3: 40.1652
+        chi4: -28.0364
+        chi5: 5.0
+        cb_cg_cd: 103.836
+        cg_cd_n: 100.2968
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.6724
+        chi2: 38.4032
+        chi3: -34.6918
+        chi4: 18.3593
+        chi5: 5.0
+        cb_cg_cd: 103.836
+        cg_cd_n: 102.5977
+        cg_cd: 1.513
+    - phi: -54.5
+      solutions:
+      - pucker: DOWN
+        chi1: 20.2673
+        chi2: -38.3041
+        chi3: 40.338
+        chi4: -28.451
+        chi5: 5.5
+        cb_cg_cd: 103.8784
+        cg_cd_n: 100.1763
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.9095
+        chi2: 38.3041
+        chi3: -34.3165
+        chi4: 17.8065
+        chi5: 5.5
+        cb_cg_cd: 103.8784
+        cg_cd_n: 102.6997
+        cg_cd: 1.513
+    - phi: -54.0
+      solutions:
+      - pucker: DOWN
+        chi1: 19.8967
+        chi2: -38.1953
+        chi3: 40.5009
+        chi4: -28.8589
+        chi5: 6.0
+        cb_cg_cd: 103.9249
+        cg_cd_n: 100.056
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.1401
+        chi2: 38.1953
+        chi3: -33.9312
+        chi4: 17.2472
+        chi5: 6.0
+        cb_cg_cd: 103.9249
+        cg_cd_n: 102.7996
+        cg_cd: 1.513
+    - phi: -53.5
+      solutions:
+      - pucker: DOWN
+        chi1: 19.5202
+        chi2: -38.0767
+        chi3: 40.654
+        chi4: -29.26
+        chi5: 6.5
+        cb_cg_cd: 103.9753
+        cg_cd_n: 99.9359
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.364
+        chi2: 38.0767
+        chi3: -33.5358
+        chi4: 16.6811
+        chi5: 6.5
+        cb_cg_cd: 103.9753
+        cg_cd_n: 102.8975
+        cg_cd: 1.513
+    - phi: -53.0
+      solutions:
+      - pucker: DOWN
+        chi1: 19.1378
+        chi2: -37.9481
+        chi3: 40.7971
+        chi4: -29.6542
+        chi5: 7.0
+        cb_cg_cd: 104.0299
+        cg_cd_n: 99.8163
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.5811
+        chi2: 37.9481
+        chi3: -33.1302
+        chi4: 16.1082
+        chi5: 7.0
+        cb_cg_cd: 104.0299
+        cg_cd_n: 102.9932
+        cg_cd: 1.513
+    - phi: -52.5
+      solutions:
+      - pucker: DOWN
+        chi1: 18.7493
+        chi2: -37.8095
+        chi3: 40.9301
+        chi4: -30.0415
+        chi5: 7.5
+        cb_cg_cd: 104.0884
+        cg_cd_n: 99.6972
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.7915
+        chi2: 37.8095
+        chi3: -32.7143
+        chi4: 15.5287
+        chi5: 7.5
+        cb_cg_cd: 104.0884
+        cg_cd_n: 103.0866
+        cg_cd: 1.513
+    - phi: -52.0
+      solutions:
+      - pucker: DOWN
+        chi1: 18.3548
+        chi2: -37.6608
+        chi3: 41.053
+        chi4: -30.4219
+        chi5: 8.0
+        cb_cg_cd: 104.151
+        cg_cd_n: 99.5787
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.9948
+        chi2: 37.6608
+        chi3: -32.288
+        chi4: 14.9423
+        chi5: 8.0
+        cb_cg_cd: 104.151
+        cg_cd_n: 103.1776
+        cg_cd: 1.513
+    - phi: -51.5
+      solutions:
+      - pucker: DOWN
+        chi1: 17.9542
+        chi2: -37.5017
+        chi3: 41.1657
+        chi4: -30.7952
+        chi5: 8.5
+        cb_cg_cd: 104.2176
+        cg_cd_n: 99.4608
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.1912
+        chi2: 37.5017
+        chi3: -31.8511
+        chi4: 14.349
+        chi5: 8.5
+        cb_cg_cd: 104.2176
+        cg_cd_n: 103.266
+        cg_cd: 1.513
+    - phi: -51.0
+      solutions:
+      - pucker: DOWN
+        chi1: 17.5475
+        chi2: -37.3323
+        chi3: 41.268
+        chi4: -31.1614
+        chi5: 9.0
+        cb_cg_cd: 104.2882
+        cg_cd_n: 99.3438
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.3804
+        chi2: 37.3323
+        chi3: -31.4036
+        chi4: 13.7488
+        chi5: 9.0
+        cb_cg_cd: 104.2882
+        cg_cd_n: 103.3518
+        cg_cd: 1.513
+    - phi: -50.5
+      solutions:
+      - pucker: DOWN
+        chi1: 17.1345
+        chi2: -37.1523
+        chi3: 41.3598
+        chi4: -31.5205
+        chi5: 9.5
+        cb_cg_cd: 104.3629
+        cg_cd_n: 99.2277
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.5624
+        chi2: 37.1523
+        chi3: -30.9453
+        chi4: 13.1417
+        chi5: 9.5
+        cb_cg_cd: 104.3629
+        cg_cd_n: 103.4348
+        cg_cd: 1.513
+    - phi: -50.0
+      solutions:
+      - pucker: DOWN
+        chi1: 16.7153
+        chi2: -36.9615
+        chi3: 41.441
+        chi4: -31.8724
+        chi5: 10.0
+        cb_cg_cd: 104.4416
+        cg_cd_n: 99.1126
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.737
+        chi2: 36.9615
+        chi3: -30.4761
+        chi4: 12.5275
+        chi5: 10.0
+        cb_cg_cd: 104.4416
+        cg_cd_n: 103.5149
+        cg_cd: 1.513
+    - phi: -49.5
+      solutions:
+      - pucker: DOWN
+        chi1: 16.2898
+        chi2: -36.7599
+        chi3: 41.5114
+        chi4: -32.2169
+        chi5: 10.5
+        cb_cg_cd: 104.5243
+        cg_cd_n: 98.9987
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.904
+        chi2: 36.7599
+        chi3: -29.9957
+        chi4: 11.9062
+        chi5: 10.5
+        cb_cg_cd: 104.5243
+        cg_cd_n: 103.592
+        cg_cd: 1.513
+    - phi: -49.0
+      solutions:
+      - pucker: DOWN
+        chi1: 15.8578
+        chi2: -36.5471
+        chi3: 41.5709
+        chi4: -32.554
+        chi5: 11.0
+        cb_cg_cd: 104.611
+        cg_cd_n: 98.886
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.0635
+        chi2: 36.5471
+        chi3: -29.504
+        chi4: 11.2777
+        chi5: 11.0
+        cb_cg_cd: 104.611
+        cg_cd_n: 103.666
+        cg_cd: 1.513
+    - phi: -48.5
+      solutions:
+      - pucker: DOWN
+        chi1: 15.4194
+        chi2: -36.3231
+        chi3: 41.6192
+        chi4: -32.8836
+        chi5: 11.5
+        cb_cg_cd: 104.7018
+        cg_cd_n: 98.7746
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.2151
+        chi2: 36.3231
+        chi3: -29.0009
+        chi4: 10.6419
+        chi5: 11.5
+        cb_cg_cd: 104.7018
+        cg_cd_n: 103.7368
+        cg_cd: 1.513
+    - phi: -48.0
+      solutions:
+      - pucker: DOWN
+        chi1: 14.9743
+        chi2: -36.0875
+        chi3: 41.6562
+        chi4: -33.2055
+        chi5: 12.0
+        cb_cg_cd: 104.7966
+        cg_cd_n: 98.6647
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.3588
+        chi2: 36.0875
+        chi3: -28.4861
+        chi4: 9.9988
+        chi5: 12.0
+        cb_cg_cd: 104.7966
+        cg_cd_n: 103.8042
+        cg_cd: 1.513
+    - phi: -47.5
+      solutions:
+      - pucker: DOWN
+        chi1: 14.5225
+        chi2: -35.8401
+        chi3: 41.6817
+        chi4: -33.5197
+        chi5: 12.5
+        cb_cg_cd: 104.8954
+        cg_cd_n: 98.5564
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.4944
+        chi2: 35.8401
+        chi3: -27.9594
+        chi4: 9.3482
+        chi5: 12.5
+        cb_cg_cd: 104.8954
+        cg_cd_n: 103.868
+        cg_cd: 1.513
+    - phi: -47.0
+      solutions:
+      - pucker: DOWN
+        chi1: 14.0638
+        chi2: -35.5808
+        chi3: 41.6955
+        chi4: -33.8261
+        chi5: 13.0
+        cb_cg_cd: 104.9982
+        cg_cd_n: 98.4499
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.6216
+        chi2: 35.5808
+        chi3: -27.4206
+        chi4: 8.69
+        chi5: 13.0
+        cb_cg_cd: 104.9982
+        cg_cd_n: 103.9282
+        cg_cd: 1.513
+    - phi: -46.5
+      solutions:
+      - pucker: DOWN
+        chi1: 13.5981
+        chi2: -35.3091
+        chi3: 41.6972
+        chi4: -34.1244
+        chi5: 13.5
+        cb_cg_cd: 105.105
+        cg_cd_n: 98.3451
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.7405
+        chi2: 35.3091
+        chi3: -26.8693
+        chi4: 8.0241
+        chi5: 13.5
+        cb_cg_cd: 105.105
+        cg_cd_n: 103.9847
+        cg_cd: 1.513
+    - phi: -46.0
+      solutions:
+      - pucker: DOWN
+        chi1: 13.1254
+        chi2: -35.0248
+        chi3: 41.6867
+        chi4: -34.4146
+        chi5: 14.0
+        cb_cg_cd: 105.2158
+        cg_cd_n: 98.2423
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.8506
+        chi2: 35.0248
+        chi3: -26.3054
+        chi4: 7.3504
+        chi5: 14.0
+        cb_cg_cd: 105.2158
+        cg_cd_n: 104.0372
+        cg_cd: 1.513
+    - phi: -45.5
+      solutions:
+      - pucker: DOWN
+        chi1: 12.6453
+        chi2: -34.7276
+        chi3: 41.6636
+        chi4: -34.6964
+        chi5: 14.5
+        cb_cg_cd: 105.3306
+        cg_cd_n: 98.1416
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.9518
+        chi2: 34.7276
+        chi3: -25.7286
+        chi4: 6.6687
+        chi5: 14.5
+        cb_cg_cd: 105.3306
+        cg_cd_n: 104.0856
+        cg_cd: 1.513
+    - phi: -45.0
+      solutions:
+      - pucker: DOWN
+        chi1: 12.1577
+        chi2: -34.4171
+        chi3: 41.6276
+        chi4: -34.9697
+        chi5: 15.0
+        cb_cg_cd: 105.4495
+        cg_cd_n: 98.0432
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.0439
+        chi2: 34.4171
+        chi3: -25.1385
+        chi4: 5.979
+        chi5: 15.0
+        cb_cg_cd: 105.4495
+        cg_cd_n: 104.1298
+        cg_cd: 1.513
+    - phi: -44.5
+      solutions:
+      - pucker: DOWN
+        chi1: 11.6625
+        chi2: -34.093
+        chi3: 41.5785
+        chi4: -35.2344
+        chi5: 15.5
+        cb_cg_cd: 105.5723
+        cg_cd_n: 97.9471
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.1266
+        chi2: 34.093
+        chi3: -24.5347
+        chi4: 5.2809
+        chi5: 15.5
+        cb_cg_cd: 105.5723
+        cg_cd_n: 104.1696
+        cg_cd: 1.513
+    - phi: -44.0
+      solutions:
+      - pucker: DOWN
+        chi1: 11.1593
+        chi2: -33.7547
+        chi3: 41.5157
+        chi4: -35.4902
+        chi5: 16.0
+        cb_cg_cd: 105.6992
+        cg_cd_n: 97.8535
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.1997
+        chi2: 33.7547
+        chi3: -23.9169
+        chi4: 4.5744
+        chi5: 16.0
+        cb_cg_cd: 105.6992
+        cg_cd_n: 104.2049
+        cg_cd: 1.513
+    - phi: -43.5
+      solutions:
+      - pucker: DOWN
+        chi1: 10.6481
+        chi2: -33.402
+        chi3: 41.4389
+        chi4: -35.7368
+        chi5: 16.5
+        cb_cg_cd: 105.8301
+        cg_cd_n: 97.7626
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.2629
+        chi2: 33.402
+        chi3: -23.2848
+        chi4: 3.8592
+        chi5: 16.5
+        cb_cg_cd: 105.8301
+        cg_cd_n: 104.2354
+        cg_cd: 1.513
+    - phi: -43.0
+      solutions:
+      - pucker: DOWN
+        chi1: 10.1284
+        chi2: -33.0341
+        chi3: 41.3477
+        chi4: -35.9741
+        chi5: 17.0
+        cb_cg_cd: 105.9649
+        cg_cd_n: 97.6746
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.3158
+        chi2: 33.0341
+        chi3: -22.6377
+        chi4: 3.1351
+        chi5: 17.0
+        cb_cg_cd: 105.9649
+        cg_cd_n: 104.2611
+        cg_cd: 1.513
+    - phi: -42.5
+      solutions:
+      - pucker: DOWN
+        chi1: 9.6001
+        chi2: -32.6508
+        chi3: 41.2416
+        chi4: -36.2018
+        chi5: 17.5
+        cb_cg_cd: 106.1038
+        cg_cd_n: 97.5896
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.3582
+        chi2: 32.6508
+        chi3: -21.9753
+        chi4: 2.4018
+        chi5: 17.5
+        cb_cg_cd: 106.1038
+        cg_cd_n: 104.2816
+        cg_cd: 1.513
+    - phi: -42.0
+      solutions:
+      - pucker: DOWN
+        chi1: 9.0627
+        chi2: -32.2512
+        chi3: 41.1199
+        chi4: -36.4195
+        chi5: 18.0
+        cb_cg_cd: 106.2466
+        cg_cd_n: 97.5078
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.3896
+        chi2: 32.2512
+        chi3: -21.297
+        chi4: 1.6592
+        chi5: 18.0
+        cb_cg_cd: 106.2466
+        cg_cd_n: 104.2969
+        cg_cd: 1.513
+    - phi: -41.5
+      solutions:
+      - pucker: DOWN
+        chi1: 8.5161
+        chi2: -31.8349
+        chi3: 40.9823
+        chi4: -36.627
+        chi5: 18.5
+        cb_cg_cd: 106.3935
+        cg_cd_n: 97.4294
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.4097
+        chi2: 31.8349
+        chi3: -20.6023
+        chi4: 0.9068
+        chi5: 18.5
+        cb_cg_cd: 106.3935
+        cg_cd_n: 104.3067
+        cg_cd: 1.513
+    - phi: -41.0
+      solutions:
+      - pucker: DOWN
+        chi1: 7.9597
+        chi2: -31.4011
+        chi3: 40.8279
+        chi4: -36.8239
+        chi5: 19.0
+        cb_cg_cd: 106.5444
+        cg_cd_n: 97.3545
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.4181
+        chi2: 31.4011
+        chi3: -19.8905
+        chi4: 0.1445
+        chi5: 19.0
+        cb_cg_cd: 106.5444
+        cg_cd_n: 104.3107
+        cg_cd: 1.513
+    - phi: -40.5
+      solutions:
+      - pucker: DOWN
+        chi1: 7.3931
+        chi2: -30.9491
+        chi3: 40.6561
+        chi4: -37.0097
+        chi5: 19.5
+        cb_cg_cd: 106.6992
+        cg_cd_n: 97.2835
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.4142
+        chi2: 30.9491
+        chi3: -19.1608
+        chi4: -0.6283
+        chi5: 19.5
+        cb_cg_cd: 106.6992
+        cg_cd_n: 104.3088
+        cg_cd: 1.513
+    - phi: -40.0
+      solutions:
+      - pucker: DOWN
+        chi1: 6.816
+        chi2: -30.4779
+        chi3: 40.4662
+        chi4: -37.1842
+        chi5: 20.0
+        cb_cg_cd: 106.858
+        cg_cd_n: 97.2165
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.3975
+        chi2: 30.4779
+        chi3: -18.4126
+        chi4: -1.4119
+        chi5: 20.0
+        cb_cg_cd: 106.858
+        cg_cd_n: 104.3007
+        cg_cd: 1.513
+    - phi: -39.5
+      solutions:
+      - pucker: DOWN
+        chi1: 6.2276
+        chi2: -29.9866
+        chi3: 40.2571
+        chi4: -37.3467
+        chi5: 20.5
+        cb_cg_cd: 107.0209
+        cg_cd_n: 97.1538
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.3676
+        chi2: 29.9866
+        chi3: -17.6449
+        chi4: -2.2067
+        chi5: 20.5
+        cb_cg_cd: 107.0209
+        cg_cd_n: 104.2862
+        cg_cd: 1.513
+    - phi: -39.0
+      solutions:
+      - pucker: DOWN
+        chi1: 5.6275
+        chi2: -29.4743
+        chi3: 40.0281
+        chi4: -37.4967
+        chi5: 21.0
+        cb_cg_cd: 107.1877
+        cg_cd_n: 97.0957
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.3236
+        chi2: 29.4743
+        chi3: -16.8568
+        chi4: -3.0133
+        chi5: 21.0
+        cb_cg_cd: 107.1877
+        cg_cd_n: 104.2649
+        cg_cd: 1.513
+    - phi: -38.5
+      solutions:
+      - pucker: DOWN
+        chi1: 5.0151
+        chi2: -28.9396
+        chi3: 39.7779
+        chi4: -37.6337
+        chi5: 21.5
+        cb_cg_cd: 107.3585
+        cg_cd_n: 97.0424
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.2651
+        chi2: 28.9396
+        chi3: -16.0472
+        chi4: -3.8322
+        chi5: 21.5
+        cb_cg_cd: 107.3585
+        cg_cd_n: 104.2365
+        cg_cd: 1.513
+    - phi: -38.0
+      solutions:
+      - pucker: DOWN
+        chi1: 4.3894
+        chi2: -28.3814
+        chi3: 39.5054
+        chi4: -37.7569
+        chi5: 22.0
+        cb_cg_cd: 107.5333
+        cg_cd_n: 96.9943
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.191
+        chi2: 28.3814
+        chi3: -15.2149
+        chi4: -4.6641
+        chi5: 22.0
+        cb_cg_cd: 107.5333
+        cg_cd_n: 104.2007
+        cg_cd: 1.513
+    - phi: -37.5
+      solutions:
+      - pucker: DOWN
+        chi1: 3.7498
+        chi2: -27.7981
+        chi3: 39.2091
+        chi4: -37.8657
+        chi5: 22.5
+        cb_cg_cd: 107.7121
+        cg_cd_n: 96.9517
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -30.1007
+        chi2: 27.7981
+        chi3: -14.3585
+        chi4: -5.5097
+        chi5: 22.5
+        cb_cg_cd: 107.7121
+        cg_cd_n: 104.1571
+        cg_cd: 1.513
+    - phi: -37.0
+      solutions:
+      - pucker: DOWN
+        chi1: 3.0952
+        chi2: -27.188
+        chi3: 38.8876
+        chi4: -37.959
+        chi5: 23.0
+        cb_cg_cd: 107.8949
+        cg_cd_n: 96.915
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.993
+        chi2: 27.188
+        chi3: -13.4765
+        chi4: -6.3699
+        chi5: 23.0
+        cb_cg_cd: 107.8949
+        cg_cd_n: 104.1054
+        cg_cd: 1.513
+    - phi: -36.5
+      solutions:
+      - pucker: DOWN
+        chi1: 2.4245
+        chi2: -26.5493
+        chi3: 38.5391
+        chi4: -38.036
+        chi5: 23.5
+        cb_cg_cd: 108.0817
+        cg_cd_n: 96.8848
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.8668
+        chi2: 26.5493
+        chi3: -12.5671
+        chi4: -7.2456
+        chi5: 23.5
+        cb_cg_cd: 108.0817
+        cg_cd_n: 104.0449
+        cg_cd: 1.513
+    - phi: -36.0
+      solutions:
+      - pucker: DOWN
+        chi1: 1.7365
+        chi2: -25.8797
+        chi3: 38.1614
+        chi4: -38.0954
+        chi5: 24.0
+        cb_cg_cd: 108.2725
+        cg_cd_n: 96.8613
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.7209
+        chi2: 25.8797
+        chi3: -11.6282
+        chi4: -8.1379
+        chi5: 24.0
+        cb_cg_cd: 108.2725
+        cg_cd_n: 103.9754
+        cg_cd: 1.513
+    - phi: -35.5
+      solutions:
+      - pucker: DOWN
+        chi1: 1.0297
+        chi2: -25.1767
+        chi3: 37.7522
+        chi4: -38.1359
+        chi5: 24.5
+        cb_cg_cd: 108.4673
+        cg_cd_n: 96.8453
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.5536
+        chi2: 25.1767
+        chi3: -10.6576
+        chi4: -9.0481
+        chi5: 24.5
+        cb_cg_cd: 108.4673
+        cg_cd_n: 103.896
+        cg_cd: 1.513
+    - phi: -35.0
+      solutions:
+      - pucker: DOWN
+        chi1: 0.3024
+        chi2: -24.4373
+        chi3: 37.3087
+        chi4: -38.156
+        chi5: 25.0
+        cb_cg_cd: 108.666
+        cg_cd_n: 96.8374
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.3633
+        chi2: 24.4373
+        chi3: -9.6524
+        chi4: -9.9779
+        chi5: 25.0
+        cb_cg_cd: 108.666
+        cg_cd_n: 103.8063
+        cg_cd: 1.513
+    - phi: -34.5
+      solutions:
+      - pucker: DOWN
+        chi1: -0.4475
+        chi2: -23.658
+        chi3: 36.8277
+        chi4: -38.1537
+        chi5: 25.5
+        cb_cg_cd: 108.8688
+        cg_cd_n: 96.8383
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -29.1478
+        chi2: 23.658
+        chi3: -8.6094
+        chi4: -10.9289
+        chi5: 25.5
+        cb_cg_cd: 108.8688
+        cg_cd_n: 103.7054
+        cg_cd: 1.513
+    - phi: -34.0
+      solutions:
+      - pucker: DOWN
+        chi1: -1.2225
+        chi2: -22.8347
+        chi3: 36.3051
+        chi4: -38.1269
+        chi5: 26.0
+        cb_cg_cd: 109.0756
+        cg_cd_n: 96.8489
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.9048
+        chi2: 22.8347
+        chi3: -7.5246
+        chi4: -11.9034
+        chi5: 26.0
+        cb_cg_cd: 109.0756
+        cg_cd_n: 103.5924
+        cg_cd: 1.513
+    - phi: -33.5
+      solutions:
+      - pucker: DOWN
+        chi1: -2.0254
+        chi2: -21.9622
+        chi3: 35.7363
+        chi4: -38.0728
+        chi5: 26.5
+        cb_cg_cd: 109.2863
+        cg_cd_n: 96.8702
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.631
+        chi2: 21.9622
+        chi3: -6.3933
+        chi4: -12.9041
+        chi5: 26.5
+        cb_cg_cd: 109.2863
+        cg_cd_n: 103.4662
+        cg_cd: 1.513
+    - phi: -33.0
+      solutions:
+      - pucker: DOWN
+        chi1: -2.86
+        chi2: -21.0344
+        chi3: 35.1153
+        chi4: -37.9881
+        chi5: 27.0
+        cb_cg_cd: 109.5011
+        cg_cd_n: 96.9036
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -28.323
+        chi2: 21.0344
+        chi3: -5.2096
+        chi4: -13.9342
+        chi5: 27.0
+        cb_cg_cd: 109.5011
+        cg_cd_n: 103.3257
+        cg_cd: 1.513
+    - phi: -32.5
+      solutions:
+      - pucker: DOWN
+        chi1: -3.7309
+        chi2: -20.0433
+        chi3: 34.4348
+        chi4: -37.8686
+        chi5: 27.5
+        cb_cg_cd: 109.7198
+        cg_cd_n: 96.9505
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.9759
+        chi2: 20.0433
+        chi3: -3.9663
+        chi4: -14.998
+        chi5: 27.5
+        cb_cg_cd: 109.7198
+        cg_cd_n: 103.1691
+        cg_cd: 1.513
+    - phi: -32.0
+      solutions:
+      - pucker: DOWN
+        chi1: -4.644
+        chi2: -18.979
+        chi3: 33.6852
+        chi4: -37.7088
+        chi5: 28.0
+        cb_cg_cd: 109.9426
+        cg_cd_n: 97.0131
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.5839
+        chi2: 18.979
+        chi3: -2.6537
+        chi4: -16.1008
+        chi5: 28.0
+        cb_cg_cd: 109.9426
+        cg_cd_n: 102.9945
+        cg_cd: 1.513
+    - phi: -31.5
+      solutions:
+      - pucker: DOWN
+        chi1: -5.6073
+        chi2: -17.8281
+        chi3: 32.8541
+        chi4: -37.5015
+        chi5: 28.5
+        cb_cg_cd: 110.1693
+        cg_cd_n: 97.0938
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -27.139
+        chi2: 17.8281
+        chi3: -1.2593
+        chi4: -17.2499
+        chi5: 28.5
+        cb_cg_cd: 110.1693
+        cg_cd_n: 102.7992
+        cg_cd: 1.513
+    - phi: -31.0
+      solutions:
+      - pucker: DOWN
+        chi1: -6.6314
+        chi2: -16.5724
+        chi3: 31.9241
+        chi4: -37.2368
+        chi5: 29.0
+        cb_cg_cd: 110.4001
+        cg_cd_n: 97.1962
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.6304
+        chi2: 16.5724
+        chi3: 0.234
+        chi4: -18.455
+        chi5: 29.0
+        cb_cg_cd: 110.4001
+        cg_cd_n: 102.5797
+        cg_cd: 1.513
+    - phi: -30.5
+      solutions:
+      - pucker: DOWN
+        chi1: -7.7321
+        chi2: -15.1858
+        chi3: 30.8705
+        chi4: -36.9003
+        chi5: 29.5
+        cb_cg_cd: 110.6349
+        cg_cd_n: 97.3254
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -26.0424
+        chi2: 15.1858
+        chi3: 1.851
+        chi4: -19.7305
+        chi5: 29.5
+        cb_cg_cd: 110.6349
+        cg_cd_n: 102.331
+        cg_cd: 1.513
+    - phi: -30.0
+      solutions:
+      - pucker: DOWN
+        chi1: -8.9332
+        chi2: -13.6281
+        chi3: 29.6551
+        chi4: -36.47
+        chi5: 30.0
+        cb_cg_cd: 110.8738
+        cg_cd_n: 97.4888
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -25.3512
+        chi2: 13.6281
+        chi3: 3.6298
+        chi4: -21.0985
+        chi5: 30.0
+        cb_cg_cd: 110.8738
+        cg_cd_n: 102.0456
+        cg_cd: 1.513
+    - phi: -29.5
+      solutions:
+      - pucker: DOWN
+        chi1: -10.2751
+        chi2: -11.8314
+        chi3: 28.2138
+        chi4: -35.9085
+        chi5: 30.5
+        cb_cg_cd: 111.1166
+        cg_cd_n: 97.699
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -24.5162
+        chi2: 11.8314
+        chi3: 5.6347
+        chi4: -22.5961
+        chi5: 30.5
+        cb_cg_cd: 111.1166
+        cg_cd_n: 101.7107
+        cg_cd: 1.513
+    - phi: -29.0
+      solutions:
+      - pucker: DOWN
+        chi1: -11.8372
+        chi2: -9.6633
+        chi3: 26.4204
+        chi4: -35.1425
+        chi5: 31.0
+        cb_cg_cd: 111.3635
+        cg_cd_n: 97.9805
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -23.4581
+        chi2: 9.6633
+        chi3: 7.9917
+        chi4: -24.2968
+        chi5: 31.0
+        cb_cg_cd: 111.3635
+        cg_cd_n: 101.302
+        cg_cd: 1.513
+    - phi: -28.5
+      solutions:
+      - pucker: DOWN
+        chi1: -13.8282
+        chi2: -6.7751
+        chi3: 23.9437
+        chi4: -33.9786
+        chi5: 31.5
+        cb_cg_cd: 111.6144
+        cg_cd_n: 98.3964
+        cg_cd: 1.513
+      - pucker: UP
+        chi1: -21.9683
+        chi2: 6.7751
+        chi3: 11.0319
+        chi4: -26.3937
+        chi5: 31.5
+        cb_cg_cd: 111.6144
+        cg_cd_n: 100.7564
+        cg_cd: 1.513
