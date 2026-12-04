@@ -267,6 +267,7 @@ Pour chaque module : ce qu'il reçoit, ce qu'il rend, les erreurs qu'il lève, e
 - **Erreurs** : `UnknownResidueError`, `UnknownTerminusError` ; depuis l'étape 2, `ReferenceDataError` (pKa manquant ou sans source, résidu ou extrémité non classé, fichier incohérent), `ChemistryError` (état qui n'appartient pas au groupe, état sur un site non ionisable, pH égal au pKa ou tautomère d'histidine sans état imposé), `UnsupportedFeatureError` (peptide cyclique ou modifié), `ConfigurationError` (pH hors de 0 à 14).
 - **Étape 2** : `ionizable_groups.yaml` (groupes, états, charges formelles, pKa et sources, fenêtre d'alerte justifiée) et `residues.protonation` : `load_ionizable_groups`, `assign_protonation(peptide, ph) -> ProtonationResult`, `theoretical_net_charge(peptide, ph) -> float`. Chaque résidu standard et chaque extrémité est classé ionisable ou non : rien n'est supposé neutre faute d'être cité.
 - **Étape 5 (M5.1)** : `hydrogens.yaml` (convention « noyau », longueurs X–H de reduce, règles du H amide, du NH3+ N-terminal et du NH2 terminal, retraits par état, refus d'Arg neutre) et `ccd_hydrogens.yaml` (table dérivée des CIF par `validation/ccd_hydrogens.py`, recomparée par un test). `residues.hydrogens` : `residue_roles(protonation)` et `expected_hydrogens(role)`, l'inventaire attendu des hydrogènes, avec leur porteur et leur règle de placement.
+- **Étape 5 (M5.2.1)** : `backbone_geometry.yaml` (valeurs internes du squelette, tableau 18.3.2.3 d'Engh et Huber, éd. 2012 ; règles de construction ; conformations `extended` et `alpha_helix`) et `residues.backbone.load_backbone_geometry()`. Les valeurs de jonction ne sont pas recopiées : elles sont lues dans `structure_geometry.yaml`. `BackboneGeometry.carbonyl(classe)` refuse une colonne dont les trois angles du carbonyle ne font pas 360,0° (`ReferenceDataError`) ; `residue_class` ne classe que les vingt standards.
 - **Ne fait jamais** : contenir des paramètres de champ de force (ceux-ci vivent dans `forcefields/data/`).
 
 ### 5.5 `checks` — contrôles qualité
@@ -311,9 +312,10 @@ Pour chaque module : ce qu'il reçoit, ce qu'il rend, les erreurs qu'il lève, e
 ### 5.8 `build` — construction et correction 3D
 
 - **Interfaces** : `StructureBuilder.build(peptide, journal) -> Structure` ; `StructureModifier.apply(structure, journal) -> Structure`.
-- **Erreurs** : `StructureError`, `ChemistryError`.
+- **Erreurs** : `StructureError`, `ChemistryError` ; depuis M5.2.1, `BuildRefusedError` (sous-classe d'`UnsupportedFeatureError`, refus nommé), `ConfigurationError` (conformation inconnue, protonation d'un autre peptide) et `ReferenceDataError` (donnée de construction absente ou incohérente). Toute erreur est journalisée `build_refused` avant d'être relevée.
 - **Garanties** : structure d'entrée jamais modifiée sur place ; extrémités conservées ; chaque transformation journalisée.
 - **Étape 5 (M5.1)** : `HydrogenPlacer(sites)`, un `StructureModifier` : les H des résidus du peptide sont retirés puis replacés d'après `expected_hydrogens`, insérés après les atomes lourds de leur résidu, numéros réattribués ; l'écart fichier / placés est rapporté par résidu et journalisé (`place_hydrogens`, `hydrogen_naming_convention`, `renumber_atoms`).
+- **Étape 5 (M5.2.1)** : `PeptideBuilder(conformation, protonation)`, un `StructureBuilder` : squelette par coordonnées internes (longueur, angle, dièdre), sans optimisation ; chaînes latérales transportées du CCD idéal (repère CA, N, C) ; hydrogènes par `HydrogenPlacer`. Conformation nommée par l'appelant, jamais par défaut. Refus nommés par `BuildRefusedError(message, refusal)` avant tout fichier : Pro, pont disulfure, composant non standard, cyclisation, modification, extrémité non chimique, contact covalent possible entre résidus (critère de l'étape C, `covalent_geometry.yaml`). Journal : `build_peptide` (conformation, sources, règles, écarts) ou `build_refused`.
 - **Ne fait jamais** : utiliser une nomenclature de champ de force.
 
 ### 5.9 `forcefields` — adaptateurs de champ de force
@@ -634,6 +636,13 @@ M4.4 vérifie, sur des fichiers réels et synthétiques, que les contrôles du m
 - **Sources des longueurs** : chaque longueur X–H porte dans les données « code de reduce (StdResH.cpp, dist_nuclear, SHA-256), Williams 2018 non lu » et la ligne du plan de reduce ; noms H1, H2, H3 du NH3+ N-terminal cités aux lignes 119 à 121 du même fichier.
 
 ---
+
+### 7.10 Constructeur 3D (module 5, M5.2.1)
+
+- **Table attendue** : la table de M5.2.0 (13 peptides, deux conformations) est écrite en clair dans `tests/test_peptide_builder.py` : comptes d'atomes, longueurs, angles, φ, ψ, ω, χ du CCD, chiralité, H amide anti à O(i−1), relus sur la structure produite par des fonctions de test indépendantes du code.
+- **Bout en bout** : la structure construite est écrite (PDB, mmCIF), relue par l'étape d'entrée puis `HydrogenStage` : inventaire attendu contre fichier produit.
+- **Refus** : chaque refus nommé a son test, avec son identifiant stable.
+- **Données** : chaque valeur de `backbone_geometry.yaml` est épinglée à sa source ; un fichier mal formé est refusé (tests paramétrés).
 
 ## 8. Modifier un module isolément
 

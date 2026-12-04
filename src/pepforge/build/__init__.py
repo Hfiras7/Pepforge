@@ -8,13 +8,25 @@ from pepforge.build.hydrogens import (
     ResidueSite,
     place_by_internal,
 )
+from pepforge.build.peptide_builder import (
+    CONTACT_REFUSAL,
+    PROLINE_REFUSAL,
+    BuiltPeptide,
+    PeptideBuilder,
+    check_buildable,
+)
 
 __all__ = [
+    "CONTACT_REFUSAL",
+    "PROLINE_REFUSAL",
+    "BuiltPeptide",
     "HydrogenPlacement",
     "HydrogenPlacer",
+    "PeptideBuilder",
     "ResidueHydrogens",
     "ResidueSite",
     "StructureBuilder",
     "StructureModifier",
+    "check_buildable",
     "place_by_internal",
 ]

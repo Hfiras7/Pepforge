@@ -38,6 +38,17 @@ peptides:
       Acétylation et amidation consomment l'amine et le carboxyle terminaux ; Gly
       n'a pas de chaîne latérale. Aucun groupe ionisable : 0 et 0.
 
+  - sequence: Ac-GPG-NH2
+    ph: 7.4
+    net_charge: 0
+    theoretical: 0.0
+    near_pka: []
+    reasoning: >-
+      Comme Ac-GGG-NH2 : extrémités acétylée et amidée, Gly et Pro sans groupe
+      ionisable (l'azote de Pro est engagé dans la liaison peptidique). 0 et 0.
+      Cas de refus du constructeur (M5.2.1, « Pro : géométrie de cycle sans
+      source », Firas, 4 décembre 2026).
+
   - sequence: Ac-KDEY-NH2
     ph: 7.4
     net_charge: -1

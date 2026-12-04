@@ -41,6 +41,22 @@ class UnsupportedFeatureError(PepForgeError):
     """
 
 
+class BuildRefusedError(UnsupportedFeatureError):
+    """Le constructeur 3D refuse un peptide qu'il ne sait pas construire sans inventer.
+
+    `refusal` est un identifiant stable du motif (`proline_ring_unsourced`,
+    `disulfide_not_built`...) ; le message commence par le libellé nommé du refus
+    (module 5, M5.2.1 : « Pro : géométrie de cycle sans source », par exemple).
+    """
+
+    def __init__(self, message: str, refusal: str) -> None:
+        super().__init__(message)
+        self.refusal = refusal
+
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), (str(self), self.refusal))
+
+
 class ChemistryError(PepForgeError):
     """Incohérence chimique (valence, stéréochimie, charge nette inattendue...)."""
 

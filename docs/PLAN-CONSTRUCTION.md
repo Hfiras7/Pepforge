@@ -584,6 +584,30 @@ Cadrage accepté le 3 décembre 2026 (17 h 35 UTC, Q-M5-1 à Q-M5-9) ; M5.0 (sou
 
 **Limitations** : un seul peptide par préparation (complexe : étape 12) ; `structure.clashes_intrachain` reste `NOT_VERIFIED` (Q-M5.0-1 : aucun seuil avant la lecture de Williams 2018) ; longueurs tirées du code de reduce, Williams 2018 non lu ; aucun constructeur encore (M5.2) : les peptides de référence ne sont vérifiés que par l'inventaire attendu, pas sur une structure construite ; aucun fichier réel versionné et extractible ne porte d'hydrogènes (l'écart fichier / placés est testé sur une structure modifiée).
 
+### M5.2 — Constructeur 3D (M5.2.0 acceptée par Firas le 4 décembre 2026, 0 h 00 UTC ; M5.2.1 lancée à 0 h 41 UTC, sans Pro)
+
+**Statut : EN COURS** (M5.2.1 en PR, non fusionnée ; Pro refusé jusqu'à l'accord de Firas sur sa méthode de construction).
+
+**Sources lues** : tableau 18.3.2.3 d'Engh et Huber (*International Tables for Crystallography*, vol. F, éd. 2012, p. 482, PDF fourni par Firas, SHA-256 b626b61d…), dont les douze valeurs de jonction sont identiques à `structure_geometry.yaml` ; IUPAC-IUB 1970 (forme étendue, règle 3.2.1, note iii) ; Barlow et Thornton 1988 (hélice α, −62°, −41°, résumé PubMed).
+
+**Livrables** : `residues/data/backbone_geometry.yaml` (valeurs internes N–CA, CA–C, C–O, N–CA–C, CA–C–O des colonnes Peptide, Glycine et Proline ; règles de construction ; conformations `extended` et `alpha_helix`) et son chargeur `residues.backbone` ; `build.peptide_builder.PeptideBuilder` (`StructureBuilder`), qui place le squelette par coordonnées internes, transporte les chaînes latérales du CCD idéal, puis appelle `HydrogenPlacer` ; `BuildRefusedError` (refus nommés, `refusal` stable).
+
+**Règles de construction** (décisions de Firas, jamais présentées comme des mesures de référence) : CA–C de la colonne Peptide pour tous les résidus, Gly compris, écart avec 1,514 Å rapporté (Q-M5.2.0-7) ; carbonyle C(i) (C–O et les trois angles) dans la classe du résidu i+1, somme des trois angles vérifiée à 360,0° ± 0,05° ; jonction vers NH2 ou NME : colonne « général » (Q-M5.2.0-4) ; acide C-terminal libre : géométrie lourde du CCD idéal, ψ_T vers OXT (Q-M5.2.0-8) ; CH3–C d'ACE et N–C de NME du CCD idéal ; chaînes latérales du CCD idéal sans rotamère (Q-M5.2-2).
+
+**Refus nommés** : Pro (« Pro : géométrie de cycle sans source ») ; pont disulfure déclaré (Q-M5.2.0-5 : H-CGC-OH est construit sans pont) ; composant sans géométrie de squelette sourcée (HYP, MSE, N-méthylés, aza-β³) ; cyclisation ; autre liaison ; modification ; extrémité non chimique ; **contact covalent possible entre résidus** (critère de l'étape C, rayons covalents + 0,45 Å, appliqué à la structure construite ; choix soumis à Firas le 4 décembre 2026).
+
+**Critères d'acceptation**
+
+- [x] Comptes d'atomes égaux à la table de M5.2.0 (13 peptides, deux conformations) ; Ac-GPG-NH2 refusé, charge 0 ajoutée à `tests/reference/charges.yaml`.
+- [x] Longueurs, angles, φ, ψ, ω, χ du CCD, chiralité et H amide mesurés sur la structure produite par des fonctions de test indépendantes, contre des valeurs écrites en clair (1e-6 Å, 1e-4°).
+- [x] Bout en bout : structure écrite en PDB ou mmCIF, relue par l'étape d'entrée puis `HydrogenStage` : contrôles `PASS`, `structure.clashes_intrachain` `NOT_VERIFIED` ; positions relues à √3 × 0,0005 Å.
+- [x] `assert_builder_contract` passe ; construction déterministe et journalisée (`build_peptide`, `build_refused`).
+- [ ] Défauts injectés : 50 (7 dans les données, 43 dans `src/`) ; 43 tués par une assertion d'un test désigné, 5 arrêtés par une garde de `src/` (`crashed` : D15 Pro sans refus → carbonyle Pro non plan ; D18 liaison peptidique comptée comme contact → refus de contact ; D25 codes de résidus non comparés → `HydrogenPlacer` ; D26 conformation inconnue → `KeyError` ; D45 chaîne latérale de Ser omise → garde des atomes lourds attendus), 2 survivants (D34 garde des atomes lourds attendus désactivée ; D49 entrées de placement des H non recopiées au journal). Présentés à Firas, sans test ajouté avant son accord.
+- [x] Validations inchangées (157, 339, 252, 149, A4 111, module 04 248) ; `validation/module05_builder.py` 129/129 ; `/code-review high` (8 remarques corrigées) ; vérificateur sans écart.
+- [ ] CI 5/5 et PR présentée à Firas avec les fichiers d'inspection (PDB, CIF, .pml).
+
+**Limitations** : Pro refusé ; aucun pont disulfure construit ; χ du CCD idéal, sans rotamère, d'où six peptides de référence refusés en forme étendue (O(i−1) au contact de la chaîne latérale quand φ = 180°) ; deux contacts courts en hélice (ACE0:O–TYR4:CD1 2,01 Å, ACE0:O–THR3:OG1 2,31 Å) non jugés tant que `structure.clashes_intrachain` reste `NOT_VERIFIED` (Williams 2018 non lu) ; carboxylate libre construit avec la géométrie de l'acide neutre, C–OXT non jugé ; hélice de Barlow et Thornton, différente de l'IUPAC (−57°, −47°, Arnott et Dover 1967) ; noms H1, H2, H3 de reduce, pas ceux de la règle 3.3.1 de l'IUPAC.
+
 ---
 
 ## Étape 6 — Adaptateur CHARMM36m
