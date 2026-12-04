@@ -106,8 +106,9 @@ def _slug(sequence: str, ph: float, protonation: dict[str, str], conformation: s
     return f"{sequence}_pH{ph}{'_' + states if states else ''}_{conformation}"
 
 
-JUNCTION_PAIRS = {("C", "N"), ("O", "N"), ("CA", "N"), ("CH3", "N"), ("C", "CA"), ("C", "C")}
-"""Paires liées par une ou deux liaisons à travers la jonction, recopiées en clair."""
+JUNCTION_PAIRS = {("C", "N"), ("O", "N"), ("CA", "N"), ("CH3", "N"), ("C", "CA")}
+"""Paires liées par une ou deux liaisons à travers la jonction, recopiées en clair ; C–C
+seulement vers le méthyle de NME (entre deux résidus, C(k)–C(k+1) est une paire 1-4)."""
 
 CONTACT_PATTERN = re.compile(r"(A:\S+–A:\S+) à (\d+\.\d+) Å ≤ (\d+\.\d+) Å")
 
@@ -125,9 +126,9 @@ def _shortest_contacts(structure: Structure, count: int = 3) -> list[dict[str, A
             if first.residue_number == second.residue_number:
                 continue
             low, high = sorted((first, second), key=lambda a: a.residue_number)
-            if (
-                high.residue_number - low.residue_number == 1
-                and (low.name, high.name) in JUNCTION_PAIRS
+            if high.residue_number - low.residue_number == 1 and (
+                (low.name, high.name) in JUNCTION_PAIRS
+                or ((low.name, high.name) == ("C", "C") and high.residue_name == "NME")
             ):
                 continue
             d = math.dist((first.x, first.y, first.z), (second.x, second.y, second.z))

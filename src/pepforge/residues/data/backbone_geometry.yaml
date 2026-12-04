@@ -74,6 +74,12 @@ rules:
     type). La somme des trois angles de la classe utilisée doit valoir 360,0° (C plan),
     vérifiée à la construction ; sinon ReferenceDataError.
   carbonyl_planarity_sum: 360.0
+  carbonyl_oxygen_dihedral: 180.0
+  carbonyl_oxygen_dihedral_source: >-
+    Conséquence géométrique de la règle de planéité ci-dessus, pas une mesure : quand
+    CA–C–N + O–C–N + CA–C–O = 360°, O(i) est dans le plan CA(i)–C(i)–N(i+1), du côté opposé
+    à N(i+1), donc au dièdre N(i+1)–CA(i)–C(i)–O(i) = 180°. Même règle pour le carbonyle
+    d'ACE (CH3 à la place de CA) et celui qui précède NH2 ou NME.
   carbonyl_planarity_tolerance: 0.05
   carbonyl_planarity_tolerance_source: >-
     Les angles du tableau sont donnés au dixième de degré : une somme exacte à l'arrondi près

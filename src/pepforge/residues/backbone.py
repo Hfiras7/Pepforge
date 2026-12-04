@@ -73,6 +73,8 @@ class BackboneGeometry:
     rules: Mapping[str, str]
     planarity_sum: float
     planarity_tolerance: float
+    oxygen_dihedral: float
+    """Dièdre N(i+1)–CA(i)–C(i)–O(i) imposé par la planéité du carbonyle (règle)."""
     conformations: Mapping[str, Conformation]
     junction: PeptideGeometryCriteria
     standard_codes: frozenset[str]
@@ -212,6 +214,8 @@ _RULE_CHOICES: Mapping[str, tuple[str, ...]] = MappingProxyType(
 """Règles que le constructeur sait appliquer : toute autre valeur est refusée, jamais ignorée."""
 
 _PLANARITY_KEYS = (
+    "carbonyl_oxygen_dihedral",
+    "carbonyl_oxygen_dihedral_source",
     "carbonyl_planarity_sum",
     "carbonyl_planarity_tolerance",
     "carbonyl_planarity_tolerance_source",
@@ -285,6 +289,13 @@ def load_backbone_geometry() -> BackboneGeometry:
     if not tolerance > 0:
         raise ReferenceDataError(f"{BACKBONE_GEOMETRY} : tolérance de planéité non positive")
     _text(raw_rules, "carbonyl_planarity_tolerance_source", "rules.")
+    oxygen = _number(raw_rules.get("carbonyl_oxygen_dihedral"), "rules.carbonyl_oxygen_dihedral")
+    if oxygen != 180.0:
+        raise ReferenceDataError(
+            f"{BACKBONE_GEOMETRY} : « rules.carbonyl_oxygen_dihedral » = {oxygen}° : seul 180° "
+            "découle de la planéité du carbonyle"
+        )
+    _text(raw_rules, "carbonyl_oxygen_dihedral_source", "rules.")
     conformations = _conformations(
         _section(data, "conformations", ""), junction.omega.trans_min_abs
     )
@@ -302,6 +313,7 @@ def load_backbone_geometry() -> BackboneGeometry:
         rules=MappingProxyType(rules),
         planarity_sum=planarity,
         planarity_tolerance=tolerance,
+        oxygen_dihedral=oxygen,
         conformations=MappingProxyType(conformations),
         junction=junction,
         standard_codes=frozenset(

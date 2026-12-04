@@ -375,6 +375,8 @@ _DELETE = object()
         ("conformations.alpha_helix.source", " ", "source"),
         ("conformations", {}, "conformations"),
         ("rules.nme_geometry", "eh1991", "inconnue"),
+        ("rules.carbonyl_oxygen_dihedral", 0.0, "planéité"),
+        ("rules.carbonyl_oxygen_dihedral_source", _DELETE, "oxygen_dihedral_source"),
         ("conformations.extended.omega", 0.0, "pas trans"),
     ],
 )
@@ -925,3 +927,27 @@ def test_a_peptide_carrying_other_protonation_states_is_refused() -> None:
         PeptideBuilder(HELIX, _protonate(peptide, 7.4, {})).build(at_ph_2, Journal())
     built = PeptideBuilder(HELIX, _protonate(peptide, 2.0, {})).build(at_ph_2, Journal())
     assert built.peptide == at_ph_2
+
+
+def test_the_protonation_used_is_kept_with_the_build() -> None:
+    """Le peptide reçu peut ne porter aucun état : ceux construits sont dans `protonation`."""
+    peptide = parse_sequence("Ac-GHG-NH2", notation="one_letter")
+    protonation = _protonate(peptide, 7.4, {"2": "his_epsilon"})
+    built = PeptideBuilder(HELIX, protonation).construct(peptide, Journal())
+    assert built.protonation is protonation
+    assert built.structure.peptide is not None
+    assert built.structure.peptide.residues[1].protonation is None
+    assert built.protonation.peptide.residues[1].protonation == "his_epsilon"
+
+
+def test_c_c_across_a_residue_junction_is_evaluated_but_not_towards_nme() -> None:
+    """C(k)–C(k+1) est une paire 1-4 entre résidus (évaluée) ; vers NME, une paire 1-3."""
+    built, _ = _build("Ac-GGG-NHMe", HELIX)
+    labels = {
+        p.label
+        for p in peptide_builder.contact_pairs(
+            built.structure.atoms, frozenset((i, i + 1) for i in range(5)), load_covalent_criteria()
+        )
+    }
+    assert "A:GLY1:C–A:GLY2:C" in labels and "A:ACE0:C–A:GLY1:C" in labels
+    assert "A:GLY3:C–A:NME4:C" not in labels

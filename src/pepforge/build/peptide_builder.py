@@ -23,6 +23,7 @@ dièdre) à partir des trois atomes précédents ; aucune optimisation, aucun aj
 
 from __future__ import annotations
 
+import heapq
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -164,6 +165,10 @@ class BuiltPeptide:
     """Écarts rapportés entre une valeur de construction et une autre colonne (CA–C de Gly)."""
 
     limitations: tuple[str, ...]
+    protonation: ProtonationResult
+    """Protonation d'où viennent les hydrogènes. `structure.peptide` est le peptide reçu, dont
+    les états peuvent être `None` (non fixés) : les états effectivement construits sont ceux
+    de `protonation.peptide`."""
 
 
 @dataclass(frozen=True)
@@ -230,12 +235,19 @@ def check_buildable(peptide: Peptide, geometry: BackboneGeometry, ccd: CcdGeomet
             )
 
 
-JUNCTION_BONDED_PAIRS = frozenset(
-    {("C", "N"), ("O", "N"), ("CA", "N"), ("CH3", "N"), ("C", "CA"), ("C", "C")}
-)
+JUNCTION_BONDED_PAIRS = frozenset({("C", "N"), ("O", "N"), ("CA", "N"), ("CH3", "N"), ("C", "CA")})
 """Paires (résidu k, résidu k+1) liées par une ou deux liaisons à travers la jonction : C–N,
-puis O–N, CA–N, CH3–N (ACE), C–CA et C–C (méthyle de NME). Leur distance est imposée par
-les valeurs de construction elles-mêmes ; elles ne sont pas évaluées par la garde."""
+puis O–N, CA–N, CH3–N (ACE) et C–CA. Leur distance est imposée par les valeurs de
+construction elles-mêmes ; elles ne sont pas évaluées par la garde. C(k)–C(k+1) n'en fait
+partie que si k+1 est NME (son atome C est le méthyle, lié à N) : entre deux résidus, c'est
+une paire 1-4, évaluée."""
+
+NME_BONDED_PAIR = ("C", "C")
+
+ORIENTATION_POINTS: tuple[Vec, Vec] = ((-1.0, 1.0, 0.0), (0.0, 1.0, 0.0))
+ORIENTATION_DIHEDRAL = 180.0
+"""Points et dièdre fictifs du premier placement : ils n'orientent que la molécule entière
+(aucune valeur interne n'en dépend) et ne sont pas des paramètres de construction."""
 
 
 @dataclass(frozen=True)
@@ -251,7 +263,10 @@ class ContactPair:
 
 
 def contact_pairs(
-    atoms: Sequence[Atom], junctions: frozenset[tuple[int, int]], criteria: CovalentCriteria
+    atoms: Sequence[Atom],
+    junctions: frozenset[tuple[int, int]],
+    criteria: CovalentCriteria,
+    closest: int | None = None,
 ) -> list[ContactPair]:
     """Toutes les paires évaluées par la garde, de la plus proche de sa borne à la plus loin.
 
@@ -260,18 +275,21 @@ def contact_pairs(
     `covalent_geometry.yaml` (même distance que l'étape C). Règle de construction
     provisoire, borne à sourcer : jamais un jugement de chevauchement. Un métal ne peut pas
     figurer dans un peptide construit (vingt standards, ACE, NH2, NME) : `ReferenceDataError`.
+
+    Avec `closest`, seules les paires à la borne ou en deçà et les `closest` plus proches de
+    leur borne sont rendues (étiquettes construites pour elles seules) ; sans, toutes.
     """
     heavy = [a for a in atoms if a.element != "H"]
-    found: list[ContactPair] = []
+    found: list[tuple[float, float, float, Atom, Atom]] = []
     for i, first in enumerate(heavy):
         for second in heavy[i + 1 :]:
             if first.residue_number == second.residue_number:
                 continue
             low, high = sorted((first, second), key=lambda a: a.residue_number)
             if (low.residue_number, high.residue_number) in junctions and (
-                low.name,
-                high.name,
-            ) in JUNCTION_BONDED_PAIRS:
+                (low.name, high.name) in JUNCTION_BONDED_PAIRS
+                or ((low.name, high.name) == NME_BONDED_PAIR and high.residue_name == "NME")
+            ):
                 continue
             if criteria.is_metal(first.element) or criteria.is_metal(second.element):
                 raise ReferenceDataError(
@@ -279,15 +297,23 @@ def contact_pairs(
                     f"{high.residue_number} : métal dans un peptide construit"
                 )
             distance = _distance((first.x, first.y, first.z), (second.x, second.y, second.z))
-            found.append(
-                ContactPair(
-                    f"{low.chain_id}:{low.residue_name}{low.residue_number}:{low.name}–"
-                    f"{high.chain_id}:{high.residue_name}{high.residue_number}:{high.name}",
-                    distance,
-                    criteria.max_distance(first.element, second.element),
-                )
-            )
-    return sorted(found, key=lambda pair: (pair.distance - pair.bound, pair.label))
+            bound = criteria.max_distance(first.element, second.element)
+            found.append((distance - bound, distance, bound, low, high))
+    within = [item for item in found if item[0] <= 0.0]
+    chosen = (
+        within
+        if closest is None
+        else [*within, *heapq.nsmallest(closest, found, key=lambda item: item[0])]
+    )
+    pairs = {
+        f"{lo.chain_id}:{lo.residue_name}{lo.residue_number}:{lo.name}–"
+        f"{hi.chain_id}:{hi.residue_name}{hi.residue_number}:{hi.name}": (distance, bound)
+        for _, distance, bound, lo, hi in (found if closest is None else chosen)
+    }
+    return sorted(
+        (ContactPair(label, d, b) for label, (d, b) in pairs.items()),
+        key=lambda pair: (pair.distance - pair.bound, pair.label),
+    )
 
 
 def covalent_contacts(
@@ -382,7 +408,9 @@ class PeptideBuilder:
         positions, deviations = self._backbone(units, peptide, geometry, ccd, conformation)
         atoms = self._atoms(units, positions, ccd)
         criteria = self.covalent or load_covalent_criteria()
-        pairs = contact_pairs(atoms, frozenset(pairwise(u.number for u in units)), criteria)
+        pairs = contact_pairs(
+            atoms, frozenset(pairwise(u.number for u in units)), criteria, closest=3
+        )
         contacts = [p for p in pairs if p.distance <= p.bound]
         if contacts:
             raise BuildRefusedError(
@@ -441,6 +469,7 @@ class PeptideBuilder:
             conformation,
             tuple(deviations),
             tuple(limitations),
+            self.protonation,
         )
 
     @staticmethod
@@ -494,9 +523,10 @@ class PeptideBuilder:
         first = residues[0]
         first_class = first.class_name
         assert first_class is not None
-        # Repère de départ : deux points fictifs fixes, qui n'orientent que la molécule entière.
-        ref_a: Vec = (-1.0, 1.0, 0.0)
-        ref_b: Vec = (0.0, 1.0, 0.0)
+        # Repère de départ : points fictifs qui n'orientent que la molécule entière ; aucune
+        # longueur, aucun angle ni dièdre interne n'en dépend (ORIENTATION_*).
+        ref_a, ref_b = ORIENTATION_POINTS
+        oxygen = geometry.oxygen_dihedral
         if index0 == 1:
             ace = ccd.get(units[0].comp_id)
             assert ace is not None
@@ -505,9 +535,14 @@ class PeptideBuilder:
             c_ace: Vec = (ch3_c, 0.0, 0.0)
             carbonyl = geometry.carbonyl(first_class)
             n1 = _place(
-                ref_b, ch3, c_ace, junction("c_n", first_class), carbonyl["ca_c_n"].value, 180.0
+                ref_b,
+                ch3,
+                c_ace,
+                junction("c_n", first_class),
+                carbonyl["ca_c_n"].value,
+                ORIENTATION_DIHEDRAL,
             )
-            o_ace = _place(n1, ch3, c_ace, carbonyl["c_o"].value, carbonyl["ca_c_o"].value, 180.0)
+            o_ace = _place(n1, ch3, c_ace, carbonyl["c_o"].value, carbonyl["ca_c_o"].value, oxygen)
             ca1 = _place(
                 ch3,
                 c_ace,
@@ -521,7 +556,9 @@ class PeptideBuilder:
         else:
             n1 = (0.0, 0.0, 0.0)
             ca1 = (own("n_ca", first).value, 0.0, 0.0)
-            c1 = _place(ref_a, n1, ca1, ca_c.value, own("n_ca_c", first).value, 0.0)
+            c1 = _place(
+                ref_a, n1, ca1, ca_c.value, own("n_ca_c", first).value, ORIENTATION_DIHEDRAL
+            )
         positions[index0] = {"N": n1, "CA": ca1, "C": c1}
 
         for k, unit in enumerate(residues):
@@ -541,7 +578,7 @@ class PeptideBuilder:
                 )
                 c_next = _place(c_i, n_next, ca_next, ca_c.value, own("n_ca_c", nxt).value, phi)
                 here["O"] = _place(
-                    n_next, ca_i, c_i, carbonyl["c_o"].value, carbonyl["ca_c_o"].value, 180.0
+                    n_next, ca_i, c_i, carbonyl["c_o"].value, carbonyl["ca_c_o"].value, oxygen
                 )
                 positions[index + 1] = {"N": n_next, "CA": ca_next, "C": c_next}
                 continue
@@ -576,7 +613,7 @@ class PeptideBuilder:
                 n_i, ca_i, c_i, junction("c_n", cap_class), carbonyl["ca_c_n"].value, psi
             )
             here["O"] = _place(
-                n_cap, ca_i, c_i, carbonyl["c_o"].value, carbonyl["ca_c_o"].value, 180.0
+                n_cap, ca_i, c_i, carbonyl["c_o"].value, carbonyl["ca_c_o"].value, oxygen
             )
             cap_positions: dict[str, Vec] = {"N": n_cap}
             if peptide.c_terminus.key == N_METHYLAMIDE:
