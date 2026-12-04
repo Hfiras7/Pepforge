@@ -661,7 +661,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 - [x] Tests sur la table complète : compte, paires, valeurs à 0,01 Å, séparation, limite de liaison H, pire paire ; verdict du contrôle ; aucun verdict ne change entre ≥ et > (test) ; GLY1:N–PRO2:CD (4 liaisons) jugée.
 - [x] `FAIL` attendus (Q-M5.3-7), avec leurs paires et valeurs dans la table : Ac-EEEE-NH2 et Ac-GHG-NH2 (pH 5 et ε) étendus, Ac-KDEY-NH2 et Ac-ACTIG-NH2 en hélice (cause : χ du CCD idéal sans rotamère, étape 5R) ; Ac-GPG-NH2 UP et DOWN (cause : ψ(i−1) en région α devant Pro, MacArthur et Thornton 1991, p. 401, fig. 5).
 - [x] Chaque refus `covalent_contact_possible` (six peptides étendus) rapporte ses chevauchements sans garde, comparés à la table.
-- [x] Validation du constructeur relue sur fichiers PDB et mmCIF : verdict et compte exacts, pire valeur à l'arrondi près.
+- [x] Validation du constructeur relue sur fichiers PDB et mmCIF : verdict et compte exacts, pire valeur à l'arrondi près. `validation/module05_builder.py` : 223/223 sur 120a745 (151 avant M5.3 : contrôles de chevauchement ajoutés) ; autres validations inchangées sur la même tête : module 3 157/157, étape C 339/339, étape A 252/252, étape B 149/149, module 4 248/248, catalogue A4 111 défauts synchronisé.
 
 **Limitations** : ni mesure par points ni occlusion OneDotEach (Williams p. 12) ; faces des cycles aromatiques non modélisées comme accepteurs ; H porté par S classé polaire d'après le code de reduce (les articles ne définissent pas « H polar ») ; `capped_l_peptide` (fichier de test, chaînes latérales du CCD idéal) porte un chevauchement A:ILE4:HG22–A:ILE4:HD13 de 0,47 Å (méthyles au dièdre du CCD, sans optimisation), jugé par un test dédié.
 

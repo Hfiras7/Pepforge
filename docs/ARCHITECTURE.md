@@ -633,7 +633,7 @@ M4.4 vérifie, sur des fichiers réels et synthétiques, que les contrôles du m
 - **Géométrie relue** : chaque règle (bissectrice, NH3+ tétraédrique, NH2 terminal, miroir du NH2+ de Pro, direction du CCD à la longueur « noyau ») est mesurée sur la structure produite par des fonctions de test indépendantes du code.
 - **Données** : `ccd_hydrogens.yaml` régénérée et recomparée ; valeurs de `hydrogens.yaml` épinglées à leur source par un test.
 - **Défauts injectés** (copie isolée, `mutants_m51.py` hors dépôt) : 41 sur 41 tués par une assertion d'un test désigné (16 dans les données, 25 dans `src/`).
-- **Sources des longueurs** : chaque longueur X–H porte dans les données « code de reduce (StdResH.cpp, dist_nuclear, SHA-256), Williams 2018 non lu » et la ligne du plan de reduce ; noms H1, H2, H3 du NH3+ N-terminal cités aux lignes 119 à 121 du même fichier.
+- **Sources des longueurs** : chaque longueur X–H porte dans les données, depuis M5.3 (Q-M5.3-8), la source Williams 2018, tableau I, colonne noyau (manuscrit accepté p. 59), lu, avec la provenance d'origine « code de reduce (StdResH.cpp, dist_nuclear, SHA-256) » et la ligne du plan de reduce ; noms H1, H2, H3 du NH3+ N-terminal cités aux lignes 119 à 121 du même fichier.
 
 ---
 
