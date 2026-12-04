@@ -42,7 +42,7 @@ summary:
       - -28.5
 environment:
   python: 3.13.18
-  commit: b94a4090beb4b88460e945a50931bffef0a9ecc6
+  commit: 901db4f18bcdc49b38c5a446705698e4b07e61f2
 curves:
   ho_2005:
     n_ca: 1.464
