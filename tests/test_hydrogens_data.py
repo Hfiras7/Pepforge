@@ -142,13 +142,14 @@ WILLIAMS_TABLE_I = (
     "79e2c2a69be8fb9461f117a46485bd0b195c0a5c4e6b44d80fab43156d3b1719) : "
 )
 WILLIAMS_ROWS = {
-    "carbon_aliphatic": "tetra CH1/CH2/CH3 1,09",
-    "carbon_aromatic": "planar CH 1,08",
-    "nitrogen": "planar NH 1,02",
-    "nitrogen_ammonium": "tetra NH3 1,04",
-    "oxygen": "tetra OH 0,98",
-    "sulfur": "tetra SH 1,30",
+    "carbon_aliphatic": "tetra CH1/CH2/CH3 1,09 ; ",
+    "carbon_aromatic": "planar CH 1,08 (exemple Phe Hd1) ; ",
+    "nitrogen": "planar NH 1,02 (exemple peptide H) ; ",
+    "nitrogen_ammonium": "tetra NH3 1,04 (exemple Lys Hz1,2,3) ; ",
+    "oxygen": "tetra OH 0,98 (exemple Ser Hg) ; ",
+    "sulfur": "tetra SH 1,30 (exemple Cys Hg) ; ",
 }
+"""Ligne du tableau I de Williams (manuscrit p. 59), exemple compris, pour chaque classe."""
 
 
 def test_each_length_cites_williams_table_i_and_keeps_the_reduce_provenance() -> None:

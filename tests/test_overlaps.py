@@ -17,17 +17,18 @@ from typing import Any
 import pytest
 import yaml
 
-from pepforge.build import PeptideBuilder, peptide_builder
+from pepforge.build import PeptideBuilder, ResidueSite, peptide_builder
 from pepforge.build.overlaps import OverlapPair, _Topology, steric_overlaps
 from pepforge.checks import Status
 from pepforge.config import PrepConfig
+from pepforge.core import Link, LinkKind
 from pepforge.core.structure import Atom
 from pepforge.exceptions import BuildRefusedError, ReferenceDataError
 from pepforge.io.sequence import parse_sequence
 from pepforge.pipeline import HydrogenOutput, ProtonationStage, StageContext
 from pepforge.pipeline.structure_checks import CLASHES_INTRACHAIN, clashes_intrachain
 from pepforge.report.journal import Journal
-from pepforge.residues.hydrogens import load_ccd_geometry, load_hydrogen_rules
+from pepforge.residues.hydrogens import load_ccd_geometry, load_hydrogen_rules, residue_roles
 from pepforge.residues.library import read_data_file
 from pepforge.residues.steric import (
     STERIC_OVERLAP,
@@ -434,6 +435,8 @@ def test_the_pass_message_names_the_worst_pair_and_the_limitation() -> None:
     assert result.status is Status.PASS
     assert "pire paire A:ACE0:O–A:GLY1:C : 0.08 Å" in result.message
     assert "OneDotEach" in result.message
+    assert "OneDotEach" in result.details["limitation"]
+    assert "faces des cycles aromatiques" in result.details["limitation"]
     assert "Williams et al. 2018" in result.details["rayons"]
     assert result.details["borne"].startswith(">= 0.4 Å ; Word 1999a p. 1718")
     assert "Chen 2010 p. 14" in result.details["incohérence_des_sources"]
@@ -441,27 +444,34 @@ def test_the_pass_message_names_the_worst_pair_and_the_limitation() -> None:
     assert "manuscrit p. 22" in result.details["écarts_des_rayons"]
 
 
+def _assert_refused(data: dict[str, Any], expected: str) -> None:
+    """Refus nommé attendu : toute autre issue (aucune erreur, exception Python non nommée)
+    est un échec d'assertion."""
+    try:
+        parse_steric_overlap(data)
+    except ReferenceDataError as error:
+        assert expected in str(error), str(error)
+    except Exception as error:  # une exception non nommée est le défaut visé
+        raise AssertionError(f"exception non nommée {type(error).__name__} : {error}") from None
+    else:
+        raise AssertionError(f"données acceptées sans {expected}")
+
+
 def test_missing_or_invalid_data_are_refused_by_name() -> None:
     data = read_data_file(STERIC_OVERLAP)
     parse_steric_overlap(data)
     for key in ("radii_source", "overlap_rule", "aromatic_rule", "polar_hydrogen_source"):
-        broken = {k: v for k, v in data.items() if k != key}
-        with pytest.raises(ReferenceDataError, match=key):
-            parse_steric_overlap(broken)
+        _assert_refused({k: v for k, v in data.items() if k != key}, key)
     radii = {k: v for k, v in data["radii"].items() if k != "C_aromatic"}
-    with pytest.raises(ReferenceDataError, match="C_aromatic"):
-        parse_steric_overlap({**data, "radii": radii})
-    with pytest.raises(ReferenceDataError, match="comparison"):
-        parse_steric_overlap(
-            {**data, "serious_overlap": {**data["serious_overlap"], "comparison": "=="}}
-        )
-    with pytest.raises(ReferenceDataError, match="excluded_bond_separation"):
-        parse_steric_overlap({**data, "excluded_bond_separation": "3"})
-    with pytest.raises(ReferenceDataError, match="nul ou négatif"):
-        parse_steric_overlap({**data, "radii": {**data["radii"], "O": 0}})
+    _assert_refused({**data, "radii": radii}, "C_aromatic")
+    _assert_refused(
+        {**data, "serious_overlap": {**data["serious_overlap"], "comparison": "=="}},
+        "comparison",
+    )
+    _assert_refused({**data, "excluded_bond_separation": "3"}, "excluded_bond_separation")
+    _assert_refused({**data, "radii": {**data["radii"], "O": 0}}, "nul ou négatif")
     hbond = {k: v for k, v in data["hydrogen_bond"].items() if k != "charged_group_atoms"}
-    with pytest.raises(ReferenceDataError, match="charged_group_atoms"):
-        parse_steric_overlap({**data, "hydrogen_bond": hbond})
+    _assert_refused({**data, "hydrogen_bond": hbond}, "charged_group_atoms")
 
 
 def test_the_data_carry_the_values_read() -> None:
@@ -502,7 +512,10 @@ def test_a_failed_computation_is_a_named_fail_of_the_check(
     monkeypatch.setattr(
         "pepforge.build.overlaps.load_steric_overlap", lambda: type(rules)(**broken)
     )
-    result = clashes_intrachain(output)
+    try:
+        result = clashes_intrachain(output)
+    except Exception as error:  # une erreur qui s’échappe est le défaut visé
+        raise AssertionError(f"le contrôle laisse échapper {type(error).__name__}") from None
     assert result.status is Status.FAIL
     assert result.message.startswith("chevauchements non calculés : ReferenceDataError")
 
@@ -565,3 +578,78 @@ def test_a_failure_of_the_overlap_report_is_written_in_the_refusal(
         raised.value
     )
     assert raised.value.overlaps == ()
+
+
+def test_a_duplicated_atom_fails_the_check() -> None:
+    built = _build("Ac-GGG-NH2", 7.4, {}, "alpha_helix", None)
+    atoms = list(built.structure.atoms)
+    base = next(a for a in atoms if a.residue_id.label() == "A:GLY2" and a.name == "CA")
+    atoms.append(type(base)(**{**base.__dict__, "serial": 996}))
+    result = clashes_intrachain(_output(built, atoms))
+    assert result.status is Status.FAIL
+    assert "A:GLY2:CA : atome en double" in result.message
+
+
+def test_a_disulfide_bridge_is_a_bond_of_the_topology() -> None:
+    """Pont déclaré (le constructeur le refuse, un fichier peut le porter) : SG–SG est une
+    liaison, les paires à trois liaisons ou moins autour du pont sont exclues."""
+    built = _build("H-CGC-OH", 7.4, {}, "alpha_helix", None)
+    peptide = parse_sequence("H-CGC-OH", notation="one_letter").with_link(
+        Link(LinkKind.DISULFIDE, 1, 3)
+    )
+    context = StageContext(config=PrepConfig(ph=7.4), workdir=Path("."))
+    bridged = ProtonationStage().run(peptide, context)
+    roles = residue_roles(bridged)
+    sites = tuple(
+        ResidueSite(site.label, role, site.previous)
+        for site, role in zip(built.sites, roles, strict=True)
+    )
+    atoms = [a for a in built.structure.atoms if a.name != "HG"]
+    topology = _Topology(
+        atoms, sites, bridged, load_steric_overlap(), load_hydrogen_rules(), load_ccd_geometry()
+    )
+    assert topology.problems == []
+    names = [f"{a.residue_id.label()}:{a.name}" for a in atoms]
+    sg1, sg3 = names.index("A:CYS1:SG"), names.index("A:CYS3:SG")
+    assert topology.separation(sg1, 3).get(sg3) == 1
+    assert topology.separation(names.index("A:CYS1:CB"), 3).get(sg3) == 2
+
+
+def test_carbonyl_carbons_get_the_class_named_by_the_data() -> None:
+    """Le C carbonyle prend la classe de `carbonyl_carbon` (« C » dans les données) : un C
+    lié à un O sans H dont il est le seul voisin ; jamais un C lié à un hydroxyle."""
+    rules = load_steric_overlap()
+    changed = type(rules)(**{**rules.__dict__, "carbonyl_carbon": "C_aromatic"})
+    built = _build("Ac-RGDS-NH2", 7.4, {}, "alpha_helix", None)
+    atoms = built.structure.atoms
+    topology = _Topology(
+        atoms, built.sites, built.protonation, changed, load_hydrogen_rules(), load_ccd_geometry()
+    )
+    classes = {
+        f"{a.residue_id.label()}:{a.name}": topology.radius_class[i] for i, a in enumerate(atoms)
+    }
+    assert classes["A:GLY2:C"] == "C_aromatic"
+    assert classes["A:ASP3:CG"] == "C_aromatic"  # carboxylate
+    assert classes["A:SER4:CB"] == "C"  # lié à OG, qui porte HG
+    assert classes["A:ACE0:CH3"] == "C"
+
+
+def test_the_salt_link_limit_needs_a_negative_acceptor_and_a_positive_donor() -> None:
+    built = _build("Ac-KDEY-NH2", 7.4, {}, "alpha_helix", None)
+    atoms = built.structure.atoms
+    topology = _Topology(
+        atoms,
+        built.sites,
+        built.protonation,
+        load_steric_overlap(),
+        load_hydrogen_rules(),
+        load_ccd_geometry(),
+    )
+    names = [f"{a.residue_id.label()}:{a.name}" for a in atoms]
+    hz1, od1 = names.index("A:LYS1:HZ1"), names.index("A:ASP2:OD1")
+    assert topology.hydrogen_bond_limit(hz1, od1) == 0.8
+    topology.charge[od1] = 1  # accepteur chargé + : pas un pont salin
+    assert topology.hydrogen_bond_limit(hz1, od1) == 0.6
+    topology.charge[od1] = -1
+    topology.charge[names.index("A:LYS1:NZ")] = -1  # donneur chargé − : pas un pont salin
+    assert topology.hydrogen_bond_limit(hz1, od1) == 0.6
