@@ -539,13 +539,16 @@ def test_deduced_ca_c_o_deviation_in_degrees_and_sigma_is_an_open_point(pucker: 
     assert entry["residue"] == "A:GLY1"
     assert (entry["reference"], entry["reference_sigma"]) == (value, sigma)
     assert entry["built"] == pytest.approx(measured, abs=ANGLE_TOL)
-    assert entry["difference"] == pytest.approx(CA_C_O_BEFORE_PRO - value, abs=1e-9)  # +1,6°
+    assert entry["difference"] == pytest.approx(CA_C_O_BEFORE_PRO - value, abs=ANGLE_TOL)  # +1,6°
     assert entry["difference_in_sigma"] == pytest.approx(
         (CA_C_O_BEFORE_PRO - value) / sigma, abs=1e-4
     )
     assert "Proline (297)" in entry["source"] and "p. 482" in entry["source"]
     (line,) = [d for d in built.deviations if "CA–C–O" in d]
-    assert "écart +1.6° (+0.67 σ, σ = 2.4°, Engh et Huber 2012, colonne proline)" in line
+    assert (
+        "écart +1.6° (+0.67 σ, σ = 2.4°, Tableau 18.3.2.3 (éd. 2012, p. 482), colonne "
+        "« Proline (297) »)" in line
+    )
     assert line.endswith("point ouvert : valeur déduite de la planéité, aucune borne sourcée")
 
 
@@ -572,3 +575,19 @@ def test_an_extra_pucker_key_in_the_ring_data_is_refused(
     extra = {**copy.deepcopy(raw), "PLANAR": copy.deepcopy(raw["UP"])}
     with pytest.raises(ReferenceDataError, match=f"proline_ring.{section}"):
         _load_with(monkeypatch, _set(f"proline_ring.{section}", extra))
+
+
+def test_gly_ca_c_deviation_is_in_the_structured_list() -> None:
+    """Q-M5.2.0-7 : CA–C de la colonne Peptide pour Gly, écart rapporté aussi en liste."""
+    _, journal = _gpg(HELIX, "UP")
+    (entry,) = [e for e in journal.entries if e.action == "build_peptide"]
+    ca_c = [r for r in entry.parameters["reported_deviations"] if r["measure"] == "ca_c"]
+    # Colonne Peptide 1,525 Å pour tous : Gly (1,514) et Pro (1,524) rapportés.
+    expected = {"A:GLY1": (1.514, "Glycine (83)"), "A:PRO2": (1.524, "Proline (297)")}
+    expected["A:GLY3"] = expected["A:GLY1"]
+    assert [r["residue"] for r in ca_c] == list(expected)
+    for record in ca_c:
+        reference, source = expected[str(record["residue"])]
+        assert (record["built"], record["reference"]) == (1.525, reference)
+        assert record["difference"] == pytest.approx(1.525 - reference, abs=LENGTH_TOL)
+        assert source in record["source"]

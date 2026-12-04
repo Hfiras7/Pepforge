@@ -79,12 +79,12 @@ PROLINE = "PRO"
 CHI5_ATOMS = "CD-N-CA-CB"
 """Ordre des atomes de χ5 (Ho et al. 2005, fig. 1A) : χ5 = φ + 60° pour un azote plan."""
 PROLINE_REFUSAL = "Pro : φ hors de la plage de fermeture du cycle"
-DEDUCED_CA_C_O_OPEN_POINT = "point ouvert : valeur déduite de la planéité, aucune borne sourcée"
-"""Q3 de M5.2.2 (Firas, 4 décembre 2026, 14 h 15 heure de Tunis) : aucune borne n'est posée
-sur CA–C–O déduit ; l'écart à la colonne est rapporté en degrés et en σ."""
 """Libellé du refus de Pro sans fermeture (Q4 de M5.2.2, Firas, 4 décembre 2026, 9 h 28 UTC) :
 fondé sur l'absence de solution seule, jamais sur une borne lue sur une figure ; φ n'est
 jamais remplacé."""
+DEDUCED_CA_C_O_OPEN_POINT = "point ouvert : valeur déduite de la planéité, aucune borne sourcée"
+"""Revue de Firas de M5.2.2 (4 décembre 2026, 13 h 15 UTC) : aucune borne n'est posée sur
+CA–C–O déduit ; l'écart à la colonne est rapporté en degrés et en σ."""
 
 PROLINE_HELIX_LIMITATION = (
     "résidu qui précède Pro en hélice : région α évitée dans les protéines (MacArthur et "
@@ -198,7 +198,8 @@ class BuiltPeptide:
 
 @dataclass(frozen=True)
 class RingReport:
-    """Cycle de Pro construit : pucker déclaré, dièdres χ1 à χ5 et angles mesurés (degrés)."""
+    """Cycle de Pro construit : pucker déclaré, dièdres χ1 à χ5 et angles mesurés (degrés),
+    `n_ca` mesuré (Å) ; l'ordre des atomes de χ5 est `CHI5_ATOMS`."""
 
     label: str
     number: int
@@ -613,38 +614,20 @@ class PeptideBuilder:
             if unit.class_name != ca_c_class:
                 column = geometry.internal_value("ca_c", unit.class_name or "")
                 if column.value != ca_c.value:
+                    reported.append(
+                        _reported(
+                            f"{self.chain_id}:{unit.comp_id}{unit.number}",
+                            "ca_c",
+                            ca_c.value,
+                            column,
+                            "Å",
+                        )
+                    )
                     deviations.append(
                         f"{self.chain_id}:{unit.comp_id}{unit.number} : CA–C {ca_c.value:.3f} Å "
                         f"(colonne {ca_c_class}, Q-M5.2.0-7) au lieu de {column.value:.3f} Å "
                         f"(colonne {unit.class_name}), écart {ca_c.value - column.value:+.3f} Å"
                     )
-
-        # Carbonyle dont CA–C–O est déduit de la planéité (rules.carbonyl_ca_c_o_from_planarity,
-        # Q3 de M5.2.2) : l'écart à la colonne est rapporté pour chaque carbonyle concerné,
-        # quelle que soit la classe listée, groupe ACE compris.
-        for unit, following in pairwise(units):
-            if following.cap:
-                if peptide.c_terminus.key == FREE_ACID:
-                    continue
-                following_class = cap_class
-            else:
-                assert following.class_name is not None
-                following_class = following.class_name
-            if following_class not in geometry.ca_c_o_from_planarity:
-                continue
-            deduced = geometry.carbonyl(following_class)["ca_c_o"]
-            column = geometry.internal_value("ca_c_o", following_class)
-            if deduced.value != column.value:
-                where = f"{self.chain_id}:{unit.comp_id}{unit.number}"
-                entry = _reported(where, "ca_c_o", deduced.value, column, "°")
-                deviations.append(
-                    f"{where} : CA–C–O {deduced.value:.1f}° déduit de la planéité (Q3) au lieu "
-                    f"de {column.value:.1f}° (colonne {following_class}), écart "
-                    f"{entry['difference']:+.1f}° ({entry['difference_in_sigma']:+.2f} σ, "
-                    f"σ = {column.sigma}°, Engh et Huber 2012, colonne {following_class}) ; "
-                    f"{DEDUCED_CA_C_O_OPEN_POINT}"
-                )
-                reported.append(entry)
 
         first = residues[0]
         first_class = first.class_name
@@ -750,6 +733,34 @@ class PeptideBuilder:
                     ca_i, c_i, n_cap, n_c, junction("c_n_ca", cap_class), omega
                 )
             positions[index + 1] = cap_positions
+
+        # Carbonyle dont CA–C–O est déduit de la planéité (rules.carbonyl_ca_c_o_from_planarity,
+        # Q3 de M5.2.2) : l'écart à la colonne est rapporté pour chaque carbonyle concerné,
+        # quelle que soit la classe listée, groupe ACE compris ; l'angle est mesuré sur les
+        # atomes placés.
+        for index, (unit, following) in enumerate(pairwise(units)):
+            if following.cap:
+                if peptide.c_terminus.key == FREE_ACID:
+                    continue
+                following_class = cap_class
+            else:
+                assert following.class_name is not None
+                following_class = following.class_name
+            if following_class not in geometry.ca_c_o_from_planarity:
+                continue
+            column = geometry.internal_value("ca_c_o", following_class)
+            placed = positions[index]
+            measured = _angle(placed["CH3" if unit.cap else "CA"], placed["C"], placed["O"])
+            where = f"{self.chain_id}:{unit.comp_id}{unit.number}"
+            entry = _reported(where, "ca_c_o", measured, column, "°")
+            citation = column.source.partition(" ». ")[0] + " »"
+            deviations.append(
+                f"{where} : CA–C–O {measured:.1f}° déduit de la planéité (Q3) au lieu de "
+                f"{column.value:.1f}° (colonne {following_class}), écart "
+                f"{entry['difference']:+.1f}° ({entry['difference_in_sigma']:+.2f} σ, "
+                f"σ = {column.sigma}°, {citation}) ; {DEDUCED_CA_C_O_OPEN_POINT}"
+            )
+            reported.append(entry)
         return positions, deviations
 
     def _atoms(
