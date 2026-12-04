@@ -831,9 +831,18 @@ def _end_to_end(
     try:
         output = run_stage(HydrogenStage(), data, context, HYDROGEN_CHECKS)
     except QualityCheckError:
-        # Un chevauchement attendu (M5.3) arrête l'étape après l'enregistrement des
-        # résultats ; la structure hydrogénée est reconstruite pour les comptes.
-        output = HydrogenStage().run(data, context)
+        # Seul un chevauchement (M5.3, FAIL attendu de la table) est accepté : les résultats
+        # sont enregistrés avant l'arrêt ; la structure hydrogénée est refaite dans un
+        # contexte à part, pour les comptes, sans toucher au journal de la préparation.
+        failed = {
+            r.check_id
+            for rs in context.check_results.values()
+            for r in rs
+            if r.status.value == "fail"
+        }
+        if failed != {"structure.clashes_intrachain"}:
+            raise
+        output = HydrogenStage().run(data, StageContext(config=context.config, workdir=path.parent))
     return context, output.structure
 
 

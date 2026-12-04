@@ -106,8 +106,12 @@ def parse_steric_overlap(data: Mapping[str, Any]) -> StericOverlapRules:
     if carbonyl not in radii:
         raise ReferenceDataError(f"{STERIC_OVERLAP} : carbonyl_carbon {carbonyl!r} sans rayon")
     _text(data.get("carbonyl_carbon_source"), "carbonyl_carbon_source")
-    serious = data.get("serious_overlap") or {}
-    hbond = data.get("hydrogen_bond") or {}
+    serious = data.get("serious_overlap")
+    if not isinstance(serious, dict):
+        raise ReferenceDataError(f"{STERIC_OVERLAP} : serious_overlap absent ou mal formé")
+    hbond = data.get("hydrogen_bond")
+    if not isinstance(hbond, dict):
+        raise ReferenceDataError(f"{STERIC_OVERLAP} : hydrogen_bond absent ou mal formé")
     separation = data.get("excluded_bond_separation")
     if isinstance(separation, bool) or not isinstance(separation, int) or separation < 1:
         raise ReferenceDataError(
@@ -124,6 +128,11 @@ def parse_steric_overlap(data: Mapping[str, Any]) -> StericOverlapRules:
     value = _number(serious.get("value"), "serious_overlap.value")
     if value <= 0.0 or limit <= 0.0 or salt <= 0.0:
         raise ReferenceDataError(f"{STERIC_OVERLAP} : borne nulle ou négative")
+    if salt < limit:
+        raise ReferenceDataError(
+            f"{STERIC_OVERLAP} : salt_link_limit ({salt}) inférieure à limit ({limit}) : "
+            "Word 1999a p. 1715 donne la plus grande limite aux ponts salins"
+        )
     return StericOverlapRules(
         radii=MappingProxyType(radii),
         radii_source=_text(data.get("radii_source"), "radii_source"),

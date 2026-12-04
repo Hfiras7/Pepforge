@@ -40,9 +40,6 @@ from pepforge.residues.steric import STERIC_OVERLAP, StericOverlapRules, load_st
 
 HYDROGEN = "H"
 HISTIDINE = "HIS"
-REPORTED_SEPARATION = 4
-"""Séparation (en liaisons) rapportée exactement jusqu'à cette valeur, « > 4 » au-delà :
-affichage seulement, l'exclusion suit `excluded_bond_separation` des données."""
 
 
 @dataclass(frozen=True)
@@ -54,7 +51,11 @@ class OverlapPair:
     distance: float
     overlap: float
     bonds: int | None
-    """Séparation en liaisons, `None` au-delà de `REPORTED_SEPARATION` (ou sans chemin)."""
+    """Séparation en liaisons, exacte pour la première séparation jugée
+    (`excluded_bond_separation` + 1), `None` au-delà (ou sans chemin)."""
+
+    reported_limit: int
+    """Première séparation jugée : `bonds` au-delà est rapporté « > reported_limit »."""
 
     hydrogen_bond_limit: float | None
     """Limite de la paire H polaire – accepteur (0,6 ou 0,8 Å), `None` pour une autre paire."""
@@ -66,7 +67,7 @@ class OverlapPair:
         return f"{self.first}–{self.second}"
 
     def describe(self) -> str:
-        bonds = f"> {REPORTED_SEPARATION}" if self.bonds is None else str(self.bonds)
+        bonds = f"> {self.reported_limit}" if self.bonds is None else str(self.bonds)
         kind = (
             f", liaison H jugée au-delà de {self.hydrogen_bond_limit:.1f} Å"
             if self.hydrogen_bond_limit is not None
@@ -295,11 +296,12 @@ def steric_overlaps(
     for i, radius_class in topology.radius_class.items():
         radii[i] = rules.radius(radius_class)
     excluded = rules.excluded_bond_separation
+    reported = excluded + 1
     serious: list[OverlapPair] = []
     worst: OverlapPair | None = None
     judged = 0
     for i, first in enumerate(atoms):
-        near = topology.separation(i, max(excluded, REPORTED_SEPARATION))
+        near = topology.separation(i, reported)
         for j in range(i + 1, len(atoms)):
             bonds = near.get(j)
             if bonds is not None and bonds <= excluded:
@@ -319,7 +321,8 @@ def steric_overlaps(
                 _label(second),
                 distance,
                 overlap,
-                bonds if bonds is not None and bonds <= REPORTED_SEPARATION else None,
+                bonds,
+                reported,
                 limit,
                 is_serious,
             )

@@ -1034,10 +1034,20 @@ def clashes_intrachain(output: HydrogenOutput, comparison: str | None = None) ->
     `PASS` sinon, avec la pire paire jugée. `comparison` (« >= » ou « > ») ne sert qu'à
     comparer les deux lectures de la borne (Q-M5.3-1).
     """
+    peptide = {site.label for site in output.sites}
+    atoms = [a for a in output.structure.atoms if a.residue_id.label() in peptide]
+    outside = sorted(
+        {a.residue_id.label() for a in output.structure.atoms} - peptide,
+    )
+    outside_text = (
+        f"{len(output.structure.atoms) - len(atoms)} atome(s) hors du peptide, non jugés "
+        f"ici (eau, ions, ligands, autres chaînes ; interface : structure.clashes_interface, "
+        f"étape 12) : {', '.join(outside)}"
+        if outside
+        else "aucun"
+    )
     try:
-        report = steric_overlaps(
-            output.structure.atoms, output.sites, output.protonation, comparison=comparison
-        )
+        report = steric_overlaps(atoms, output.sites, output.protonation, comparison=comparison)
     except PepForgeError as error:
         return CheckResult(
             CLASHES_INTRACHAIN,
@@ -1062,6 +1072,7 @@ def clashes_intrachain(output: HydrogenOutput, comparison: str | None = None) ->
         "chevauchements": str(len(report.serious)),
         "paires": _join(pair.describe() for pair in report.serious) or "aucune",
         "pire_paire": report.worst.describe() if report.worst else "aucune",
+        "hors_du_peptide": outside_text,
     }
     if report.problems:
         return CheckResult(
@@ -1076,7 +1087,8 @@ def clashes_intrachain(output: HydrogenOutput, comparison: str | None = None) ->
             CLASHES_INTRACHAIN,
             Status.FAIL,
             f"{len(report.serious)} chevauchement(s) sérieux : "
-            + _join(pair.describe() for pair in report.serious),
+            + _join(pair.describe() for pair in report.serious)
+            + ("" if not outside else " ; " + outside_text),
             checklist_item=_CLASHES_ITEM,
             details=details,
         )
@@ -1086,7 +1098,8 @@ def clashes_intrachain(output: HydrogenOutput, comparison: str | None = None) ->
         f"aucun chevauchement sérieux sur {report.judged_pairs} paires jugées ; pire paire "
         + details["pire_paire"]
         + " ; "
-        + OVERLAP_LIMITATION,
+        + OVERLAP_LIMITATION
+        + ("" if not outside else " ; " + outside_text),
         checklist_item=_CLASHES_ITEM,
         details=details,
     )

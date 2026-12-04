@@ -413,19 +413,61 @@ def test_a_hydrogen_without_its_parent_fails_the_check() -> None:
     assert "A:GLY1–A:GLY2 : liaison peptidique sans C ou sans N" in result.message
 
 
-def test_an_unexpected_hydrogen_and_a_residue_outside_the_sites_fail() -> None:
+def test_an_unexpected_hydrogen_fails_the_check() -> None:
     built = _build("Ac-GGG-NH2", 7.4, {}, "alpha_helix", None)
     atoms = list(built.structure.atoms)
     base = next(a for a in atoms if a.residue_id.label() == "A:GLY2" and a.name == "HA2")
     atoms.append(type(base)(**{**base.__dict__, "name": "HX", "serial": 998}))
-    stray = type(base)(
-        **{**base.__dict__, "residue_number": 50, "name": "O", "element": "O", "serial": 997}
-    )
-    atoms.append(stray)
     result = clashes_intrachain(_output(built, atoms))
     assert result.status is Status.FAIL
     assert "A:GLY2:HX : hydrogène non attendu" in result.message
-    assert "A:GLY50 : résidu hors des sites du peptide" in result.message
+
+
+def test_atoms_outside_the_peptide_are_reported_and_not_judged() -> None:
+    """Revue de code (M5.3) : eau, ions, ligands et autres chaînes ne sont pas des atomes
+    de la chaîne ; ils sont nommés dans le résultat, jamais jugés ici ni ignorés en silence.
+    Un ion sans rayon ne fait donc pas échouer le calcul."""
+    built = _build("Ac-GGG-NH2", 7.4, {}, "alpha_helix", None)
+    atoms = list(built.structure.atoms)
+    base = next(a for a in atoms if a.residue_id.label() == "A:GLY2" and a.name == "CA")
+    water = type(base)(
+        **{
+            **base.__dict__,
+            "chain_id": "W",
+            "residue_name": "HOH",
+            "residue_number": 101,
+            "name": "O",
+            "element": "O",
+            "serial": 997,
+        }
+    )
+    ion = type(base)(
+        **{
+            **base.__dict__,
+            "residue_name": "ZN",
+            "residue_number": 50,
+            "name": "ZN",
+            "element": "ZN",
+            "serial": 996,
+        }
+    )
+    reference = clashes_intrachain(_output(built, list(atoms)))
+    result = clashes_intrachain(_output(built, [*atoms, water, ion]))
+    assert result.status is reference.status is Status.PASS
+    assert result.details["paires_jugées"] == reference.details["paires_jugées"]
+    assert result.details["hors_du_peptide"].startswith("2 atome(s) hors du peptide")
+    assert "A:ZN50, W:HOH101" in result.details["hors_du_peptide"]
+    assert "A:ZN50, W:HOH101" in result.message
+    assert reference.details["hors_du_peptide"] == "aucun"
+
+
+def test_a_residue_outside_the_sites_is_a_topology_problem_of_the_computation() -> None:
+    built = _build("Ac-GGG-NH2", 7.4, {}, "alpha_helix", None)
+    atoms = list(built.structure.atoms)
+    base = next(a for a in atoms if a.residue_id.label() == "A:GLY2" and a.name == "CA")
+    atoms.append(type(base)(**{**base.__dict__, "residue_number": 50, "serial": 995}))
+    report = steric_overlaps(atoms, built.sites, built.protonation)
+    assert "A:GLY50 : résidu hors des sites du peptide" in report.problems
 
 
 def test_the_pass_message_names_the_worst_pair_and_the_limitation() -> None:
@@ -472,6 +514,12 @@ def test_missing_or_invalid_data_are_refused_by_name() -> None:
     _assert_refused({**data, "radii": {**data["radii"], "O": 0}}, "nul ou négatif")
     hbond = {k: v for k, v in data["hydrogen_bond"].items() if k != "charged_group_atoms"}
     _assert_refused({**data, "hydrogen_bond": hbond}, "charged_group_atoms")
+    _assert_refused({**data, "serious_overlap": 0.4}, "serious_overlap absent ou mal formé")
+    _assert_refused({**data, "hydrogen_bond": [0.6]}, "hydrogen_bond absent ou mal formé")
+    _assert_refused(
+        {**data, "hydrogen_bond": {**data["hydrogen_bond"], "salt_link_limit": 0.5}},
+        "salt_link_limit (0.5) inférieure à limit (0.6)",
+    )
 
 
 def test_the_data_carry_the_values_read() -> None:
@@ -578,6 +626,29 @@ def test_a_failure_of_the_overlap_report_is_written_in_the_refusal(
         raised.value
     )
     assert raised.value.overlaps == ()
+
+
+def test_an_unnamed_failure_of_the_diagnostic_keeps_the_named_refusal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Revue de code (M5.3) : le calcul sans garde n'est qu'un diagnostic ; même une
+    exception Python non nommée laisse le refus nommé covalent_contact_possible."""
+
+    def broken(*args: Any, **kwargs: Any) -> Any:
+        raise IndexError("indice hors limites")
+
+    monkeypatch.setattr(peptide_builder, "steric_overlaps", broken)
+    journal = Journal()
+    try:
+        _build("H-GDG-OH", 2.0, {}, "extended", None, journal)
+    except BuildRefusedError as error:
+        assert error.refusal == "covalent_contact_possible"
+        assert "chevauchements non calculés (IndexError : indice hors limites)" in str(error)
+    except Exception as error:  # l'exception non nommée qui s'échappe est le défaut visé
+        raise AssertionError(f"exception non nommée {type(error).__name__}") from None
+    else:
+        raise AssertionError("construit malgré le contact")
+    assert any(e.action == "build_refused" for e in journal.entries)
 
 
 def test_a_duplicated_atom_fails_the_check() -> None:

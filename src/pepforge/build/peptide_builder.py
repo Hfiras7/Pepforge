@@ -498,6 +498,8 @@ class PeptideBuilder:
             source=f"{self.name}:{conformation.key}",
             metadata={CONFORMATION_METADATA: conformation.key},
         )
+        if contacts:
+            self._refuse_contacts(contacts, criteria, conformation, structure, units)
         limitations = [SIDE_CHAIN_LIMITATION]
         if peptide.c_terminus.key == FREE_ACID:
             limitations.append(FREE_ACID_LIMITATION)
@@ -520,20 +522,9 @@ class PeptideBuilder:
                 u.comp_id == PROLINE and not u.cap and not prev.cap for prev, u in pairwise(units)
             ):
                 limitations.append(PROLINE_HELIX_LIMITATION)
-        labels = [f"{self.chain_id}:{u.comp_id}{u.number}" for u in units]
-        roles = residue_roles(self.protonation)
-        if len(roles) != len(units):
-            raise ConfigurationError(
-                f"construction : {len(roles)} rôles de protonation pour {len(units)} résidus"
-            )
-        sites = tuple(
-            ResidueSite(label, role, labels[i - 1] if i > 0 else None)
-            for i, (label, role) in enumerate(zip(labels, roles, strict=True))
-        )
+        sites = self._sites(units)
         # Les hydrogènes sont journalisés à part, puis recopiés après `build_peptide` : un
         # échec du placement ne laisse jamais une entrée « construit » sans « refusé ».
-        if contacts:
-            self._refuse_contacts(contacts, criteria, conformation, structure, sites)
         hydrogen_journal = Journal()
         placement = HydrogenPlacer(sites).place(structure, hydrogen_journal)
         for built_ring in rings:
@@ -570,22 +561,37 @@ class PeptideBuilder:
             self.protonation,
         )
 
+    def _sites(self, units: Sequence[_Unit]) -> tuple[ResidueSite, ...]:
+        """Sites à hydrogéner, un par unité, avec leur rôle de protonation."""
+        labels = [f"{self.chain_id}:{u.comp_id}{u.number}" for u in units]
+        roles = residue_roles(self.protonation)
+        if len(roles) != len(units):
+            raise ConfigurationError(
+                f"construction : {len(roles)} rôles de protonation pour {len(units)} résidus"
+            )
+        return tuple(
+            ResidueSite(label, role, labels[i - 1] if i > 0 else None)
+            for i, (label, role) in enumerate(zip(labels, roles, strict=True))
+        )
+
     def _refuse_contacts(
         self,
         contacts: Sequence[ContactPair],
         criteria: CovalentCriteria,
         conformation: Conformation,
         structure: Structure,
-        sites: tuple[ResidueSite, ...],
+        units: Sequence[_Unit],
     ) -> None:
         """Refus de la garde provisoire, avec les chevauchements que
         `structure.clashes_intrachain` aurait trouvés sur le peptide construit sans garde
-        (décision de Firas Q-M5.3-6) : le refus reste explicable. Un échec de ce calcul est
-        écrit dans le message, jamais tu."""
+        (décision de Firas Q-M5.3-6) : le refus reste explicable. Ce calcul n'est qu'un
+        diagnostic : quel que soit son échec, même une exception Python non nommée, il est
+        écrit dans le message et le refus nommé est levé."""
         try:
+            sites = self._sites(units)
             placed = HydrogenPlacer(sites).place(structure, Journal())
             report = steric_overlaps(placed.structure.atoms, sites, self.protonation)
-        except PepForgeError as error:
+        except Exception as error:
             overlaps: tuple[str, ...] = ()
             explanation = f"chevauchements non calculés ({type(error).__name__} : {error})"
         else:
