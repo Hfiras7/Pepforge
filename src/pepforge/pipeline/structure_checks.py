@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from itertools import permutations
 from typing import Any
 
+from pepforge.build.overlaps import steric_overlaps
 from pepforge.checks.base import Check, CheckResult, Status
 from pepforge.checks.levels import AWAITING_STEP_DETAIL, UNDECIDED_DETAIL
 from pepforge.core.peptide import Peptide
@@ -817,20 +818,20 @@ def _hydrogens(output: StructureInput) -> CheckResult:
 
 
 def _clashes_intrachain(output: StructureInput) -> CheckResult:
-    """Non vérifié avant l'étape 5 : la borne (recouvrement > 0,4 Å, Chen et al. 2010) se
-    mesure sur une structure à hydrogènes explicites, avec des rayons de van der Waals qui
-    restent à déterminer (aucune table sourcée)."""
+    """Non vérifié sans l'étape des hydrogènes : les chevauchements se mesurent sur une
+    structure à hydrogènes explicites, placés selon la protonation du module 2. Ils sont jugés
+    par `HydrogenStage` (`HYDROGEN_CHECKS`, M5.3) ; sans cette étape, le résultat reste
+    « non vérifié », jamais réussi."""
     return CheckResult(
         CLASHES_INTRACHAIN,
         Status.NOT_VERIFIED,
-        "chevauchements intrachaîne non jugés avant l'étape 5 : borne > 0,4 Å (Chen et al. "
-        "2010, DOI 10.1107/S0907444909042073) à mesurer avec hydrogènes explicites ; rayons de "
-        "van der Waals à déterminer",
+        "chevauchements intrachaîne non jugés sans l'étape des hydrogènes : ils se mesurent "
+        "avec des hydrogènes explicites placés selon la protonation du module 2 "
+        "(HydrogenStage, étape 5, M5.3)",
         checklist_item=_CLASHES_ITEM,
         details={
             AWAITING_STEP_DETAIL: "5",
             "chaînes": ", ".join(output.results),
-            "rayons_de_van_der_waals": "à déterminer",
         },
     )
 
@@ -878,7 +879,7 @@ STRUCTURE_INPUT_CHECKS: tuple[Check[StructureInput], ...] = (
     ),
     Check(
         CLASHES_INTRACHAIN,
-        "aucun chevauchement intrachaîne (non vérifié avant l'étape 5)",
+        "aucun chevauchement intrachaîne (non vérifié sans l'étape des hydrogènes)",
         _clashes_intrachain,
         checklist_item=_CLASHES_ITEM,
     ),
@@ -887,12 +888,15 @@ STRUCTURE_INPUT_CHECKS: tuple[Check[StructureInput], ...] = (
 
 
 STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS: tuple[Check[StructureInput], ...] = tuple(
-    check for check in STRUCTURE_INPUT_CHECKS if check.check_id != HYDROGENS
+    check
+    for check in STRUCTURE_INPUT_CHECKS
+    if check.check_id not in (HYDROGENS, CLASHES_INTRACHAIN)
 )
-"""Contrôles de `StructureInputStage` quand l'étape des hydrogènes suit (module 5, M5.1) :
-`structure.hydrogens` est alors jugé par `HydrogenStage` (`HYDROGEN_CHECKS`), et un seul
-résultat est produit pour ce contrôle (l'audit refuse deux résultats pour un même contrôle).
-Sans étape des hydrogènes, `STRUCTURE_INPUT_CHECKS` garde le résultat « non vérifié »."""
+"""Contrôles de `StructureInputStage` quand l'étape des hydrogènes suit (module 5, M5.1 et
+M5.3) : `structure.hydrogens` et `structure.clashes_intrachain` sont alors jugés par
+`HydrogenStage` (`HYDROGEN_CHECKS`), et un seul résultat est produit pour chacun (l'audit
+refuse deux résultats pour un même contrôle). Sans étape des hydrogènes,
+`STRUCTURE_INPUT_CHECKS` garde les deux résultats « non vérifié »."""
 
 BOND_TOLERANCE = 1e-3
 """Écart toléré (Å) entre une liaison X–H et la longueur du jeu « noyau » : tolérance
@@ -1013,6 +1017,81 @@ def hydrogens(output: HydrogenOutput) -> CheckResult:
     )
 
 
+OVERLAP_LIMITATION = (
+    "calcul par paires (r1 + r2 − d), qui n'est pas une équation des articles : ni mesure par "
+    "points ni occlusion OneDotEach (Williams 2018, manuscrit accepté p. 12) ; faces des "
+    "cycles aromatiques non modélisées comme accepteurs"
+)
+
+
+def clashes_intrachain(output: HydrogenOutput, comparison: str | None = None) -> CheckResult:
+    """`structure.clashes_intrachain` (M5.3) : chevauchements sérieux du peptide hydrogéné.
+
+    Règles de `steric_overlap.yaml` (Q-M5.3-1 à 8) : rayons de Williams 2018 (tableau II,
+    colonne noyau), paires séparées par plus de trois liaisons, liaison H selon Word 1999a
+    p. 1715, chevauchement sérieux à partir de 0,4 Å. `FAIL` à la première paire en
+    chevauchement ou au premier problème de topologie, toutes les paires rapportées ;
+    `PASS` sinon, avec la pire paire jugée. `comparison` (« >= » ou « > ») ne sert qu'à
+    comparer les deux lectures de la borne (Q-M5.3-1).
+    """
+    try:
+        report = steric_overlaps(
+            output.structure.atoms, output.sites, output.protonation, comparison=comparison
+        )
+    except PepForgeError as error:
+        return CheckResult(
+            CLASHES_INTRACHAIN,
+            Status.FAIL,
+            f"chevauchements non calculés : {type(error).__name__} : {error}",
+            checklist_item=_CLASHES_ITEM,
+            details={"erreur": str(error)},
+        )
+    rules = report.rules
+    details = {
+        "règle": rules.overlap_rule,
+        "rayons": rules.radii_source,
+        "borne": f"{report.comparison} {rules.serious_overlap:g} Å ; {rules.serious_source}",
+        "incohérence_des_sources": rules.serious_inconsistency,
+        "paires_exclues": f"≤ {rules.excluded_bond_separation} liaisons ; "
+        + rules.excluded_bond_separation_source,
+        "liaisons_H": f"au-delà de {rules.hbond_limit:g} Å ({rules.salt_link_limit:g} Å pour "
+        f"un pont salin) ; {rules.hbond_source}",
+        "écarts_des_rayons": " | ".join(rules.radii_deviations),
+        "limitation": OVERLAP_LIMITATION,
+        "paires_jugées": str(report.judged_pairs),
+        "chevauchements": str(len(report.serious)),
+        "paires": _join(pair.describe() for pair in report.serious) or "aucune",
+        "pire_paire": report.worst.describe() if report.worst else "aucune",
+    }
+    if report.problems:
+        return CheckResult(
+            CLASHES_INTRACHAIN,
+            Status.FAIL,
+            "topologie incomplète, chevauchements non jugés : " + _join(report.problems),
+            checklist_item=_CLASHES_ITEM,
+            details={**details, "problèmes": _join(report.problems)},
+        )
+    if report.serious:
+        return CheckResult(
+            CLASHES_INTRACHAIN,
+            Status.FAIL,
+            f"{len(report.serious)} chevauchement(s) sérieux : "
+            + _join(pair.describe() for pair in report.serious),
+            checklist_item=_CLASHES_ITEM,
+            details=details,
+        )
+    return CheckResult(
+        CLASHES_INTRACHAIN,
+        Status.PASS,
+        f"aucun chevauchement sérieux sur {report.judged_pairs} paires jugées ; pire paire "
+        + details["pire_paire"]
+        + " ; "
+        + OVERLAP_LIMITATION,
+        checklist_item=_CLASHES_ITEM,
+        details=details,
+    )
+
+
 HYDROGEN_CHECKS: tuple[Check[HydrogenOutput], ...] = (
     Check(
         HYDROGENS,
@@ -1020,5 +1099,11 @@ HYDROGEN_CHECKS: tuple[Check[HydrogenOutput], ...] = (
         hydrogens,
         checklist_item=_HYDROGENS_ITEM,
     ),
+    Check(
+        CLASHES_INTRACHAIN,
+        "aucun chevauchement intrachaîne sérieux (Williams 2018, Word 1999a)",
+        clashes_intrachain,
+        checklist_item=_CLASHES_ITEM,
+    ),
 )
-"""Contrôles de `HydrogenStage` (module 5, M5.1)."""
+"""Contrôles de `HydrogenStage` (module 5, M5.1 et M5.3)."""

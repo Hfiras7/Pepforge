@@ -49,12 +49,15 @@ class BuildRefusedError(UnsupportedFeatureError):
     (module 5, M5.2.2 : « Pro : φ hors de la plage de fermeture du cycle », par exemple).
     """
 
-    def __init__(self, message: str, refusal: str) -> None:
+    def __init__(self, message: str, refusal: str, overlaps: tuple[str, ...] = ()) -> None:
         super().__init__(message)
         self.refusal = refusal
+        self.overlaps = overlaps
+        """Refus de la garde de contact (M5.3, Q-M5.3-6) : chevauchements que
+        `structure.clashes_intrachain` aurait trouvés sur le peptide construit sans garde."""
 
     def __reduce__(self) -> tuple[object, ...]:
-        return (type(self), (str(self), self.refusal))
+        return (type(self), (str(self), self.refusal, self.overlaps))
 
 
 class ChemistryError(PepForgeError):

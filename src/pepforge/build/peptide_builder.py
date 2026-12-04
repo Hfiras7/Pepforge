@@ -36,6 +36,7 @@ from itertools import pairwise
 
 from pepforge.build.hydrogens import HydrogenPlacement, HydrogenPlacer, ResidueSite
 from pepforge.build.hydrogens import place_by_internal as _place
+from pepforge.build.overlaps import steric_overlaps
 from pepforge.core.peptide import LinkKind, Peptide
 from pepforge.core.protonation import ProtonationResult
 from pepforge.core.structure import Atom, Structure
@@ -89,7 +90,8 @@ CA–C–O déduit ; l'écart à la colonne est rapporté en degrés et en σ.""
 PROLINE_HELIX_LIMITATION = (
     "résidu qui précède Pro en hélice : région α évitée dans les protéines (MacArthur et "
     "Thornton 1991, J. Mol. Biol. 218, 397-412, p. 401, fig. 5), construite quand même ; la "
-    "garde de contact s'applique, structure.clashes_intrachain reste NOT_VERIFIED (Q6)"
+    "garde de contact s'applique et structure.clashes_intrachain juge le conflit Cδ de Pro – "
+    "N amide du résidu qui précède (M5.3)"
 )
 RING_HYDROGENS_LIMITATION = (
     "H du cycle de Pro placés par la direction du CCD idéal transportée (M5.1) : angles "
@@ -100,8 +102,10 @@ CONTACT_REFUSAL = (
     "contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)"
 )
 """Libellé de la garde de contact (Firas, 4 décembre 2026, 8 h 18 UTC) : garde provisoire,
-appliquée à toutes les conformations ; jamais un jugement de chevauchement, qui reste à
-`structure.clashes_intrachain` (`NOT_VERIFIED` tant que Williams 2018 n'est pas lu)."""
+appliquée à toutes les conformations ; jamais un jugement de chevauchement, qui appartient à
+`structure.clashes_intrachain` (M5.3). Gardée comme pré-filtre de construction (décision de
+Firas Q-M5.3-6) : chaque refus rapporte les chevauchements que ce contrôle aurait trouvés
+sur le peptide construit sans la garde."""
 
 
 def contact_guard_bound(criteria: CovalentCriteria) -> str:
@@ -123,7 +127,7 @@ C_TERMINI = frozenset({FREE_ACID, AMIDE, N_METHYLAMIDE})
 SIDE_CHAIN_LIMITATION = (
     "chaînes latérales du CCD idéal, sans bibliothèque de rotamères (Q-M5.2-2) : cause des "
     "contacts courts (refus covalent_contact_possible en forme étendue) ; les chevauchements "
-    "sont jugés par structure.clashes_intrachain (NOT_VERIFIED), jamais ajustés"
+    "sont jugés par structure.clashes_intrachain (M5.3), jamais ajustés ; renvoyés à l'étape 5R"
 )
 FREE_ACID_LIMITATION = (
     "C-terminal libre : géométrie lourde du CCD idéal (C, O, OXT), celle de l'acide neutre, "
@@ -436,6 +440,7 @@ class PeptideBuilder:
                 error=str(error),
                 error_type=type(error).__name__,
                 refusal=getattr(error, "refusal", ""),
+                overlaps_without_guard=list(getattr(error, "overlaps", ())),
             )
             raise
 
@@ -487,14 +492,6 @@ class PeptideBuilder:
             atoms, frozenset(pairwise(u.number for u in units)), criteria, closest=3
         )
         contacts = [p for p in pairs if p.distance <= p.bound]
-        if contacts:
-            raise BuildRefusedError(
-                f"{CONTACT_REFUSAL} : "
-                + " ; ".join(f"{p.label} à {p.distance:.2f} Å ≤ {p.bound:.2f} Å" for p in contacts)
-                + f" ({contact_guard_bound(criteria)}) ; cause : chaînes latérales du CCD "
-                f"idéal, sans rotamère (Q-M5.2-2) ; conformation {conformation.key}",
-                "covalent_contact_possible",
-            )
         structure = Structure(
             atoms=atoms,
             peptide=peptide,
@@ -535,6 +532,8 @@ class PeptideBuilder:
         )
         # Les hydrogènes sont journalisés à part, puis recopiés après `build_peptide` : un
         # échec du placement ne laisse jamais une entrée « construit » sans « refusé ».
+        if contacts:
+            self._refuse_contacts(contacts, criteria, conformation, structure, sites)
         hydrogen_journal = Journal()
         placement = HydrogenPlacer(sites).place(structure, hydrogen_journal)
         for built_ring in rings:
@@ -569,6 +568,41 @@ class PeptideBuilder:
             tuple(deviations),
             tuple(limitations),
             self.protonation,
+        )
+
+    def _refuse_contacts(
+        self,
+        contacts: Sequence[ContactPair],
+        criteria: CovalentCriteria,
+        conformation: Conformation,
+        structure: Structure,
+        sites: tuple[ResidueSite, ...],
+    ) -> None:
+        """Refus de la garde provisoire, avec les chevauchements que
+        `structure.clashes_intrachain` aurait trouvés sur le peptide construit sans garde
+        (décision de Firas Q-M5.3-6) : le refus reste explicable. Un échec de ce calcul est
+        écrit dans le message, jamais tu."""
+        try:
+            placed = HydrogenPlacer(sites).place(structure, Journal())
+            report = steric_overlaps(placed.structure.atoms, sites, self.protonation)
+        except PepForgeError as error:
+            overlaps: tuple[str, ...] = ()
+            explanation = f"chevauchements non calculés ({type(error).__name__} : {error})"
+        else:
+            overlaps = tuple(pair.describe() for pair in report.serious)
+            explanation = (
+                f"{len(overlaps)} chevauchement(s) que structure.clashes_intrachain aurait "
+                "trouvé(s) sans la garde : " + (" ; ".join(overlaps) or "aucun")
+            )
+            if report.problems:
+                explanation += " ; problèmes de topologie : " + " ; ".join(report.problems)
+        raise BuildRefusedError(
+            f"{CONTACT_REFUSAL} : "
+            + " ; ".join(f"{p.label} à {p.distance:.2f} Å ≤ {p.bound:.2f} Å" for p in contacts)
+            + f" ({contact_guard_bound(criteria)}) ; cause : chaînes latérales du CCD "
+            f"idéal, sans rotamère (Q-M5.2-2) ; conformation {conformation.key} ; " + explanation,
+            "covalent_contact_possible",
+            overlaps=overlaps,
         )
 
     @staticmethod

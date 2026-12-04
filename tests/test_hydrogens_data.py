@@ -112,9 +112,12 @@ def test_the_rules_declare_the_nuclear_convention_and_their_sources() -> None:
     rules = load_hydrogen_rules()
     assert rules.convention == "nuclear"
     assert "Q-M5.0-1" in rules.convention_source
-    assert "n'a pas été lu" in rules.convention_source
+    assert "lu le 4 décembre 2026" in rules.convention_source
     assert "StdResH.cpp" in rules.lengths_source
-    assert "Williams 2018 non lu" in rules.lengths_source
+    assert "tableau I « x-H distances used in Reduce », colonne nuclear, p. 59" in (
+        rules.lengths_source
+    )
+    assert "non lu" not in rules.lengths_source
     assert "10.1006/jmbi.1998.2401" in rules.nterm_ammonium_source
 
 
@@ -133,16 +136,34 @@ def test_the_nuclear_lengths_are_those_of_reduce() -> None:
 REDUCE_SHA256 = "c6b6eb752bcc2f5d10d97a1ff8dc933318ffbefe7877ac5f9fdfb0669b36326d"
 
 
-def test_each_length_carries_its_reduce_source_and_williams_unread() -> None:
-    """Revue de Firas (PR #27, point 2) : rien n'est présenté comme tiré de Williams 2018."""
+WILLIAMS_TABLE_I = (
+    "Williams et al. 2018 (Protein Science, DOI 10.1002/pro.3330), manuscrit accepté, tableau I "
+    "« x-H distances used in Reduce », colonne nuclear, p. 59 (PDF SHA-256 "
+    "79e2c2a69be8fb9461f117a46485bd0b195c0a5c4e6b44d80fab43156d3b1719) : "
+)
+WILLIAMS_ROWS = {
+    "carbon_aliphatic": "tetra CH1/CH2/CH3 1,09",
+    "carbon_aromatic": "planar CH 1,08",
+    "nitrogen": "planar NH 1,02",
+    "nitrogen_ammonium": "tetra NH3 1,04",
+    "oxygen": "tetra OH 0,98",
+    "sulfur": "tetra SH 1,30",
+}
+
+
+def test_each_length_cites_williams_table_i_and_keeps_the_reduce_provenance() -> None:
+    """Décision de Firas Q-M5.3-8 (M5.3) : source Williams 2018, tableau I, colonne noyau,
+    lu ; la provenance du code de reduce est gardée (revue de la PR #27, point 2)."""
     rules = load_hydrogen_rules()
     assert set(rules.length_sources) == set(rules.lengths)
     for key, source in rules.length_sources.items():
-        assert source.startswith(
-            f"code de reduce (StdResH.cpp, dist_nuclear, SHA-256 {REDUCE_SHA256}), "
-            "Williams 2018 non lu"
+        assert source.startswith(WILLIAMS_TABLE_I + WILLIAMS_ROWS[key]), key
+        assert (
+            f"provenance d'origine (M5.1), code de reduce (StdResH.cpp, dist_nuclear, "
+            f"SHA-256 {REDUCE_SHA256})" in source
         ), key
         assert "StdResH.cpp ligne" in source, key
+        assert "non lu" not in source, key
 
 
 def test_the_nterm_names_cite_the_reduce_lines() -> None:

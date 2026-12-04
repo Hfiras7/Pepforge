@@ -52,7 +52,12 @@ from pepforge.pipeline import (
     hydrogen_sites,
     run_stage,
 )
-from pepforge.pipeline.structure_checks import HYDROGENS, hydrogens, run_structure_input
+from pepforge.pipeline.structure_checks import (
+    CLASHES_INTRACHAIN,
+    HYDROGENS,
+    hydrogens,
+    run_structure_input,
+)
 from pepforge.report.journal import Journal
 from pepforge.residues.hydrogens import (
     Placement,
@@ -69,6 +74,12 @@ RULES = load_hydrogen_rules()
 CCD = load_ccd_geometry()
 
 Vec = tuple[float, float, float]
+
+HYDROGENS_ONLY = tuple(check for check in HYDROGEN_CHECKS if check.check_id == HYDROGENS)
+"""Contrôle des hydrogènes seul : `capped_l_peptide` (Ac-ACTIG-NH2, chaînes latérales du CCD
+idéal) porte un chevauchement connu (A:ILE4:HG22–A:ILE4:HD13, 0,47 Å, M5.3) qui ferait
+échouer l'étape avant les vérifications de ces tests ; il est jugé à part
+(`test_capped_l_peptide_has_the_known_ile_overlap`)."""
 
 
 # --- Outils de test -------------------------------------------------------------------------
@@ -160,7 +171,7 @@ def _hydrogenate(
         HydrogenStage(),
         HydrogenInput(structure_input, protonation_result),
         context,
-        HYDROGEN_CHECKS,
+        HYDROGENS_ONLY,
     )
     return context, output
 
@@ -765,8 +776,34 @@ def test_the_input_stage_without_hydrogens_leaves_the_control_to_the_hydrogen_st
     before = [c.check_id for c in STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS]
     assert HYDROGENS in [c.check_id for c in STRUCTURE_INPUT_CHECKS]
     assert HYDROGENS not in before
-    assert before == [c.check_id for c in STRUCTURE_INPUT_CHECKS if c.check_id != HYDROGENS]
-    assert [c.check_id for c in HYDROGEN_CHECKS] == [HYDROGENS]
+    assert CLASHES_INTRACHAIN in [c.check_id for c in STRUCTURE_INPUT_CHECKS]
+    assert CLASHES_INTRACHAIN not in before
+    assert before == [
+        c.check_id
+        for c in STRUCTURE_INPUT_CHECKS
+        if c.check_id not in (HYDROGENS, CLASHES_INTRACHAIN)
+    ]
+    assert [c.check_id for c in HYDROGEN_CHECKS] == [HYDROGENS, CLASHES_INTRACHAIN]
+
+
+def test_capped_l_peptide_has_the_known_ile_overlap(tmp_path: Path) -> None:
+    """M5.3 : avec tous les contrôles de l'étape, le fichier de test échoue sur un seul
+    chevauchement, H de deux méthyles de ILE4 placés au dièdre du CCD idéal (sans
+    optimisation) ; les hydrogènes eux-mêmes passent."""
+    context, structure_input, protonation_result = _input(CAPPED_L, 7.4, tmp_path)
+    with pytest.raises(QualityCheckError, match=r"structure\.clashes_intrachain"):
+        run_stage(
+            HydrogenStage(),
+            HydrogenInput(structure_input, protonation_result),
+            context,
+            HYDROGEN_CHECKS,
+        )
+    by_id = {r.check_id: r for r in context.check_results["build.hydrogens"]}
+    assert by_id[HYDROGENS].status is Status.PASS
+    clash = by_id[CLASHES_INTRACHAIN]
+    assert clash.status is Status.FAIL
+    assert clash.details["chevauchements"] == "1"
+    assert clash.details["paires"] == "A:ILE4:HG22–A:ILE4:HD13 : 0.47 Å (d 1.87 Å, > 4 liaisons)"
 
 
 def test_the_audit_sees_one_passed_hydrogen_control(
