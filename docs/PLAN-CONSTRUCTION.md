@@ -548,14 +548,14 @@ flowchart LR
 
 **Modules** : `build`, `tools` (si l'outil est externe).
 
-**Livrables** : un `StructureBuilder`, des `StructureModifier` (sélection de chaîne, résolution des conformations alternatives, ajout d'atomes manquants, ajout des hydrogènes, mutation), étapes du pipeline correspondantes. *Depuis l'étape B (Q-B4, accepté par Firas le 1er décembre 2026), le choix des conformations alternatives et la sélection de chaîne d'une structure importée sont faits par l'étape B ; il ne reste à l'étape 5 que la reconstruction.*
+**Livrables** : un `StructureBuilder`, des `StructureModifier` (sélection de chaîne, résolution des conformations alternatives, ajout d'atomes manquants, ajout des hydrogènes, mutation), étapes du pipeline correspondantes. *Depuis l'étape B (Q-B4, accepté par Firas le 1er décembre 2026), le choix des conformations alternatives et la sélection de chaîne d'une structure importée sont faits par l'étape B ; il ne reste à l'étape 5 que la reconstruction.* *Depuis la décision de Firas du 4 décembre 2026 (14 h 03 UTC), la correction d'une structure importée (ajout d'atomes lourds manquants, mutation) sort de l'étape 5 : elle devient l'étape 5R ci-dessous, à cadrer avec les rotamères. D'ici là, un atome lourd manquant reste un refus nommé.*
 
 **Critères d'acceptation**
 
 - [ ] `assert_builder_contract` passe.
-- [ ] Tous les contrôles de l'étape 4 passent sur les peptides de référence construits.
+- [ ] Tous les contrôles `structure.*` de l'étape 4 passent sur les peptides de référence construits ; les `script.*` sont renvoyés à l'étape 7 (face produite). *Reformulé par Firas le 4 décembre 2026 (14 h 03 UTC). Raison : les quatre `script.*` jugent le script et les fichiers produits pour le moteur ; leur face produite n'existe qu'à l'étape 7 et ils restent `FAIL` « pas encore implémenté (7) » d'ici là, si bien que l'ancien libellé (tous les contrôles de l'étape 4) ne pouvait être atteint par aucune étape 5. `structure.clashes_intrachain` reste dans le critère : l'étape 5 n'est pas close tant qu'il est `NOT_VERIFIED`, sauf décision écrite de Firas au bilan.*
 - [ ] Extrémités conservées (vérifié par contrôle et par test).
-- [ ] Chaque modification d'une structure importée est journalisée.
+- [ ] Chaque modification d'une structure importée est journalisée. *Jugé sur les hydrogènes seulement (seule modification d'une structure importée faite à l'étape 5) : l'ajout d'atomes lourds et la mutation relèvent de l'étape 5R (décision de Firas, 4 décembre 2026, 14 h 03 UTC).*
 
 **Tests** : K, U, I (séquence → protonation → construction) ; V : géométrie (longueurs de liaison, angles dièdres de la conformation demandée) comparée à des valeurs de référence sourcées ; tests marqués `external` si un outil externe est utilisé.
 
@@ -642,6 +642,18 @@ Cadrage accepté le 3 décembre 2026 (17 h 35 UTC, Q-M5-1 à Q-M5-9) ; M5.0 (sou
 **Limitations** : plage de fermeture calculée plus large d'environ 2° aux bornes que la figure 2A (cause non trouvée) ; Pro DOWN construit avec les angles UP ; angles libres du cycle rapportés face au tableau 2, jamais ajustés ; χ1 construit à environ 2° des moyennes de Ho, rapporté, non jugé ; résidu qui précède Pro en hélice dans la région α évitée (MacArthur et Thornton 1991, p. 401, fig. 5), garde de contact appliquée, `clashes_intrachain` `NOT_VERIFIED` ; H du cycle non réajustés au pucker ; Pro N-terminal libre refusé ; cis-Pro non construit (aucune conformation cis).
 
 ---
+
+### Suite de l'étape 5 (décision de Firas, 4 décembre 2026, 14 h 03 UTC)
+
+Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à partir d'une borne et de rayons lus dans Word et al. 1999a, Williams et al. 2018 et Chen et al. 2010, présentée en dix lignes au plus avant tout code, chaque PDF lu avant d'en tirer quoi que ce soit), puis **M5.4** (validation sur les peptides de référence construits et bilan de l'étape 5). Revue visuelle : l'inspection transmise par Firas est consignée telle quelle, datée, au bilan. Limitations du bilan : liste acceptée par Firas le 4 décembre 2026 (aucun rotamère, aucun pont disulfure construit, aucune conformation cis-Pro, écart à la figure 2A de Ho et al. 2005 de cause non trouvée, CA–C–O déduit sans borne sourcée, borne de la garde de contact à sourcer, chemins /tmp de `etape_c_connectivity.yaml`, HYP, MSE, N-méthylés et aza-β³ non construits).
+
+## Étape 5R — Correction d'une structure importée et rotamères (sortie de l'étape 5, à cadrer)
+
+**Statut : NON COMMENCÉE**, à cadrer sans code avant toute implémentation ; sa place dans l'ordre des étapes est à fixer par Firas.
+
+**Objet** : ajout d'atomes lourds manquants dans une structure importée (décision justifiée par atome, Q-M5-5 b), mutation d'un résidu, et rotamères des chaînes latérales construites (bibliothèque publiée, lue avant tout choix), cause des refus `covalent_contact_possible` en forme étendue.
+
+**Règle d'ici là** : un atome lourd manquant reste un refus nommé (`structure.missing_heavy_atoms`, étape 4) ; aucune mutation n'est faite.
 
 ## Étape 6 — Adaptateur CHARMM36m
 
