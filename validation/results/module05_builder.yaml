@@ -1,20 +1,8 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 8ac7db5954a8ceed147490903489453a41cf9536
-  working_tree_modified:
-  - CLAUDE.md
-  - docs/ARCHITECTURE.md
-  - docs/PLAN-CONSTRUCTION.md
-  - src/pepforge/build/__init__.py
-  - src/pepforge/build/peptide_builder.py
-  - src/pepforge/exceptions.py
-  - src/pepforge/residues/backbone.py
-  - src/pepforge/residues/data/backbone_geometry.yaml
-  - tests/reference/charges.yaml
-  - tests/test_peptide_builder.py
-  - validation/module05_builder.py
-  - validation/results/module05_builder.yaml
+  commit: bd6760345d0d776a1dc6e98af3aed8623456c6fd
+  working_tree_modified: []
 peptides:
 - case: H-GGG-OH_pH7.4_extended
   heavy_atoms: 13
