@@ -1,0 +1,1256 @@
+provenance:
+  python: 3.13.18
+  pyyaml: 6.0.3
+  commit: 716cc99d085280c2f4d87ce72ad7749873141d18
+  working_tree_modified:
+  - validation/results/etape_a_junctions.yaml
+  - validation/results/etape_b_selection.yaml
+  - validation/results/etape_c_connectivity.yaml
+  - validation/results/module04_checks.yaml
+peptides:
+- case: H-GGG-OH_pH7.4_extended
+  heavy_atoms: 13
+  hydrogens: 11
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: GLY2:O–GLY3:CA
+    distance: 2.786
+  - pair: GLY1:O–GLY2:CA
+    distance: 2.786
+  - pair: GLY2:N–GLY3:N
+    distance: 3.686
+  statuses_pdb: &id001
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id002
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: H-GGG-OH_pH7.4_alpha_helix
+  heavy_atoms: 13
+  hydrogens: 11
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: GLY1:O–GLY2:CA
+    distance: 2.786
+  - pair: GLY2:O–GLY3:CA
+    distance: 2.786
+  - pair: GLY1:N–GLY2:N
+    distance: 2.828
+  statuses_pdb: &id003
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id004
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-GGG-NH2_pH7.4_extended
+  heavy_atoms: 16
+  hydrogens: 14
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: ACE0:O–GLY1:CA
+    distance: 2.786
+  - pair: GLY1:O–GLY2:CA
+    distance: 2.786
+  - pair: GLY2:O–GLY3:CA
+    distance: 2.786
+  statuses_pdb: &id005
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id006
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-GGG-NH2_pH7.4_alpha_helix
+  heavy_atoms: 16
+  hydrogens: 14
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: ACE0:O–GLY1:CA
+    distance: 2.786
+  - pair: GLY1:O–GLY2:CA
+    distance: 2.786
+  - pair: GLY2:O–GLY3:CA
+    distance: 2.786
+  statuses_pdb: &id007
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id008
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-GGG-NHMe_pH7.4_extended
+  heavy_atoms: 17
+  hydrogens: 16
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: GLY3:O–NME4:C
+    distance: 2.78
+  - pair: ACE0:O–GLY1:CA
+    distance: 2.786
+  - pair: GLY1:O–GLY2:CA
+    distance: 2.786
+  statuses_pdb: &id009
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id010
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-GGG-NHMe_pH7.4_alpha_helix
+  heavy_atoms: 17
+  hydrogens: 16
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: GLY3:O–NME4:C
+    distance: 2.78
+  - pair: ACE0:O–GLY1:CA
+    distance: 2.786
+  - pair: GLY1:O–GLY2:CA
+    distance: 2.786
+  statuses_pdb: &id011
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id012
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-KDEY-NH2_pH7.4_alpha_helix
+  heavy_atoms: 42
+  hydrogens: 37
+  deviations: []
+  shortest_inter_residue_contacts:
+  - pair: ACE0:O–TYR4:CD1
+    distance: 2.013
+  - pair: ACE0:O–TYR4:CE1
+    distance: 2.294
+  - pair: ACE0:O–LYS1:CA
+    distance: 2.774
+  statuses_pdb: &id014
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id015
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-EEEE-NH2_pH7.4_extended
+  heavy_atoms: 40
+  hydrogens: 29
+  deviations: []
+  shortest_inter_residue_contacts:
+  - pair: GLU1:O–GLU2:CG
+    distance: 2.103
+  - pair: ACE0:O–GLU1:CG
+    distance: 2.103
+  - pair: GLU3:O–GLU4:CG
+    distance: 2.103
+  statuses_pdb: &id016
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id017
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-EEEE-NH2_pH7.4_alpha_helix
+  heavy_atoms: 40
+  hydrogens: 29
+  deviations: []
+  shortest_inter_residue_contacts:
+  - pair: ACE0:O–GLU1:CA
+    distance: 2.774
+  - pair: GLU1:O–GLU2:CA
+    distance: 2.774
+  - pair: GLU2:O–GLU3:CA
+    distance: 2.774
+  statuses_pdb: &id018
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id019
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: H-GDG-OH_pH2.0_alpha_helix
+  heavy_atoms: 17
+  hydrogens: 14
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: GLY1:O–ASP2:CA
+    distance: 2.774
+  - pair: ASP2:N–GLY3:N
+    distance: 2.785
+  - pair: ASP2:O–GLY3:CA
+    distance: 2.786
+  statuses_pdb: &id021
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id022
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-GHG-NH2_pH5.0_extended
+  heavy_atoms: 22
+  hydrogens: 19
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: HIS2:ND1–GLY3:N
+    distance: 2.689
+  - pair: GLY1:O–HIS2:CA
+    distance: 2.774
+  - pair: ACE0:O–GLY1:CA
+    distance: 2.786
+  statuses_pdb: &id023
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id024
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-GHG-NH2_pH5.0_alpha_helix
+  heavy_atoms: 22
+  hydrogens: 19
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: GLY1:O–HIS2:CA
+    distance: 2.774
+  - pair: HIS2:N–GLY3:N
+    distance: 2.785
+  - pair: ACE0:O–GLY1:CA
+    distance: 2.786
+  statuses_pdb: &id025
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id026
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-GHG-NH2_pH7.4_his_epsilon_extended
+  heavy_atoms: 22
+  hydrogens: 18
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: HIS2:ND1–GLY3:N
+    distance: 2.689
+  - pair: GLY1:O–HIS2:CA
+    distance: 2.774
+  - pair: ACE0:O–GLY1:CA
+    distance: 2.786
+  statuses_pdb: &id027
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id028
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix
+  heavy_atoms: 22
+  hydrogens: 18
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: GLY1:O–HIS2:CA
+    distance: 2.774
+  - pair: HIS2:N–GLY3:N
+    distance: 2.785
+  - pair: ACE0:O–GLY1:CA
+    distance: 2.786
+  statuses_pdb: &id029
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id030
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: H-CG-OH_pH7.4_extended
+  heavy_atoms: 11
+  hydrogens: 10
+  deviations:
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: CYS1:O–GLY2:CA
+    distance: 2.786
+  - pair: CYS1:CB–GLY2:N
+    distance: 2.92
+  - pair: CYS1:N–GLY2:N
+    distance: 3.667
+  statuses_pdb: &id031
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id032
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: H-CG-OH_pH7.4_alpha_helix
+  heavy_atoms: 11
+  hydrogens: 10
+  deviations:
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: CYS1:N–GLY2:N
+    distance: 2.785
+  - pair: CYS1:O–GLY2:CA
+    distance: 2.786
+  - pair: CYS1:O–GLY2:C
+    distance: 3.019
+  statuses_pdb: &id033
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id034
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: H-CGC-OH_pH7.4_alpha_helix
+  heavy_atoms: 17
+  hydrogens: 15
+  deviations:
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: GLY2:O–CYS3:CA
+    distance: 2.774
+  - pair: CYS1:N–GLY2:N
+    distance: 2.785
+  - pair: CYS1:O–GLY2:CA
+    distance: 2.786
+  statuses_pdb: &id036
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id037
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-RGDS-NH2_pH7.4_alpha_helix
+  heavy_atoms: 33
+  hydrogens: 30
+  deviations:
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: ACE0:O–ARG1:CA
+    distance: 2.774
+  - pair: ASP3:O–SER4:CA
+    distance: 2.774
+  - pair: GLY2:O–ASP3:CA
+    distance: 2.774
+  statuses_pdb: &id039
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id040
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: H-RGDS-OH_pH7.4_alpha_helix
+  heavy_atoms: 30
+  hydrogens: 27
+  deviations:
+  - 'A:GLY2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: ASP3:O–SER4:CA
+    distance: 2.774
+  - pair: GLY2:O–ASP3:CA
+    distance: 2.774
+  - pair: ARG1:N–GLY2:N
+    distance: 2.785
+  statuses_pdb: &id042
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id043
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-ACTIG-NH2_pH7.4_alpha_helix
+  heavy_atoms: 34
+  hydrogens: 36
+  deviations:
+  - 'A:GLY5 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  shortest_inter_residue_contacts:
+  - pair: ACE0:O–THR3:OG1
+    distance: 2.314
+  - pair: ACE0:O–ALA1:CA
+    distance: 2.774
+  - pair: ALA1:O–CYS2:CA
+    distance: 2.774
+  statuses_pdb: &id045
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id046
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+refusals:
+- case: Ac-KDEY-NH2_pH7.4_extended
+  conformation: extended
+  refusal: covalent_contact_possible
+  pairs: &id013
+  - pair: A:LYS1:O–A:ASP2:OD1
+    distance: 1.19
+    bound: 1.77
+  message: 'contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)
+    : A:LYS1:O–A:ASP2:OD1 à 1.19 Å ≤ 1.77 Å (d ≤ r1 + r2 + 0.45 Å (covalent_geometry.yaml) ; rayons :
+    Cordero B., Gómez V., Platero-Prats A. E., Revés M., Echeverría J., Cremades… ; tolérance : Convention
+    de perception des liaisons d''Open Babel : atomes plus proches que… ; règle de construction provisoire,
+    borne à sourcer, jamais un jugement de chevauchement) ; cause : chaînes latérales du CCD idéal, sans
+    rotamère (Q-M5.2-2) ; conformation extended'
+- case: H-GDG-OH_pH2.0_extended
+  conformation: extended
+  refusal: covalent_contact_possible
+  pairs: &id020
+  - pair: A:GLY1:O–A:ASP2:OD1
+    distance: 1.19
+    bound: 1.77
+  message: 'contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)
+    : A:GLY1:O–A:ASP2:OD1 à 1.19 Å ≤ 1.77 Å (d ≤ r1 + r2 + 0.45 Å (covalent_geometry.yaml) ; rayons :
+    Cordero B., Gómez V., Platero-Prats A. E., Revés M., Echeverría J., Cremades… ; tolérance : Convention
+    de perception des liaisons d''Open Babel : atomes plus proches que… ; règle de construction provisoire,
+    borne à sourcer, jamais un jugement de chevauchement) ; cause : chaînes latérales du CCD idéal, sans
+    rotamère (Q-M5.2-2) ; conformation extended'
+- case: H-CGC-OH_pH7.4_extended
+  conformation: extended
+  refusal: covalent_contact_possible
+  pairs: &id035
+  - pair: A:GLY2:O–A:CYS3:SG
+    distance: 1.99
+    bound: 2.16
+  message: 'contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)
+    : A:GLY2:O–A:CYS3:SG à 1.99 Å ≤ 2.16 Å (d ≤ r1 + r2 + 0.45 Å (covalent_geometry.yaml) ; rayons : Cordero
+    B., Gómez V., Platero-Prats A. E., Revés M., Echeverría J., Cremades… ; tolérance : Convention de
+    perception des liaisons d''Open Babel : atomes plus proches que… ; règle de construction provisoire,
+    borne à sourcer, jamais un jugement de chevauchement) ; cause : chaînes latérales du CCD idéal, sans
+    rotamère (Q-M5.2-2) ; conformation extended'
+- case: Ac-RGDS-NH2_pH7.4_extended
+  conformation: extended
+  refusal: covalent_contact_possible
+  pairs: &id038
+  - pair: A:GLY2:O–A:ASP3:OD1
+    distance: 1.19
+    bound: 1.77
+  message: 'contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)
+    : A:GLY2:O–A:ASP3:OD1 à 1.19 Å ≤ 1.77 Å (d ≤ r1 + r2 + 0.45 Å (covalent_geometry.yaml) ; rayons :
+    Cordero B., Gómez V., Platero-Prats A. E., Revés M., Echeverría J., Cremades… ; tolérance : Convention
+    de perception des liaisons d''Open Babel : atomes plus proches que… ; règle de construction provisoire,
+    borne à sourcer, jamais un jugement de chevauchement) ; cause : chaînes latérales du CCD idéal, sans
+    rotamère (Q-M5.2-2) ; conformation extended'
+- case: H-RGDS-OH_pH7.4_extended
+  conformation: extended
+  refusal: covalent_contact_possible
+  pairs: &id041
+  - pair: A:GLY2:O–A:ASP3:OD1
+    distance: 1.19
+    bound: 1.77
+  message: 'contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)
+    : A:GLY2:O–A:ASP3:OD1 à 1.19 Å ≤ 1.77 Å (d ≤ r1 + r2 + 0.45 Å (covalent_geometry.yaml) ; rayons :
+    Cordero B., Gómez V., Platero-Prats A. E., Revés M., Echeverría J., Cremades… ; tolérance : Convention
+    de perception des liaisons d''Open Babel : atomes plus proches que… ; règle de construction provisoire,
+    borne à sourcer, jamais un jugement de chevauchement) ; cause : chaînes latérales du CCD idéal, sans
+    rotamère (Q-M5.2-2) ; conformation extended'
+- case: Ac-ACTIG-NH2_pH7.4_extended
+  conformation: extended
+  refusal: covalent_contact_possible
+  pairs: &id044
+  - pair: A:ALA1:O–A:CYS2:SG
+    distance: 1.99
+    bound: 2.16
+  message: 'contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)
+    : A:ALA1:O–A:CYS2:SG à 1.99 Å ≤ 2.16 Å (d ≤ r1 + r2 + 0.45 Å (covalent_geometry.yaml) ; rayons : Cordero
+    B., Gómez V., Platero-Prats A. E., Revés M., Echeverría J., Cremades… ; tolérance : Convention de
+    perception des liaisons d''Open Babel : atomes plus proches que… ; règle de construction provisoire,
+    borne à sourcer, jamais un jugement de chevauchement) ; cause : chaînes latérales du CCD idéal, sans
+    rotamère (Q-M5.2-2) ; conformation extended'
+- case: Ac-GPG-NH2_pH7.4_extended
+  conformation: extended
+  refusal: proline_ring_unsourced
+  message: 'Pro : géométrie de cycle sans source : PRO2 non construit (cycle du CCD idéal issu du composant
+    libre, φ = −21,9° ; méthode de Ho et al. 2005 en attente d''accord)'
+- case: Ac-GPG-NH2_pH7.4_alpha_helix
+  conformation: alpha_helix
+  refusal: proline_ring_unsourced
+  message: 'Pro : géométrie de cycle sans source : PRO2 non construit (cycle du CCD idéal issu du composant
+    libre, φ = −21,9° ; méthode de Ho et al. 2005 en attente d''accord)'
+- case: H-CGC-OH_pH7.4_alpha_helix_pont
+  conformation: alpha_helix
+  refusal: disulfide_not_built
+  message: 'pont disulfure déclaré (1–3) : aucun pont n''est construit (Q-M5.2.0-5) ; le peptide sans
+    pont peut l''être'
+summary:
+  checks: 135
+  passed: 135
+  failed: []
+  built: 20
+  refused: 9
+  refused_by_conformation:
+    extended:
+    - Ac-KDEY-NH2_pH7.4_extended
+    - H-GDG-OH_pH2.0_extended
+    - H-CGC-OH_pH7.4_extended
+    - Ac-RGDS-NH2_pH7.4_extended
+    - H-RGDS-OH_pH7.4_extended
+    - Ac-ACTIG-NH2_pH7.4_extended
+    - Ac-GPG-NH2_pH7.4_extended
+    alpha_helix:
+    - Ac-GPG-NH2_pH7.4_alpha_helix
+    - H-CGC-OH_pH7.4_alpha_helix_pont
+checks:
+- check: 'H-GGG-OH_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'H-GGG-OH_pH7.4_extended : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 13
+  - 11
+- check: 'H-GGG-OH_pH7.4_extended (pdb) : contrôles'
+  ok: true
+  observed: *id001
+- check: 'H-GGG-OH_pH7.4_extended (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 13
+  - 11
+- check: 'H-GGG-OH_pH7.4_extended (cif) : contrôles'
+  ok: true
+  observed: *id002
+- check: 'H-GGG-OH_pH7.4_extended (cif) : comptes relus'
+  ok: true
+  observed:
+  - 13
+  - 11
+- check: 'H-GGG-OH_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-GGG-OH_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 13
+  - 11
+- check: 'H-GGG-OH_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id003
+- check: 'H-GGG-OH_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 13
+  - 11
+- check: 'H-GGG-OH_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id004
+- check: 'H-GGG-OH_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 13
+  - 11
+- check: 'Ac-GGG-NH2_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GGG-NH2_pH7.4_extended : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 16
+  - 14
+- check: 'Ac-GGG-NH2_pH7.4_extended (pdb) : contrôles'
+  ok: true
+  observed: *id005
+- check: 'Ac-GGG-NH2_pH7.4_extended (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 16
+  - 14
+- check: 'Ac-GGG-NH2_pH7.4_extended (cif) : contrôles'
+  ok: true
+  observed: *id006
+- check: 'Ac-GGG-NH2_pH7.4_extended (cif) : comptes relus'
+  ok: true
+  observed:
+  - 16
+  - 14
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 16
+  - 14
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id007
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 16
+  - 14
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id008
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 16
+  - 14
+- check: 'Ac-GGG-NHMe_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GGG-NHMe_pH7.4_extended : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 17
+  - 16
+- check: 'Ac-GGG-NHMe_pH7.4_extended (pdb) : contrôles'
+  ok: true
+  observed: *id009
+- check: 'Ac-GGG-NHMe_pH7.4_extended (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 17
+  - 16
+- check: 'Ac-GGG-NHMe_pH7.4_extended (cif) : contrôles'
+  ok: true
+  observed: *id010
+- check: 'Ac-GGG-NHMe_pH7.4_extended (cif) : comptes relus'
+  ok: true
+  observed:
+  - 17
+  - 16
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 17
+  - 16
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id011
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 17
+  - 16
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id012
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 17
+  - 16
+- check: 'Ac-KDEY-NH2_pH7.4_extended : refus attendu'
+  ok: true
+  observed: covalent_contact_possible
+- check: 'Ac-KDEY-NH2_pH7.4_extended : paire et distance du refus'
+  ok: true
+  observed: *id013
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 42
+  - 37
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id014
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 42
+  - 37
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id015
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 42
+  - 37
+- check: 'Ac-EEEE-NH2_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-EEEE-NH2_pH7.4_extended : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 40
+  - 29
+- check: 'Ac-EEEE-NH2_pH7.4_extended (pdb) : contrôles'
+  ok: true
+  observed: *id016
+- check: 'Ac-EEEE-NH2_pH7.4_extended (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 40
+  - 29
+- check: 'Ac-EEEE-NH2_pH7.4_extended (cif) : contrôles'
+  ok: true
+  observed: *id017
+- check: 'Ac-EEEE-NH2_pH7.4_extended (cif) : comptes relus'
+  ok: true
+  observed:
+  - 40
+  - 29
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 40
+  - 29
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id018
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 40
+  - 29
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id019
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 40
+  - 29
+- check: 'H-GDG-OH_pH2.0_extended : refus attendu'
+  ok: true
+  observed: covalent_contact_possible
+- check: 'H-GDG-OH_pH2.0_extended : paire et distance du refus'
+  ok: true
+  observed: *id020
+- check: 'H-GDG-OH_pH2.0_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-GDG-OH_pH2.0_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 17
+  - 14
+- check: 'H-GDG-OH_pH2.0_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id021
+- check: 'H-GDG-OH_pH2.0_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 17
+  - 14
+- check: 'H-GDG-OH_pH2.0_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id022
+- check: 'H-GDG-OH_pH2.0_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 17
+  - 14
+- check: 'Ac-GHG-NH2_pH5.0_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GHG-NH2_pH5.0_extended : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 22
+  - 19
+- check: 'Ac-GHG-NH2_pH5.0_extended (pdb) : contrôles'
+  ok: true
+  observed: *id023
+- check: 'Ac-GHG-NH2_pH5.0_extended (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 22
+  - 19
+- check: 'Ac-GHG-NH2_pH5.0_extended (cif) : contrôles'
+  ok: true
+  observed: *id024
+- check: 'Ac-GHG-NH2_pH5.0_extended (cif) : comptes relus'
+  ok: true
+  observed:
+  - 22
+  - 19
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 22
+  - 19
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id025
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 22
+  - 19
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id026
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 22
+  - 19
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 22
+  - 18
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended (pdb) : contrôles'
+  ok: true
+  observed: *id027
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 22
+  - 18
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended (cif) : contrôles'
+  ok: true
+  observed: *id028
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended (cif) : comptes relus'
+  ok: true
+  observed:
+  - 22
+  - 18
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 22
+  - 18
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id029
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 22
+  - 18
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id030
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 22
+  - 18
+- check: 'H-CG-OH_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'H-CG-OH_pH7.4_extended : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 11
+  - 10
+- check: 'H-CG-OH_pH7.4_extended (pdb) : contrôles'
+  ok: true
+  observed: *id031
+- check: 'H-CG-OH_pH7.4_extended (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 11
+  - 10
+- check: 'H-CG-OH_pH7.4_extended (cif) : contrôles'
+  ok: true
+  observed: *id032
+- check: 'H-CG-OH_pH7.4_extended (cif) : comptes relus'
+  ok: true
+  observed:
+  - 11
+  - 10
+- check: 'H-CG-OH_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-CG-OH_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 11
+  - 10
+- check: 'H-CG-OH_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id033
+- check: 'H-CG-OH_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 11
+  - 10
+- check: 'H-CG-OH_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id034
+- check: 'H-CG-OH_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 11
+  - 10
+- check: 'H-CGC-OH_pH7.4_extended : refus attendu'
+  ok: true
+  observed: covalent_contact_possible
+- check: 'H-CGC-OH_pH7.4_extended : paire et distance du refus'
+  ok: true
+  observed: *id035
+- check: 'H-CGC-OH_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-CGC-OH_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 17
+  - 15
+- check: 'H-CGC-OH_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id036
+- check: 'H-CGC-OH_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 17
+  - 15
+- check: 'H-CGC-OH_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id037
+- check: 'H-CGC-OH_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 17
+  - 15
+- check: 'Ac-RGDS-NH2_pH7.4_extended : refus attendu'
+  ok: true
+  observed: covalent_contact_possible
+- check: 'Ac-RGDS-NH2_pH7.4_extended : paire et distance du refus'
+  ok: true
+  observed: *id038
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 33
+  - 30
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id039
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 33
+  - 30
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id040
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 33
+  - 30
+- check: 'H-RGDS-OH_pH7.4_extended : refus attendu'
+  ok: true
+  observed: covalent_contact_possible
+- check: 'H-RGDS-OH_pH7.4_extended : paire et distance du refus'
+  ok: true
+  observed: *id041
+- check: 'H-RGDS-OH_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-RGDS-OH_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 30
+  - 27
+- check: 'H-RGDS-OH_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id042
+- check: 'H-RGDS-OH_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 30
+  - 27
+- check: 'H-RGDS-OH_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id043
+- check: 'H-RGDS-OH_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 30
+  - 27
+- check: 'Ac-ACTIG-NH2_pH7.4_extended : refus attendu'
+  ok: true
+  observed: covalent_contact_possible
+- check: 'Ac-ACTIG-NH2_pH7.4_extended : paire et distance du refus'
+  ok: true
+  observed: *id044
+- check: 'Ac-ACTIG-NH2_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-ACTIG-NH2_pH7.4_alpha_helix : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 34
+  - 36
+- check: 'Ac-ACTIG-NH2_pH7.4_alpha_helix (pdb) : contrôles'
+  ok: true
+  observed: *id045
+- check: 'Ac-ACTIG-NH2_pH7.4_alpha_helix (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 34
+  - 36
+- check: 'Ac-ACTIG-NH2_pH7.4_alpha_helix (cif) : contrôles'
+  ok: true
+  observed: *id046
+- check: 'Ac-ACTIG-NH2_pH7.4_alpha_helix (cif) : comptes relus'
+  ok: true
+  observed:
+  - 34
+  - 36
+- check: 'Ac-GPG-NH2_pH7.4_extended : refus attendu'
+  ok: true
+  observed: proline_ring_unsourced
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix : refus attendu'
+  ok: true
+  observed: proline_ring_unsourced
+- check: 'H-CGC-OH_pH7.4_alpha_helix_pont : refus attendu'
+  ok: true
+  observed: disulfide_not_built
