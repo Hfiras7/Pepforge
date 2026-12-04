@@ -1,24 +1,12 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 06e16e6d26f61eb5457fb94cc34c99634f2950b8
+  commit: 120a745b437a89b7dfe50fa40b50c08b6ff29dfe
   working_tree_modified:
-  - src/pepforge/build/overlaps.py
-  - src/pepforge/build/peptide_builder.py
-  - src/pepforge/exceptions.py
-  - src/pepforge/pipeline/structure_checks.py
-  - src/pepforge/residues/data/backbone_geometry.yaml
-  - src/pepforge/residues/data/hydrogens.yaml
-  - src/pepforge/residues/data/steric_overlap.yaml
-  - src/pepforge/residues/steric.py
-  - tests/test_hydrogens.py
-  - tests/test_hydrogens_data.py
-  - tests/test_overlaps.py
-  - tests/test_peptide_builder.py
-  - tests/test_proline_builder.py
-  - validation/data/module05_overlaps_expected.yaml
-  - validation/module05_builder.py
-  - validation/results/module05_builder.yaml
+  - validation/results/etape_a_junctions.yaml
+  - validation/results/etape_b_selection.yaml
+  - validation/results/etape_c_connectivity.yaml
+  - validation/results/module04_checks.yaml
 peptides:
 - case: H-GGG-OH_pH7.4_extended
   heavy_atoms: 13
