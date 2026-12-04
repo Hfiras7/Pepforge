@@ -586,7 +586,7 @@ Cadrage accepté le 3 décembre 2026 (17 h 35 UTC, Q-M5-1 à Q-M5-9) ; M5.0 (sou
 
 ### M5.2 — Constructeur 3D (M5.2.0 acceptée par Firas le 4 décembre 2026, 0 h 00 UTC ; M5.2.1 lancée à 0 h 41 UTC, sans Pro)
 
-**Statut : M5.2.1 TERMINÉE** (PR #28, conditions remplies et fusion autorisée par Firas le 4 décembre 2026 à 8 h 40 UTC, si l'arbre fusionné est identique à la tête testée). M5.2 reste **EN COURS** : Pro refusé, M5.2.2 en PR distincte après l'accord de Firas sur la présentation.
+**Statut : M5.2.1 TERMINÉE** (PR #28, fusionnée le 4 décembre 2026 : eac9d96, arbre identique à la tête testée, accepté par Firas à 9 h 12 UTC). M5.2 reste **EN COURS** : M5.2.2 (Pro) ci-dessous.
 
 **Sources lues** : tableau 18.3.2.3 d'Engh et Huber (*International Tables for Crystallography*, vol. F, éd. 2012, p. 482, PDF fourni par Firas, SHA-256 b626b61d…), dont les douze valeurs de jonction sont identiques à `structure_geometry.yaml` ; IUPAC-IUB 1970 (forme étendue, règle 3.2.1, note iii) ; Barlow et Thornton 1988 (hélice α, −62°, −41°, résumé PubMed).
 
@@ -606,7 +606,31 @@ Cadrage accepté le 3 décembre 2026 (17 h 35 UTC, Q-M5-1 à Q-M5-9) ; M5.0 (sou
 - [x] Validations inchangées (157, 339, 252, 149, A4 111, module 04 248) ; `validation/module05_builder.py` 135/135 ; `/code-review high` à chaque tour de revue, remarques corrigées ; vérificateur.
 - [x] CI 5/5 et PR présentée à Firas avec les fichiers d'inspection (PDB, CIF, .pml).
 
-**Limitations** : Pro refusé ; aucun pont disulfure construit ; χ du CCD idéal, sans rotamère, **cause** des six peptides de référence refusés en forme étendue (O(i−1) au contact de la chaîne latérale quand φ = 180° ; aucun refus en hélice) ; contacts O(i−1)–chaîne latérale de 2,0 à 2,3 Å en hélice, sous la garde, non jugés tant que `clashes_intrachain` est `NOT_VERIFIED` (Firas, 4 décembre 2026, 8 h 40 UTC : ACE0:O–TYR4:CD1 2,01 Å, borne 1,87 Å ; ACE0:O–THR3:OG1 2,31 Å, borne 1,77 Å ; Williams 2018 non lu) ; borne de la garde de contact à sourcer (article de Cordero et al. 2008 non lu) ; carboxylate libre construit avec la géométrie de l'acide neutre, C–OXT non jugé ; hélice de Barlow et Thornton, différente de l'IUPAC (−57°, −47°, Arnott et Dover 1967) ; noms H1, H2, H3 de reduce, pas ceux de la règle 3.3.1 de l'IUPAC. Aucune correction dans M5.2.1 : une étape « rotamères » (bibliothèque publiée, lue avant tout choix) sera proposée plus tard, sans code. Pro viendra en M5.2.2, PR distincte, après l'accord de Firas.
+**Limitations** : Pro refusé ; aucun pont disulfure construit ; χ du CCD idéal, sans rotamère, **cause** des six peptides de référence refusés en forme étendue (O(i−1) au contact de la chaîne latérale quand φ = 180° ; aucun refus en hélice) ; contacts O(i−1)–chaîne latérale de 2,0 à 2,3 Å en hélice, sous la garde, non jugés tant que `clashes_intrachain` est `NOT_VERIFIED` (Firas, 4 décembre 2026, 8 h 40 UTC : ACE0:O–TYR4:CD1 2,01 Å, borne 1,87 Å ; ACE0:O–THR3:OG1 2,31 Å, borne 1,77 Å ; Williams 2018 non lu) ; borne de la garde de contact à sourcer (article de Cordero et al. 2008 non lu) ; carboxylate libre construit avec la géométrie de l'acide neutre, C–OXT non jugé ; hélice de Barlow et Thornton, différente de l'IUPAC (−57°, −47°, Arnott et Dover 1967) ; noms H1, H2, H3 de reduce, pas ceux de la règle 3.3.1 de l'IUPAC. Aucune correction dans M5.2.1 : une étape « rotamères » (bibliothèque publiée, lue avant tout choix) sera proposée plus tard, sans code. Pro : M5.2.2 ci-dessous.
+
+**Point ouvert (Firas, 4 décembre 2026, 9 h 12 UTC), sans correction pour l'instant** : `validation/results/etape_c_connectivity.yaml` enregistre des chemins de répertoires temporaires aléatoires (`/tmp/tmp…/2BEG.pdb`, `/tmp/tmp…/2n0n_M1.pdb`) dans deux messages `detail` : le fichier change à chaque relance sans changement réel, ce qui gêne la comparaison par simple diff (remarque préexistante de `/code-review high`, PR #28).
+
+#### M5.2.2 — Construction de Pro (présentation acceptée par Firas le 4 décembre 2026, 9 h 28 UTC ; code autorisé à 9 h 51 UTC)
+
+**Statut : EN COURS** (PR distincte, non fusionnée avant l'accord de Firas).
+
+**Sources lues** : Ho, Coutsias, Seok et Dill 2005 (*Protein Sci.* 14, 1011-1018 ; tableaux 1 p. 1013 et 2 p. 1016, méthode p. 1014-1016, figure 2A p. 1014) ; MacArthur et Thornton 1991 (*J. Mol. Biol.* 218, 397-412 ; p. 401, fig. 5) ; colonne Proline du tableau 18.3.2.3 (éd. 2012, p. 482).
+
+**Décisions de Firas (Q1 à Q6)** : N–Cα = 1,468 Å (Engh et Huber) partout, écart à Ho (1,464) rapporté ; angles fixés du cycle = moyennes UP du tableau 2 pour les deux puckers, écarts DOWN rapportés ; CA–C–O avant Pro = 121,8° déduit de la planéité (360 − 117,1 − 121,1), écart de +1,6° à 120,2 rapporté, garde de somme à 360,0° sans exception ; hors de la plage de fermeture, refus nommé « Pro : φ hors de la plage de fermeture du cycle », φ jamais remplacé ; figure 2A reproduite avant le code ; résidu qui précède Pro en hélice : limitation (MacArthur et Thornton). Pucker déclaré par résidu (`PeptideBuilder(..., proline_puckers={"PRO2": "UP"})`), `ConfigurationError` nommée s'il est absent, inconnu ou s'il nomme un résidu qui n'est pas Pro ; refus `proline_pucker_mismatch` si aucune solution n'a le signe de χ2 du pucker.
+
+**Méthode** : squelette au φ demandé ; Cδ dans le plan C(i−1)–N–Cα, opposé à C(i−1) (azote plan, C–N–Cδ = 129,4° déduit) ; Cβ au dièdre χ5 = φ + 60° ; Cγ ferme le cycle en forme fermée (A cos χ1 + B sin χ1 = D). Aucune coordonnée du CCD idéal pour le cycle. Pro N-terminal libre : refus `proline_n_terminal_no_phi` (φ non défini). H du cycle : méthode de M5.1 (direction du CCD transportée), écart des angles H–C–X chiffré par résidu.
+
+**Figure 2A** (`validation/module05_pro_ring.py`, fonction indépendante ; `validation/module05_pro_figure2a.py`, numérisation ; sorties dans `validation/results/`) : à φ = −62°, χ1 = −22,9° (UP) et +25,3° (DOWN) avec la géométrie de Ho, −22,7° et +25,1° avec les valeurs retenues. Bornes exactes de fermeture : −92,0° à −28,0° (valeurs retenues : −91,97° et −28,03°), −92,2° à −27,8° (géométrie de Ho), contre environ −90,3° à −30,2° lus sur la figure ; écart médian de 0,9° à l'intérieur. L'écart ne vient pas du choix Q1 : cause non trouvée (essais : Cδ–N–Cα de 111,3 à 112,0°, angles du tableau 1, angles DOWN).
+
+**Critères d'acceptation**
+
+- [x] Figure 2A reproduite par une fonction indépendante, écart lu et présenté (arrêt), option A choisie par Firas (9 h 51 UTC).
+- [x] Ac-GPG-NH2 en hélice, UP et DOWN : 19 atomes lourds, 18 H, charge 0 ; longueurs et angles du cycle, χ5, azote plan, χ1 contre la fonction indépendante, signe de χ2, CA–C–O 121,8° ; relu en PDB : contrôles `PASS`, `clashes_intrachain` `NOT_VERIFIED`.
+- [x] Forme étendue refusée (`proline_ring_no_closure`) ; juste à l'intérieur de chaque borne calculée (0,01°) : construit ; juste à l'extérieur : refus.
+- [x] Pucker absent, inconnu, en trop : `ConfigurationError` nommée ; signe de χ2 contraire : refus nommé (test).
+- [ ] Défauts injectés (aucun arrêté par une exception Python non nommée) ; validations sur la tête finale ; fichiers d'inspection UP et DOWN ; `/code-review high` ; vérificateur ; CI 5/5.
+
+**Limitations** : plage de fermeture calculée plus large d'environ 2° aux bornes que la figure 2A (cause non trouvée) ; Pro DOWN construit avec les angles UP ; angles libres du cycle rapportés face au tableau 2, jamais ajustés ; χ1 construit à environ 2° des moyennes de Ho, rapporté, non jugé ; résidu qui précède Pro en hélice dans la région α évitée (MacArthur et Thornton 1991, p. 401, fig. 5), garde de contact appliquée, `clashes_intrachain` `NOT_VERIFIED` ; H du cycle non réajustés au pucker ; Pro N-terminal libre refusé ; cis-Pro non construit (aucune conformation cis).
 
 ---
 

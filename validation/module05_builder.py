@@ -1,4 +1,4 @@
-"""Validation du constructeur 3D (module 5, M5.2.1) et fichiers d'inspection.
+"""Validation du constructeur 3D (module 5, M5.2.1 ; Pro, M5.2.2) et fichiers d'inspection.
 
 Chaque peptide de la table de M5.2.0 est construit dans les deux conformations, écrit en PDB
 et en mmCIF, relu par l'étape d'entrée puis `HydrogenStage` (inventaire attendu contre
@@ -78,10 +78,13 @@ REFUSED = {
     ("Ac-ACTIG-NH2", "extended"): ("covalent_contact_possible", "A:ALA1:O–A:CYS2:SG", 1.99),
 }
 OTHER_REFUSALS = [
-    ("Ac-GPG-NH2", "extended", None, "proline_ring_unsourced"),
-    ("Ac-GPG-NH2", "alpha_helix", None, "proline_ring_unsourced"),
     ("H-CGC-OH", "alpha_helix", (1, 3), "disulfide_not_built"),
 ]
+# Pro (M5.2.2) : Ac-GPG-NH2, pH 7,4, charge 0, 19 atomes lourds et 18 H ; pucker déclaré.
+# Hélice : construit en UP et en DOWN ; forme étendue : refus nommé (aucune fermeture).
+PROLINE_CASES = [("Ac-GPG-NH2", 19, 18)]
+PUCKERS = ("UP", "DOWN")
+PROLINE_REFUSED = {"extended": "proline_ring_no_closure"}
 EXPECTED_STATUSES = {
     "structure.altlocs_resolved": "pass",
     "structure.junction_assessment": "pass",
@@ -174,7 +177,12 @@ def _end_to_end(
 
 
 def _build(
-    sequence: str, conformation: str, ph: float, protonation: dict[str, str], bridge: Any = None
+    sequence: str,
+    conformation: str,
+    ph: float,
+    protonation: dict[str, str],
+    bridge: Any = None,
+    puckers: dict[str, str] | None = None,
 ) -> Any:
     peptide = parse_sequence(sequence, notation="one_letter")
     if bridge:
@@ -183,12 +191,35 @@ def _build(
         config=PrepConfig(ph=ph, protonation=dict(protonation)), workdir=Path(".")
     )
     protonated = ProtonationStage().run(peptide, context)
-    return PeptideBuilder(conformation, protonated).construct(peptide, Journal())
+    return PeptideBuilder(conformation, protonated, proline_puckers=puckers).construct(
+        peptide, Journal()
+    )
+
+
+def _dihedral(
+    a: tuple[float, float, float],
+    b: tuple[float, float, float],
+    c: tuple[float, float, float],
+    d: tuple[float, float, float],
+) -> float:
+    """Dièdre IUPAC (degrés), calcul indépendant du constructeur."""
+    b0 = [a[i] - b[i] for i in range(3)]
+    b1 = [c[i] - b[i] for i in range(3)]
+    b2 = [d[i] - c[i] for i in range(3)]
+    norm = math.sqrt(sum(x * x for x in b1))
+    u = [x / norm for x in b1]
+    v = [b0[i] - sum(b0[j] * u[j] for j in range(3)) * u[i] for i in range(3)]
+    w = [b2[i] - sum(b2[j] * u[j] for j in range(3)) * u[i] for i in range(3)]
+    cross = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    return math.degrees(
+        math.atan2(sum(cross[i] * w[i] for i in range(3)), sum(v[i] * w[i] for i in range(3)))
+    )
 
 
 def _pml(built: list[str]) -> str:
     lines = [
-        "# Inspection du constructeur M5.2.1 (PyMOL) : un objet par peptide et conformation.",
+        "# Inspection du constructeur M5.2.1 et M5.2.2 (PyMOL) : un objet par peptide,",
+        "# conformation et pucker de Pro (UP, DOWN).",
         "# Chaînes latérales du CCD idéal, sans rotamère ; aucun chevauchement n'est jugé ici.",
         "set valence, 1",
         "set label_size, 18",
@@ -281,6 +312,76 @@ def main() -> int:
                     entry[f"statuses_{suffix}"] = statuses
                 built_names.append(name)
                 report["peptides"].append(entry)
+        for sequence, heavy, hydrogens in PROLINE_CASES:
+            for conformation in CONFORMATIONS:
+                for pucker in PUCKERS:
+                    name = _slug(sequence, 7.4, {}, conformation) + f"_{pucker}"
+                    expected_refusal = PROLINE_REFUSED.get(conformation)
+                    try:
+                        built = _build(sequence, conformation, 7.4, {}, None, {"PRO2": pucker})
+                    except BuildRefusedError as error:
+                        ledger.check(
+                            f"{name} : refus attendu",
+                            expected_refusal == error.refusal,
+                            error.refusal,
+                        )
+                        report["refusals"].append(
+                            {
+                                "case": name,
+                                "conformation": conformation,
+                                "refusal": error.refusal,
+                                "message": str(error),
+                            }
+                        )
+                        continue
+                    ledger.check(f"{name} : construit", expected_refusal is None, "construit")
+                    elements = [a.element for a in built.structure.atoms]
+                    counts = (len(elements) - elements.count("H"), elements.count("H"))
+                    ledger.check(
+                        f"{name} : comptes (lourds, H)", counts == (heavy, hydrogens), counts
+                    )
+                    xyz = {
+                        (a.residue_number, a.name): (a.x, a.y, a.z) for a in built.structure.atoms
+                    }
+                    chi2 = _dihedral(xyz[(2, "CA")], xyz[(2, "CB")], xyz[(2, "CG")], xyz[(2, "CD")])
+                    ledger.check(
+                        f"{name} : signe de χ2 = pucker", (chi2 > 0) == (pucker == "UP"), chi2
+                    )
+                    ledger.check(
+                        f"{name} : charge nette 0",
+                        built.protonation.net_charge == 0,
+                        built.protonation.net_charge,
+                    )
+                    entry = {
+                        "case": name,
+                        "heavy_atoms": counts[0],
+                        "hydrogens": counts[1],
+                        "ring": {
+                            "chi1": round(
+                                _dihedral(
+                                    xyz[(2, "N")], xyz[(2, "CA")], xyz[(2, "CB")], xyz[(2, "CG")]
+                                ),
+                                4,
+                            ),
+                            "chi2": round(chi2, 4),
+                        },
+                        "deviations": list(built.deviations),
+                        "limitations": list(built.limitations),
+                        "shortest_inter_residue_contacts": _shortest_contacts(built.structure),
+                    }
+                    for fmt, suffix in (("pdb", "pdb"), ("mmcif", "cif")):
+                        path = target / f"{name}.{suffix}"
+                        write_structure(built.structure, path, fmt, journal=Journal())
+                        statuses, reread = _end_to_end(built.structure, path, 7.4, {})
+                        ledger.check(
+                            f"{name} ({suffix}) : contrôles",
+                            statuses == EXPECTED_STATUSES,
+                            statuses,
+                        )
+                        ledger.check(f"{name} ({suffix}) : comptes relus", reread == counts, reread)
+                        entry[f"statuses_{suffix}"] = statuses
+                    built_names.append(name)
+                    report["peptides"].append(entry)
         for sequence, conformation, bridge, refusal in OTHER_REFUSALS:
             name = _slug(sequence, 7.4, {}, conformation) + ("_pont" if bridge else "")
             try:

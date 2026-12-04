@@ -3,46 +3,53 @@ summary:
     (p. 1016), figure 2A (p. 1014)'
   step_deg: 0.5
   ho_2005:
-    closure_range: &id001
+    closure_range_grid: &id001
     - -92.0
     - -28.0
-    chi1_extremes: &id002
+    closure_bounds_exact: &id002
+    - -92.216
+    - -27.784
+    chi1_extremes: &id003
       UP:
         min: -30.6726
         max: 15.4151
       DOWN:
         min: -15.4151
         max: 30.6726
-    planar_by_ho_definition: &id003
+    planar_by_ho_definition: &id004
     - - -92.0
       - -91.5
     - - -28.5
       - -28.0
   pepforge:
-    closure_range: &id004
+    closure_range_grid: &id005
     - -91.5
     - -28.5
-    chi1_extremes: &id005
+    closure_bounds_exact: &id006
+    - -91.9748
+    - -28.0252
+    chi1_extremes: &id007
       UP:
         min: -30.4181
         max: 13.8282
       DOWN:
         min: -13.8282
         max: 30.4181
-    planar_by_ho_definition: &id006
+    planar_by_ho_definition: &id008
     - - -91.5
       - -91.0
     - - -29.0
       - -28.5
 environment:
   python: 3.13.18
-  commit: eac9d96f7cfaa2eafb3ca4c2cbb400216324b825
+  commit: b94a4090beb4b88460e945a50931bffef0a9ecc6
 curves:
   ho_2005:
     n_ca: 1.464
-    closure_range: *id001
-    chi1_extremes: *id002
-    planar_by_ho_definition: *id003
+    closure_range_grid: *id001
+    closure_bounds_exact: *id002
+    chi1_extremes: *id003
+    planar_by_ho_definition: *id004
     at_helix_phi:
     - pucker: DOWN
       chi1: 25.3141
@@ -2673,9 +2680,10 @@ curves:
         cg_cd: 1.513
   pepforge:
     n_ca: 1.468
-    closure_range: *id004
-    chi1_extremes: *id005
-    planar_by_ho_definition: *id006
+    closure_range_grid: *id005
+    closure_bounds_exact: *id006
+    chi1_extremes: *id007
+    planar_by_ho_definition: *id008
     at_helix_phi:
     - pucker: DOWN
       chi1: 25.1154

@@ -147,6 +147,21 @@ def ring_solutions(phi: float, n_ca: float) -> list[dict[str, float | str]]:
     return sorted(found, key=lambda s: str(s["pucker"]))
 
 
+def closure_bounds(n_ca: float) -> list[float]:
+    """Bornes exactes de la plage de fermeture (bissection à 1e-9°, depuis φ = −60°)."""
+
+    def edge(inside: float, outside: float) -> float:
+        for _ in range(80):
+            mid = (inside + outside) / 2.0
+            if ring_solutions(mid, n_ca):
+                inside = mid
+            else:
+                outside = mid
+        return round(inside, 4)
+
+    return [edge(-60.0, -120.0), edge(-60.0, 0.0)]
+
+
 def _intervals(values: list[float]) -> list[list[float]]:
     """Intervalles contigus (au pas STEP) d'une liste triée de φ."""
     out: list[list[float]] = []
@@ -181,7 +196,8 @@ def curve(n_ca: float) -> dict[str, Any]:
     )
     return {
         "n_ca": n_ca,
-        "closure_range": [min(closed), max(closed)] if closed else None,
+        "closure_range_grid": [min(closed), max(closed)] if closed else None,
+        "closure_bounds_exact": closure_bounds(n_ca),
         "chi1_extremes": {
             p: {"min": min(c for _, c in v), "max": max(c for _, c in v)}
             for p, v in by_pucker.items()
@@ -255,7 +271,8 @@ def main() -> int:
             "step_deg": STEP,
             **{
                 name: {
-                    "closure_range": data["closure_range"],
+                    "closure_range_grid": data["closure_range_grid"],
+                    "closure_bounds_exact": data["closure_bounds_exact"],
                     "chi1_extremes": data["chi1_extremes"],
                     "planar_by_ho_definition": data["planar_by_ho_definition"],
                 }

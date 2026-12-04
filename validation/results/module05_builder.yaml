@@ -1,12 +1,20 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 716cc99d085280c2f4d87ce72ad7749873141d18
+  commit: b94a4090beb4b88460e945a50931bffef0a9ecc6
   working_tree_modified:
-  - validation/results/etape_a_junctions.yaml
-  - validation/results/etape_b_selection.yaml
-  - validation/results/etape_c_connectivity.yaml
-  - validation/results/module04_checks.yaml
+  - src/pepforge/build/peptide_builder.py
+  - src/pepforge/exceptions.py
+  - src/pepforge/residues/backbone.py
+  - src/pepforge/residues/data/backbone_geometry.yaml
+  - tests/test_peptide_builder.py
+  - tests/test_proline_builder.py
+  - validation/module05_builder.py
+  - validation/module05_pro_figure2a.py
+  - validation/module05_pro_ring.py
+  - validation/results/module05_pro_figure2a.png
+  - validation/results/module05_pro_figure2a.txt
+  - validation/results/module05_pro_ring.yaml
 peptides:
 - case: H-GGG-OH_pH7.4_extended
   heavy_atoms: 13
@@ -616,6 +624,123 @@ peptides:
     structure.chirality: pass
     structure.clashes_intrachain: not_verified
     structure.hydrogens: pass
+- case: Ac-GPG-NH2_pH7.4_alpha_helix_UP
+  heavy_atoms: 19
+  hydrogens: 18
+  ring:
+    chi1: -22.6958
+    chi2: 38.7968
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:PRO2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.524 Å (colonne proline), écart +0.001
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:PRO2 : N–Cα 1.468 Å (Engh et Huber, Q1) au lieu de 1.464 Å (Ho et al. 2005), écart +0.004 Å'
+  - 'A:PRO2 : χ1 -22.7° (UP) contre -24.9° (Ho et al. 2005, tableau 2), écart +2.2°, non jugé'
+  - 'A:PRO2 : cb_cg_cd 103.7° (libre) contre 104.0° (UP, tableau 2), écart -0.3°'
+  - 'A:PRO2 : cg_cd_n 101.0° (libre) contre 102.6° (UP, tableau 2), écart -1.6°'
+  - 'A:GLY1 : CA–C–O 121.8° déduit de la planéité (Q3) au lieu de 120.2° (colonne Proline), écart +1.6°'
+  limitations:
+  - 'chaînes latérales du CCD idéal, sans bibliothèque de rotamères (Q-M5.2-2) : cause des contacts courts
+    (refus covalent_contact_possible en forme étendue) ; les chevauchements sont jugés par structure.clashes_intrachain
+    (NOT_VERIFIED), jamais ajustés'
+  - 'Plage de fermeture calculée (bornes exactes) : −92,0° à −28,0° avec N–Cα 1,468 (valeurs retenues
+    ; −91,97° et −28,03°), −92,2° à −27,8° avec la géométrie propre de Ho (N–Cα 1,464), contre environ
+    −90,3° à −30,2° lus sur la figure 2A : écart d''environ 2° aux bornes, écart médian de 0,9° à l''intérieur
+    (validation/module05_pro_ring.py ; numérisation et superposition dans validation/results/). L''écart
+    ne vient pas du choix Q1 (la géométrie de Ho l''élargit encore) : cause non trouvée (essais : Cδ–N–Cα
+    de 111,3 à 112,0°, angles du tableau 1, angles DOWN). Le refus repose sur l''absence de solution seule
+    ; aucune borne lue sur la figure n''est une règle (Firas, 9 h 51 UTC).'
+  - 'résidu qui précède Pro en hélice : région α évitée dans les protéines (MacArthur et Thornton 1991,
+    J. Mol. Biol. 218, 397-412, p. 401, fig. 5), construite quand même ; la garde de contact s''applique,
+    structure.clashes_intrachain reste NOT_VERIFIED (Q6)'
+  - 'H du cycle de Pro placés par la direction du CCD idéal transportée (M5.1) : angles H–C–X non réajustés
+    au pucker construit : A:PRO2, écart maximal +1.7° (HD2–CD–CG) au CCD idéal'
+  shortest_inter_residue_contacts:
+  - pair: GLY1:C–PRO2:CD
+    distance: 2.545
+  - pair: GLY1:O–PRO2:CA
+    distance: 2.7
+  - pair: GLY1:N–PRO2:CD
+    distance: 2.758
+  statuses_pdb: &id047
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id048
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+- case: Ac-GPG-NH2_pH7.4_alpha_helix_DOWN
+  heavy_atoms: 19
+  hydrogens: 18
+  ring:
+    chi1: 25.1154
+    chi2: -38.7968
+  deviations:
+  - 'A:GLY1 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:PRO2 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.524 Å (colonne proline), écart +0.001
+    Å'
+  - 'A:GLY3 : CA–C 1.525 Å (colonne general, Q-M5.2.0-7) au lieu de 1.514 Å (colonne glycine), écart +0.011
+    Å'
+  - 'A:PRO2 : N–Cα 1.468 Å (Engh et Huber, Q1) au lieu de 1.464 Å (Ho et al. 2005), écart +0.004 Å'
+  - 'A:PRO2 : χ1 25.1° (DOWN) contre 27.5° (Ho et al. 2005, tableau 2), écart -2.4°, non jugé'
+  - 'A:PRO2 : cb_cg_cd 103.7° (libre) contre 104.4° (DOWN, tableau 2), écart -0.7°'
+  - 'A:PRO2 : cg_cd_n 101.9° (libre) contre 102.8° (DOWN, tableau 2), écart -0.9°'
+  - 'A:GLY1 : CA–C–O 121.8° déduit de la planéité (Q3) au lieu de 120.2° (colonne Proline), écart +1.6°'
+  limitations:
+  - 'chaînes latérales du CCD idéal, sans bibliothèque de rotamères (Q-M5.2-2) : cause des contacts courts
+    (refus covalent_contact_possible en forme étendue) ; les chevauchements sont jugés par structure.clashes_intrachain
+    (NOT_VERIFIED), jamais ajustés'
+  - 'Plage de fermeture calculée (bornes exactes) : −92,0° à −28,0° avec N–Cα 1,468 (valeurs retenues
+    ; −91,97° et −28,03°), −92,2° à −27,8° avec la géométrie propre de Ho (N–Cα 1,464), contre environ
+    −90,3° à −30,2° lus sur la figure 2A : écart d''environ 2° aux bornes, écart médian de 0,9° à l''intérieur
+    (validation/module05_pro_ring.py ; numérisation et superposition dans validation/results/). L''écart
+    ne vient pas du choix Q1 (la géométrie de Ho l''élargit encore) : cause non trouvée (essais : Cδ–N–Cα
+    de 111,3 à 112,0°, angles du tableau 1, angles DOWN). Le refus repose sur l''absence de solution seule
+    ; aucune borne lue sur la figure n''est une règle (Firas, 9 h 51 UTC).'
+  - 'Pro DOWN construit avec les angles fixés UP de Ho et al. 2005 (Q2) : n_ca_cb 103.7 au lieu de 103.4
+    (DOWN), écart +0.3° ; ca_cb_cg 103.8 au lieu de 103.7 (DOWN), écart +0.1° ; cd_n_ca 111.3 au lieu
+    de 111.6 (DOWN), écart -0.3°'
+  - 'résidu qui précède Pro en hélice : région α évitée dans les protéines (MacArthur et Thornton 1991,
+    J. Mol. Biol. 218, 397-412, p. 401, fig. 5), construite quand même ; la garde de contact s''applique,
+    structure.clashes_intrachain reste NOT_VERIFIED (Q6)'
+  - 'H du cycle de Pro placés par la direction du CCD idéal transportée (M5.1) : angles H–C–X non réajustés
+    au pucker construit : A:PRO2, écart maximal +1.3° (HD2–CD–CG) au CCD idéal'
+  shortest_inter_residue_contacts:
+  - pair: GLY1:C–PRO2:CD
+    distance: 2.545
+  - pair: GLY1:O–PRO2:CA
+    distance: 2.7
+  - pair: GLY1:N–PRO2:CD
+    distance: 2.758
+  statuses_pdb: &id049
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
+  statuses_cif: &id050
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.clashes_intrachain: not_verified
+    structure.hydrogens: pass
 refusals:
 - case: Ac-KDEY-NH2_pH7.4_extended
   conformation: extended
@@ -695,26 +820,26 @@ refusals:
     perception des liaisons d''Open Babel : atomes plus proches que… ; règle de construction provisoire,
     borne à sourcer, jamais un jugement de chevauchement) ; cause : chaînes latérales du CCD idéal, sans
     rotamère (Q-M5.2-2) ; conformation extended'
-- case: Ac-GPG-NH2_pH7.4_extended
+- case: Ac-GPG-NH2_pH7.4_extended_UP
   conformation: extended
-  refusal: proline_ring_unsourced
-  message: 'Pro : géométrie de cycle sans source : PRO2 non construit (cycle du CCD idéal issu du composant
-    libre, φ = −21,9° ; méthode de Ho et al. 2005 en attente d''accord)'
-- case: Ac-GPG-NH2_pH7.4_alpha_helix
-  conformation: alpha_helix
-  refusal: proline_ring_unsourced
-  message: 'Pro : géométrie de cycle sans source : PRO2 non construit (cycle du CCD idéal issu du composant
-    libre, φ = −21,9° ; méthode de Ho et al. 2005 en attente d''accord)'
+  refusal: proline_ring_no_closure
+  message: 'Pro : φ hors de la plage de fermeture du cycle : A:PRO2, φ = 180.0° : aucune solution de fermeture
+    (Ho et al. 2005, p. 1015-1016) ; φ n''est jamais remplacé (Q4)'
+- case: Ac-GPG-NH2_pH7.4_extended_DOWN
+  conformation: extended
+  refusal: proline_ring_no_closure
+  message: 'Pro : φ hors de la plage de fermeture du cycle : A:PRO2, φ = 180.0° : aucune solution de fermeture
+    (Ho et al. 2005, p. 1015-1016) ; φ n''est jamais remplacé (Q4)'
 - case: H-CGC-OH_pH7.4_alpha_helix_pont
   conformation: alpha_helix
   refusal: disulfide_not_built
   message: 'pont disulfure déclaré (1–3) : aucun pont n''est construit (Q-M5.2.0-5) ; le peptide sans
     pont peut l''être'
 summary:
-  checks: 135
-  passed: 135
+  checks: 151
+  passed: 151
   failed: []
-  built: 20
+  built: 22
   refused: 9
   refused_by_conformation:
     extended:
@@ -724,9 +849,9 @@ summary:
     - Ac-RGDS-NH2_pH7.4_extended
     - H-RGDS-OH_pH7.4_extended
     - Ac-ACTIG-NH2_pH7.4_extended
-    - Ac-GPG-NH2_pH7.4_extended
+    - Ac-GPG-NH2_pH7.4_extended_UP
+    - Ac-GPG-NH2_pH7.4_extended_DOWN
     alpha_helix:
-    - Ac-GPG-NH2_pH7.4_alpha_helix
     - H-CGC-OH_pH7.4_alpha_helix_pont
 checks:
 - check: 'H-GGG-OH_pH7.4_extended : construit'
@@ -1245,12 +1370,72 @@ checks:
   observed:
   - 34
   - 36
-- check: 'Ac-GPG-NH2_pH7.4_extended : refus attendu'
+- check: 'Ac-GPG-NH2_pH7.4_extended_UP : refus attendu'
   ok: true
-  observed: proline_ring_unsourced
-- check: 'Ac-GPG-NH2_pH7.4_alpha_helix : refus attendu'
+  observed: proline_ring_no_closure
+- check: 'Ac-GPG-NH2_pH7.4_extended_DOWN : refus attendu'
   ok: true
-  observed: proline_ring_unsourced
+  observed: proline_ring_no_closure
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 19
+  - 18
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP : signe de χ2 = pucker'
+  ok: true
+  observed: 38.79681987293529
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP : charge nette 0'
+  ok: true
+  observed: 0
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP (pdb) : contrôles'
+  ok: true
+  observed: *id047
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 19
+  - 18
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP (cif) : contrôles'
+  ok: true
+  observed: *id048
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP (cif) : comptes relus'
+  ok: true
+  observed:
+  - 19
+  - 18
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN : comptes (lourds, H)'
+  ok: true
+  observed:
+  - 19
+  - 18
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN : signe de χ2 = pucker'
+  ok: true
+  observed: -38.79681987293531
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN : charge nette 0'
+  ok: true
+  observed: 0
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN (pdb) : contrôles'
+  ok: true
+  observed: *id049
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN (pdb) : comptes relus'
+  ok: true
+  observed:
+  - 19
+  - 18
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN (cif) : contrôles'
+  ok: true
+  observed: *id050
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN (cif) : comptes relus'
+  ok: true
+  observed:
+  - 19
+  - 18
 - check: 'H-CGC-OH_pH7.4_alpha_helix_pont : refus attendu'
   ok: true
   observed: disulfide_not_built
