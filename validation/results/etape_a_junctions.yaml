@@ -2,7 +2,7 @@ provenance:
   python: 3.13.18
   gemmi: 0.7.5
   biopython: '1.88'
-  commit: 030018632a898f006cf7db847d0a96f99ac707ff
+  commit: b1a96d2e729f7a577e94781e38b1e09cb7206158
   expected_table: validation/data/etape_a_junctions_expected.yaml
   files:
   - file: 1A8O.pdb

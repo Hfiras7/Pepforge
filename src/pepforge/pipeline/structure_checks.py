@@ -1030,8 +1030,9 @@ def clashes_intrachain(output: HydrogenOutput, comparison: str | None = None) ->
     Règles de `steric_overlap.yaml` (Q-M5.3-1 à 8) : rayons de Williams 2018 (tableau II,
     colonne noyau), paires séparées par plus de trois liaisons, liaison H selon Word 1999a
     p. 1715, chevauchement sérieux à partir de 0,4 Å. `FAIL` à la première paire en
-    chevauchement ou au premier problème de topologie, toutes les paires rapportées ;
-    `PASS` sinon, avec la pire paire jugée. `comparison` (« >= » ou « > ») ne sert qu'à
+    chevauchement, toutes les paires rapportées ; sur une topologie incomplète, `FAIL` sans
+    aucune paire jugée, le message nommant les atomes ou les sites en cause (M5.3b, R3 et
+    R5) ; `PASS` sinon, avec la pire paire jugée. `comparison` (« >= » ou « > ») ne sert qu'à
     comparer les deux lectures de la borne (Q-M5.3-1).
     """
     peptide = {site.label for site in output.sites}
@@ -1075,12 +1076,23 @@ def clashes_intrachain(output: HydrogenOutput, comparison: str | None = None) ->
         "hors_du_peptide": outside_text,
     }
     if report.problems:
+        # R5 : sur un graphe incomplet, comptes et paires ne veulent rien dire ; le message
+        # nomme les atomes ou les sites en cause.
+        insignificant = "non significatif (topologie incomplète)"
         return CheckResult(
             CLASHES_INTRACHAIN,
             Status.FAIL,
-            "topologie incomplète, chevauchements non jugés : " + _join(report.problems),
+            "topologie incomplète, chevauchements non jugés ; atomes ou sites en cause : "
+            + _join(report.problems),
             checklist_item=_CLASHES_ITEM,
-            details={**details, "problèmes": _join(report.problems)},
+            details={
+                **details,
+                "paires_jugées": insignificant,
+                "chevauchements": insignificant,
+                "paires": insignificant,
+                "pire_paire": insignificant,
+                "problèmes": _join(report.problems),
+            },
         )
     if report.serious:
         return CheckResult(

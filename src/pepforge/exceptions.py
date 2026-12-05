@@ -49,15 +49,57 @@ class BuildRefusedError(UnsupportedFeatureError):
     (module 5, M5.2.2 : « Pro : φ hors de la plage de fermeture du cycle », par exemple).
     """
 
-    def __init__(self, message: str, refusal: str, overlaps: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self,
+        message: str,
+        refusal: str,
+        overlaps: tuple[str, ...] = (),
+        *,
+        overlaps_computed: bool = False,
+        overlaps_error: str | None = None,
+    ) -> None:
         super().__init__(message)
         self.refusal = refusal
         self.overlaps = overlaps
         """Refus de la garde de contact (M5.3, Q-M5.3-6) : chevauchements que
         `structure.clashes_intrachain` aurait trouvés sur le peptide construit sans garde."""
+        self.overlaps_computed = overlaps_computed
+        """Vrai seulement si ce diagnostic a été calculé (M5.3b, R2) : une liste `overlaps`
+        vide ne dit « aucun chevauchement » que si ce champ est vrai."""
+        self.overlaps_error = overlaps_error
+        """Nom du type de l'exception qui a empêché le diagnostic, sinon `None` ; le message
+        de l'exception reste dans le texte du refus (décision de Firas, 5 décembre 2026)."""
 
     def __reduce__(self) -> tuple[object, ...]:
-        return (type(self), (str(self), self.refusal, self.overlaps))
+        return (
+            _rebuild_build_refused,
+            (
+                type(self),
+                str(self),
+                self.refusal,
+                self.overlaps,
+                self.overlaps_computed,
+                self.overlaps_error,
+            ),
+        )
+
+
+def _rebuild_build_refused(
+    cls: type[BuildRefusedError],
+    message: str,
+    refusal: str,
+    overlaps: tuple[str, ...],
+    overlaps_computed: bool,
+    overlaps_error: str | None,
+) -> BuildRefusedError:
+    """Reconstruction après pickle, champs nommés compris."""
+    return cls(
+        message,
+        refusal,
+        overlaps,
+        overlaps_computed=overlaps_computed,
+        overlaps_error=overlaps_error,
+    )
 
 
 class ChemistryError(PepForgeError):

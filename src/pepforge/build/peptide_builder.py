@@ -33,6 +33,7 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
+from typing import NoReturn
 
 from pepforge.build.hydrogens import HydrogenPlacement, HydrogenPlacer, ResidueSite
 from pepforge.build.hydrogens import place_by_internal as _place
@@ -441,6 +442,8 @@ class PeptideBuilder:
                 error_type=type(error).__name__,
                 refusal=getattr(error, "refusal", ""),
                 overlaps_without_guard=list(getattr(error, "overlaps", ())),
+                overlaps_computed=getattr(error, "overlaps_computed", False),
+                overlaps_error=getattr(error, "overlaps_error", None),
             )
             raise
 
@@ -499,7 +502,7 @@ class PeptideBuilder:
             metadata={CONFORMATION_METADATA: conformation.key},
         )
         if contacts:
-            self._refuse_contacts(contacts, criteria, conformation, structure, units)
+            self._refuse_contacts(contacts, criteria, conformation, structure, units, journal)
         limitations = [SIDE_CHAIN_LIMITATION]
         if peptide.c_terminus.key == FREE_ACID:
             limitations.append(FREE_ACID_LIMITATION)
@@ -581,27 +584,48 @@ class PeptideBuilder:
         conformation: Conformation,
         structure: Structure,
         units: Sequence[_Unit],
-    ) -> None:
+        journal: Journal,
+    ) -> NoReturn:
         """Refus de la garde provisoire, avec les chevauchements que
         `structure.clashes_intrachain` aurait trouvés sur le peptide construit sans garde
         (décision de Firas Q-M5.3-6) : le refus reste explicable. Ce calcul n'est qu'un
         diagnostic : quel que soit son échec, même une exception Python non nommée, il est
-        écrit dans le message et le refus nommé est levé."""
+        écrit dans le message et le refus nommé est levé. `overlaps_computed` et
+        `overlaps_error` disent s'il a été calculé (M5.3b, R2) : une topologie incomplète
+        compte comme un échec du diagnostic, jamais comme « aucun chevauchement »."""
+        overlaps: tuple[str, ...] = ()
+        computed = False
+        failure: str | None = None
+        placed_hydrogens: int | None = None
+        sites: Sequence[ResidueSite] = ()
         try:
             sites = self._sites(units)
             placed = HydrogenPlacer(sites).place(structure, Journal())
+            placed_hydrogens = sum(1 for a in placed.structure.atoms if a.element.upper() == "H")
             report = steric_overlaps(placed.structure.atoms, sites, self.protonation)
+            if report.problems:
+                raise StructureError("topologie incomplète : " + " ; ".join(report.problems))
         except Exception as error:
-            overlaps: tuple[str, ...] = ()
-            explanation = f"chevauchements non calculés ({type(error).__name__} : {error})"
+            failure = type(error).__name__
+            explanation = f"chevauchements non calculés ({failure} : {error})"
         else:
+            computed = True
             overlaps = tuple(pair.describe() for pair in report.serious)
             explanation = (
                 f"{len(overlaps)} chevauchement(s) que structure.clashes_intrachain aurait "
                 "trouvé(s) sans la garde : " + (" ; ".join(overlaps) or "aucun")
             )
-            if report.problems:
-                explanation += " ; problèmes de topologie : " + " ; ".join(report.problems)
+        # R7 : l'hydrogénation de diagnostic est inscrite au journal de la construction ;
+        # ses propres entrées (placement d'une structure jetée) ne le sont pas.
+        journal.record(
+            "diagnostic_hydrogenation",
+            "hydrogènes placés sur la structure refusée par la garde de contact, pour le seul "
+            "calcul des chevauchements sans garde (Q-M5.3-6) ; structure hydrogénée jetée",
+            sites=[site.label for site in sites],
+            hydrogens_placed=placed_hydrogens,
+            overlaps_computed=computed,
+            overlaps_error=failure,
+        )
         raise BuildRefusedError(
             f"{CONTACT_REFUSAL} : "
             + " ; ".join(f"{p.label} à {p.distance:.2f} Å ≤ {p.bound:.2f} Å" for p in contacts)
@@ -609,6 +633,8 @@ class PeptideBuilder:
             f"idéal, sans rotamère (Q-M5.2-2) ; conformation {conformation.key} ; " + explanation,
             "covalent_contact_possible",
             overlaps=overlaps,
+            overlaps_computed=computed,
+            overlaps_error=failure,
         )
 
     @staticmethod

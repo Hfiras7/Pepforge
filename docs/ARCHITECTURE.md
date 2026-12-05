@@ -648,6 +648,8 @@ M4.4 vérifie, sur des fichiers réels et synthétiques, que les contrôles du m
 
 `validation/module05_builder.py` construit les 28 cas de référence (13 peptides × 2 conformations, Ac-GPG-NH2 en hélice UP et DOWN), les relit en PDB et en mmCIF par l'étape d'entrée puis `HydrogenStage`, et compare statuts, comptes et chevauchements à `validation/data/module05_overlaps_expected.yaml` (calcul indépendant). Critère de clôture (décision de Firas, Q-M5.4-1) : rempli sur les 22 cas construits ; 6 cas refusés par covalent_contact_possible, non construits, donc non jugés. Bilan : [docs/bilans/module-05-construction-3d.md](bilans/module-05-construction-3d.md).
 
+M5.3b (corrections R2 à R7) : le refus `covalent_contact_possible` porte `overlaps_computed` et `overlaps_error` (contrat de `BuildRefusedError`, conservés au pickle) ; le journal de la construction reçoit une entrée `diagnostic_hydrogenation` ; sur une topologie incomplète, `steric_overlaps` ne juge aucune paire et rend les problèmes (atomes ou sites en cause), avant toute lecture de rayon.
+
 ## 8. Modifier un module isolément
 
 | Je veux... | Je touche | Je ne touche pas | Je vérifie |
