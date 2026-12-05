@@ -689,8 +689,8 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 - [x] Garde-fou : `validation/results/module05_builder.yaml` identique à la provenance près, table indépendante 28/28, aucun verdict changé.
 - [x] Tests des corrections (`tests/test_overlaps_corrections.py`), suite complète, `ruff`, `mypy --strict`.
-- [ ] Campagne de défauts : les 77 de M5.3 relancés (5 réécrits, même effet) et les défauts propres aux corrections ; tout non tué présenté à Firas.
-- [ ] `/code-review` high, vérificateur, CI 5/5.
+- [ ] Campagne de défauts : 108, dont les 77 de M5.3 relancés (5 réécrits, même effet), 77/77 tués ; 31 propres aux corrections : 24 tués, 2 arrêtés sans assertion (N13, N24), 5 survivants (N04, N07, N16, N20, N22), présentés à Firas sans test ajouté.
+- [x] `/code-review` high (5 remarques mineures, 3 corrigées dans le code), vérificateur sans écart, CI 5/5 sur 806ed92.
 
 ## Étape 5R — Correction d'une structure importée et rotamères (sortie de l'étape 5, à cadrer)
 
