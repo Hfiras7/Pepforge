@@ -694,7 +694,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 ## Étape 5R — Correction d'une structure importée et rotamères (sortie de l'étape 5, à cadrer)
 
-**Statut : NON COMMENCÉE**, à cadrer sans code avant toute implémentation ; sa place dans l'ordre des étapes est à fixer par Firas.
+**Statut : NON COMMENCÉE**, à cadrer sans code avant toute implémentation. **Ordre décidé par Firas (5 décembre 2026, 21 h 26 UTC)** : l'étape 6 (adaptateur CHARMM36m) d'abord ; 5R ensuite, au plus tard avant l'étape 12.
 
 **Objet** : ajout d'atomes lourds manquants dans une structure importée (décision justifiée par atome, Q-M5-5 b), mutation d'un résidu, et rotamères des chaînes latérales construites (bibliothèque publiée, lue avant tout choix), cause des refus `covalent_contact_possible` en forme étendue.
 
