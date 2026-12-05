@@ -1,11 +1,14 @@
-"""Validation du constructeur 3D (module 5, M5.2.1 ; Pro, M5.2.2) et fichiers d'inspection.
+"""Validation du constructeur 3D (module 5, M5.2.1 ; Pro, M5.2.2 ; chevauchements, M5.3).
 
 Chaque peptide de la table de M5.2.0 est construit dans les deux conformations, écrit en PDB
 et en mmCIF, relu par l'étape d'entrée puis `HydrogenStage` (inventaire attendu contre
 fichier produit). Les refus nommés attendus sont provoqués et comparés à leur identifiant.
-Les distances les plus courtes entre atomes lourds de résidus différents (liaison peptidique
-exceptée) sont **rapportées**, jamais jugées : `structure.clashes_intrachain` reste
-`NOT_VERIFIED` tant que Williams 2018 n'est pas lu.
+Depuis M5.3, `structure.clashes_intrachain` est jugé sur chaque fichier relu : son verdict,
+son compte et sa pire paire sont comparés à la table attendue
+`validation/data/module05_overlaps_expected.yaml` (calcul indépendant hors dépôt) ; chaque
+refus de la garde provisoire rapporte les chevauchements trouvés sans la garde, comparés à la
+même table. Les distances les plus courtes entre atomes lourds de résidus différents restent
+rapportées.
 
 Usage : python validation/module05_builder.py [--inspection RÉPERTOIRE]
 Résultats dans `validation/results/module05_builder.yaml` ; avec `--inspection`, les fichiers
@@ -28,10 +31,11 @@ import yaml
 from provenance import git_output, modified_paths
 
 from pepforge.build import PeptideBuilder
+from pepforge.build.overlaps import steric_overlaps
 from pepforge.config import PrepConfig, SimulationGoal, StructureSelection, ValidationLevel
 from pepforge.core import Link, LinkKind
 from pepforge.core.structure import Structure
-from pepforge.exceptions import BuildRefusedError
+from pepforge.exceptions import BuildRefusedError, QualityCheckError
 from pepforge.io.retrieval import load_local_file
 from pepforge.io.sequence import parse_sequence
 from pepforge.io.structure import declared_revision, write_structure
@@ -49,6 +53,7 @@ from pepforge.report.journal import Journal
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "validation" / "results" / "module05_builder.yaml"
+OVERLAPS_EXPECTED = ROOT / "validation" / "data" / "module05_overlaps_expected.yaml"
 CONFORMATIONS = ("extended", "alpha_helix")
 
 # Table de M5.2.0 (§3.1) : séquence, pH, état imposé, atomes lourds, hydrogènes.
@@ -91,9 +96,33 @@ EXPECTED_STATUSES = {
     "structure.missing_heavy_atoms": "pass",
     "structure.terminal_caps": "pass",
     "structure.chirality": "pass",
-    "structure.clashes_intrachain": "not_verified",
+    "structure.clashes_intrachain": "pass",
     "structure.hydrogens": "pass",
 }
+"""Statuts attendus ; celui de `structure.clashes_intrachain` est lu dans la table attendue
+des chevauchements (`_expected_statuses`)."""
+
+
+def _overlaps_expected() -> dict[str, dict[str, Any]]:
+    data = yaml.safe_load(OVERLAPS_EXPECTED.read_text(encoding="utf-8"))
+    return {case["case"]: case for case in data["cases"]}
+
+
+def _expected_statuses(case: dict[str, Any]) -> dict[str, str]:
+    return {**EXPECTED_STATUSES, "structure.clashes_intrachain": case["status"]}
+
+
+def _clash_entry(context_results: Any) -> dict[str, str]:
+    """Compte et pire paire de `structure.clashes_intrachain`, lus dans le résultat."""
+    for results in context_results.values():
+        for result in results:
+            if result.check_id == "structure.clashes_intrachain":
+                return {
+                    "count": result.details.get("chevauchements", ""),
+                    "worst": result.details.get("pire_paire", ""),
+                    "pairs": result.details.get("paires", ""),
+                }
+    return {}
 
 
 class Ledger:
@@ -145,9 +174,53 @@ def _shortest_contacts(structure: Structure, count: int = 3) -> list[dict[str, A
     return [{"pair": p, "distance": round(d, 3)} for d, p in sorted(pairs)[:count]]
 
 
+REREAD_TOLERANCE = 2 * 0.005 + 2 * math.sqrt(3) * 0.0005
+"""Écart toléré (Å) sur le chevauchement de la pire paire relue dans un fichier : la valeur
+de la table et celle du message du contrôle sont toutes deux arrondies à 0,01 Å (0,005 Å
+chacune), plus l'erreur de deux positions écrites à trois décimales (√3 × 0,0005 Å
+chacune). Le compte et le verdict, eux, sont exigés exactement ; les paires et leurs valeurs
+à 0,01 Å sont comparées sur la structure en mémoire (`_check_memory`)."""
+
+WORST_PATTERN = re.compile(r" : (-?\d+\.\d+) Å \(d ")
+
+
+def _check_clash(
+    ledger: Ledger, name: str, clash: dict[str, str], expected: dict[str, Any]
+) -> None:
+    """Compte exact et pire chevauchement relus dans le fichier, contre la table attendue."""
+    found = WORST_PATTERN.search(clash.get("worst", ""))
+    ledger.check(
+        f"{name} : chevauchements relus (compte exact, pire valeur à {REREAD_TOLERANCE:.4f} Å)",
+        clash.get("count") == str(expected["count"])
+        and found is not None
+        and abs(float(found.group(1)) - expected["worst"]["overlap"]) <= REREAD_TOLERANCE,
+        clash,
+    )
+
+
+def _check_memory(ledger: Ledger, name: str, built: Any, expected: dict[str, Any]) -> None:
+    """Paires, valeurs à 0,01 Å et pire paire sur la structure construite en mémoire."""
+    report = steric_overlaps(built.structure.atoms, built.sites, built.protonation)
+    got = sorted(
+        (sorted((p.first, p.second)), round(p.overlap, 2), round(p.distance, 2))
+        for p in report.serious
+    )
+    want = sorted((sorted(e["pair"]), e["overlap"], e["distance"]) for e in expected["serious"])
+    worst = report.worst
+    ledger.check(
+        f"{name} : chevauchements en mémoire (paires et valeurs à 0,01 Å, pire paire)",
+        got == want
+        and not report.problems
+        and worst is not None
+        and sorted((worst.first, worst.second)) == sorted(expected["worst"]["pair"])
+        and round(worst.overlap, 2) == expected["worst"]["overlap"],
+        len(got),
+    )
+
+
 def _end_to_end(
     structure: Structure, path: Path, ph: float, protonation: dict[str, str]
-) -> tuple[dict[str, str], tuple[int, int]]:
+) -> tuple[dict[str, str], tuple[int, int], dict[str, str]]:
     retrieved = load_local_file(str(path))
     config = PrepConfig(
         input_structure=str(path),
@@ -168,12 +241,29 @@ def _end_to_end(
     )
     (peptide,) = structure_input.peptides
     protonated = ProtonationStage().run(peptide, context)
-    output = run_stage(
-        HydrogenStage(), HydrogenInput(structure_input, protonated), context, HYDROGEN_CHECKS
-    )
+    data = HydrogenInput(structure_input, protonated)
+    try:
+        output = run_stage(HydrogenStage(), data, context, HYDROGEN_CHECKS)
+    except QualityCheckError:
+        # Seul un chevauchement (M5.3, FAIL attendu de la table) est accepté : les résultats
+        # sont enregistrés avant l'arrêt ; la structure hydrogénée est refaite dans un
+        # contexte à part, pour les comptes, sans toucher au journal de la préparation.
+        failed = {
+            r.check_id
+            for rs in context.check_results.values()
+            for r in rs
+            if r.status.value == "fail"
+        }
+        if failed != {"structure.clashes_intrachain"}:
+            raise
+        output = HydrogenStage().run(data, StageContext(config=context.config, workdir=path.parent))
     statuses = {r.check_id: r.status.value for rs in context.check_results.values() for r in rs}
     elements = [a.element for a in output.structure.atoms]
-    return statuses, (len(elements) - elements.count("H"), elements.count("H"))
+    return (
+        statuses,
+        (len(elements) - elements.count("H"), elements.count("H")),
+        _clash_entry(context.check_results),
+    )
 
 
 def _build(
@@ -255,6 +345,7 @@ def main() -> int:
         "refusals": [],
     }
     built_names: list[str] = []
+    overlaps = _overlaps_expected()
     with TemporaryDirectory() as tmp:
         target = args.inspection or Path(tmp)
         target.mkdir(parents=True, exist_ok=True)
@@ -280,12 +371,25 @@ def main() -> int:
                             == [(expected[1], expected[2])],
                             pairs,
                         )
+                        table = overlaps[name]
+                        ledger.check(
+                            f"{name} : chevauchements sans garde rapportés (Q-M5.3-6)",
+                            table["refused_today"] == error.refusal
+                            and len(error.overlaps) == table["count"] > 0
+                            and error.overlaps[0].startswith(
+                                f"{table['serious'][0]['pair'][0]}–"
+                                f"{table['serious'][0]['pair'][1]} : "
+                                f"{table['serious'][0]['overlap']:.2f} Å"
+                            ),
+                            len(error.overlaps),
+                        )
                     report["refusals"].append(
                         {
                             "case": name,
                             "conformation": conformation,
                             "refusal": error.refusal,
                             "pairs": pairs,
+                            "overlaps_without_guard": list(error.overlaps),
                             "message": str(error),
                         }
                     )
@@ -294,6 +398,7 @@ def main() -> int:
                 elements = [a.element for a in built.structure.atoms]
                 counts = (len(elements) - elements.count("H"), elements.count("H"))
                 ledger.check(f"{name} : comptes (lourds, H)", counts == (heavy, hydrogens), counts)
+                _check_memory(ledger, name, built, overlaps[name])
                 entry: dict[str, Any] = {
                     "case": name,
                     "heavy_atoms": counts[0],
@@ -304,12 +409,16 @@ def main() -> int:
                 for fmt, suffix in (("pdb", "pdb"), ("mmcif", "cif")):
                     path = target / f"{name}.{suffix}"
                     write_structure(built.structure, path, fmt, journal=Journal())
-                    statuses, reread = _end_to_end(built.structure, path, ph, protonation)
+                    statuses, reread, clash = _end_to_end(built.structure, path, ph, protonation)
                     ledger.check(
-                        f"{name} ({suffix}) : contrôles", statuses == EXPECTED_STATUSES, statuses
+                        f"{name} ({suffix}) : contrôles",
+                        statuses == _expected_statuses(overlaps[name]),
+                        statuses,
                     )
+                    _check_clash(ledger, f"{name} ({suffix})", clash, overlaps[name])
                     ledger.check(f"{name} ({suffix}) : comptes relus", reread == counts, reread)
                     entry[f"statuses_{suffix}"] = statuses
+                    entry[f"clashes_{suffix}"] = clash
                 built_names.append(name)
                 report["peptides"].append(entry)
         for sequence, heavy, hydrogens in PROLINE_CASES:
@@ -340,6 +449,7 @@ def main() -> int:
                     ledger.check(
                         f"{name} : comptes (lourds, H)", counts == (heavy, hydrogens), counts
                     )
+                    _check_memory(ledger, name, built, overlaps[name])
                     xyz = {
                         (a.residue_number, a.name): (a.x, a.y, a.z) for a in built.structure.atoms
                     }
@@ -372,12 +482,14 @@ def main() -> int:
                     for fmt, suffix in (("pdb", "pdb"), ("mmcif", "cif")):
                         path = target / f"{name}.{suffix}"
                         write_structure(built.structure, path, fmt, journal=Journal())
-                        statuses, reread = _end_to_end(built.structure, path, 7.4, {})
+                        statuses, reread, clash = _end_to_end(built.structure, path, 7.4, {})
                         ledger.check(
                             f"{name} ({suffix}) : contrôles",
-                            statuses == EXPECTED_STATUSES,
+                            statuses == _expected_statuses(overlaps[name]),
                             statuses,
                         )
+                        _check_clash(ledger, f"{name} ({suffix})", clash, overlaps[name])
+                        entry[f"clashes_{suffix}"] = clash
                         ledger.check(f"{name} ({suffix}) : comptes relus", reread == counts, reread)
                         entry[f"statuses_{suffix}"] = statuses
                     built_names.append(name)
