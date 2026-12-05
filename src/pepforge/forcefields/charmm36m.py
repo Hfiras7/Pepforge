@@ -20,6 +20,10 @@ Ce qu'il produit (cadrage de l'étape 6, décisions de Firas du 5 décembre 2026
   l'étape 7 (Q-M6.0-7) ;
 - la charge nette recalculée depuis les charges du `.rtf`, comparée à celle du module 2.
 
+Ordre des patches : par position, le patch d'état puis le patch terminal. Il est sans effet,
+parce que `validation/charmm_toppar.py` vérifie qu'un patch d'état et un patch terminal ne
+touchent jamais un même atome (sinon la table n'est pas produite).
+
 Refus nommés : un résidu, un état ou une extrémité absents de la table lèvent
 `MissingParameterError` (Q-M6-5, aucun repli) ; pont disulfure (`DISU` relevé, Q-M6-7),
 cyclisation, modification, extrémité non chimique et peptide d'un seul résidu lèvent
@@ -62,7 +66,10 @@ def _data_path(relative: str) -> Path:
 
 
 def _read_yaml(name: str) -> dict[str, Any]:
-    data = yaml.safe_load(_data_path(name).read_text(encoding="utf-8"))
+    try:
+        data = yaml.safe_load(_data_path(name).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
+        raise ReferenceDataError(f"{name} illisible : {type(error).__name__} {error}") from error
     if not isinstance(data, dict):
         raise ReferenceDataError(f"{name} : dictionnaire attendu")
     return data
@@ -111,6 +118,8 @@ class Charmm36mTable:
     version: str
     archive_sha256: str
     files: Mapping[str, Path]
+    file_sources: Mapping[str, tuple[str, ...]]
+    """Références que chaque fichier du toppar cite lui-même, par rôle."""
     entries: Mapping[str, Any]
     residues: tuple[_ResidueRow, ...]
     n_terminus: tuple[_TerminusRow, ...]
@@ -168,9 +177,15 @@ def load_charmm36m() -> Charmm36mTable:
     try:
         toppar = decl["toppar"]
         files: dict[str, Path] = {}
+        file_sources: dict[str, tuple[str, ...]] = {}
         for role, spec in toppar["files"].items():
             path = _data_path(spec["path"])
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            try:
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            except OSError as error:
+                raise ReferenceDataError(
+                    f"{spec['path']} illisible : {type(error).__name__} {error}"
+                ) from error
             if digest != spec["sha256"]:
                 raise ReferenceDataError(
                     f"{spec['path']} : SHA-256 {digest}, déclaré {spec['sha256']} "
@@ -182,6 +197,7 @@ def load_charmm36m() -> Charmm36mTable:
                     "régénérer avec validation/charmm_toppar.py"
                 )
             files[role] = path
+            file_sources[role] = tuple(spec["sources"])
         if table["toppar"] != toppar["version"]:
             raise ReferenceDataError(f"{NAMES_TABLE} : version {table['toppar']!r} différente")
         sources = {
@@ -205,6 +221,7 @@ def load_charmm36m() -> Charmm36mTable:
             version=toppar["version"],
             archive_sha256=toppar["archive_sha256"],
             files=MappingProxyType(files),
+            file_sources=MappingProxyType(file_sources),
             entries=MappingProxyType(dict(table["entries"])),
             residues=tuple(_residue_row(r) for r in table["residues"]),
             n_terminus=tuple(_terminus_row(r) for r in table["n_terminus"]),
@@ -446,11 +463,13 @@ class Charmm36mAdapter:
             parameter_files=[
                 ParameterSource(
                     name=path.name,
-                    citation=self.table.sources["huang2017"],
+                    citation=" ; ".join(
+                        self.table.sources[key] for key in self.table.file_sources[role]
+                    ),
                     path=path,
                     version=self.table.version,
                 )
-                for path in self.table.files.values()
+                for role, path in self.table.files.items()
             ],
             net_charge=float(total),
             missing=[],

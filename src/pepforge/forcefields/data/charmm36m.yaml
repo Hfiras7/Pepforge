@@ -22,10 +22,36 @@ toppar:
   frozen: >-
     Version figée pour toute la thèse ; tout changement passe par une décision écrite
     (Q-M6-2 et Q-M6.0-9, Firas, 5 décembre 2026).
+  # `sources` : références que le fichier cite lui-même (section « references », lignes citées).
   files:
-    topology: {path: charmm36m/top_all36_prot.rtf, sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199, header_date: May 2011}
-    parameters: {path: charmm36m/par_all36m_prot.prm, sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984, header_date: Jan. 2016}
-    water_ions: {path: charmm36m/toppar_water_ions.str, sha256: 54d5acdc55fd0b0b5f1969caca0cc178a5478968e3e510d01038bebf2be05804, header_date: null}
+    topology:
+      path: charmm36m/top_all36_prot.rtf
+      sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+      header_date: May 2011
+      sources: [best2012, mackerell2004_jacs, mackerell1998]
+      references_lines: [9, 28]
+    parameters:
+      path: charmm36m/par_all36m_prot.prm
+      sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+      header_date: Jan. 2016
+      sources: [huang2017, best2012, mackerell2004_jacs, mackerell1998]
+      references_lines: [8, 33]
+    water_ions:
+      path: charmm36m/toppar_water_ions.str
+      sha256: 54d5acdc55fd0b0b5f1969caca0cc178a5478968e3e510d01038bebf2be05804
+      header_date: null
+      sources: [jorgensen1983]
+      references_lines: [11, 17]
+
+# Élément d'un type CHARMM : les lignes MASS du .rtf n'en portent pas ; il se déduit de la
+# masse lue. Masses atomiques standards (IUPAC), recopiées comme valeurs usuelles, NON relues
+# dans une table IUPAC datée. Seul usage : classer les cinq masses distinctes du .rtf
+# (1,008 ; 12,011 ; 14,007 ; 15,9994 ; 32,06), séparées d'au moins 1 u : chaque masse doit
+# tomber à `tolerance` près d'un seul élément, sinon validation/charmm_toppar.py s'arrête.
+element_from_mass:
+  masses: {H: 1.008, C: 12.011, N: 14.007, O: 15.999, S: 32.06}
+  tolerance: 0.01
+  source: masses atomiques standards IUPAC, valeurs usuelles non relues (classement seulement)
 
 sources:
   huang2017:
@@ -46,6 +72,13 @@ sources:
       MacKerell A. D. Jr. et al., « All-atom empirical potential for molecular modeling and
       dynamics studies of proteins », J. Phys. Chem. B 102, 3586-3616 (1998).
     read: lu, p. 3589-3590 (TIP3P retenu, paramètres de van der Waals du TIP3P de CHARMM)
+  mackerell2004_jacs:
+    citation: >-
+      MacKerell A. D. Jr., Feig M., Brooks C. L. III, « Improved treatment of the protein
+      backbone in empirical force fields », J. Am. Chem. Soc. 126, 698-699 (2004).
+    read: >-
+      cité par le toppar (top_all36_prot.rtf lignes 17-19, par_all36m_prot.prm), non déposé,
+      non lu ; différent de MacKerell, Feig et Brooks 2004 (J. Comput. Chem.), déposé
   mackerell2004:
     citation: >-
       MacKerell A. D. Jr., Feig M., Brooks C. L. III, « Extending the treatment of backbone

@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import sys
 from collections.abc import Hashable, Iterable
 from decimal import Decimal
@@ -61,10 +62,8 @@ HEADER = (
     "# charmm36m.yaml et le CCD versionné ; recomparée par tests/test_charmm36m.py.\n"
 )
 
-# Les lignes MASS du .rtf ne portent pas d'élément : il se déduit de la masse lue. Masses
-# atomiques standards (IUPAC) ; chaque masse du fichier doit tomber à 0,01 près d'une seule
-# entrée, sinon arrêt (relevé M6.0 : 5 masses distinctes, chacune sans ambiguïté).
-STANDARD_MASSES = {"H": 1.008, "C": 12.011, "N": 14.007, "O": 15.999, "S": 32.06}
+# Les lignes MASS du .rtf ne portent pas d'élément : il se déduit de la masse lue, avec la
+# classification déclarée dans charmm36m.yaml (`element_from_mass`, valeurs et source).
 
 
 class TopparError(Exception):
@@ -81,15 +80,19 @@ def _fields(line: str) -> list[str]:
     return line.split("!")[0].split()
 
 
-def element_of_types(lines: list[str], strict: bool = True) -> dict[str, str]:
+def element_of_types(
+    lines: list[str], classification: dict[str, Any], strict: bool = True
+) -> dict[str, str]:
     """Élément de chaque type ; `strict=False` (stream de l'eau et des ions) marque `?` une
     masse hors des cinq éléments du .rtf, et l'entrée lue ne doit alors pas l'utiliser."""
+    masses = {str(e): float(m) for e, m in classification["masses"].items()}
+    tolerance = float(classification["tolerance"])
     out: dict[str, str] = {}
     for number, line in enumerate(lines, 1):
         f = _fields(line)
         if f and f[0].upper() == "MASS":
             mass = float(f[3])
-            hits = [e for e, m in STANDARD_MASSES.items() if abs(m - mass) <= 0.01]
+            hits = [e for e, m in masses.items() if abs(m - mass) <= tolerance]
             if len(hits) != 1 and not strict:
                 out[f[2]] = "?"
                 continue
@@ -177,10 +180,18 @@ def read_toppar(
                 f"{spec['path']} : SHA-256 {digest} différent des déclarations ou de SHA256SUMS"
             )
         texts[role] = path.read_bytes().decode("utf-8")
+        first, last = spec["references_lines"]
+        lines = texts[role].splitlines()
+        if "references" not in lines[first - 1] or not lines[last - 1].startswith("!"):
+            raise TopparError(f"{spec['path']} : lignes {first}-{last} ne sont pas ses références")
+        for key in spec["sources"]:
+            if key not in declarations["sources"]:
+                raise TopparError(f"{spec['path']} : source {key} non déclarée")
+    classification = declarations["element_from_mass"]
     rtf_lines = texts["topology"].splitlines()
-    types = element_of_types(rtf_lines)
+    types = element_of_types(rtf_lines, classification)
     water_lines = texts["water_ions"].splitlines()
-    types_water = element_of_types(water_lines, strict=False)
+    types_water = element_of_types(water_lines, classification, strict=False)
     return (
         parse_entries(texts["topology"], types),
         parse_entries(texts["water_ions"], {**types, **types_water}),
@@ -280,6 +291,14 @@ class PepForgeSide:
         ]
         self.formal_charge = {s["key"]: int(s["charge"]) for g in groups for s in g["states"]}
 
+    def charge_of(self, state: str | None, where: str) -> int:
+        """Charge formelle d'un état du module 2 ; 0 sans état ; état inconnu = arrêt."""
+        if state is None:
+            return 0
+        if state not in self.formal_charge:
+            raise TopparError(f"{where} : état {state} absent de ionizable_groups.yaml")
+        return self.formal_charge[state]
+
     def component(self, comp: str, site: str, removed: Iterable[str] = ()) -> Graph:
         data = self.ccd[comp]
         removed = set(removed)
@@ -359,13 +378,27 @@ def charmm_graph(
     """RESI, puis patches appliqués dans l'ordre : atomes (type, charge), liaisons internes.
 
     Renvoie aussi, pour chaque atome, l'entrée qui le définit en dernier (pour les décisions
-    géométriques) ; les liaisons vers -C, +N… (résidus voisins) sont ignorées.
+    géométriques). Seules deux liaisons sont ignorées : vers un résidu voisin (`-C`, `+N`…) et
+    vers un atome supprimé par un patch ; toute autre extrémité inconnue arrête le script.
+
+    Un patch d'état (ASPP…) et un patch terminal (NTER, CT2…) ne doivent toucher aucun atome
+    commun : l'ordre d'application est alors sans effet sur la charge, ici comme dans psfgen.
     """
     atoms: dict[str, dict[str, Any]] = {}
     owner: dict[str, str] = {}
+    deleted_atoms: set[str] = set()
+    touched: dict[str, str] = {}
     bonds: list[tuple[str, str]] = []
     for name in [resi, *patches]:
         entry = entries[name]
+        if name != resi:
+            for atom in [*entry["deletes"], *entry["atoms"]]:
+                if atom in touched:
+                    raise TopparError(
+                        f"{touched[atom]} et {name} touchent tous deux {atom} : l'ordre des "
+                        "patches changerait la topologie"
+                    )
+                touched[atom] = name
         for deleted in entry["deletes"]:
             if deleted not in atoms:
                 raise TopparError(
@@ -373,14 +406,21 @@ def charmm_graph(
                 )
             del atoms[deleted]
             owner.pop(deleted)
+            deleted_atoms.add(deleted)
         for atom, spec in entry["atoms"].items():
             atoms[atom] = spec
             owner[atom] = name
+            deleted_atoms.discard(atom)
         bonds.extend(entry["bonds"])
     g = Graph()
     for atom, spec in atoms.items():
         g.add(atom, spec["element"])
     for a, b in bonds:
+        unknown = [
+            x for x in (a, b) if x not in atoms and x not in deleted_atoms and x[0] not in "+-#"
+        ]
+        if unknown:
+            raise TopparError(f"{resi} + {patches} : liaison {a}–{b} vers {unknown}, inconnu")
         if a in atoms and b in atoms:
             g.bond(a, b)
     return g, atoms, owner
@@ -415,8 +455,13 @@ def check_geometric(
     where = f"décision géométrique {decl['entry']} {decl['carrier']}"
     ch = decl["charmm"]
     comment = rtf_lines[ch["comment_line"] - 1]
-    if "cis" not in comment or ch["cis"] not in comment:
-        raise TopparError(f"{where} : ligne {ch['comment_line']} ne dit pas « {ch['cis']} … cis »")
+    said = re.findall(r"\(?(\w+) \(cis to (\w+)\)|\((\w+) is cis to (\w+)\)", comment)
+    pairs = {(m[0] or m[2], m[1] or m[3]) for m in said}
+    if pairs != {(ch["cis"], decl["carbonyl_oxygen"])}:
+        raise TopparError(
+            f"{where} : ligne {ch['comment_line']} dit {sorted(pairs)}, déclaré "
+            f"« {ch['cis']} cis à {decl['carbonyl_oxygen']} »"
+        )
     ics = [ic for ic in entry["ic"] if ic["line"] == ch["ic_line"]]
     if len(ics) != 1:
         raise TopparError(f"{where} : aucune ligne IC {ch['ic_line']} dans {decl['entry']}")
@@ -604,7 +649,7 @@ def derive() -> dict[str, Any]:
         mapping, trace = correspondence(
             side.residue(code, state), cgraph, catoms, owner, geometric, where
         )
-        expected = side.formal_charge.get(state, 0) if state else 0
+        expected = side.charge_of(state, where)
         if charge_sum(catoms) != expected:
             raise TopparError(f"{where} : charge {charge_sum(catoms)} lue, {expected} attendue")
         base[(code, state)] = mapping
@@ -645,8 +690,8 @@ def derive() -> dict[str, Any]:
                 )
                 pep = side.with_terminus(rrow["code"], rrow["state"], row["terminus"], row["state"])
                 mapping, trace = correspondence(pep, cgraph, catoms, owner, geometric, where)
-                expected = (side.formal_charge.get(rrow["state"], 0) if rrow["state"] else 0) + (
-                    side.formal_charge.get(row["state"], 0) if row["state"] else 0
+                expected = side.charge_of(rrow["state"], where) + side.charge_of(
+                    row["state"], where
                 )
                 if charge_sum(catoms) != expected:
                     raise TopparError(

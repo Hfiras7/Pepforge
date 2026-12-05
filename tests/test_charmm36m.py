@@ -215,7 +215,7 @@ def test_swapped_geometric_declaration_stops_the_derivation(entry: str) -> None:
                 row["charmm"]["cis"],
             )
             entries, _, lines, _ = script.read_toppar(decl)
-            with pytest.raises(script.TopparError, match=r"contredit|ne dit pas"):
+            with pytest.raises(script.TopparError, match=r"contredit|ligne \d+ dit"):
                 script.check_geometric(swapped, entries, lines, script.PepForgeSide())
             swapped = copy.deepcopy(row)
             pf = swapped["pepforge"]
