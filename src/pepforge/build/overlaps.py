@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from pepforge.build.hydrogens import ResidueSite
 from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, ProtonationResult
 from pepforge.core.structure import Atom
-from pepforge.exceptions import ReferenceDataError
+from pepforge.exceptions import ReferenceDataError, StructureError
 from pepforge.residues.hydrogens import (
     CcdGeometry,
     HydrogenRules,
@@ -92,6 +92,24 @@ class OverlapReport:
 
 def _label(atom: Atom) -> str:
     return f"{atom.residue_id.label()}:{atom.name}"
+
+
+def _site_at(
+    amino: Sequence[ResidueSite], position: int, what: str, problems: Sequence[str]
+) -> ResidueSite:
+    """Site d'acide aminé à la position `position` (1 = premier), ou erreur nommée (R4) :
+    jamais une `IndexError` (protonation ou pont qui ne correspond pas aux sites). Les
+    problèmes de topologie déjà relevés sont repris dans le message (R3)."""
+    if not 1 <= position <= len(amino):
+        raise StructureError(
+            f"{what} : position {position} hors des {len(amino)} résidu(s) du peptide ; "
+            "topologie des chevauchements non construite" + _already_found(problems)
+        )
+    return amino[position - 1]
+
+
+def _already_found(problems: Sequence[str]) -> str:
+    return " ; problèmes déjà relevés : " + " ; ".join(problems) if problems else ""
 
 
 def _compare(value: float, bound: float, comparison: str) -> bool:
@@ -175,8 +193,9 @@ class _Topology:
                         protonated_his.add(i_n)
         amino = [s for s in sites if not s.role.cap]
         for position1, position2 in protonation.peptide.disulfides:
-            sg1 = index.get(amino[position1 - 1].label, {}).get("SG")
-            sg2 = index.get(amino[position2 - 1].label, {}).get("SG")
+            what = f"pont disulfure {position1}–{position2}"
+            sg1 = index.get(_site_at(amino, position1, what, self.problems).label, {}).get("SG")
+            sg2 = index.get(_site_at(amino, position2, what, self.problems).label, {}).get("SG")
             if sg1 is None or sg2 is None:
                 self.problems.append(f"pont disulfure {position1}–{position2} : SG absent")
             else:
@@ -239,12 +258,19 @@ class _Topology:
                     f"{STERIC_OVERLAP} : groupe chargé {assignment.group!r} sans atomes "
                     "(hydrogen_bond.charged_group_atoms)"
                 )
+            what = f"état {assignment.state!r} du site {assignment.site!r}"
             if assignment.site == N_TERMINUS_SITE:
-                site = amino[0]
+                site = _site_at(amino, 1, what, self.problems)
             elif assignment.site == C_TERMINUS_SITE:
-                site = amino[-1]
+                site = _site_at(amino, len(amino), what, self.problems)
             else:
-                site = amino[int(assignment.site) - 1]
+                if not (assignment.site.isascii() and assignment.site.isdecimal()):
+                    raise StructureError(
+                        f"{what} : site de protonation inconnu, aucun résidu du peptide ne le "
+                        "porte ; topologie des chevauchements non construite"
+                        + _already_found(self.problems)
+                    )
+                site = _site_at(amino, int(assignment.site), what, self.problems)
             residue = index.get(site.label, {})
             for name in names:
                 if name in residue:
@@ -292,6 +318,17 @@ def steric_overlaps(
     topology = _Topology(
         atoms, sites, protonation, rules, load_hydrogen_rules(), load_ccd_geometry()
     )
+    if topology.problems:
+        # R3, R5 : les problèmes de topologie sont rapportés avant toute lecture de rayon ;
+        # aucune paire n'est jugée sur un graphe incomplet.
+        return OverlapReport(
+            serious=(),
+            worst=None,
+            judged_pairs=0,
+            problems=tuple(topology.problems),
+            comparison=comparison,
+            rules=rules,
+        )
     radii: dict[int, float] = {}
     for i, radius_class in topology.radius_class.items():
         radii[i] = rules.radius(radius_class)

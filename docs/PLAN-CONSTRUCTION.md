@@ -653,7 +653,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 **Règle** (`steric_overlap.yaml`, `build/overlaps.py`) : chevauchement d'une paire = r1 + r2 − d (calcul par paires, pas une équation des articles) ; rayons de Williams 2018, tableau II, colonne noyau (p. 60), C carbonyle au rayon « C » ; C et H aromatiques selon le drapeau du CCD ; H polaire porté par N, O ou S (classement du code de reduce, cité comme tel) ; paires séparées par trois liaisons ou moins exclues (Word p. 1714), topologie tirée du CCD, des hydrogènes attendus et des sites, jamais des distances ; chevauchement sérieux ≥ 0,4 Å (Word p. 1718, Williams p. 6 ; « > 0,4 » chez Chen p. 14 et Williams p. 14, incohérence écrite) ; paire H polaire – accepteur jugée au-delà de 0,6 Å, 0,8 Å pour un pont salin (Word p. 1715 ; accepteurs O, S, N de His sans H selon l'état du module 2 ; charges des états du module 2) ; une paire donneur lourd – accepteur est un contact ordinaire (lecture littérale de « the H and the acceptor atom »).
 
-**Contrôle** : `structure.clashes_intrachain` est jugé par `HydrogenStage` (`HYDROGEN_CHECKS`) et retiré de `STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS` ; sans étape des hydrogènes, il reste `NOT_VERIFIED`. La garde `covalent_contact_possible` est gardée en pré-filtre de construction (Q-M5.3-6) : chaque refus rapporte les chevauchements trouvés sans la garde (`BuildRefusedError.overlaps`, journal `overlaps_without_guard`). `hydrogens.yaml` cite désormais Williams 2018, tableau I, colonne noyau (p. 59), avec la provenance du code de reduce (Q-M5.3-8). Les mentions « `clashes_intrachain` `NOT_VERIFIED` » de M5.1 et M5.2 ci-dessus décrivent l'état d'alors.
+**Contrôle** : `structure.clashes_intrachain` est jugé par `HydrogenStage` (`HYDROGEN_CHECKS`) et retiré de `STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS` ; sans étape des hydrogènes, il reste `NOT_VERIFIED`. La garde `covalent_contact_possible` est gardée en pré-filtre de construction (Q-M5.3-6) : chaque refus rapporte les chevauchements trouvés sans la garde (`BuildRefusedError.overlaps`, journal `overlaps_without_guard`) ; depuis M5.3b, `overlaps_computed` et `overlaps_error` disent si ce diagnostic a été calculé. `hydrogens.yaml` cite désormais Williams 2018, tableau I, colonne noyau (p. 59), avec la provenance du code de reduce (Q-M5.3-8). Les mentions « `clashes_intrachain` `NOT_VERIFIED` » de M5.1 et M5.2 ci-dessus décrivent l'état d'alors.
 
 **Critères d'acceptation**
 
@@ -678,6 +678,19 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 - [x] Fichiers d'inspection régénérés depuis `ddc0bd9` : 23 structures (PDB, mmCIF), `inspection.pml` (36 paires sérieuses), chargé sans erreur par PyMOL open-source 3.2.0a0.
 - [x] Validations relancées sur la tête finale (résultats dans `validation/results/`).
 - [ ] Inspection visuelle de Firas reprise telle quelle au bilan, section 9.
+
+### M5.3b — Corrections R2 à R7 du code de M5.3 (cadrage accepté par Firas le 5 décembre 2026, 18 h 17 UTC)
+
+**Statut : PR ouverte, en attente de Firas.** Constats de la revue de code high de M5.4 (`/mnt/project-files/module-05/m5.4/revue/`), corrigés dans une PR distincte, après la fusion de la PR #33 (décision de Firas, 18 h 12 UTC). R1 reste une limitation (bilan), levée en 5R.
+
+**Corrections** : (R2) `BuildRefusedError.overlaps_computed` (vrai seulement si le diagnostic des chevauchements sans garde a été calculé) et `overlaps_error` (nom du type de l'exception, le message restant dans le texte du refus), conservés au pickle et écrits au journal (`build_refused`) : une liste vide ne dit plus jamais « non calculé » ; une topologie incomplète compte comme un échec du diagnostic. (R3) les problèmes de topologie sont rapportés avant toute lecture de rayon, sans aucune paire jugée. (R4) protonation ou pont nommant une position hors des sites : `StructureError` nommée (jamais `IndexError` ni `ValueError`), reprenant les problèmes déjà relevés ; `clashes_intrachain` rend un `FAIL` nommé, `structure.hydrogens` garde son propre verdict. (R5) topologie incomplète : le message nomme les atomes ou les sites en cause, comptes et paires « non significatif ». (R6) `_refuse_contacts` annoté `NoReturn`. (R7) l'hydrogénation de diagnostic est inscrite au journal de la construction (`diagnostic_hydrogenation` : sites, hydrogènes placés, calculé ou non), ses propres entrées ne le sont pas.
+
+**Critères d'acceptation**
+
+- [x] Garde-fou : `validation/results/module05_builder.yaml` identique à la provenance près, table indépendante 28/28, aucun verdict changé.
+- [x] Tests des corrections (`tests/test_overlaps_corrections.py`), suite complète, `ruff`, `mypy --strict`.
+- [ ] Campagne de défauts : les 77 de M5.3 relancés (5 réécrits, même effet) et les défauts propres aux corrections ; tout non tué présenté à Firas.
+- [ ] `/code-review` high, vérificateur, CI 5/5.
 
 ## Étape 5R — Correction d'une structure importée et rotamères (sortie de l'étape 5, à cadrer)
 
