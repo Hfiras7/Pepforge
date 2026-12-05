@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 120a745b437a89b7dfe50fa40b50c08b6ff29dfe
+  commit: 030018632a898f006cf7db847d0a96f99ac707ff
   working_tree_modified:
   - validation/results/etape_a_junctions.yaml
   - validation/results/etape_b_selection.yaml

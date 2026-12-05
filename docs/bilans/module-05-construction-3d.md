@@ -123,7 +123,19 @@ Sur les 22 cas construits, relus en PDB et en mmCIF par l'étape d'entrée puis 
 
 ### 6.4 Résultats sur la tête finale
 
-Voir le tableau rempli au commit des résultats (provenance dans chaque fichier de `validation/results/`) : suite de tests, module 3, étape C, étape A, étape B, module 4, module 5 (`module05_builder.py`), catalogue A4, tables CCD.
+Sur `0300186` (même `src/` et mêmes `tests/` que `ddc0bd9`), Python 3.13.18, le 5 décembre 2026 :
+
+| Vérification | Résultat |
+|---|---|
+| `pytest` (sur `ddc0bd9`, aucun fichier de `src/` ni de `tests/` changé depuis) | 2 087 passés, 4 sautés (jonctions : Windows seulement) |
+| Module 3 (`module03_structures.py`) | 157/157 |
+| Étape C (`etape_c_connectivity.py`) | 339/339 |
+| Étape A (`etape_a_junctions.py`) | 252/252 |
+| Étape B (`etape_b_selection.py`) | 149/149 |
+| Module 4 (`module04_checks.py`) | 248/248, aucun sauté |
+| Module 5 (`module05_builder.py`) | 223/223 : 22 construits, 9 refus attendus (les 6 `covalent_contact_possible` de 6.1, Ac-GPG-NH2 étendu UP et DOWN `proline_ring_no_closure`, H-CGC-OH en hélice avec pont déclaré `disulfide_not_built`) |
+| Catalogue A4 (`etape_a_mutations.py --check-only`) | synchronisé, 111 défauts |
+| Tables du CCD (`ccd_components.py`, `ccd_hydrogens.py`) | conformes aux 25 CIF |
 
 ### 6.5 Références lues
 
