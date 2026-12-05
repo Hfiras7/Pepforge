@@ -121,7 +121,7 @@ Les flèches indiquent « importe ». Toutes les couches peuvent importer `excep
 | `report` | `Journal` des opérations ; rapport de préparation reproductible | journal en place, rapport à écrire |
 | `io` | Lecture et écriture : séquences, puis PDB, mmCIF, SMILES, MOL/SDF | séquences en place |
 | `build` | Construction 3D depuis un `Peptide`, corrections d'une `Structure` | interfaces seulement |
-| `forcefields` | Adaptateurs de champ de force → `ParameterSet` | interface seulement |
+| `forcefields` | Adaptateurs de champ de force → `ParameterSet` | CHARMM36m (étape 6, tables de correspondance) |
 | `engines` | Écriture des fichiers d'un moteur, solvatation | interface seulement |
 | `pipeline` | `Stage`, `StageContext`, `run_stage`, étapes concrètes | socle + étape « séquence » |
 | `cli` | Commande `pepforge` | `parse`, `config-template` |
@@ -177,7 +177,7 @@ Ce sont les seuls objets qui traversent les frontières entre modules. Chaque ty
 | `RetrievedFile`, `DownloadLimits` | `io` | `io.retrieval` | `io.structure` | Contenu exact reçu (disque ou URL), avec origine, taille, SHA-256 des octets reçus et date. Bornes de téléchargement techniques : délai, taille maximale, `http` sur demande seulement. |
 | `StructureInventory` | `io` | `io.structure_inventory` | `cli`, rapport ; contrôles de l'étape 4 | Description sans modification : chaînes, eaux, ions, composants non reconnus, hydrogènes, conformations alternatives, codes d'insertion, trous de numérotation, résidus non observés, liaisons déclarées, et liste des décisions à prendre. |
 | `ResidueLibrary` | `residues` | `residues.load_default_library()` | `io`, `build`, `forcefields` | Chaque fichier chargé déclare sa source (`sources`). |
-| `ParameterSet`, `ParameterSource` | `forcefields` | un `ForceFieldAdapter` | `engines`, `checks`, `report` | `missing` vide avant toute écriture moteur ; `sources` non vide. |
+| `ParameterSet`, `ParameterSource`, `AppliedPatch` | `forcefields` | un `ForceFieldAdapter` | `engines`, `checks`, `report` | `missing` vide avant toute écriture moteur ; `sources` non vide ; `net_charge` égale à `ProtonationResult.net_charge` ; patches toujours nommés (`patches`) ; noms d'atomes PepForge → champ de force par site (`atom_names`, sites `N` et `C` pour un groupe terminal fusionné dans le résidu voisin). |
 | `EngineFiles` | `engines` | un `EngineWriter` | `pipeline`, `checks`, `report` | Charge nette et nombre d'atomes **relus** dans les fichiers produits, pas recopiés de l'entrée ; versions des outils présentes. |
 | `ToolResult` | `tools` | `ExternalTool.run()` | `build`, `forcefields`, `engines` | Version de l'outil renseignée ; une sortie contenant un motif d'échec lève `ExternalToolError`. |
 | `JournalEntry`, `Journal` | `report` | tout composant qui modifie une structure, `run_stage` | `report` | Ajout seulement, jamais de suppression. |
@@ -320,9 +320,10 @@ Pour chaque module : ce qu'il reçoit, ce qu'il rend, les erreurs qu'il lève, e
 
 ### 5.9 `forcefields` — adaptateurs de champ de force
 
-- **Interface** : `ForceFieldAdapter` avec `name`, `supported_engines`, `compatible_water_models`, `parametrize(peptide) -> ParameterSet`.
-- **Erreurs** : `MissingParameterError` dès qu'un paramètre manque ; `ConfigurationError` pour un modèle d'eau incompatible.
+- **Interface** : `ForceFieldAdapter` avec `name`, `supported_engines`, `compatible_water_models`, `parametrize(protonation: ProtonationResult) -> ParameterSet` (étape 6, Q-M6-4 de Firas : l'adaptateur **lit** les états du module 2, jamais n'en choisit ; `assert_forcefield_contract` exige une charge nette égale à celle du `ProtonationResult`, et échoue sur un adaptateur qui ignore la protonation).
+- **Erreurs** : `MissingParameterError` dès qu'un résidu, un état ou une extrémité manque, chacun nommé avec le fichier lu, sans repli ; `ConfigurationError` pour un modèle d'eau non inscrit ; `ChemistryError` si la charge recalculée depuis les charges du champ de force diffère de celle du module 2 ; `UnsupportedFeatureError` pour une structure hors périmètre (pont, cyclisation, modification).
 - **Données** : `forcefields/data/` (correspondances de noms de résidus, fichiers à charger), chacune avec sa source.
+- **CHARMM36m** (`Charmm36mAdapter`, étape 6) : toppar `toppar_c36_feb26` versionné octet pour octet dans `forcefields/data/charmm36m/` (SHA-256 contrôlés au chargement, version figée pour la thèse) ; déclarations à la main `charmm36m.yaml` (clé PepForge → `RESI` ou `PRES`, ligne citée, décision) ; table dérivée `charmm36m_names.yaml`, produite par `validation/charmm_toppar.py` et recomparée par un test. Correspondance des noms d'atomes par la **connectivité** (isomorphisme CCD ↔ `RESI` + patches), jamais par la ressemblance des noms ; atomes équivalents de même type et charge : identité si même nom, sinon ordre des noms, convention sans effet sur l'énergie qui ne conserve pas pro-R/pro-S ; deux H d'un azote de charges différentes (Asn, Gln, `CT2`) : par la géométrie, relue des deux côtés. ACE, NH2 et NME (résidus distincts dans PepForge) vont aux atomes de `ACE`/`ACP`, `CT2` et `CT3` du résidu voisin ; la fusion se fait à l'étape 7. Patches toujours nommés, jamais le défaut `DEFA FIRS NTER LAST CTER`. NAMD seul ; eau : `charmm_modified_tip3p` seul. Pas de psfgen ni de fichier produit avant l'étape 7.
 - **Ne fait jamais** : écrire un fichier moteur, inventer un paramètre, substituer `NME` à `NHE`.
 
 ### 5.10 `engines` — fichiers d'entrée par moteur
@@ -421,7 +422,7 @@ sequenceDiagram
 | 1 | Entrée | `io` | texte ou fichier → `Peptide` / `Structure` | résidus reconnus, extrémités déclarées (sinon `WARN`), inventaire de la structure importée |
 | 2 | Normalisation, protonation | `residues` (`build` n'intervient pas : aucune géométrie) | `Peptide` + pH → `ProtonationResult` (dont le `Peptide` protoné) | `PROTONATION_CHECKS` : états portés = états décidés, charge nette entière = somme des états, chaque pKa sourcé, état déduit = forme majoritaire ; `WARN` si \|pH − pKa\| < 1 ou si un état imposé est minoritaire |
 | 3 | Construction / correction 3D | `build` | `Peptide` ou `Structure` → `Structure` | nombre de résidus, extrémités conservées, aucun atome manquant, hydrogènes présents, stéréochimie, conformations alternatives résolues |
-| 4 | Paramétrisation | `forcefields` | `Peptide` → `ParameterSet` | `missing` vide, provenance renseignée, modèle d'eau compatible, fragments obtenus par analogie signalés |
+| 4 | Paramétrisation | `forcefields` | `ProtonationResult` → `ParameterSet` | `missing` vide, provenance renseignée, modèle d'eau compatible, fragments obtenus par analogie signalés |
 | 5 | Topologie | `engines` | `Structure` + `ParameterSet` → `EngineFiles` | charge nette relue = charge théorique, nombre d'atomes, résidus terminaux (`NHE` et non `NME` pour `-CO-NH2` en AMBER), aucun avertissement de l'outil |
 | 6 | Solvatation | `engines` | `EngineFiles` + `SolvationSpec` → `EngineFiles` | système neutre, concentration en sel, marge de boîte, aucun chevauchement |
 | 7 | Protocole | `engines` | `EngineFiles` + protocole → scripts | équilibration NVT puis NPT, pas d'intégration cohérent avec les contraintes, électrostatique longue portée déclarée, répliques |
@@ -649,6 +650,10 @@ M4.4 vérifie, sur des fichiers réels et synthétiques, que les contrôles du m
 `validation/module05_builder.py` construit les 28 cas de référence (13 peptides × 2 conformations, Ac-GPG-NH2 en hélice UP et DOWN), les relit en PDB et en mmCIF par l'étape d'entrée puis `HydrogenStage`, et compare statuts, comptes et chevauchements à `validation/data/module05_overlaps_expected.yaml` (calcul indépendant). Critère de clôture (décision de Firas, Q-M5.4-1) : rempli sur les 22 cas construits ; 6 cas refusés par covalent_contact_possible, non construits, donc non jugés. Bilan : [docs/bilans/module-05-construction-3d.md](bilans/module-05-construction-3d.md).
 
 M5.3b (corrections R2 à R7) : le refus `covalent_contact_possible` porte `overlaps_computed` et `overlaps_error` (contrat de `BuildRefusedError`, conservés au pickle) ; le journal de la construction reçoit une entrée `diagnostic_hydrogenation` ; sur une topologie incomplète, `steric_overlaps` ne juge aucune paire et rend les problèmes (atomes ou sites en cause), avant toute lecture de rayon.
+
+### 7.12 Table CHARMM36m (étape 6, M6.1)
+
+`validation/charmm_toppar.py` contrôle les SHA-256 du toppar, relit chaque ligne citée par `charmm36m.yaml`, puis dérive `charmm36m_names.yaml` : isomorphisme CCD ↔ `RESI` (+ patch d'état) pour chaque couple (résidu, état), puis pour chaque extrémité sur **chaque** résidu auquel elle s'applique (la correspondance doit être la même partout, sinon arrêt), et vérifie que la charge recalculée depuis le `.rtf` égale la somme des charges formelles du module 2. Les décisions géométriques (Asn, Gln, `CT2`) sont relues côté CCD (coordonnées idéales, ou règle `amide_cap` de `hydrogens.yaml`) et côté CHARMM (ligne IC et commentaire cités). Des H équivalents de charges différentes sans décision géométrique arrêtent le script. `tests/test_charmm36m.py` régénère la table et la recompare au fichier versionné.
 
 ## 8. Modifier un module isolément
 
