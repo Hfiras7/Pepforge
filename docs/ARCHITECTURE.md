@@ -644,6 +644,10 @@ M4.4 vérifie, sur des fichiers réels et synthétiques, que les contrôles du m
 - **Refus** : chaque refus nommé a son test, avec son identifiant stable.
 - **Données** : chaque valeur de `backbone_geometry.yaml` est épinglée à sa source ; un fichier mal formé est refusé (tests paramétrés).
 
+### 7.11 Validation et bilan de l'étape 5 (module 5, M5.4)
+
+`validation/module05_builder.py` construit les 28 cas de référence (13 peptides × 2 conformations, Ac-GPG-NH2 en hélice UP et DOWN), les relit en PDB et en mmCIF par l'étape d'entrée puis `HydrogenStage`, et compare statuts, comptes et chevauchements à `validation/data/module05_overlaps_expected.yaml` (calcul indépendant). Critère de clôture (décision de Firas, Q-M5.4-1) : rempli sur les 22 cas construits ; 6 cas refusés par covalent_contact_possible, non construits, donc non jugés. Bilan : [docs/bilans/module-05-construction-3d.md](bilans/module-05-construction-3d.md).
+
 ## 8. Modifier un module isolément
 
 | Je veux... | Je touche | Je ne touche pas | Je vérifie |
