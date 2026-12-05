@@ -1,12 +1,8 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 030018632a898f006cf7db847d0a96f99ac707ff
-  working_tree_modified:
-  - validation/results/etape_a_junctions.yaml
-  - validation/results/etape_b_selection.yaml
-  - validation/results/etape_c_connectivity.yaml
-  - validation/results/module04_checks.yaml
+  commit: b1a96d2e729f7a577e94781e38b1e09cb7206158
+  working_tree_modified: []
 peptides:
 - case: H-GGG-OH_pH7.4_extended
   heavy_atoms: 13
