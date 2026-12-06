@@ -98,7 +98,8 @@ def element_of_types(
                 continue
             if len(hits) != 1:
                 raise TopparError(
-                    f"ligne {number} : masse {mass} du type {f[2]}, élément non déterminé"
+                    f"ligne {number} : masse {mass} du type {f[2]}, élément non déterminé "
+                    f"(candidats : {', '.join(hits) or 'aucun'})"
                 )
             out[f[2]] = hits[0]
     return out
