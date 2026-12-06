@@ -1,0 +1,249 @@
+# Déclarations de l'adaptateur CHARMM36m (étape 6, M6.1), écrites à la main.
+#
+# Ce fichier ne contient AUCUN paramètre de champ de force : il dit seulement quelle entrée
+# du toppar (RESI ou PRES, avec sa ligne) correspond à chaque clé de PepForge, et pourquoi.
+# Chaque ligne citée est relue par validation/charmm_toppar.py, qui produit la table dérivée
+# charmm36m_names.yaml (atomes, types, charges, correspondance des noms) : un nom de ce
+# fichier absent du toppar, ou une ligne citée qui ne porte pas ce nom, arrête le script.
+#
+# Décisions : cadrage de l'étape 6 (Q-M6-1 à 10, Firas, 5 décembre 2026, 21 h 29 UTC) et
+# arbitrage de M6.0 (Q-M6.0-1 à 10, Firas, 5 décembre 2026, 21 h 54 UTC).
+version: 1
+forcefield: charmm36m
+label: CHARMM36m
+
+toppar:
+  archive: toppar_c36_feb26.tgz
+  archive_sha256: 7d4d21ebdb216a48f600fadee862dc77d369a10d5753150635f35e09c3209e08
+  version: toppar_c36_feb26
+  downloaded: "2026-12-05"
+  url: null
+  url_note: non fournie (le message de Firas porte le gabarit « [URL] », non rempli)
+  frozen: >-
+    Version figée pour toute la thèse ; tout changement passe par une décision écrite
+    (Q-M6-2 et Q-M6.0-9, Firas, 5 décembre 2026).
+  # `sources` : références que le fichier cite lui-même (section « references », lignes citées).
+  files:
+    topology:
+      path: charmm36m/top_all36_prot.rtf
+      sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+      header_date: May 2011
+      sources: [best2012, mackerell2004_jacs, mackerell1998]
+      references_lines: [9, 28]
+    parameters:
+      path: charmm36m/par_all36m_prot.prm
+      sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+      header_date: Jan. 2016
+      sources: [huang2017, best2012, mackerell2004_jacs, mackerell1998]
+      references_lines: [8, 33]
+    water_ions:
+      path: charmm36m/toppar_water_ions.str
+      sha256: 54d5acdc55fd0b0b5f1969caca0cc178a5478968e3e510d01038bebf2be05804
+      header_date: null
+      sources: [jorgensen1983]
+      references_lines: [11, 17]
+
+# Élément d'un type CHARMM : les lignes MASS du .rtf n'en portent pas ; il se déduit de la
+# masse lue. Masses atomiques standards (IUPAC), recopiées comme valeurs usuelles, NON relues
+# dans une table IUPAC datée. Seul usage : classer les cinq masses distinctes du .rtf
+# (1,008 ; 12,011 ; 14,007 ; 15,9994 ; 32,06), séparées d'au moins 1 u : chaque masse doit
+# tomber à `tolerance` près d'un seul élément, sinon validation/charmm_toppar.py s'arrête.
+element_from_mass:
+  masses: {H: 1.008, C: 12.011, N: 14.007, O: 15.999, S: 32.06}
+  tolerance: 0.01
+  source: masses atomiques standards IUPAC, valeurs usuelles non relues (classement seulement)
+
+sources:
+  huang2017:
+    citation: >-
+      Huang J., Rauscher S., Nawrocki G., Ran T., Feig M., de Groot B. L., Grubmüller H.,
+      MacKerell A. D. Jr., « CHARMM36m: an improved force field for folded and intrinsically
+      disordered proteins », Nat. Methods 14(1), 71-73 (2017). DOI 10.1038/nmeth.4067.
+    read: lu (manuscrit d'auteur PMC déposé par Firas, SHA-256 d6e63141…a0137 ; pages du manuscrit)
+  best2012:
+    citation: >-
+      Best R. B., Zhu X., Shim J., Lopes P. E. M., Mittal J., Feig M., MacKerell A. D. Jr.,
+      « Optimization of the additive CHARMM all-atom protein force field targeting improved
+      sampling of the backbone φ, ψ and side-chain χ1 and χ2 dihedral angles », J. Chem.
+      Theory Comput. 8, 3257-3273 (2012). DOI 10.1021/ct300400x.
+    read: déposé par Firas (SHA-256 447cb545…98d3ff)
+  mackerell1998:
+    citation: >-
+      MacKerell A. D. Jr. et al., « All-atom empirical potential for molecular modeling and
+      dynamics studies of proteins », J. Phys. Chem. B 102, 3586-3616 (1998).
+    read: lu, p. 3589-3590 (TIP3P retenu, paramètres de van der Waals du TIP3P de CHARMM)
+  mackerell2004_jacs:
+    citation: >-
+      MacKerell A. D. Jr., Feig M., Brooks C. L. III, « Improved treatment of the protein
+      backbone in empirical force fields », J. Am. Chem. Soc. 126, 698-699 (2004).
+    read: >-
+      cité par le toppar (top_all36_prot.rtf lignes 17-19, par_all36m_prot.prm), non déposé,
+      non lu ; différent de MacKerell, Feig et Brooks 2004 (J. Comput. Chem.), déposé
+  mackerell2004:
+    citation: >-
+      MacKerell A. D. Jr., Feig M., Brooks C. L. III, « Extending the treatment of backbone
+      energetics in protein force fields », J. Comput. Chem. 25, 1400-1415 (2004).
+      DOI 10.1002/jcc.20065.
+    read: déposé par Firas (SHA-256 704f435a…a5998)
+  jorgensen1983:
+    citation: >-
+      Jorgensen W. L., Chandrasekhar J., Madura J. D., Impey R. W., Klein M. L., « Comparison
+      of simple potential functions for simulating liquid water », J. Chem. Phys. 79, 926-935
+      (1983). DOI 10.1063/1.445869.
+    read: lu, tableau I (q(O) −0,834, q(H) 0,417 ; aucun Lennard-Jones sur H)
+  foloppe2001:
+    citation: >-
+      Foloppe N., Sagemark J., Nordstrand K., Berndt K. D., Nilsson L., J. Mol. Biol. 310,
+      449-470 (2001), cité par top_all36_prot.rtf, lignes 1622-1623 (RESI CYM).
+    read: cité par le toppar, non lu (Q-M6.0-5)
+  reiher1985:
+    citation: >-
+      Reiher W. E. III, thèse, Harvard (1985), référence 5 de MacKerell et al. 1998, origine
+      de la modification du TIP3P de CHARMM.
+    read: citée, non lue
+
+# Résidus : (code PepForge, état du module 2) → RESI, et PRES d'état éventuel.
+# Un état absent du toppar porte `missing` : MissingParameterError nommée, aucun repli.
+residues:
+  - {code: ALA, state: null, resi: ALA, line: 95}
+  - {code: ASN, state: null, resi: ASN, line: 200}
+  - {code: GLN, state: null, resi: GLN, line: 324}
+  - {code: GLY, state: null, resi: GLY, line: 428}
+  - {code: ILE, state: null, resi: ILE, line: 617}
+  - {code: LEU, state: null, resi: LEU, line: 672}
+  - {code: MET, state: null, resi: MET, line: 792}
+  - {code: PHE, state: null, resi: PHE, line: 841}
+  - {code: PRO, state: null, resi: PRO, line: 902}
+  - {code: SER, state: null, resi: SER, line: 946}
+  - {code: THR, state: null, resi: THR, line: 983}
+  - {code: TRP, state: null, resi: TRP, line: 1027}
+  - {code: VAL, state: null, resi: VAL, line: 1158}
+  - {code: ARG, state: arg_protonated, resi: ARG, line: 127}
+  - code: ARG
+    state: arg_deprotonated
+    missing: >-
+      Arg neutre : aucune entrée dans top_all36_prot.rtf (Q-M6.0-6) ; piste future, le stream
+      stream/prot/toppar_all36_prot_arg0.str de l'archive, non chargé
+  - {code: ASP, state: asp_deprotonated, resi: ASP, line: 248}
+  - {code: ASP, state: asp_protonated, resi: ASP, line: 248, patch: ASPP, patch_line: 1576}
+  - {code: GLU, state: glu_deprotonated, resi: GLU, line: 380}
+  - {code: GLU, state: glu_protonated, resi: GLU, line: 380, patch: GLUP, patch_line: 1591}
+  - {code: HIS, state: his_delta, resi: HSD, line: 456}
+  - {code: HIS, state: his_epsilon, resi: HSE, line: 509}
+  - {code: HIS, state: his_protonated, resi: HSP, line: 562}
+  - {code: LYS, state: lys_protonated, resi: LYS, line: 727}
+  - {code: LYS, state: lys_deprotonated, resi: LYS, line: 727, patch: LSN, patch_line: 1606}
+  - {code: CYS, state: cys_protonated, resi: CYS, line: 288}
+  - code: CYS
+    state: cys_deprotonated
+    resi: CYM
+    line: 1619
+    decision: >-
+      RESI CYM plutôt que PRES CYSD (ligne 1657), parce qu'il cite sa source (Q-M6.0-5,
+      Firas) ; Foloppe et al. 2001 cité par le toppar, non lu
+    source: foloppe2001
+  - {code: TYR, state: tyr_protonated, resi: TYR, line: 1093}
+  - code: TYR
+    state: tyr_deprotonated
+    missing: >-
+      Tyr déprotonée : aucun RESI ni PRES dans top_all36_prot.rtf (Q-M6.0-6)
+
+# Extrémités : (clé de termini.yaml, état du module 2) → PRES, par résidu terminal.
+# `residues: all` vaut pour tout résidu qu'une autre ligne de la même clé ne nomme pas.
+# Les patches sont toujours nommés ; le défaut `DEFA FIRS NTER LAST CTER` (ligne 91) n'est
+# jamais utilisé (Q-M6.0-8). ACE, CT2 et CT3 sont fusionnés dans le résidu voisin : la
+# table dit à quel atome du patch va chaque atome de notre groupe ; la fusion est faite à
+# l'étape 7 (Q-M6.0-7).
+n_terminus:
+  - {terminus: free_amine, state: nterm_protonated, residues: all, patch: NTER, line: 1280}
+  - {terminus: free_amine, state: nterm_protonated, residues: [GLY], patch: GLYP, line: 1297}
+  - {terminus: free_amine, state: nterm_protonated, residues: [PRO], patch: PROP, line: 1315}
+  - {terminus: free_amine, state: nterm_deprotonated, residues: all, patch: NNEU, line: 1429}
+  - {terminus: free_amine, state: nterm_deprotonated, residues: [GLY], patch: NGNE, line: 1444}
+  - terminus: free_amine
+    state: nterm_deprotonated
+    residues: [PRO]
+    missing: >-
+      Pro N-terminale neutre : aucun PRES dans top_all36_prot.rtf (Q-M6.0-6)
+  - {terminus: acetyl, state: null, residues: all, patch: ACE, line: 1331, cap: ACE}
+  - {terminus: acetyl, state: null, residues: [PRO], patch: ACP, line: 1380, cap: ACE}
+
+c_terminus:
+  - {terminus: free_acid, state: cterm_deprotonated, residues: all, patch: CTER, line: 1460}
+  - terminus: free_acid
+    state: cterm_protonated
+    residues: all
+    patch: PCTE
+    line: 1490
+    decision: >-
+      PCTE plutôt que CNEU (ligne 1474) : même atomes et mêmes charges, seul le nom de l'H
+      diffère ; PCTE est donné comme l'ancien CTP (Q-M6.0-4, Firas)
+  - {terminus: amide, state: null, residues: all, patch: CT2, line: 1532, cap: NH2}
+  - {terminus: n_methylamide, state: null, residues: all, patch: CT3, line: 1551, cap: NME}
+
+# Correspondances décidées par la géométrie (Q-M6.0-1 et Q-M6.0-3) : deux H d'un même azote,
+# de charges CHARMM différentes. `cis` et `trans` sont pris par rapport à l'oxygène du
+# carbonyle. Les deux côtés sont relus par validation/charmm_toppar.py : côté PepForge, sur
+# les coordonnées idéales du CCD ou sur la règle `amide_cap` de hydrogens.yaml ; côté CHARMM,
+# sur la ligne IC citée (dièdre X–C–N–H, X le substituant du carbone autre que O et N).
+geometric_decisions:
+  - entry: ASN
+    carrier: ND2
+    carbonyl_oxygen: OD1
+    pepforge: {cis: HD22, trans: HD21, geometry: ccd_ideal}
+    charmm: {cis: HD21, trans: HD22, ic_line: 245, comment_line: 204}
+    decision: Q-M6.0-1 (Firas) ; un test échoue si les charges 0,32 et 0,30 sont interverties
+  - entry: GLN
+    carrier: NE2
+    carbonyl_oxygen: OE1
+    pepforge: {cis: HE21, trans: HE22, geometry: ccd_ideal}
+    charmm: {cis: HE21, trans: HE22, ic_line: 377, comment_line: 328}
+    decision: Q-M6.0-1 (Firas) ; Gln garde HE21 → HE21
+  - entry: CT2
+    carrier: NT
+    carbonyl_oxygen: O
+    pepforge: {cis: HN2, trans: HN1, geometry: amide_cap}
+    charmm: {cis: HT1, trans: HT2, ic_line: 1548, comment_line: 1540}
+    decision: Q-M6.0-3 (Firas) ; test sur les charges
+
+naming_convention: >-
+  Atomes équivalents par la connectivité, de même type et même charge CHARMM (H d'un CH2 ou
+  d'un CH3, paires symétriques) : identité quand les noms sont les mêmes des deux côtés,
+  sinon l'ordre des noms (HB2 → HB1, HB3 → HB2…) (Q-M6.0-2, Firas). Ce sont des conventions
+  de nommage sans effet sur l'énergie, qui ne conservent pas la stéréospécificité pro-R/pro-S.
+
+disulfide:
+  patch: DISU
+  line: 1673
+  refused: >-
+    Pont disulfure : PRES DISU relevé, mais refusé, le constructeur ne construisant aucun pont
+    (Q-M6-7)
+
+water:
+  - key: charmm_modified_tip3p
+    resi: TIP3
+    file: water_ions
+    line: 69
+    lennard_jones_lines: [292, 293]
+    sources: [jorgensen1983, huang2017, mackerell1998, reiher1985]
+    provenance: >-
+      toppar (RESI TIP3, ligne 69 ; HT et OT, lignes 292-293) ; Jorgensen 1983, tableau I
+      (charges) ; Huang 2017, manuscrit p. 6-7 (TIP3P modifié de CHARMM, εH −0,046 kcal/mol,
+      Rmin/2 0,2245 Å, utilisé pour toutes les validations de C36m) ; Reiher 1985 citée, non lue
+
+# Relevées, non inscrites (Q-M6-8) : aucune n'est accessible par l'adaptateur.
+water_variants_not_inscribed:
+  - RESI TP3M, toppar_water_ions.str ligne 81 (« "mmff" water model, as an analog of tip3p »)
+  - "non_charmm/ de l'archive : TIP4P, TIP4P-Ew, TIP4P/2005, TIP5P, TIP5P-Ew, SPC, SPC/E, TIP3P PME b et f"
+  - Huang 2017, manuscrit p. 4 et 7 : εH = −0,10 kcal/mol, avec NBFIX eau–eau
+
+# Faits relevés pour l'étape 7, non jugés à l'étape 6.
+step7_facts:
+  - >-
+    CT2 (ligne 1532) ne porte aucune ligne CMAP, pas plus que CTER ; le CMAP de chaque RESI
+    exige +N (ALA, ligne 113) : avec CT2, le dernier résidu n'aurait pas de CMAP. À vérifier
+    sur le .psf produit à l'étape 7.
+  - >-
+    ACE (ligne 1331) et ACP (ligne 1380) portent « do NOT use to create dipeptides, see
+    ACED » (ACPD) : un peptide d'un seul résidu est refusé par l'adaptateur, ACED et ACPD
+    n'ayant pas été relevés en M6.0.

@@ -1,0 +1,1258 @@
+# Table DÉRIVÉE, ne pas modifier à la main : produite par validation/charmm_toppar.py
+# depuis le toppar versionné (charmm36m/, provenance.md), les déclarations
+# charmm36m.yaml et le CCD versionné ; recomparée par tests/test_charmm36m.py.
+version: 1
+derived_by: validation/charmm_toppar.py
+toppar: toppar_c36_feb26
+files: {topology: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199, parameters: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984,
+  water_ions: 54d5acdc55fd0b0b5f1969caca0cc178a5478968e3e510d01038bebf2be05804}
+naming_convention: 'Atomes équivalents par la connectivité, de même type et même charge CHARMM (H d''un
+  CH2 ou d''un CH3, paires symétriques) : identité quand les noms sont les mêmes des deux côtés, sinon
+  l''ordre des noms (HB2 → HB1, HB3 → HB2…) (Q-M6.0-2, Firas). Ce sont des conventions de nommage sans
+  effet sur l''énergie, qui ne conservent pas la stéréospécificité pro-R/pro-S.'
+entries:
+  ACE:
+    kind: PRES
+    line: 1331
+    charge: '0.00'
+    atoms:
+      CAY: {type: CT3, charge: '-0.27', line: 1334}
+      HY1: {type: HA3, charge: '0.09', line: 1335}
+      HY2: {type: HA3, charge: '0.09', line: 1336}
+      HY3: {type: HA3, charge: '0.09', line: 1337}
+      CY: {type: C, charge: '0.51', line: 1339}
+      OY: {type: O, charge: '-0.51', line: 1340}
+    deletes: []
+    cmap_lines: [1346]
+  ACP:
+    kind: PRES
+    line: 1380
+    charge: '0.00'
+    atoms:
+      CAY: {type: CT3, charge: '-0.27', line: 1383}
+      HY1: {type: HA3, charge: '0.09', line: 1384}
+      HY2: {type: HA3, charge: '0.09', line: 1385}
+      HY3: {type: HA3, charge: '0.09', line: 1386}
+      CY: {type: C, charge: '0.51', line: 1388}
+      OY: {type: O, charge: '-0.51', line: 1389}
+    deletes: []
+    cmap_lines: [1395]
+  ALA:
+    kind: RESI
+    line: 95
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 97}
+      HN: {type: H, charge: '0.31', line: 98}
+      CA: {type: CT1, charge: '0.07', line: 99}
+      HA: {type: HB1, charge: '0.09', line: 100}
+      CB: {type: CT3, charge: '-0.27', line: 102}
+      HB1: {type: HA3, charge: '0.09', line: 103}
+      HB2: {type: HA3, charge: '0.09', line: 104}
+      HB3: {type: HA3, charge: '0.09', line: 105}
+      C: {type: C, charge: '0.51', line: 107}
+      O: {type: O, charge: '-0.51', line: 108}
+    deletes: []
+    cmap_lines: [113]
+  ARG:
+    kind: RESI
+    line: 127
+    charge: '1.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 129}
+      HN: {type: H, charge: '0.31', line: 130}
+      CA: {type: CT1, charge: '0.07', line: 131}
+      HA: {type: HB1, charge: '0.09', line: 132}
+      CB: {type: CT2, charge: '-0.18', line: 134}
+      HB1: {type: HA2, charge: '0.09', line: 135}
+      HB2: {type: HA2, charge: '0.09', line: 136}
+      CG: {type: CT2, charge: '-0.18', line: 138}
+      HG1: {type: HA2, charge: '0.09', line: 139}
+      HG2: {type: HA2, charge: '0.09', line: 140}
+      CD: {type: CT2, charge: '0.20', line: 142}
+      HD1: {type: HA2, charge: '0.09', line: 143}
+      HD2: {type: HA2, charge: '0.09', line: 144}
+      NE: {type: NC2, charge: '-0.70', line: 145}
+      HE: {type: HC, charge: '0.44', line: 146}
+      CZ: {type: C, charge: '0.64', line: 147}
+      NH1: {type: NC2, charge: '-0.80', line: 148}
+      HH11: {type: HC, charge: '0.46', line: 149}
+      HH12: {type: HC, charge: '0.46', line: 150}
+      NH2: {type: NC2, charge: '-0.80', line: 151}
+      HH21: {type: HC, charge: '0.46', line: 152}
+      HH22: {type: HC, charge: '0.46', line: 153}
+      C: {type: C, charge: '0.51', line: 155}
+      O: {type: O, charge: '-0.51', line: 156}
+    deletes: []
+    cmap_lines: [167]
+  ASN:
+    kind: RESI
+    line: 200
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 202}
+      HN: {type: H, charge: '0.31', line: 203}
+      CA: {type: CT1, charge: '0.07', line: 204}
+      HA: {type: HB1, charge: '0.09', line: 205}
+      CB: {type: CT2, charge: '-0.18', line: 207}
+      HB1: {type: HA2, charge: '0.09', line: 208}
+      HB2: {type: HA2, charge: '0.09', line: 209}
+      CG: {type: CC, charge: '0.55', line: 211}
+      OD1: {type: O, charge: '-0.55', line: 212}
+      ND2: {type: NH2, charge: '-0.62', line: 214}
+      HD21: {type: H, charge: '0.32', line: 215}
+      HD22: {type: H, charge: '0.30', line: 216}
+      C: {type: C, charge: '0.51', line: 218}
+      O: {type: O, charge: '-0.51', line: 219}
+    deletes: []
+    cmap_lines: [227]
+  ASP:
+    kind: RESI
+    line: 248
+    charge: '-1.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 250}
+      HN: {type: H, charge: '0.31', line: 251}
+      CA: {type: CT1, charge: '0.07', line: 252}
+      HA: {type: HB1, charge: '0.09', line: 253}
+      CB: {type: CT2A, charge: '-0.28', line: 255}
+      HB1: {type: HA2, charge: '0.09', line: 256}
+      HB2: {type: HA2, charge: '0.09', line: 257}
+      CG: {type: CC, charge: '0.62', line: 258}
+      OD1: {type: OC, charge: '-0.76', line: 259}
+      OD2: {type: OC, charge: '-0.76', line: 260}
+      C: {type: C, charge: '0.51', line: 262}
+      O: {type: O, charge: '-0.51', line: 263}
+    deletes: []
+    cmap_lines: [270]
+  ASPP:
+    kind: PRES
+    line: 1576
+    charge: '0.00'
+    atoms:
+      CB: {type: CT2, charge: '-0.21', line: 1580}
+      HB1: {type: HA2, charge: '0.09', line: 1581}
+      HB2: {type: HA2, charge: '0.09', line: 1582}
+      CG: {type: CD, charge: '0.75', line: 1583}
+      OD1: {type: OB, charge: '-0.55', line: 1584}
+      OD2: {type: OH1, charge: '-0.61', line: 1585}
+      HD2: {type: H, charge: '0.44', line: 1586}
+    deletes: []
+    cmap_lines: []
+  CT2:
+    kind: PRES
+    line: 1532
+    charge: '0.00'
+    atoms:
+      C: {type: CC, charge: '0.55', line: 1534}
+      O: {type: O, charge: '-0.55', line: 1535}
+      NT: {type: NH2, charge: '-0.62', line: 1537}
+      HT1: {type: H, charge: '0.32', line: 1538}
+      HT2: {type: H, charge: '0.30', line: 1539}
+    deletes: []
+    cmap_lines: []
+  CT3:
+    kind: PRES
+    line: 1551
+    charge: '0.00'
+    atoms:
+      C: {type: C, charge: '0.51', line: 1553}
+      O: {type: O, charge: '-0.51', line: 1554}
+      NT: {type: NH1, charge: '-0.47', line: 1556}
+      HNT: {type: H, charge: '0.31', line: 1557}
+      CAT: {type: CT3, charge: '-0.11', line: 1558}
+      HT1: {type: HA3, charge: '0.09', line: 1559}
+      HT2: {type: HA3, charge: '0.09', line: 1560}
+      HT3: {type: HA3, charge: '0.09', line: 1561}
+    deletes: []
+    cmap_lines: [1565]
+  CTER:
+    kind: PRES
+    line: 1460
+    charge: '-1.00'
+    atoms:
+      C: {type: CC, charge: '0.34', line: 1462}
+      OT1: {type: OC, charge: '-0.67', line: 1463}
+      OT2: {type: OC, charge: '-0.67', line: 1464}
+    deletes: [O]
+    cmap_lines: []
+  CYM:
+    kind: RESI
+    line: 1619
+    charge: '-1.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 1627}
+      HN: {type: H, charge: '0.31', line: 1628}
+      CA: {type: CT1, charge: '0.07', line: 1629}
+      HA: {type: HB1, charge: '0.09', line: 1630}
+      CB: {type: CS, charge: '-0.38', line: 1632}
+      HB1: {type: HA2, charge: '0.09', line: 1633}
+      HB2: {type: HA2, charge: '0.09', line: 1634}
+      SG: {type: SS, charge: '-0.80', line: 1635}
+      C: {type: C, charge: '0.51', line: 1637}
+      O: {type: O, charge: '-0.51', line: 1638}
+    deletes: []
+    cmap_lines: [1642]
+  CYS:
+    kind: RESI
+    line: 288
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 290}
+      HN: {type: H, charge: '0.31', line: 291}
+      CA: {type: CT1, charge: '0.07', line: 292}
+      HA: {type: HB1, charge: '0.09', line: 293}
+      CB: {type: CT2, charge: '-0.11', line: 295}
+      HB1: {type: HA2, charge: '0.09', line: 296}
+      HB2: {type: HA2, charge: '0.09', line: 297}
+      SG: {type: S, charge: '-0.23', line: 298}
+      HG1: {type: HS, charge: '0.16', line: 299}
+      C: {type: C, charge: '0.51', line: 301}
+      O: {type: O, charge: '-0.51', line: 302}
+    deletes: []
+    cmap_lines: [308]
+  DISU:
+    kind: PRES
+    line: 1673
+    charge: '-0.36'
+    atoms:
+      1CB: {type: CT2, charge: '-0.10', line: 1677}
+      1SG: {type: SM, charge: '-0.08', line: 1678}
+      2SG: {type: SM, charge: '-0.08', line: 1680}
+      2CB: {type: CT2, charge: '-0.10', line: 1681}
+    deletes: [1HG1, 2HG1]
+    cmap_lines: []
+  GLN:
+    kind: RESI
+    line: 324
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 326}
+      HN: {type: H, charge: '0.31', line: 327}
+      CA: {type: CT1, charge: '0.07', line: 328}
+      HA: {type: HB1, charge: '0.09', line: 329}
+      CB: {type: CT2, charge: '-0.18', line: 331}
+      HB1: {type: HA2, charge: '0.09', line: 332}
+      HB2: {type: HA2, charge: '0.09', line: 333}
+      CG: {type: CT2, charge: '-0.18', line: 335}
+      HG1: {type: HA2, charge: '0.09', line: 336}
+      HG2: {type: HA2, charge: '0.09', line: 337}
+      CD: {type: CC, charge: '0.55', line: 339}
+      OE1: {type: O, charge: '-0.55', line: 340}
+      NE2: {type: NH2, charge: '-0.62', line: 342}
+      HE21: {type: H, charge: '0.32', line: 343}
+      HE22: {type: H, charge: '0.30', line: 344}
+      C: {type: C, charge: '0.51', line: 346}
+      O: {type: O, charge: '-0.51', line: 347}
+    deletes: []
+    cmap_lines: [356]
+  GLU:
+    kind: RESI
+    line: 380
+    charge: '-1.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 382}
+      HN: {type: H, charge: '0.31', line: 383}
+      CA: {type: CT1, charge: '0.07', line: 384}
+      HA: {type: HB1, charge: '0.09', line: 385}
+      CB: {type: CT2A, charge: '-0.18', line: 387}
+      HB1: {type: HA2, charge: '0.09', line: 388}
+      HB2: {type: HA2, charge: '0.09', line: 389}
+      CG: {type: CT2, charge: '-0.28', line: 391}
+      HG1: {type: HA2, charge: '0.09', line: 392}
+      HG2: {type: HA2, charge: '0.09', line: 393}
+      CD: {type: CC, charge: '0.62', line: 394}
+      OE1: {type: OC, charge: '-0.76', line: 395}
+      OE2: {type: OC, charge: '-0.76', line: 396}
+      C: {type: C, charge: '0.51', line: 398}
+      O: {type: O, charge: '-0.51', line: 399}
+    deletes: []
+    cmap_lines: [407]
+  GLUP:
+    kind: PRES
+    line: 1591
+    charge: '0.00'
+    atoms:
+      CG: {type: CT2, charge: '-0.21', line: 1595}
+      HG1: {type: HA2, charge: '0.09', line: 1596}
+      HG2: {type: HA2, charge: '0.09', line: 1597}
+      CD: {type: CD, charge: '0.75', line: 1598}
+      OE1: {type: OB, charge: '-0.55', line: 1599}
+      OE2: {type: OH1, charge: '-0.61', line: 1600}
+      HE2: {type: H, charge: '0.44', line: 1601}
+    deletes: []
+    cmap_lines: []
+  GLY:
+    kind: RESI
+    line: 428
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 431}
+      HN: {type: H, charge: '0.31', line: 432}
+      CA: {type: CT2, charge: '-0.02', line: 433}
+      HA1: {type: HB2, charge: '0.09', line: 434}
+      HA2: {type: HB2, charge: '0.09', line: 435}
+      C: {type: C, charge: '0.51', line: 437}
+      O: {type: O, charge: '-0.51', line: 438}
+    deletes: []
+    cmap_lines: [444]
+  GLYP:
+    kind: PRES
+    line: 1297
+    charge: '1.00'
+    atoms:
+      N: {type: NH3, charge: '-0.30', line: 1299}
+      HT1: {type: HC, charge: '0.33', line: 1300}
+      HT2: {type: HC, charge: '0.33', line: 1301}
+      HT3: {type: HC, charge: '0.33', line: 1302}
+      CA: {type: CT2, charge: '0.13', line: 1303}
+      HA1: {type: HB2, charge: '0.09', line: 1304}
+      HA2: {type: HB2, charge: '0.09', line: 1305}
+    deletes: [HN]
+    cmap_lines: []
+  HSD:
+    kind: RESI
+    line: 456
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 458}
+      HN: {type: H, charge: '0.31', line: 459}
+      CA: {type: CT1, charge: '0.07', line: 460}
+      HA: {type: HB1, charge: '0.09', line: 461}
+      CB: {type: CT2, charge: '-0.09', line: 463}
+      HB1: {type: HA2, charge: '0.09', line: 464}
+      HB2: {type: HA2, charge: '0.09', line: 465}
+      ND1: {type: NR1, charge: '-0.36', line: 466}
+      HD1: {type: H, charge: '0.32', line: 467}
+      CG: {type: CPH1, charge: '-0.05', line: 468}
+      CE1: {type: CPH2, charge: '0.25', line: 470}
+      HE1: {type: HR1, charge: '0.13', line: 471}
+      NE2: {type: NR2, charge: '-0.70', line: 472}
+      CD2: {type: CPH1, charge: '0.22', line: 473}
+      HD2: {type: HR3, charge: '0.10', line: 474}
+      C: {type: C, charge: '0.51', line: 476}
+      O: {type: O, charge: '-0.51', line: 477}
+    deletes: []
+    cmap_lines: [486]
+  HSE:
+    kind: RESI
+    line: 509
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 511}
+      HN: {type: H, charge: '0.31', line: 512}
+      CA: {type: CT1, charge: '0.07', line: 513}
+      HA: {type: HB1, charge: '0.09', line: 514}
+      CB: {type: CT2, charge: '-0.08', line: 516}
+      HB1: {type: HA2, charge: '0.09', line: 517}
+      HB2: {type: HA2, charge: '0.09', line: 518}
+      ND1: {type: NR2, charge: '-0.70', line: 519}
+      CG: {type: CPH1, charge: '0.22', line: 520}
+      CE1: {type: CPH2, charge: '0.25', line: 521}
+      HE1: {type: HR1, charge: '0.13', line: 522}
+      NE2: {type: NR1, charge: '-0.36', line: 524}
+      HE2: {type: H, charge: '0.32', line: 525}
+      CD2: {type: CPH1, charge: '-0.05', line: 526}
+      HD2: {type: HR3, charge: '0.09', line: 527}
+      C: {type: C, charge: '0.51', line: 529}
+      O: {type: O, charge: '-0.51', line: 530}
+    deletes: []
+    cmap_lines: [539]
+  HSP:
+    kind: RESI
+    line: 562
+    charge: '1.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 564}
+      HN: {type: H, charge: '0.31', line: 565}
+      CA: {type: CT1, charge: '0.07', line: 566}
+      HA: {type: HB1, charge: '0.09', line: 567}
+      CB: {type: CT2A, charge: '-0.05', line: 569}
+      HB1: {type: HA2, charge: '0.09', line: 570}
+      HB2: {type: HA2, charge: '0.09', line: 571}
+      CD2: {type: CPH1, charge: '0.19', line: 572}
+      HD2: {type: HR1, charge: '0.13', line: 573}
+      CG: {type: CPH1, charge: '0.19', line: 574}
+      NE2: {type: NR3, charge: '-0.51', line: 576}
+      HE2: {type: H, charge: '0.44', line: 577}
+      ND1: {type: NR3, charge: '-0.51', line: 578}
+      HD1: {type: H, charge: '0.44', line: 579}
+      CE1: {type: CPH2, charge: '0.32', line: 580}
+      HE1: {type: HR2, charge: '0.18', line: 581}
+      C: {type: C, charge: '0.51', line: 583}
+      O: {type: O, charge: '-0.51', line: 584}
+    deletes: []
+    cmap_lines: [593]
+  ILE:
+    kind: RESI
+    line: 617
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 619}
+      HN: {type: H, charge: '0.31', line: 620}
+      CA: {type: CT1, charge: '0.07', line: 621}
+      HA: {type: HB1, charge: '0.09', line: 622}
+      CB: {type: CT1, charge: '-0.09', line: 624}
+      HB: {type: HA1, charge: '0.09', line: 625}
+      CG2: {type: CT3, charge: '-0.27', line: 627}
+      HG21: {type: HA3, charge: '0.09', line: 628}
+      HG22: {type: HA3, charge: '0.09', line: 629}
+      HG23: {type: HA3, charge: '0.09', line: 630}
+      CG1: {type: CT2, charge: '-0.18', line: 632}
+      HG11: {type: HA2, charge: '0.09', line: 633}
+      HG12: {type: HA2, charge: '0.09', line: 634}
+      CD: {type: CT3, charge: '-0.27', line: 636}
+      HD1: {type: HA3, charge: '0.09', line: 637}
+      HD2: {type: HA3, charge: '0.09', line: 638}
+      HD3: {type: HA3, charge: '0.09', line: 639}
+      C: {type: C, charge: '0.51', line: 641}
+      O: {type: O, charge: '-0.51', line: 642}
+    deletes: []
+    cmap_lines: [649]
+  LEU:
+    kind: RESI
+    line: 672
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 674}
+      HN: {type: H, charge: '0.31', line: 675}
+      CA: {type: CT1, charge: '0.07', line: 676}
+      HA: {type: HB1, charge: '0.09', line: 677}
+      CB: {type: CT2, charge: '-0.18', line: 679}
+      HB1: {type: HA2, charge: '0.09', line: 680}
+      HB2: {type: HA2, charge: '0.09', line: 681}
+      CG: {type: CT1, charge: '-0.09', line: 683}
+      HG: {type: HA1, charge: '0.09', line: 684}
+      CD1: {type: CT3, charge: '-0.27', line: 686}
+      HD11: {type: HA3, charge: '0.09', line: 687}
+      HD12: {type: HA3, charge: '0.09', line: 688}
+      HD13: {type: HA3, charge: '0.09', line: 689}
+      CD2: {type: CT3, charge: '-0.27', line: 691}
+      HD21: {type: HA3, charge: '0.09', line: 692}
+      HD22: {type: HA3, charge: '0.09', line: 693}
+      HD23: {type: HA3, charge: '0.09', line: 694}
+      C: {type: C, charge: '0.51', line: 696}
+      O: {type: O, charge: '-0.51', line: 697}
+    deletes: []
+    cmap_lines: [704]
+  LSN:
+    kind: PRES
+    line: 1606
+    charge: '0.00'
+    atoms:
+      CE: {type: CT2, charge: '0.13', line: 1612}
+      HE1: {type: HA2, charge: '0.075', line: 1613}
+      HE2: {type: HA2, charge: '0.075', line: 1614}
+      NZ: {type: NH2, charge: '-0.96', line: 1615}
+      HZ1: {type: HC, charge: '0.34', line: 1616}
+      HZ2: {type: HC, charge: '0.34', line: 1617}
+    deletes: [HZ3]
+    cmap_lines: []
+  LYS:
+    kind: RESI
+    line: 727
+    charge: '1.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 729}
+      HN: {type: H, charge: '0.31', line: 730}
+      CA: {type: CT1, charge: '0.07', line: 731}
+      HA: {type: HB1, charge: '0.09', line: 732}
+      CB: {type: CT2, charge: '-0.18', line: 734}
+      HB1: {type: HA2, charge: '0.09', line: 735}
+      HB2: {type: HA2, charge: '0.09', line: 736}
+      CG: {type: CT2, charge: '-0.18', line: 738}
+      HG1: {type: HA2, charge: '0.09', line: 739}
+      HG2: {type: HA2, charge: '0.09', line: 740}
+      CD: {type: CT2, charge: '-0.18', line: 742}
+      HD1: {type: HA2, charge: '0.09', line: 743}
+      HD2: {type: HA2, charge: '0.09', line: 744}
+      CE: {type: CT2, charge: '0.21', line: 746}
+      HE1: {type: HA2, charge: '0.05', line: 747}
+      HE2: {type: HA2, charge: '0.05', line: 748}
+      NZ: {type: NH3, charge: '-0.30', line: 749}
+      HZ1: {type: HC, charge: '0.33', line: 750}
+      HZ2: {type: HC, charge: '0.33', line: 751}
+      HZ3: {type: HC, charge: '0.33', line: 752}
+      C: {type: C, charge: '0.51', line: 754}
+      O: {type: O, charge: '-0.51', line: 755}
+    deletes: []
+    cmap_lines: [763]
+  MET:
+    kind: RESI
+    line: 792
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 794}
+      HN: {type: H, charge: '0.31', line: 795}
+      CA: {type: CT1, charge: '0.07', line: 796}
+      HA: {type: HB1, charge: '0.09', line: 797}
+      CB: {type: CT2, charge: '-0.18', line: 799}
+      HB1: {type: HA2, charge: '0.09', line: 800}
+      HB2: {type: HA2, charge: '0.09', line: 801}
+      CG: {type: CT2, charge: '-0.14', line: 803}
+      HG1: {type: HA2, charge: '0.09', line: 804}
+      HG2: {type: HA2, charge: '0.09', line: 805}
+      SD: {type: S, charge: '-0.09', line: 806}
+      CE: {type: CT3, charge: '-0.22', line: 807}
+      HE1: {type: HA3, charge: '0.09', line: 808}
+      HE2: {type: HA3, charge: '0.09', line: 809}
+      HE3: {type: HA3, charge: '0.09', line: 810}
+      C: {type: C, charge: '0.51', line: 812}
+      O: {type: O, charge: '-0.51', line: 813}
+    deletes: []
+    cmap_lines: [820]
+  NGNE:
+    kind: PRES
+    line: 1444
+    charge: '0.00'
+    atoms:
+      N: {type: NH2, charge: '-0.96', line: 1446}
+      HT1: {type: H, charge: '0.34', line: 1447}
+      HT2: {type: H, charge: '0.34', line: 1448}
+      CA: {type: CT2, charge: '0.10', line: 1450}
+      HA1: {type: HB2, charge: '0.09', line: 1451}
+      HA2: {type: HB2, charge: '0.09', line: 1452}
+    deletes: [HN]
+    cmap_lines: []
+  NNEU:
+    kind: PRES
+    line: 1429
+    charge: '0.00'
+    atoms:
+      N: {type: NH2, charge: '-0.96', line: 1431}
+      HT1: {type: H, charge: '0.34', line: 1432}
+      HT2: {type: H, charge: '0.34', line: 1433}
+      CA: {type: CT1, charge: '0.19', line: 1435}
+      HA: {type: HB1, charge: '0.09', line: 1436}
+    deletes: [HN]
+    cmap_lines: []
+  NTER:
+    kind: PRES
+    line: 1280
+    charge: '1.00'
+    atoms:
+      N: {type: NH3, charge: '-0.30', line: 1282}
+      HT1: {type: HC, charge: '0.33', line: 1283}
+      HT2: {type: HC, charge: '0.33', line: 1284}
+      HT3: {type: HC, charge: '0.33', line: 1285}
+      CA: {type: CT1, charge: '0.21', line: 1286}
+      HA: {type: HB1, charge: '0.10', line: 1287}
+    deletes: [HN]
+    cmap_lines: []
+  PCTE:
+    kind: PRES
+    line: 1490
+    charge: '0.00'
+    atoms:
+      C: {type: CD, charge: '0.72', line: 1492}
+      OT1: {type: OB, charge: '-0.55', line: 1493}
+      OT2: {type: OH1, charge: '-0.61', line: 1494}
+      HT2: {type: H, charge: '0.44', line: 1495}
+    deletes: [O]
+    cmap_lines: []
+  PHE:
+    kind: RESI
+    line: 841
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 843}
+      HN: {type: H, charge: '0.31', line: 844}
+      CA: {type: CT1, charge: '0.07', line: 845}
+      HA: {type: HB1, charge: '0.09', line: 846}
+      CB: {type: CT2, charge: '-0.18', line: 848}
+      HB1: {type: HA2, charge: '0.09', line: 849}
+      HB2: {type: HA2, charge: '0.09', line: 850}
+      CG: {type: CA, charge: '0.00', line: 852}
+      CD1: {type: CA, charge: '-0.115', line: 854}
+      HD1: {type: HP, charge: '0.115', line: 855}
+      CE1: {type: CA, charge: '-0.115', line: 857}
+      HE1: {type: HP, charge: '0.115', line: 858}
+      CZ: {type: CA, charge: '-0.115', line: 860}
+      HZ: {type: HP, charge: '0.115', line: 861}
+      CD2: {type: CA, charge: '-0.115', line: 863}
+      HD2: {type: HP, charge: '0.115', line: 864}
+      CE2: {type: CA, charge: '-0.115', line: 866}
+      HE2: {type: HP, charge: '0.115', line: 867}
+      C: {type: C, charge: '0.51', line: 869}
+      O: {type: O, charge: '-0.51', line: 870}
+    deletes: []
+    cmap_lines: [878]
+  PRO:
+    kind: RESI
+    line: 902
+    charge: '0.00'
+    atoms:
+      N: {type: N, charge: '-0.29', line: 904}
+      CD: {type: CP3, charge: '0.00', line: 905}
+      HD1: {type: HA2, charge: '0.09', line: 906}
+      HD2: {type: HA2, charge: '0.09', line: 907}
+      CA: {type: CP1, charge: '0.02', line: 908}
+      HA: {type: HB1, charge: '0.09', line: 909}
+      CB: {type: CP2, charge: '-0.18', line: 911}
+      HB1: {type: HA2, charge: '0.09', line: 912}
+      HB2: {type: HA2, charge: '0.09', line: 913}
+      CG: {type: CP2, charge: '-0.18', line: 915}
+      HG1: {type: HA2, charge: '0.09', line: 916}
+      HG2: {type: HA2, charge: '0.09', line: 917}
+      C: {type: C, charge: '0.51', line: 919}
+      O: {type: O, charge: '-0.51', line: 920}
+    deletes: []
+    cmap_lines: [927]
+  PROP:
+    kind: PRES
+    line: 1315
+    charge: '1.00'
+    atoms:
+      N: {type: NP, charge: '-0.07', line: 1317}
+      HN1: {type: HC, charge: '0.24', line: 1318}
+      HN2: {type: HC, charge: '0.24', line: 1319}
+      CD: {type: CP3, charge: '0.16', line: 1320}
+      HD1: {type: HA2, charge: '0.09', line: 1321}
+      HD2: {type: HA2, charge: '0.09', line: 1322}
+      CA: {type: CP1, charge: '0.16', line: 1323}
+      HA: {type: HB1, charge: '0.09', line: 1324}
+    deletes: []
+    cmap_lines: []
+  SER:
+    kind: RESI
+    line: 946
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 948}
+      HN: {type: H, charge: '0.31', line: 949}
+      CA: {type: CT1, charge: '0.07', line: 950}
+      HA: {type: HB1, charge: '0.09', line: 951}
+      CB: {type: CT2, charge: '0.05', line: 953}
+      HB1: {type: HA2, charge: '0.09', line: 954}
+      HB2: {type: HA2, charge: '0.09', line: 955}
+      OG: {type: OH1, charge: '-0.66', line: 956}
+      HG1: {type: H, charge: '0.43', line: 957}
+      C: {type: C, charge: '0.51', line: 959}
+      O: {type: O, charge: '-0.51', line: 960}
+    deletes: []
+    cmap_lines: [966]
+  THR:
+    kind: RESI
+    line: 983
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 985}
+      HN: {type: H, charge: '0.31', line: 986}
+      CA: {type: CT1, charge: '0.07', line: 987}
+      HA: {type: HB1, charge: '0.09', line: 988}
+      CB: {type: CT1, charge: '0.14', line: 990}
+      HB: {type: HA1, charge: '0.09', line: 991}
+      OG1: {type: OH1, charge: '-0.66', line: 992}
+      HG1: {type: H, charge: '0.43', line: 993}
+      CG2: {type: CT3, charge: '-0.27', line: 995}
+      HG21: {type: HA3, charge: '0.09', line: 996}
+      HG22: {type: HA3, charge: '0.09', line: 997}
+      HG23: {type: HA3, charge: '0.09', line: 998}
+      C: {type: C, charge: '0.51', line: 1000}
+      O: {type: O, charge: '-0.51', line: 1001}
+    deletes: []
+    cmap_lines: [1007]
+  TRP:
+    kind: RESI
+    line: 1027
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 1029}
+      HN: {type: H, charge: '0.31', line: 1030}
+      CA: {type: CT1, charge: '0.07', line: 1031}
+      HA: {type: HB1, charge: '0.09', line: 1032}
+      CB: {type: CT2, charge: '-0.18', line: 1034}
+      HB1: {type: HA2, charge: '0.09', line: 1035}
+      HB2: {type: HA2, charge: '0.09', line: 1036}
+      CG: {type: CY, charge: '-0.03', line: 1038}
+      CD1: {type: CA, charge: '-0.15', line: 1039}
+      HD1: {type: HP, charge: '0.22', line: 1040}
+      NE1: {type: NY, charge: '-0.51', line: 1041}
+      HE1: {type: H, charge: '0.37', line: 1042}
+      CE2: {type: CPT, charge: '0.24', line: 1043}
+      CD2: {type: CPT, charge: '0.11', line: 1044}
+      CE3: {type: CAI, charge: '-0.25', line: 1045}
+      HE3: {type: HP, charge: '0.17', line: 1046}
+      CZ3: {type: CA, charge: '-0.20', line: 1047}
+      HZ3: {type: HP, charge: '0.14', line: 1048}
+      CZ2: {type: CAI, charge: '-0.27', line: 1049}
+      HZ2: {type: HP, charge: '0.16', line: 1050}
+      CH2: {type: CA, charge: '-0.14', line: 1051}
+      HH2: {type: HP, charge: '0.14', line: 1052}
+      C: {type: C, charge: '0.51', line: 1054}
+      O: {type: O, charge: '-0.51', line: 1055}
+    deletes: []
+    cmap_lines: [1064]
+  TYR:
+    kind: RESI
+    line: 1093
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 1095}
+      HN: {type: H, charge: '0.31', line: 1096}
+      CA: {type: CT1, charge: '0.07', line: 1097}
+      HA: {type: HB1, charge: '0.09', line: 1098}
+      CB: {type: CT2, charge: '-0.18', line: 1100}
+      HB1: {type: HA2, charge: '0.09', line: 1101}
+      HB2: {type: HA2, charge: '0.09', line: 1102}
+      CG: {type: CA, charge: '0.00', line: 1104}
+      CD1: {type: CA, charge: '-0.115', line: 1106}
+      HD1: {type: HP, charge: '0.115', line: 1107}
+      CE1: {type: CA, charge: '-0.115', line: 1109}
+      HE1: {type: HP, charge: '0.115', line: 1110}
+      CZ: {type: CA, charge: '0.11', line: 1112}
+      OH: {type: OH1, charge: '-0.54', line: 1113}
+      HH: {type: H, charge: '0.43', line: 1114}
+      CD2: {type: CA, charge: '-0.115', line: 1116}
+      HD2: {type: HP, charge: '0.115', line: 1117}
+      CE2: {type: CA, charge: '-0.115', line: 1119}
+      HE2: {type: HP, charge: '0.115', line: 1120}
+      C: {type: C, charge: '0.51', line: 1122}
+      O: {type: O, charge: '-0.51', line: 1123}
+    deletes: []
+    cmap_lines: [1131]
+  VAL:
+    kind: RESI
+    line: 1158
+    charge: '0.00'
+    atoms:
+      N: {type: NH1, charge: '-0.47', line: 1160}
+      HN: {type: H, charge: '0.31', line: 1161}
+      CA: {type: CT1, charge: '0.07', line: 1162}
+      HA: {type: HB1, charge: '0.09', line: 1163}
+      CB: {type: CT1, charge: '-0.09', line: 1165}
+      HB: {type: HA1, charge: '0.09', line: 1166}
+      CG1: {type: CT3, charge: '-0.27', line: 1168}
+      HG11: {type: HA3, charge: '0.09', line: 1169}
+      HG12: {type: HA3, charge: '0.09', line: 1170}
+      HG13: {type: HA3, charge: '0.09', line: 1171}
+      CG2: {type: CT3, charge: '-0.27', line: 1173}
+      HG21: {type: HA3, charge: '0.09', line: 1174}
+      HG22: {type: HA3, charge: '0.09', line: 1175}
+      HG23: {type: HA3, charge: '0.09', line: 1176}
+      C: {type: C, charge: '0.51', line: 1178}
+      O: {type: O, charge: '-0.51', line: 1179}
+    deletes: []
+    cmap_lines: [1186]
+residues:
+- code: ALA
+  state: null
+  resi: ALA
+  patches: []
+  names: {C: C, CA: CA, CB: CB, H: HN, HA: HA, HB1: HB1, HB2: HB2, HB3: HB3, N: N, O: O}
+  choices:
+  - pepforge: [HB1, HB2, HB3]
+    charmm: [HB1, HB2, HB3]
+    rule: identity
+- code: ASN
+  state: null
+  resi: ASN
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HD21: HD22, HD22: HD21, N: N,
+    ND2: ND2, O: O, OD1: OD1}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HD22, HD21]
+    charmm: [HD21, HD22]
+    rule: geometry (cis, trans à OD1 ; Q-M6.0-1 (Firas) ; un test échoue si les charges 0,32 et 0,30 sont
+      interverties)
+- code: GLN
+  state: null
+  resi: GLN
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD: CD, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HE21: HE21, HE22: HE22,
+    HG2: HG1, HG3: HG2, N: N, NE2: NE2, O: O, OE1: OE1}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HG2, HG3]
+    charmm: [HG1, HG2]
+    rule: name_order
+  - pepforge: [HE21, HE22]
+    charmm: [HE21, HE22]
+    rule: geometry (cis, trans à OE1 ; Q-M6.0-1 (Firas) ; Gln garde HE21 → HE21)
+- code: GLY
+  state: null
+  resi: GLY
+  patches: []
+  names: {C: C, CA: CA, H: HN, HA2: HA1, HA3: HA2, N: N, O: O}
+  choices:
+  - pepforge: [HA2, HA3]
+    charmm: [HA1, HA2]
+    rule: name_order
+- code: ILE
+  state: null
+  resi: ILE
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD1: CD, CG1: CG1, CG2: CG2, H: HN, HA: HA, HB: HB, HD11: HD1, HD12: HD2,
+    HD13: HD3, HG12: HG11, HG13: HG12, HG21: HG21, HG22: HG22, HG23: HG23, N: N, O: O}
+  choices:
+  - pepforge: [HG12, HG13]
+    charmm: [HG11, HG12]
+    rule: name_order
+  - pepforge: [HG21, HG22, HG23]
+    charmm: [HG21, HG22, HG23]
+    rule: identity
+  - pepforge: [HD11, HD12, HD13]
+    charmm: [HD1, HD2, HD3]
+    rule: name_order
+- code: LEU
+  state: null
+  resi: LEU
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD1: CD1, CD2: CD2, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HD11: HD11,
+    HD12: HD12, HD13: HD13, HD21: HD21, HD22: HD22, HD23: HD23, HG: HG, N: N, O: O}
+  choices:
+  - pepforge: [CD1, CD2]
+    charmm: [CD1, CD2]
+    rule: identity
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HD11, HD12, HD13]
+    charmm: [HD11, HD12, HD13]
+    rule: identity
+  - pepforge: [HD21, HD22, HD23]
+    charmm: [HD21, HD22, HD23]
+    rule: identity
+- code: MET
+  state: null
+  resi: MET
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CE: CE, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HE1: HE1, HE2: HE2,
+    HE3: HE3, HG2: HG1, HG3: HG2, N: N, O: O, SD: SD}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HG2, HG3]
+    charmm: [HG1, HG2]
+    rule: name_order
+  - pepforge: [HE1, HE2, HE3]
+    charmm: [HE1, HE2, HE3]
+    rule: identity
+- code: PHE
+  state: null
+  resi: PHE
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD1: CD1, CD2: CD2, CE1: CE1, CE2: CE2, CG: CG, CZ: CZ, H: HN, HA: HA,
+    HB2: HB1, HB3: HB2, HD1: HD1, HD2: HD2, HE1: HE1, HE2: HE2, HZ: HZ, N: N, O: O}
+  choices:
+  - pepforge: [CD1, CD2]
+    charmm: [CD1, CD2]
+    rule: identity
+  - pepforge: [CE1, CE2]
+    charmm: [CE1, CE2]
+    rule: identity
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: PRO
+  state: null
+  resi: PRO
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD: CD, CG: CG, HA: HA, HB2: HB1, HB3: HB2, HD2: HD1, HD3: HD2, HG2: HG1,
+    HG3: HG2, N: N, O: O}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HG2, HG3]
+    charmm: [HG1, HG2]
+    rule: name_order
+  - pepforge: [HD2, HD3]
+    charmm: [HD1, HD2]
+    rule: name_order
+- code: SER
+  state: null
+  resi: SER
+  patches: []
+  names: {C: C, CA: CA, CB: CB, H: HN, HA: HA, HB2: HB1, HB3: HB2, HG: HG1, N: N, O: O, OG: OG}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: THR
+  state: null
+  resi: THR
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CG2: CG2, H: HN, HA: HA, HB: HB, HG1: HG1, HG21: HG21, HG22: HG22, HG23: HG23,
+    N: N, O: O, OG1: OG1}
+  choices:
+  - pepforge: [HG21, HG22, HG23]
+    charmm: [HG21, HG22, HG23]
+    rule: identity
+- code: TRP
+  state: null
+  resi: TRP
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD1: CD1, CD2: CD2, CE2: CE2, CE3: CE3, CG: CG, CH2: CH2, CZ2: CZ2, CZ3: CZ3,
+    H: HN, HA: HA, HB2: HB1, HB3: HB2, HD1: HD1, HE1: HE1, HE3: HE3, HH2: HH2, HZ2: HZ2, HZ3: HZ3, N: N,
+    NE1: NE1, O: O}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: VAL
+  state: null
+  resi: VAL
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CG1: CG1, CG2: CG2, H: HN, HA: HA, HB: HB, HG11: HG11, HG12: HG12, HG13: HG13,
+    HG21: HG21, HG22: HG22, HG23: HG23, N: N, O: O}
+  choices:
+  - pepforge: [CG1, CG2]
+    charmm: [CG1, CG2]
+    rule: identity
+  - pepforge: [HG11, HG12, HG13]
+    charmm: [HG11, HG12, HG13]
+    rule: identity
+  - pepforge: [HG21, HG22, HG23]
+    charmm: [HG21, HG22, HG23]
+    rule: identity
+- code: ARG
+  state: arg_protonated
+  resi: ARG
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD: CD, CG: CG, CZ: CZ, H: HN, HA: HA, HB2: HB1, HB3: HB2, HD2: HD1, HD3: HD2,
+    HE: HE, HG2: HG1, HG3: HG2, HH11: HH11, HH12: HH12, HH21: HH21, HH22: HH22, N: N, NE: NE, NH1: NH1,
+    NH2: NH2, O: O}
+  choices:
+  - pepforge: [NH1, NH2]
+    charmm: [NH1, NH2]
+    rule: identity
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HG2, HG3]
+    charmm: [HG1, HG2]
+    rule: name_order
+  - pepforge: [HD2, HD3]
+    charmm: [HD1, HD2]
+    rule: name_order
+  - pepforge: [HH11, HH12]
+    charmm: [HH11, HH12]
+    rule: identity
+  - pepforge: [HH21, HH22]
+    charmm: [HH21, HH22]
+    rule: identity
+- {code: ARG, state: arg_deprotonated, missing: 'Arg neutre : aucune entrée dans top_all36_prot.rtf (Q-M6.0-6)
+    ; piste future, le stream stream/prot/toppar_all36_prot_arg0.str de l''archive, non chargé'}
+- code: ASP
+  state: asp_deprotonated
+  resi: ASP
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, N: N, O: O, OD1: OD1, OD2: OD2}
+  choices:
+  - pepforge: [OD1, OD2]
+    charmm: [OD1, OD2]
+    rule: identity
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: ASP
+  state: asp_protonated
+  resi: ASP
+  patches: [ASPP]
+  names: {C: C, CA: CA, CB: CB, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HD2: HD2, N: N, O: O, OD1: OD1,
+    OD2: OD2}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: GLU
+  state: glu_deprotonated
+  resi: GLU
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD: CD, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HG2: HG1, HG3: HG2,
+    N: N, O: O, OE1: OE1, OE2: OE2}
+  choices:
+  - pepforge: [OE1, OE2]
+    charmm: [OE1, OE2]
+    rule: identity
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HG2, HG3]
+    charmm: [HG1, HG2]
+    rule: name_order
+- code: GLU
+  state: glu_protonated
+  resi: GLU
+  patches: [GLUP]
+  names: {C: C, CA: CA, CB: CB, CD: CD, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HE2: HE2, HG2: HG1,
+    HG3: HG2, N: N, O: O, OE1: OE1, OE2: OE2}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HG2, HG3]
+    charmm: [HG1, HG2]
+    rule: name_order
+- code: HIS
+  state: his_delta
+  resi: HSD
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD2: CD2, CE1: CE1, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HD1: HD1,
+    HD2: HD2, HE1: HE1, N: N, ND1: ND1, NE2: NE2, O: O}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: HIS
+  state: his_epsilon
+  resi: HSE
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD2: CD2, CE1: CE1, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HD2: HD2,
+    HE1: HE1, HE2: HE2, N: N, ND1: ND1, NE2: NE2, O: O}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: HIS
+  state: his_protonated
+  resi: HSP
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD2: CD2, CE1: CE1, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HD1: HD1,
+    HD2: HD2, HE1: HE1, HE2: HE2, N: N, ND1: ND1, NE2: NE2, O: O}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: LYS
+  state: lys_protonated
+  resi: LYS
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD: CD, CE: CE, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HD2: HD1, HD3: HD2,
+    HE2: HE1, HE3: HE2, HG2: HG1, HG3: HG2, HZ1: HZ1, HZ2: HZ2, HZ3: HZ3, N: N, NZ: NZ, O: O}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HG2, HG3]
+    charmm: [HG1, HG2]
+    rule: name_order
+  - pepforge: [HD2, HD3]
+    charmm: [HD1, HD2]
+    rule: name_order
+  - pepforge: [HE2, HE3]
+    charmm: [HE1, HE2]
+    rule: name_order
+  - pepforge: [HZ1, HZ2, HZ3]
+    charmm: [HZ1, HZ2, HZ3]
+    rule: identity
+- code: LYS
+  state: lys_deprotonated
+  resi: LYS
+  patches: [LSN]
+  names: {C: C, CA: CA, CB: CB, CD: CD, CE: CE, CG: CG, H: HN, HA: HA, HB2: HB1, HB3: HB2, HD2: HD1, HD3: HD2,
+    HE2: HE1, HE3: HE2, HG2: HG1, HG3: HG2, HZ1: HZ1, HZ2: HZ2, N: N, NZ: NZ, O: O}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+  - pepforge: [HG2, HG3]
+    charmm: [HG1, HG2]
+    rule: name_order
+  - pepforge: [HD2, HD3]
+    charmm: [HD1, HD2]
+    rule: name_order
+  - pepforge: [HE2, HE3]
+    charmm: [HE1, HE2]
+    rule: name_order
+  - pepforge: [HZ1, HZ2]
+    charmm: [HZ1, HZ2]
+    rule: identity
+- code: CYS
+  state: cys_protonated
+  resi: CYS
+  patches: []
+  names: {C: C, CA: CA, CB: CB, H: HN, HA: HA, HB2: HB1, HB3: HB2, HG: HG1, N: N, O: O, SG: SG}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: CYS
+  state: cys_deprotonated
+  resi: CYM
+  patches: []
+  names: {C: C, CA: CA, CB: CB, H: HN, HA: HA, HB2: HB1, HB3: HB2, N: N, O: O, SG: SG}
+  choices:
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- code: TYR
+  state: tyr_protonated
+  resi: TYR
+  patches: []
+  names: {C: C, CA: CA, CB: CB, CD1: CD1, CD2: CD2, CE1: CE1, CE2: CE2, CG: CG, CZ: CZ, H: HN, HA: HA,
+    HB2: HB1, HB3: HB2, HD1: HD1, HD2: HD2, HE1: HE1, HE2: HE2, HH: HH, N: N, O: O, OH: OH}
+  choices:
+  - pepforge: [CD1, CD2]
+    charmm: [CD1, CD2]
+    rule: identity
+  - pepforge: [CE1, CE2]
+    charmm: [CE1, CE2]
+    rule: identity
+  - pepforge: [HB2, HB3]
+    charmm: [HB1, HB2]
+    rule: name_order
+- {code: TYR, state: tyr_deprotonated, missing: 'Tyr déprotonée : aucun RESI ni PRES dans top_all36_prot.rtf
+    (Q-M6.0-6)'}
+n_terminus:
+- terminus: free_amine
+  state: nterm_protonated
+  residues: [ALA, ARG, ASN, ASP, CYS, GLN, GLU, HIS, ILE, LEU, LYS, MET, PHE, SER, THR, TRP, TYR, VAL]
+  patch: NTER
+  cap: null
+  removes: [H]
+  site_names: {H1: HT1, H2: HT2, H3: HT3}
+  cap_names: {}
+  choices:
+  - pepforge: [H1, H2, H3]
+    charmm: [HT1, HT2, HT3]
+    rule: name_order
+- terminus: free_amine
+  state: nterm_protonated
+  residues: [GLY]
+  patch: GLYP
+  cap: null
+  removes: [H]
+  site_names: {H1: HT1, H2: HT2, H3: HT3}
+  cap_names: {}
+  choices:
+  - pepforge: [H1, H2, H3]
+    charmm: [HT1, HT2, HT3]
+    rule: name_order
+- terminus: free_amine
+  state: nterm_protonated
+  residues: [PRO]
+  patch: PROP
+  cap: null
+  removes: []
+  site_names: {H2: HN1, H3: HN2}
+  cap_names: {}
+  choices:
+  - pepforge: [H2, H3]
+    charmm: [HN1, HN2]
+    rule: name_order
+- terminus: free_amine
+  state: nterm_deprotonated
+  residues: [ALA, ARG, ASN, ASP, CYS, GLN, GLU, HIS, ILE, LEU, LYS, MET, PHE, SER, THR, TRP, TYR, VAL]
+  patch: NNEU
+  cap: null
+  removes: []
+  site_names: {H: HT1, H2: HT2}
+  cap_names: {}
+  choices:
+  - pepforge: [H, H2]
+    charmm: [HT1, HT2]
+    rule: name_order
+- terminus: free_amine
+  state: nterm_deprotonated
+  residues: [GLY]
+  patch: NGNE
+  cap: null
+  removes: []
+  site_names: {H: HT1, H2: HT2}
+  cap_names: {}
+  choices:
+  - pepforge: [H, H2]
+    charmm: [HT1, HT2]
+    rule: name_order
+- terminus: free_amine
+  state: nterm_deprotonated
+  residues: [PRO]
+  missing: 'Pro N-terminale neutre : aucun PRES dans top_all36_prot.rtf (Q-M6.0-6)'
+- terminus: acetyl
+  state: null
+  residues: [ALA, ARG, ASN, ASP, CYS, GLN, GLU, GLY, HIS, ILE, LEU, LYS, MET, PHE, SER, THR, TRP, TYR,
+    VAL]
+  patch: ACE
+  cap: ACE
+  removes: []
+  site_names: {}
+  cap_names: {C: CY, CH3: CAY, H1: HY1, H2: HY2, H3: HY3, O: OY}
+  choices:
+  - pepforge: [H1, H2, H3]
+    charmm: [HY1, HY2, HY3]
+    rule: name_order
+- terminus: acetyl
+  state: null
+  residues: [PRO]
+  patch: ACP
+  cap: ACE
+  removes: []
+  site_names: {}
+  cap_names: {C: CY, CH3: CAY, H1: HY1, H2: HY2, H3: HY3, O: OY}
+  choices:
+  - pepforge: [H1, H2, H3]
+    charmm: [HY1, HY2, HY3]
+    rule: name_order
+c_terminus:
+- terminus: free_acid
+  state: cterm_deprotonated
+  residues: [ALA, ARG, ASN, ASP, CYS, GLN, GLU, GLY, HIS, ILE, LEU, LYS, MET, PHE, PRO, SER, THR, TRP,
+    TYR, VAL]
+  patch: CTER
+  cap: null
+  removes: []
+  site_names: {O: OT1, OXT: OT2}
+  cap_names: {}
+  choices:
+  - pepforge: [O, OXT]
+    charmm: [OT1, OT2]
+    rule: name_order
+- terminus: free_acid
+  state: cterm_protonated
+  residues: [ALA, ARG, ASN, ASP, CYS, GLN, GLU, GLY, HIS, ILE, LEU, LYS, MET, PHE, PRO, SER, THR, TRP,
+    TYR, VAL]
+  patch: PCTE
+  cap: null
+  removes: []
+  site_names: {HXT: HT2, O: OT1, OXT: OT2}
+  cap_names: {}
+  choices: []
+- terminus: amide
+  state: null
+  residues: [ALA, ARG, ASN, ASP, CYS, GLN, GLU, GLY, HIS, ILE, LEU, LYS, MET, PHE, PRO, SER, THR, TRP,
+    TYR, VAL]
+  patch: CT2
+  cap: NH2
+  removes: []
+  site_names: {}
+  cap_names: {HN1: HT2, HN2: HT1, N: NT}
+  choices:
+  - pepforge: [HN2, HN1]
+    charmm: [HT1, HT2]
+    rule: geometry (cis, trans à O ; Q-M6.0-3 (Firas) ; test sur les charges)
+- terminus: n_methylamide
+  state: null
+  residues: [ALA, ARG, ASN, ASP, CYS, GLN, GLU, GLY, HIS, ILE, LEU, LYS, MET, PHE, PRO, SER, THR, TRP,
+    TYR, VAL]
+  patch: CT3
+  cap: NME
+  removes: []
+  site_names: {}
+  cap_names: {C: CAT, H1: HT1, H2: HT2, H3: HT3, HN2: HNT, N: NT}
+  choices:
+  - pepforge: [H1, H2, H3]
+    charmm: [HT1, HT2, HT3]
+    rule: name_order
+water:
+- key: charmm_modified_tip3p
+  resi: TIP3
+  line: 69
+  atoms:
+    OH2: {type: OT, charge: '-0.834', line: 71}
+    H1: {type: HT, charge: '0.417', line: 72}
+    H2: {type: HT, charge: '0.417', line: 73}
+  lennard_jones:
+    HT:
+      values: ['0.0', '-0.046', '0.2245']
+      line: 292
+    OT:
+      values: ['0.0', '-0.1521', '1.7682']
+      line: 293
