@@ -75,7 +75,9 @@ def _error(call: Callable[[], object]) -> Exception:
 
     Les tests de garde vérifient ensuite le type et le message par des assertions : une
     exception d'un autre type (KeyError, AttributeError…) fait échouer une assertion au
-    lieu d'interrompre le test.
+    lieu d'interrompre le test. C'est ce qui tue A09 par une assertion (décision de Firas
+    du 6 décembre 2026) : sans la garde de type, `parametrize(peptide)` lève une
+    `AttributeError`, que `pytest.raises(ConfigurationError)` laisserait passer.
     """
     try:
         call()
@@ -352,6 +354,10 @@ def test_every_declared_residue_and_c_terminus_parametrizes(adapter: Charmm36mAd
             result = assign_protonation(peptide, 7.0)
             params = adapter.parametrize(result)
             assert params.residue_names[1] == row.resi, (row.code, row.state)
+            state_patches = [p for p in params.patches if p.name in row.patches]
+            assert [(p.name, p.positions, p.reason) for p in state_patches] == [
+                (name, (2,), row.state or row.code) for name in row.patches
+            ], (row.code, row.state)
             assert params.patches[-1] == replace(
                 params.patches[-1], name=terminal.patch, positions=(2,)
             ), (row.code, row.state, terminal.terminus, terminal.state)
@@ -481,15 +487,25 @@ def test_tip3p_values_are_those_read_in_the_stream(adapter: Charmm36mAdapter) ->
 # ------------------------------------------------------------- charge par la topologie (A40)
 
 
-def _topology_charge(adapter: Charmm36mAdapter, params: ParameterSet) -> Decimal:
-    """Somme des charges des atomes de la topologie, recalculée ici sans le module 2 :
-    RESI de chaque position, puis ses patches dans l'ordre, suppressions comprises."""
+@pytest.fixture(scope="module")
+def rtf_entries() -> dict[str, Any]:
+    """RESI et PRES relus dans le `.rtf` versionné lui-même, pas dans la table dérivée."""
+    entries, _, _, _ = _script().read_toppar(_declarations())
+    assert isinstance(entries, dict)
+    return entries
+
+
+def _topology_charge(rtf_entries: dict[str, Any], params: ParameterSet) -> Decimal:
+    """Somme des charges des atomes de la topologie, recalculée ici sans le module 2 et
+    sans la table dérivée : RESI de chaque position, puis ses patches dans l'ordre,
+    suppressions comprises, charges lues dans le `.rtf`."""
+    assert all(len(p.positions) == 1 for p in params.patches), "patch sur plusieurs positions"
     total = Decimal(0)
     for position, resi in enumerate(params.residue_names, start=1):
         atoms: dict[str, Decimal] = {}
         names = [resi, *(p.name for p in params.patches if p.positions == (position,))]
         for name in names:
-            entry = adapter.table.entries[name]
+            entry = rtf_entries[name]
             for deleted in entry["deletes"]:
                 atoms.pop(deleted, None)
             for atom, spec in entry["atoms"].items():
@@ -510,12 +526,14 @@ def _topology_charge(adapter: Charmm36mAdapter, params: ParameterSet) -> Decimal
     ],
 )
 def test_net_charge_is_the_sum_of_topology_charges(
-    adapter: Charmm36mAdapter, text: str, ph: float
+    adapter: Charmm36mAdapter, rtf_entries: dict[str, Any], text: str, ph: float
 ) -> None:
-    """A40 (équivalence acceptée par Firas) : `net_charge` est la somme des charges des atomes
-    de la topologie, recalculée sans passer par le module 2."""
+    """A40 : `net_charge` est la somme des charges des atomes de la topologie, recalculée
+    depuis le `.rtf` sans passer par le module 2. Ce test ne tue pas A40 : l'équivalence est
+    acceptée par Firas (la garde de charge, A39, rend la copie de la charge du module 2 sans
+    effet) ; il vérifie la valeur rendue indépendamment de cette garde."""
     params = _params(adapter, text, ph=ph)
-    assert params.net_charge == float(_topology_charge(adapter, params))
+    assert params.net_charge == float(_topology_charge(rtf_entries, params))
 
 
 # --------------------------------------------------------------------- gardes du chargement
@@ -717,9 +735,9 @@ def test_ic_line_contradicting_a_correct_comment_stops_the_derivation(entry: str
     decl = _geometric(entry)
     entries, _, lines, _ = script.read_toppar(_declarations())
     entries = copy.deepcopy(entries)
-    for ic in entries[entry]["ic"]:
-        if ic["line"] == decl["charmm"]["ic_line"]:
-            ic["dihedral"] = 0.0 if abs(ic["dihedral"]) >= 90.0 else 180.0
+    ics = [ic for ic in entries[entry]["ic"] if ic["line"] == decl["charmm"]["ic_line"]]
+    assert len(ics) == 1, "ligne IC déclarée introuvable"
+    ics[0]["dihedral"] = ((ics[0]["dihedral"] + 360.0) % 360.0) - 180.0
     error = _error(lambda: script.check_geometric(decl, entries, lines, script.PepForgeSide()))
     assert isinstance(error, script.TopparError), repr(error)
     assert f"IC ligne {decl['charmm']['ic_line']} contredit" in str(error)
