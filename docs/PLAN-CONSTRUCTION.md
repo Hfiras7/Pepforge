@@ -718,7 +718,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 **M6.2** (cadrage accepté par Firas le 7 décembre 2026, Q-M6.2-1 à 7 ; table attendue acceptée le même jour) : `validation/module06_charmm36m.py` sur les peptides de référence de `tests/reference/charges.yaml` (11 paramétrés, 6 refus nommés), 125/125 ; [bilan](bilans/module-06-charmm36m.md).
 
-**Statut : bilan remis, en attente de la revue de Firas** (correspondances de nomenclature et citations). Statut proposé : TERMINÉ ET VALIDÉ, avec limitations, inscrit seulement après cette revue (Q-M6.2-4) ; statut en vigueur : TERMINÉ MAIS NON VALIDÉ.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 7 décembre 2026 après sa revue des correspondances de nomenclature et des citations, section 9 du [bilan](bilans/module-06-charmm36m.md) ; Q-M6.2-4), sans valeur de « prêt pour la dynamique moléculaire ». *Historique : jusqu'à cette revue, le statut en vigueur était TERMINÉ MAIS NON VALIDÉ.*
 
 **Faits relevés pour l'étape 7, non jugés ici** : `CT2` ne porte aucune ligne CMAP (pas plus que `CTER`), alors que le CMAP de chaque `RESI` exige `+N` : avec `CT2`, le dernier résidu n'aurait pas de CMAP, à vérifier sur le `.psf` produit ; `ACE` et `ACP` ne servent pas à un dipeptide bloqué (`ACED`, `ACPD`, non relevés) : un peptide d'un seul résidu est refusé.
 

@@ -2,7 +2,7 @@
 
 > Bilan établi le 7 décembre 2026 (sous-étape M6.2), sur la branche `m6.2-charmm36m-bilan`, partie de `main` à `3180de6` (fusion de la PR #35, M6.1). Cadrage de M6.2 accepté par Firas le 7 décembre 2026 à 09 h 07 UTC (Q-M6.2-1 à 7). Table attendue de la validation acceptée à 09 h 13 UTC. Méthode imposée par Firas le 27 novembre 2026 : cycle de sept étapes, bilan, puis arrêt.
 
-**Statut proposé : TERMINÉ ET VALIDÉ, avec limitations** (Q-M6.2-4). **Non inscrit** : il ne le sera qu'après la revue de Firas des correspondances de nomenclature et des citations (section 9). Ce statut ne vaut pas « prêt pour la dynamique moléculaire » : aucun `.psf` n'est produit avant l'étape 7. Jusque-là, le statut en vigueur est **TERMINÉ MAIS NON VALIDÉ**.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 7 décembre 2026, revue de la section 9, transmise à 10 h 22 UTC ; Q-M6.2-4). Ce statut ne vaut pas « prêt pour la dynamique moléculaire » : aucun `.psf` n'est produit avant l'étape 7. *Historique : jusqu'à cette revue, le statut en vigueur était TERMINÉ MAIS NON VALIDÉ.*
 
 ## Limitations (en tête du bilan, table acceptée par Firas le 7 décembre 2026, complétée de ses remarques du même jour)
 
@@ -104,8 +104,16 @@ Voir la table en tête. Faits relevés pour l'étape 7, non jugés ici : `CT2` (
 
 ## 8. Statut final
 
-**Statut proposé : TERMINÉ ET VALIDÉ, avec limitations.** Il sera inscrit seulement après la revue de Firas (section 9) ; il porte sur la traduction en nomenclature CHARMM36m et sa concordance avec les sources, pas sur la préparation d'une simulation. **Statut en vigueur : TERMINÉ MAIS NON VALIDÉ.**
+**Statut : TERMINÉ ET VALIDÉ, avec limitations**, accepté par Firas le 7 décembre 2026 (section 9). Il porte sur la traduction en nomenclature CHARMM36m et sa concordance avec les sources, pas sur la préparation d'une simulation : sans valeur de « prêt pour la dynamique moléculaire ». *Historique : statut en vigueur jusqu'à sa revue, TERMINÉ MAIS NON VALIDÉ.*
 
 ## 9. Revue de Firas (correspondances de nomenclature et citations)
 
-*En attente.* Document de revue hors dépôt : `/mnt/project-files/etape-06/m6.2/revue/revue-M6.2.md` (rapprochement avec les 88 écarts de M6.0, correspondances finales, extrémités, décisions géométriques, entrées et lignes du toppar, citations par fichier). La revue de Firas sera reprise ici mot pour mot ; elle n'est écrite ni par Claude ni à sa place.
+Document de revue hors dépôt : `/mnt/project-files/etape-06/m6.2/revue/revue-M6.2.md` (rapprochement avec les 88 écarts de M6.0, correspondances finales, extrémités, décisions géométriques, entrées et lignes du toppar, citations par fichier). Revue de Firas, reçue le 7 décembre 2026 (10 h 22 UTC), reprise mot pour mot, ni écrite ni complétée par Claude. Firas a confirmé à 10 h 24 UTC accepter les quatre points et le statut sans réserve, et demandé de retirer les alternatives vides du formulaire (« / réserve : ___ » et « / statut refusé : ___ ») pour n'inscrire que les options acceptées :
+
+> Revue de Firas, 7 décembre 2026 :
+>
+> 1. Rapprochement avec M6.0 (88 écarts, aucune contradiction, 19 noms non couverts expliqués par la décision Asn et les patches ASPP, GLUP et LSN) : relu, accepté.
+> 2. Correspondances des résidus et des extrémités (sections 2 et 3 du document de revue) : relues, acceptées.
+> 3. Asn/Gln : relevé vérifié par moi sur ASN.cif, Gln mesuré à ma demande. Dans le CCD, l'H cis à l'oxygène ne porte pas le même nom dans les coordonnées idéales et modèles. La correspondance est juste pour les H posés par le module 5 sur les coordonnées idéales, et la limitation pour les structures importées est acceptée.
+> 4. Lignes du toppar et citations (coquilles Best 2013, .rtf ligne 15, et Huang 2016, .prm ligne 13, notées) : relues, acceptées.
+> Conclusion : statut accepté, TERMINÉ ET VALIDÉ, avec limitations, sans valeur de « prêt pour la dynamique moléculaire ».
