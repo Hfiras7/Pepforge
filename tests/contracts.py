@@ -7,7 +7,7 @@ adaptateur :
 
     def test_ff19sb_contract() -> None:
         peptide = parse_sequence("Ac-RGDS-NH2", notation="one_letter")
-        assert_forcefield_contract(FF19SBAdapter(), [peptide])
+        assert_forcefield_contract(FF19SBAdapter(), [assign_protonation(peptide, 7.0)])
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import pytest
 from pepforge.build import StructureBuilder
 from pepforge.config import PrepConfig
 from pepforge.core import Peptide, Structure
+from pepforge.core.protonation import ProtonationResult
 from pepforge.engines import EngineWriter
 from pepforge.exceptions import MissingParameterError
 from pepforge.forcefields import ForceFieldAdapter, ParameterSet
@@ -28,16 +29,29 @@ from pepforge.report import Journal
 from pepforge.tools import QuantumSpec, QuantumTool, TorsionProfile
 
 
-def assert_forcefield_contract(adapter: ForceFieldAdapter, peptides: Sequence[Peptide]) -> None:
+def assert_forcefield_contract(
+    adapter: ForceFieldAdapter, protonations: Sequence[ProtonationResult]
+) -> None:
+    """Contrat d'un adaptateur : il lit les états du module 2 (Q-M6-4).
+
+    La charge nette rendue doit égaler celle du `ProtonationResult` : un adaptateur qui
+    ignore la protonation échoue dès que deux états d'un même peptide changent la charge.
+    """
     assert isinstance(adapter, ForceFieldAdapter)
     assert adapter.supported_engines, "un adaptateur déclare au moins un moteur"
-    for peptide in peptides:
-        params = adapter.parametrize(peptide)
+    assert adapter.compatible_water_models, "un adaptateur déclare ses modèles d'eau"
+    for protonation in protonations:
+        params = adapter.parametrize(protonation)
         assert isinstance(params, ParameterSet)
         assert params.forcefield == adapter.name
         assert params.missing == [], "paramètres manquants : lever MissingParameterError"
         assert params.residue_names, "aucun résidu paramétré"
         assert params.sources, "la provenance des paramètres est obligatoire"
+        assert params.net_charge is not None, "charge nette obligatoire"
+        assert params.net_charge == protonation.net_charge, (
+            f"charge {params.net_charge} différente de celle du module 2 "
+            f"({protonation.net_charge:+d}) : protonation ignorée ?"
+        )
 
 
 def assert_engine_writer_contract(

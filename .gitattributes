@@ -1,2 +1,3 @@
 tests/data/** -text
 src/pepforge/residues/data/ccd/** -text
+src/pepforge/forcefields/data/charmm36m/** -text
