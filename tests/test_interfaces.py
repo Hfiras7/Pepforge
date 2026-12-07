@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from contracts import (
     assert_builder_contract,
     assert_engine_writer_contract,
@@ -16,12 +18,14 @@ from contracts import (
 )
 from pepforge.config import Engine, PrepConfig, SolvationSpec
 from pepforge.core import Atom, Peptide, Structure
+from pepforge.core.protonation import ProtonationResult
 from pepforge.engines import EngineFiles
 from pepforge.exceptions import MissingParameterError
 from pepforge.forcefields import ParameterSet
 from pepforge.io import SequenceNotation, parse_sequence
 from pepforge.pipeline import ProtonationStage, SequenceInputStage
 from pepforge.report import Journal
+from pepforge.residues.protonation import assign_protonation
 
 
 class _DummyForceField:
@@ -29,12 +33,22 @@ class _DummyForceField:
     supported_engines = frozenset({Engine.AMBER})
     compatible_water_models = frozenset({"dummy-water"})
 
-    def parametrize(self, peptide: Peptide) -> ParameterSet:
+    def parametrize(self, protonation: ProtonationResult) -> ParameterSet:
         return ParameterSet(
             forcefield=self.name,
-            residue_names=[r.code for r in peptide.residues],
+            residue_names=[r.code for r in protonation.peptide.residues],
             sources={"dummy": "jeu factice pour les tests"},
+            net_charge=float(protonation.net_charge),
         )
+
+
+class _ProtonationBlindForceField(_DummyForceField):
+    """Adaptateur fautif : charge nette fixe, sans lire la protonation."""
+
+    def parametrize(self, protonation: ProtonationResult) -> ParameterSet:
+        params = super().parametrize(protonation)
+        params.net_charge = 0.0
+        return params
 
 
 class _DummyWriter:
@@ -67,9 +81,17 @@ class _DummyBuilder:
 
 
 def test_forcefield_contract() -> None:
-    assert_forcefield_contract(
-        _DummyForceField(), [parse_sequence("Ac-RGDS-NH2", notation="one_letter")]
-    )
+    peptide = parse_sequence("Ac-RGDS-NH2", notation="one_letter")
+    assert_forcefield_contract(_DummyForceField(), [assign_protonation(peptide, 7.0)])
+
+
+def test_forcefield_contract_fails_when_protonation_is_ignored() -> None:
+    """Q-M6-4 : D protonée (pH 2) et déprotonée (pH 7) n'ont pas la même charge."""
+    peptide = parse_sequence("Ac-RGDS-NH2", notation="one_letter")
+    both = [assign_protonation(peptide, 2.0), assign_protonation(peptide, 7.0)]
+    assert {p.net_charge for p in both} == {0, 1}
+    with pytest.raises(AssertionError, match="protonation ignorée"):
+        assert_forcefield_contract(_ProtonationBlindForceField(), both)
 
 
 def test_engine_writer_contract(tmp_path: Path) -> None:

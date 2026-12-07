@@ -8,8 +8,11 @@ n'écrit jamais de fichier moteur : il produit un `ParameterSet`, que
 Contrat (vérifié par `tests/test_interfaces.py` et, pour chaque adaptateur
 réel, par un test de charge nette et de paramètres manquants) :
 
-- entrée : un `Peptide` dont les extrémités sont explicites ;
-- sortie : un `ParameterSet` dont `missing` est vide ;
+- entrée : le `ProtonationResult` du module 2 (le peptide, ses extrémités explicites et
+  l'état retenu pour chaque groupe ionisable ; décision Q-M6-4 de Firas, 5 décembre 2026) :
+  un adaptateur ne choisit jamais un état de protonation ;
+- sortie : un `ParameterSet` dont `missing` est vide et dont `net_charge` égale
+  `ProtonationResult.net_charge` ;
 - un paramètre absent lève `MissingParameterError` : il n'est jamais complété
   par une valeur inventée ;
 - l'adaptateur ne connaît pas le moteur, sauf pour déclarer ceux qu'il prend
@@ -23,7 +26,7 @@ from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 from pepforge.config import Engine
-from pepforge.core.peptide import Peptide
+from pepforge.core.protonation import ProtonationResult
 
 
 @dataclass(frozen=True)
@@ -40,6 +43,20 @@ class ParameterSource:
     """Fichier de paramètres à charger par le moteur, s'il y en a un."""
 
     version: str | None = None
+
+
+@dataclass(frozen=True)
+class AppliedPatch:
+    """Patch du champ de force appliqué à un ou plusieurs résidus (CHARMM : `PRES`)."""
+
+    name: str
+    """Nom du patch dans le champ de force (ex. `NTER`, `ASPP`)."""
+
+    positions: tuple[int, ...]
+    """Positions des résidus concernés, à partir de 1."""
+
+    reason: str
+    """Clé PepForge qui l'impose : état du module 2 ou extrémité de `termini.yaml`."""
 
 
 @dataclass
@@ -63,6 +80,14 @@ class ParameterSet:
     missing: list[str] = field(default_factory=list)
     """Paramètres absents : doit être vide avant toute écriture de fichier moteur."""
 
+    patches: list[AppliedPatch] = field(default_factory=list)
+    """Patches à appliquer, toujours nommés : aucun patch implicite du champ de force."""
+
+    atom_names: dict[str, dict[str, str]] = field(default_factory=dict)
+    """Correspondance des noms d'atomes, PepForge (CCD) → champ de force, par site : la
+    position du résidu en chiffres, ou `N` et `C` pour un groupe terminal qui est un résidu
+    distinct dans PepForge (ACE, NH2, NME) mais fusionné dans le résidu voisin par le patch."""
+
 
 @runtime_checkable
 class ForceFieldAdapter(Protocol):
@@ -73,10 +98,11 @@ class ForceFieldAdapter(Protocol):
     compatible_water_models: frozenset[str]
     """Modèles d'eau publiés comme compatibles avec ce champ de force."""
 
-    def parametrize(self, peptide: Peptide) -> ParameterSet:
-        """Associe les paramètres du champ de force au peptide.
+    def parametrize(self, protonation: ProtonationResult) -> ParameterSet:
+        """Associe les paramètres du champ de force au peptide protoné.
 
-        Doit lever `MissingParameterError` plutôt que de compléter un paramètre
-        absent par une valeur inventée.
+        Les états de protonation sont lus dans `protonation`, jamais choisis. Doit lever
+        `MissingParameterError` plutôt que de compléter un paramètre absent par une valeur
+        inventée, ou de se replier sur un autre état.
         """
         ...
