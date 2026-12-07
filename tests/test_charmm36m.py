@@ -895,7 +895,14 @@ def test_mass_classification_tolerance_names_the_undetermined_mass(
     tolerance: float, expected: str
 ) -> None:
     """V18 : la tolérance déclarée est appliquée telle quelle ; l'arrêt nomme la masse
-    ambiguë (2 u : C et N) ou non classée (0,0001 u : O du .rtf à 15,9994)."""
+    ambiguë (2 u : C et N) ou non classée (0,0001 u : O du .rtf à 15,9994).
+
+    Pourquoi 2 u et non 1 u (proposition du 5/12, corrigée et acceptée par Firas le
+    7 décembre 2026) : les masses du .rtf (H 1,008, C 12,011, N 14,007, O 15,9994,
+    S 32,06) sont séparées d'au moins 1,996 u (C–N) ; à 1 u aucune n'est ambiguë et le
+    test n'arrêterait rien. 2 u est la plus petite tolérance entière qui rend une masse
+    ambiguë. La vérification à 0,0001 u tue le défaut qui multiplie la tolérance par 100.
+    """
     script = _script()
     decl = _declarations()
     _, _, lines, _ = script.read_toppar(decl)
