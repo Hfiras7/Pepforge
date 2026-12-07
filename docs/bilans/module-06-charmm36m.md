@@ -18,6 +18,7 @@
 | NAMD seul (GROMACS : conversion vérifiée plus tard) | après 7 |
 | Campagnes de défauts sous Linux seulement (Q-M6.2-5) | aucune prévue |
 | **Pro N-terminale neutre (cas R3)** : le pKa N-ter générique du module 2 (8,0) sous-estime celui de l'amine de Pro (remarque de Firas du 7/12). Le cas, à pH 10, ne sert qu'à atteindre la case vide. Le module 2 n'est pas modifié | à décider (module 2) |
+| **Patches non exercés par la validation M6.2** : `CT3`, `ACP`, `PROP`, `NNEU`, `NGNE`, `GLUP`, `LSN` et `CYM` n'apparaissent dans aucun peptide de référence paramétré de `charges.yaml` (`CT3` seulement dans le refus R6). Ils sont couverts par les tests unitaires (boucles sur chaque résidu, état et extrémité de la table) et par la dérivation de `charmm_toppar.py`, pas par la validation | à décider (peptides de référence à ajouter) |
 | **Arg neutre (cas R5)** : pH 14, à 0,2 du pKa de l'arginine (13,8), choisi seulement pour atteindre la case vide. **Ce n'est pas un état physiologique** | — |
 
 ---
@@ -56,17 +57,18 @@ M6.2 (cette branche) : `validation/module06_charmm36m.py`, `validation/data/modu
 - Suite complète sur `dd7584c` (CI de la PR #35, 5/5) : Linux 2 181 réussis et 4 sautés (Python 3.11, 3.12, 3.13), Windows 2 176 réussis et 9 sautés (3.11, 3.13). `tests/test_charmm36m.py` : 70 tests.
 - **Défauts injectés M6.1** (copie isolée, Python 3.13.18, pytest 9.1.1, PyYAML 6.0.3, tête `725ef19`) : 74 défauts, **67 tués par une assertion, 6 arrêtés par une garde nommée** (A29, A33, A34, A42, A43, D04), **1 équivalent** (A40 : la garde de charge A39 rend sans effet la copie de la charge du module 2 ; accepté par Firas le 6/12). A37, V11 et D02, arrêtés par une garde au premier passage, sont tués par l'assertion de message des nouveaux tests (accepté par Firas le 7/12). Résultats hors dépôt (Q-M6.2-5) : `/mnt/project-files/etape-06/m6.1/defauts/resultats_m61.json` (SHA-256 `dd2ab88a66e9bfd5e230e19aea2b562b4c870877da32c9923129e569f427197a`), `journal_m61.log` (`ed115b2af2a5ef0c5cac8a752dc6ffd37fb3674a2d93958f82b217ded46c5534`), rapport `rapport-campagne-M6.1.md`. Le commit `dd7584c` ne change que le docstring de V18 : pas de nouvelle campagne (décision de Firas du 7/12).
 - **Mécanisme `_error`** des tests de garde : gardé dans tous les tests de garde, le type exact de l'exception faisant partie du contrat de chaque garde (décision de Firas du 7/12).
-- **Défauts injectés M6.2** (validation, Q-M6.2-5) : 16 défauts sur une copie isolée (10 dans l'adaptateur, 4 dans les données, 2 dans le lecteur du `.rtf` du script), **16 détectés** par un contrôle nommé en échec, aucun survivant, aucune trace. D02 (RESI de `his_epsilon` remplacé par HSD dans la table dérivée) est arrêté par la garde nommée de cohérence des atomes de l'adaptateur, que la validation rapporte en échec du cas 8. Résultats hors dépôt : `/mnt/project-files/etape-06/m6.2/defauts/resultats_m62.json` (SHA-256 `7580099cc6066833eb8715b72a40fcfc9eec978114b31799e0ceae1b86c0d89c`), script `defauts_m62.py`.
+- **Défauts injectés M6.2** (validation, Q-M6.2-5) : 16 défauts sur une copie isolée (10 dans l'adaptateur, 4 dans les données, 2 dans le lecteur du `.rtf` du script), **16 détectés** par un contrôle nommé en échec, aucun survivant, aucune trace. D02 (RESI de `his_epsilon` remplacé par HSD dans la table dérivée) est arrêté par la garde nommée de cohérence des atomes de l'adaptateur, que la validation rapporte en échec du cas 8. Résultats hors dépôt : `/mnt/project-files/etape-06/m6.2/defauts/resultats_m62.json` (SHA-256 `2571318388df9fbc748a091b4413793f22df3e3b17f7b0558276981085fed381`), campagne relancée après les corrections de la revue high du script, script `defauts_m62.py`.
 
 ## 6. Validation scientifique et références
 
 ### 6.1 Peptides de référence (Q-M6.2-1 et 2)
 
-Les peptides de référence sont ceux de `tests/reference/charges.yaml` (module 2), charges calculées à la main. `validation/module06_charmm36m.py` les protone par le module 2, les paramètre par l'adaptateur et les compare à la table attendue : **104 contrôles, 104 réussis** (`validation/results/module06_charmm36m.yaml`, commit `ac5d299`, Python 3.13.18, PyYAML 6.0.3).
+Les peptides de référence sont ceux de `tests/reference/charges.yaml` (module 2), charges calculées à la main. `validation/module06_charmm36m.py` les protone par le module 2, les paramètre par l'adaptateur et les compare à la table attendue : **125 contrôles, 125 réussis** (`validation/results/module06_charmm36m.yaml`, commit `966fa71`, Python 3.13.18, PyYAML 6.0.3).
 
 - **11 cas paramétrés** : états du module 2 = états à la main ; `RESI` par position ; patches (nom, position, raison) ; `net_charge` = charge à la main = somme des charges relue dans le `.rtf` par un lecteur indépendant de l'adaptateur et de la table dérivée ; aucun paramètre manquant ; trois fichiers du toppar cités ; `assert_forcefield_contract` passe.
 - **6 refus attendus**, jamais comptés comme peptides paramétrés, chacun du type exact attendu et nommé : H-CGC-OH avec pont (`UnsupportedFeatureError`, `DISU`) ; Ac-GHG-NH2 à pH 7,4 sans tautomère (`ChemistryError` du module 2) ; Pro N-terminale neutre, Tyr déprotonée, Arg neutre (`MissingParameterError`, fichier et version nommés) ; peptide d'un seul résidu (`UnsupportedFeatureError`, « do NOT use to create dipeptides, see ACED »).
-- **Cohérence** : chaque charge de la table est celle de `charges.yaml` ; le refus du module 2 est celui de `charges.yaml` ; les 12 peptides acceptés de `charges.yaml` sont couverts ; les lignes des 19 entrées du toppar utilisées sont celles du `.rtf`.
+- **Refus à l'adaptateur** : les états du module 2 avant le refus et sa charge sont aussi comparés à la table (raisonnement de la section 2 de la table attendue).
+- **Cohérence** : chaque charge de la table est celle de `charges.yaml` ; le refus du module 2 est celui de `charges.yaml` (séquence, pH et type d'exception) ; chacun des 12 peptides acceptés de `charges.yaml` est couvert une fois, et seulement eux ; pour chaque position, les patches sommés dans le `.rtf` sont ceux que l'adaptateur a appliqués ; les lignes des 19 entrées du toppar utilisées sont celles du `.rtf`.
 
 ### 6.2 Levée des mentions « à relire » de `charges.yaml`
 
@@ -82,7 +84,7 @@ Relecture de Firas du 7 décembre 2026 (09 h 13 UTC), sur la table attendue :
 
 | Critère | Preuve |
 |---|---|
-| `assert_forcefield_contract` passe sur tous les peptides de référence, avec le `ProtonationResult` du module 2 ; un test échoue si la protonation est ignorée | validation, 11 cas de `charges.yaml` ; `test_contract` ; `_ProtonationBlindForceField` (`tests/test_interfaces.py`) |
+| `assert_forcefield_contract` passe sur tous les peptides de référence, avec le `ProtonationResult` du module 2 ; un test échoue si la protonation est ignorée | validation : 11 des 12 peptides acceptés de `charges.yaml` ; le 12e, H-CGC-OH avec son pont, est refusé par son nom (`DISU`, étape 7 ou ultérieure) et ne passe donc pas le contrat ; `test_contract` ; `_ProtonationBlindForceField` (`tests/test_interfaces.py`) |
 | `amide` et `n_methylamide` donnent deux patches distincts (`CT2`, `CT3`), jugés par leurs atomes lourds | `test_amide_and_n_methylamide_are_distinct_patches_by_their_atoms` ; isomorphisme de `charmm_toppar.py` sur chaque résidu |
 | Résidu, état ou extrémité absents : `MissingParameterError` nommée, sans repli | refus R3 à R5 de la validation ; tests des cases vides, de HYP et d'un état inconnu |
 | Modèle d'eau non inscrit : `ConfigurationError` ; seul le TIP3P modifié de CHARMM est inscrit et sourcé | `test_only_charmm_modified_tip3p_is_inscribed`, `test_tip3p_values_are_those_read_in_the_stream` |

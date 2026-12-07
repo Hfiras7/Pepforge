@@ -1,22 +1,25 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: ac5d299f35115f8345bb6c93c1efedd582297410
+  commit: 966fa7116dc49ef82f4a4eb3226f49f5cfeee7af
   working_tree_modified:
+  - CLAUDE.md
+  - docs/PLAN-CONSTRUCTION.md
+  - docs/bilans/module-06-charmm36m.md
   - validation/results/module06_charmm36m.yaml
   expected_table: validation/data/module06_charmm36m_expected.yaml
-  expected_table_sha256: f9fd75b577a38f9b044a5458bb64ee5118dd8e0d2ec9a0fc2a86951e939ec761
+  expected_table_sha256: 0ad6f9d23257b2e862700291fc34af18f72fb558260713678fadcdeba62d3226
   toppar: toppar_c36_feb26
   topology_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
 parametrized:
 - id: 1
   sequence: H-GGG-OH
   ph: 7.4
-  residue_names: &id001
+  residue_names:
   - GLY
   - GLY
   - GLY
-  patches: &id002
+  patches:
   - - GLYP
     - 1
     - nterm_protonated
@@ -28,11 +31,11 @@ parametrized:
 - id: 2
   sequence: Ac-GGG-NH2
   ph: 7.4
-  residue_names: &id003
+  residue_names:
   - GLY
   - GLY
   - GLY
-  patches: &id004
+  patches:
   - - ACE
     - 1
     - acetyl
@@ -44,11 +47,11 @@ parametrized:
 - id: 3
   sequence: Ac-GPG-NH2
   ph: 7.4
-  residue_names: &id005
+  residue_names:
   - GLY
   - PRO
   - GLY
-  patches: &id006
+  patches:
   - - ACE
     - 1
     - acetyl
@@ -60,12 +63,12 @@ parametrized:
 - id: 4
   sequence: Ac-KDEY-NH2
   ph: 7.4
-  residue_names: &id007
+  residue_names:
   - LYS
   - ASP
   - GLU
   - TYR
-  patches: &id008
+  patches:
   - - ACE
     - 1
     - acetyl
@@ -77,12 +80,12 @@ parametrized:
 - id: 5
   sequence: Ac-EEEE-NH2
   ph: 7.4
-  residue_names: &id009
+  residue_names:
   - GLU
   - GLU
   - GLU
   - GLU
-  patches: &id010
+  patches:
   - - ACE
     - 1
     - acetyl
@@ -94,11 +97,11 @@ parametrized:
 - id: 6
   sequence: H-GDG-OH
   ph: 2.0
-  residue_names: &id011
+  residue_names:
   - GLY
   - ASP
   - GLY
-  patches: &id012
+  patches:
   - - GLYP
     - 1
     - nterm_protonated
@@ -113,11 +116,11 @@ parametrized:
 - id: 7
   sequence: Ac-GHG-NH2
   ph: 5.0
-  residue_names: &id013
+  residue_names:
   - GLY
   - HSP
   - GLY
-  patches: &id014
+  patches:
   - - ACE
     - 1
     - acetyl
@@ -129,11 +132,11 @@ parametrized:
 - id: 8
   sequence: Ac-GHG-NH2
   ph: 7.4
-  residue_names: &id015
+  residue_names:
   - GLY
   - HSE
   - GLY
-  patches: &id016
+  patches:
   - - ACE
     - 1
     - acetyl
@@ -145,10 +148,10 @@ parametrized:
 - id: 9
   sequence: H-CG-OH
   ph: 7.4
-  residue_names: &id017
+  residue_names:
   - CYS
   - GLY
-  patches: &id018
+  patches:
   - - NTER
     - 1
     - nterm_protonated
@@ -160,12 +163,12 @@ parametrized:
 - id: 10
   sequence: Ac-RGDS-NH2
   ph: 7.4
-  residue_names: &id019
+  residue_names:
   - ARG
   - GLY
   - ASP
   - SER
-  patches: &id020
+  patches:
   - - ACE
     - 1
     - acetyl
@@ -177,12 +180,12 @@ parametrized:
 - id: 11
   sequence: H-RGDS-OH
   ph: 7.4
-  residue_names: &id021
+  residue_names:
   - ARG
   - GLY
   - ASP
   - SER
-  patches: &id022
+  patches:
   - - NTER
     - 1
     - nterm_protonated
@@ -224,8 +227,8 @@ refused:
   message: 'CHARMM36m : peptide d''un seul résidu refusé ; ACE et ACP portent « do NOT use to create dipeptides,
     see ACED » (ACPD), patches non relevés en M6.0'
 summary:
-  checks: 104
-  passed: 104
+  checks: 125
+  passed: 125
   failed: []
   parametrized: 11
   refused: 6
@@ -274,7 +277,8 @@ checks:
   detail:
   - - Ac-GHG-NH2
     - 7.4
-- check: les cas de charges.yaml sont tous couverts
+    - ChemistryError
+- check: chaque cas de charges.yaml couvert une fois, et seulement eux
   ok: true
   detail:
     table: 12
@@ -308,10 +312,25 @@ checks:
     C: cterm_deprotonated
 - check: 'cas 1 H-GGG-OH pH 7.4 : RESI par position'
   ok: true
-  detail: *id001
+  detail:
+  - GLY
+  - GLY
+  - GLY
+- check: 'cas 1 H-GGG-OH pH 7.4 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - GLYP
+  - []
+  - - CTER
 - check: 'cas 1 H-GGG-OH pH 7.4 : patches (nom, position, raison)'
   ok: true
-  detail: *id002
+  detail:
+  - - GLYP
+    - 1
+    - nterm_protonated
+  - - CTER
+    - 3
+    - cterm_deprotonated
 - check: 'cas 1 H-GGG-OH pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -336,10 +355,25 @@ checks:
   detail: {}
 - check: 'cas 2 Ac-GGG-NH2 pH 7.4 : RESI par position'
   ok: true
-  detail: *id003
+  detail:
+  - GLY
+  - GLY
+  - GLY
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - ACE
+  - []
+  - - CT2
 - check: 'cas 2 Ac-GGG-NH2 pH 7.4 : patches (nom, position, raison)'
   ok: true
-  detail: *id004
+  detail:
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 3
+    - amide
 - check: 'cas 2 Ac-GGG-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -364,10 +398,25 @@ checks:
   detail: {}
 - check: 'cas 3 Ac-GPG-NH2 pH 7.4 : RESI par position'
   ok: true
-  detail: *id005
+  detail:
+  - GLY
+  - PRO
+  - GLY
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - ACE
+  - []
+  - - CT2
 - check: 'cas 3 Ac-GPG-NH2 pH 7.4 : patches (nom, position, raison)'
   ok: true
-  detail: *id006
+  detail:
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 3
+    - amide
 - check: 'cas 3 Ac-GPG-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -396,10 +445,27 @@ checks:
     '4': tyr_protonated
 - check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : RESI par position'
   ok: true
-  detail: *id007
+  detail:
+  - LYS
+  - ASP
+  - GLU
+  - TYR
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - ACE
+  - []
+  - []
+  - - CT2
 - check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : patches (nom, position, raison)'
   ok: true
-  detail: *id008
+  detail:
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 4
+    - amide
 - check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -428,10 +494,27 @@ checks:
     '4': glu_deprotonated
 - check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : RESI par position'
   ok: true
-  detail: *id009
+  detail:
+  - GLU
+  - GLU
+  - GLU
+  - GLU
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - ACE
+  - []
+  - []
+  - - CT2
 - check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : patches (nom, position, raison)'
   ok: true
-  detail: *id010
+  detail:
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 4
+    - amide
 - check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -459,10 +542,28 @@ checks:
     C: cterm_protonated
 - check: 'cas 6 H-GDG-OH pH 2.0 : RESI par position'
   ok: true
-  detail: *id011
+  detail:
+  - GLY
+  - ASP
+  - GLY
+- check: 'cas 6 H-GDG-OH pH 2.0 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - GLYP
+  - - ASPP
+  - - PCTE
 - check: 'cas 6 H-GDG-OH pH 2.0 : patches (nom, position, raison)'
   ok: true
-  detail: *id012
+  detail:
+  - - GLYP
+    - 1
+    - nterm_protonated
+  - - ASPP
+    - 2
+    - asp_protonated
+  - - PCTE
+    - 3
+    - cterm_protonated
 - check: 'cas 6 H-GDG-OH pH 2.0 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -488,10 +589,25 @@ checks:
     '2': his_protonated
 - check: 'cas 7 Ac-GHG-NH2 pH 5.0 : RESI par position'
   ok: true
-  detail: *id013
+  detail:
+  - GLY
+  - HSP
+  - GLY
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - ACE
+  - []
+  - - CT2
 - check: 'cas 7 Ac-GHG-NH2 pH 5.0 : patches (nom, position, raison)'
   ok: true
-  detail: *id014
+  detail:
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 3
+    - amide
 - check: 'cas 7 Ac-GHG-NH2 pH 5.0 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -517,10 +633,25 @@ checks:
     '2': his_epsilon
 - check: 'cas 8 Ac-GHG-NH2 pH 7.4 : RESI par position'
   ok: true
-  detail: *id015
+  detail:
+  - GLY
+  - HSE
+  - GLY
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - ACE
+  - []
+  - - CT2
 - check: 'cas 8 Ac-GHG-NH2 pH 7.4 : patches (nom, position, raison)'
   ok: true
-  detail: *id016
+  detail:
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 3
+    - amide
 - check: 'cas 8 Ac-GHG-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -548,10 +679,23 @@ checks:
     C: cterm_deprotonated
 - check: 'cas 9 H-CG-OH pH 7.4 : RESI par position'
   ok: true
-  detail: *id017
+  detail:
+  - CYS
+  - GLY
+- check: 'cas 9 H-CG-OH pH 7.4 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - NTER
+  - - CTER
 - check: 'cas 9 H-CG-OH pH 7.4 : patches (nom, position, raison)'
   ok: true
-  detail: *id018
+  detail:
+  - - NTER
+    - 1
+    - nterm_protonated
+  - - CTER
+    - 2
+    - cterm_deprotonated
 - check: 'cas 9 H-CG-OH pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -578,10 +722,27 @@ checks:
     '3': asp_deprotonated
 - check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : RESI par position'
   ok: true
-  detail: *id019
+  detail:
+  - ARG
+  - GLY
+  - ASP
+  - SER
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - ACE
+  - []
+  - []
+  - - CT2
 - check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : patches (nom, position, raison)'
   ok: true
-  detail: *id020
+  detail:
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 4
+    - amide
 - check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -610,10 +771,27 @@ checks:
     C: cterm_deprotonated
 - check: 'cas 11 H-RGDS-OH pH 7.4 : RESI par position'
   ok: true
-  detail: *id021
+  detail:
+  - ARG
+  - GLY
+  - ASP
+  - SER
+- check: 'cas 11 H-RGDS-OH pH 7.4 : patches sommés dans le .rtf = patches appliqués, par position'
+  ok: true
+  detail:
+  - - NTER
+  - []
+  - []
+  - - CTER
 - check: 'cas 11 H-RGDS-OH pH 7.4 : patches (nom, position, raison)'
   ok: true
-  detail: *id022
+  detail:
+  - - NTER
+    - 1
+    - nterm_protonated
+  - - CTER
+    - 4
+    - cterm_deprotonated
 - check: 'cas 11 H-RGDS-OH pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
   ok: true
   detail:
@@ -633,6 +811,14 @@ checks:
 - check: 'cas 11 H-RGDS-OH pH 7.4 : assert_forcefield_contract'
   ok: true
   detail: passe
+- check: 'refus R1 H-CGC-OH pH 7.4 : états du module 2 avant le refus = états de la table'
+  ok: true
+  detail:
+    N: nterm_protonated
+    C: cterm_deprotonated
+- check: 'refus R1 H-CGC-OH pH 7.4 : charge du module 2 = charge à la main'
+  ok: true
+  detail: 0
 - check: 'refus R1 H-CGC-OH pH 7.4 : refusé par adapter, UnsupportedFeatureError'
   ok: true
   detail:
@@ -651,6 +837,14 @@ checks:
   ok: true
   detail: 'résidu HIS 2 : forme déprotonée majoritaire à pH 7.4, mais le pKa ne départage pas ses états
     (his_delta ou his_epsilon). L''état doit être imposé dans la configuration.'
+- check: 'refus R3 H-PA-OH pH 10.0 : états du module 2 avant le refus = états de la table'
+  ok: true
+  detail:
+    N: nterm_deprotonated
+    C: cterm_deprotonated
+- check: 'refus R3 H-PA-OH pH 10.0 : charge du module 2 = charge à la main'
+  ok: true
+  detail: -1
 - check: 'refus R3 H-PA-OH pH 10.0 : refusé par adapter, MissingParameterError'
   ok: true
   detail:
@@ -660,6 +854,13 @@ checks:
   ok: true
   detail: 'CHARMM36m : extrémité N free_amine (nterm_deprotonated) sur PRO : Pro N-terminale neutre :
     aucun PRES dans top_all36_prot.rtf (Q-M6.0-6) (toppar_c36_feb26)'
+- check: 'refus R4 Ac-AYA-NH2 pH 12.0 : états du module 2 avant le refus = états de la table'
+  ok: true
+  detail:
+    '2': tyr_deprotonated
+- check: 'refus R4 Ac-AYA-NH2 pH 12.0 : charge du module 2 = charge à la main'
+  ok: true
+  detail: -1
 - check: 'refus R4 Ac-AYA-NH2 pH 12.0 : refusé par adapter, MissingParameterError'
   ok: true
   detail:
@@ -669,6 +870,13 @@ checks:
   ok: true
   detail: 'CHARMM36m : résidu TYR 2, état tyr_deprotonated : Tyr déprotonée : aucun RESI ni PRES dans
     top_all36_prot.rtf (Q-M6.0-6) (toppar_c36_feb26)'
+- check: 'refus R5 Ac-ARA-NH2 pH 14.0 : états du module 2 avant le refus = états de la table'
+  ok: true
+  detail:
+    '2': arg_deprotonated
+- check: 'refus R5 Ac-ARA-NH2 pH 14.0 : charge du module 2 = charge à la main'
+  ok: true
+  detail: 0
 - check: 'refus R5 Ac-ARA-NH2 pH 14.0 : refusé par adapter, MissingParameterError'
   ok: true
   detail:
@@ -679,6 +887,12 @@ checks:
   detail: 'CHARMM36m : résidu ARG 2, état arg_deprotonated : Arg neutre : aucune entrée dans top_all36_prot.rtf
     (Q-M6.0-6) ; piste future, le stream stream/prot/toppar_all36_prot_arg0.str de l''archive, non chargé
     (toppar_c36_feb26)'
+- check: 'refus R6 Ac-A-NHMe pH 7.4 : états du module 2 avant le refus = états de la table'
+  ok: true
+  detail: {}
+- check: 'refus R6 Ac-A-NHMe pH 7.4 : charge du module 2 = charge à la main'
+  ok: true
+  detail: 0
 - check: 'refus R6 Ac-A-NHMe pH 7.4 : refusé par adapter, UnsupportedFeatureError'
   ok: true
   detail:
