@@ -559,7 +559,7 @@ flowchart LR
 
 **Tests** : K, U, I (séquence → protonation → construction) ; V : géométrie (longueurs de liaison, angles dièdres de la conformation demandée) comparée à des valeurs de référence sourcées ; tests marqués `external` si un outil externe est utilisé.
 
-**Revue** : inspection visuelle d'au moins une structure par peptide de référence (PyMOL ou VMD), consignée dans la PR. *M5.4 : fichiers des 22 cas construits et de `capped_l_peptide` fournis à Firas (`/mnt/project-files/module-05/m5.4/inspection/`) ; inspection en attente, reprise telle quelle au bilan, section 9.*
+**Revue** : inspection visuelle d'au moins une structure par peptide de référence (PyMOL ou VMD), consignée dans la PR. *M5.4 : fichiers des 22 cas construits et de `capped_l_peptide` fournis à Firas (`/mnt/project-files/module-05/m5.4/inspection/`) ; inspection faite par Firas le 7 décembre 2026 (PyMOL), conforme sur tous les points, reprise mot pour mot au bilan, section 9.*
 
 ### M5.1 — Hydrogènes et extrémités (lancée par Firas le 3 décembre 2026, 22 h 17 UTC)
 
@@ -667,7 +667,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 ### M5.4 — Validation et bilan de l'étape 5 (cadrage accepté par Firas le 5 décembre 2026, 17 h 12 UTC)
 
-**Statut : bilan remis, en attente de l'inspection visuelle de Firas.** Statut proposé du module : TERMINÉ ET VALIDÉ, avec limitations, inscrit seulement après l'inspection (Q-M5.4-2) ; [bilan](bilans/module-05-construction-3d.md).
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 7 décembre 2026 après son inspection visuelle, Q-M5.4-2) ; validé porte sur les contrôles et leur concordance avec les sources, 13 cas sur 28 ne sont pas prêts pour une simulation ; [bilan](bilans/module-05-construction-3d.md). *Historique : jusqu'à l'inspection, TERMINÉ MAIS NON VALIDÉ.*
 
 **Décisions de Firas (Q-M5.4-1 à 6)** : critère `clashes_intrachain` jugé sur les 22 cas construits, les 6 refusés listés avec leurs chevauchements sans garde (18, 4, 2, 6, 6, 17), renvoyés à 5R, jamais comptés comme réussis ; phrase en tête du bilan sur la portée de « validé » ; inspection des 22 structures et de `capped_l_peptide`, avec un .pml des paires sérieuses ; chemins /tmp inscrits comme limitation, sans correction ; pas de nouvelle campagne de défauts tant que `src/` ne change pas (toute modification de `src/` arrête M5.4) ; PR #32 fusionnée.
 
@@ -677,11 +677,11 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 - [x] Critères de l'étape 5 cochés avec leur preuve (bilan, section 6.3).
 - [x] Fichiers d'inspection régénérés depuis `ddc0bd9` : 23 structures (PDB, mmCIF), `inspection.pml` (36 paires sérieuses), chargé sans erreur par PyMOL open-source 3.2.0a0.
 - [x] Validations relancées sur la tête finale (résultats dans `validation/results/`).
-- [ ] Inspection visuelle de Firas reprise telle quelle au bilan, section 9.
+- [x] Inspection visuelle de Firas reprise telle quelle au bilan, section 9 (7 décembre 2026).
 
 ### M5.3b — Corrections R2 à R7 du code de M5.3 (cadrage accepté par Firas le 5 décembre 2026, 18 h 17 UTC)
 
-**Statut : PR ouverte, en attente de Firas.** Constats de la revue de code high de M5.4 (`/mnt/project-files/module-05/m5.4/revue/`), corrigés dans une PR distincte, après la fusion de la PR #33 (décision de Firas, 18 h 12 UTC). R1 reste une limitation (bilan), levée en 5R.
+**Statut : TERMINÉE** : PR #34 fusionnée le 5 décembre 2026 (accord de Firas, 20 h 50 UTC), commit de fusion d9ff4de (parents d00e1ce, 3e19233), arbre identique à 3e19233 ; campagne de défauts sur db323b1, les commits suivants ne touchant que le plan (accepté par Firas). Constats de la revue de code high de M5.4 (`/mnt/project-files/module-05/m5.4/revue/`), corrigés dans une PR distincte, après la fusion de la PR #33 (décision de Firas, 18 h 12 UTC). R1 reste une limitation (bilan), levée en 5R.
 
 **Corrections** : (R2) `BuildRefusedError.overlaps_computed` (vrai seulement si le diagnostic des chevauchements sans garde a été calculé) et `overlaps_error` (nom du type de l'exception, le message restant dans le texte du refus), conservés au pickle et écrits au journal (`build_refused`) : une liste vide ne dit plus jamais « non calculé » ; une topologie incomplète compte comme un échec du diagnostic. (R3) les problèmes de topologie sont rapportés avant toute lecture de rayon, sans aucune paire jugée. (R4) protonation ou pont nommant une position hors des sites : `StructureError` nommée (jamais `IndexError` ni `ValueError`), reprenant les problèmes déjà relevés ; `clashes_intrachain` rend un `FAIL` nommé, `structure.hydrogens` garde son propre verdict. (R5) topologie incomplète : le message nomme les atomes ou les sites en cause, comptes et paires « non significatif ». (R6) `_refuse_contacts` annoté `NoReturn`. (R7) l'hydrogénation de diagnostic est inscrite au journal de la construction (`diagnostic_hydrogenation` : sites, hydrogènes placés, calculé ou non), ses propres entrées ne le sont pas.
 
@@ -694,7 +694,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 ## Étape 5R — Correction d'une structure importée et rotamères (sortie de l'étape 5, à cadrer)
 
-**Statut : NON COMMENCÉE**, à cadrer sans code avant toute implémentation ; sa place dans l'ordre des étapes est à fixer par Firas.
+**Statut : NON COMMENCÉE**, à cadrer sans code avant toute implémentation. **Ordre décidé par Firas (5 décembre 2026, 21 h 26 UTC)** : l'étape 6 (adaptateur CHARMM36m) d'abord ; 5R ensuite, au plus tard avant l'étape 12.
 
 **Objet** : ajout d'atomes lourds manquants dans une structure importée (décision justifiée par atome, Q-M5-5 b), mutation d'un résidu, et rotamères des chaînes latérales construites (bibliothèque publiée, lue avant tout choix), cause des refus `covalent_contact_possible` en forme étendue.
 

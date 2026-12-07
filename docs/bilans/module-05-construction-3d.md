@@ -4,7 +4,7 @@
 
 Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas sur 28 ne sont pas prêts pour une simulation (FAIL ou refusés).
 
-**Statut proposé : TERMINÉ ET VALIDÉ, avec limitations** (Q-M5.4-2). **Non inscrit** : le statut ne sera inscrit qu'après l'inspection visuelle de Firas (section 9). Jusque-là, le statut en vigueur est **TERMINÉ MAIS NON VALIDÉ**.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 7 décembre 2026 après son inspection visuelle, section 9 ; Q-M5.4-2). *Historique : jusqu'à cette inspection, le statut en vigueur était TERMINÉ MAIS NON VALIDÉ.*
 
 ## Limitations (en tête du bilan, liste acceptée par Firas le 4 décembre 2026, complétée le 5 décembre)
 
@@ -17,6 +17,7 @@ Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas s
 | **Écart à la figure 2A de Ho et al. 2005** : bornes de fermeture calculées −92,0° et −28,0°, contre environ −90,3° et −30,2° lus sur la figure | Cause non trouvée ; refus fondé sur l'absence de solution seule, jamais sur une borne lue sur la figure | aucune fixée |
 | **CA–C–O avant Pro (121,8°)** déduit de la planéité (360 − 117,1 − 121,1) | Garde de somme à 360,0° exécutée mais satisfaite par construction : aucune borne sourcée sur la valeur déduite ; écart rapporté (+1,6°, +0,67 σ, σ = 2,4°, Engh et Huber 2012, colonne Proline) | aucune fixée (source à trouver) |
 | **Garde de contact `covalent_contact_possible`** : « règle de construction provisoire, borne à sourcer » (rayons covalents + 0,45 Å de `covalent_geometry.yaml` ; rayons copiés d'ASE 3.30.0 et de RDKit, table de Cordero et al. 2008, article non lu ; 0,45 Å = convention d'Open Babel) | Pré-filtre de construction ; chaque refus rapporte les chevauchements que `clashes_intrachain` aurait trouvés sans la garde | à fixer (lecture de Cordero et al. 2008) |
+| « covalent_contact_possible juge les seuls atomes lourds, avant la pose des H (peptide_builder.py l. 344, 494, 532). Des contacts O–H quasi covalents passent donc la garde : Ac-EEEE-NH2 étendu (O–HG3 1,31 Å, sous la borne O–H de 1,42 Å) et Ac-KDEY-NH2 hélice (O–HD1 1,50 Å). Les deux cas sont en FAIL par structure.clashes_intrachain, et aucun n'est compté comme réussi. Extension de la garde aux H et rotamères renvoyés à 5R. » (limitation ajoutée à la demande de Firas, 7 décembre 2026 ; lignes de `main` à `3180de6`) | Ac-EEEE-NH2 étendu et Ac-KDEY-NH2 hélice construits, `FAIL` | 5R |
 | **Chevauchements par paires** (r1 + r2 − d, pas une équation des articles) : ni mesure par points ni occlusion OneDotEach (Williams p. 12) ; faces aromatiques non comptées comme accepteurs ; H porté par S classé polaire d'après le code de reduce | Écrit dans chaque résultat de `structure.clashes_intrachain` | à fixer |
 | **Chemins /tmp aléatoires** dans `validation/results/etape_c_connectivity.yaml` (deux messages `detail`, `2BEG.pdb` et `2n0n_M1.pdb`) | Le fichier change à chaque relance sans changement réel ; non corrigé (Q-M5.4-4) | à fixer, PR distincte sur demande de Firas |
 | **Résidus non construits** (refus nommés) : HYP, MSE, N-méthylés, aza-β³ ; cyclisation, modification, autre liaison, extrémité non chimique | Refus `BuildRefusedError` nommés, jamais une construction approchée | 11 (aza-β³), à fixer pour les autres |
@@ -147,16 +148,29 @@ Voir le tableau en tête du bilan. En outre :
 
 - le message du commit 079955b (PR #31) cite « 157 » à tort ; la correction est notée dans le commit suivant, l'historique n'est pas réécrit (décision de Firas, 5 décembre 2026) ;
 - revue de code high de M5.4 (5 décembre 2026) : M5.4 ne touche pas `src/` ; la revue a relu le code de M5.3 déjà fusionné et relevé 7 constats, présentés à Firas **sans correction** (Q-M5.4-5), aucun ne change un résultat des 28 cas (liste : `/mnt/project-files/module-05/m5.4/revue/revue-code-high-M5.4.md`). Deux sont importants : (R1) en voie structure, un fichier dont les atomes lourds sont corrects peut être bloqué par un chevauchement entre H placés par PepForge au dièdre du CCD, sans optimisation (cas ILE4 de `capped_l_peptide`, rangé sous « pas de rotamères ») ; (R2) quand le diagnostic d'un refus `covalent_contact_possible` échoue, `overlaps` est vide et le journal porte `overlaps_without_guard: []`, comme si aucun chevauchement n'avait été trouvé ; seul le message dit « chevauchements non calculés » ;
-- R2 à R7 corrigés après ce bilan, en M5.3b (PR distincte, décision de Firas du 5 décembre 2026, 18 h 12 et 18 h 17 UTC) : `BuildRefusedError.overlaps_computed` et `overlaps_error` disent si le diagnostic a été calculé ; aucun résultat des 28 cas ne change (`validation/results/module05_builder.yaml` identique à la provenance près, table indépendante 28/28) ; R1 reste une limitation, levée en 5R ;
+- R2 à R7 corrigés par la PR #34 (M5.3b, fusionnée le 5 décembre 2026 avec l'accord de Firas, 20 h 50 UTC : d9ff4de) : `BuildRefusedError.overlaps_computed` et `overlaps_error` disent si le diagnostic a été calculé ; campagne de 108 défauts, tous tués par une assertion ; aucun résultat des 28 cas ne change (`validation/results/module05_builder.yaml` identique à la provenance près, table indépendante 28/28) ; R1 gardé, limitation « pas de rotamères », levée à l'étape 5R ;
 - `tests/data/structures/capped_peptide` a des Cα D involontaires : jamais une référence de structure correcte ; `capped_l_peptide` est le cas en L ;
 - aucun fichier réel versionné et extractible ne porte d'hydrogènes : l'écart entre H du fichier et H placés est testé sur une structure modifiée.
 
 ## 8. Statut final
 
-**Proposé : TERMINÉ ET VALIDÉ, avec limitations.** Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas sur 28 ne sont pas prêts pour une simulation (FAIL ou refusés). Inscrit seulement après l'inspection visuelle de Firas (Q-M5.4-2) ; en vigueur jusque-là : TERMINÉ MAIS NON VALIDÉ.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations**, accepté par Firas le 7 décembre 2026 (section 9). Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas sur 28 ne sont pas prêts pour une simulation (FAIL ou refusés). *Historique : statut en vigueur jusqu'à son inspection, TERMINÉ MAIS NON VALIDÉ.*
 
 ## 9. Inspection visuelle de Firas
 
-**En attente de Firas.**
+Fichiers fournis (hors dépôt, `/mnt/project-files/module-05/m5.4/inspection/`, SHA-256 dans `SHA256SUMS`) : PDB et mmCIF des 22 cas construits et de `capped_l_peptide` hydrogéné à pH 7,4, et `inspection.pml` (PyMOL : un groupe par cas, chaque paire sérieuse de `structure.clashes_intrachain` en pointillé rouge, son chevauchement en commentaire). Régénérés le 7 décembre 2026 sur `main` à `3180de6` dans `/mnt/project-files/etape-05/inspection/` (SHA-256 identiques), avec une liste de contrôle mesurée par peptide et un script ChimeraX.
 
-Fichiers fournis (hors dépôt, `/mnt/project-files/module-05/m5.4/inspection/`, SHA-256 dans `SHA256SUMS`) : PDB et mmCIF des 22 cas construits et de `capped_l_peptide` hydrogéné à pH 7,4, et `inspection.pml` (PyMOL : un groupe par cas, chaque paire sérieuse de `structure.clashes_intrachain` en pointillé rouge, son chevauchement en commentaire). Le texte de Firas sera repris ici tel quel, daté, sans reformulation.
+Inspection de Firas, reçue le 7 décembre 2026 (16 h 56 UTC), reprise mot pour mot, ni écrite ni complétée par Claude. Comme pour sa revue de l'étape 6, seule l'option gardée est inscrite sur chaque ligne : les alternatives vides du formulaire (« / remarque : ___ », « / ___ », « / statut refusé : ___ ») sont retirées ; le champ « version ___ » est laissé tel que Firas l'a envoyé :
+
+> Inspection visuelle de Firas, 7 décembre 2026 (logiciel : PyMOL, version ___).
+> Fichiers inspectés : /mnt/project-files/etape-05/inspection/ (22 cas construits et capped_l_peptide hydrogéné, SHA-256 identiques au paquet M5.4).
+>
+> 1. Chiralité L des 22 cas et de capped_l_peptide : conforme.
+> 2. Liaisons peptidiques trans (ω) : conforme.
+> 3. Extrémités conservées (ACE, -CO-NH2, NME, amine libre, acide libre) : conforme.
+> 4. H amide dans le plan de la liaison peptidique : conforme.
+> 5. Pucker de Pro (Ac-GPG-NH2, UP et DOWN) : conforme.
+> 6. capped_l_peptide, ILE4 HG22–HD13 (0,47 Å) : conforme au FAIL attendu.
+> 7. Autres chevauchements sérieux (KDEY, EEEE étendu, GHG étendus, ACTIG, GPG) : conformes aux FAIL attendus, renvoyés à 5R ; contacts O–H quasi covalents de EEEE et KDEY couverts par la limitation de la PR 37.
+> 8. Autre remarque : aucune.
+> Conclusion : statut accepté, TERMINÉ ET VALIDÉ, avec limitations (« Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas sur 28 ne sont pas prêts pour une simulation »).
