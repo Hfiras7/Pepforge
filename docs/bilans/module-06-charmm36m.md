@@ -93,6 +93,10 @@ Relecture de Firas du 7 décembre 2026 (09 h 13 UTC), sur la table attendue :
 
 Lues : Huang et al. 2017 (manuscrit d'auteur PMC), Best et al. 2012, MacKerell et al. 1998, MacKerell, Feig et Brooks 2004 (J. Comput. Chem. 25:1400), Jorgensen et al. 1983 (tableau I). Citées, non lues : MacKerell, Feig et Brooks 2004 (JACS 126:698, cité par le toppar, non déposé), Foloppe et al. 2001 (`CYM`), Reiher 1985 (TIP3P modifié). Le JCC 2004 reste référencé.
 
+**Dates des références dans le toppar** (relevé de Firas du 7/12, vérifié sur les fichiers versionnés) :
+- Best et al. : `top_all36_prot.rtf` (ligne 15) donne « JCTC, 8: 3257-3273, 2013 », alors que `par_all36m_prot.prm` (lignes 19-20) et la publication donnent 2012. C'est une coquille du toppar ; la référence est citée 2012.
+- Huang et al. : `par_all36m_prot.prm` (ligne 13) donne « Nature Methods, 14:71-73, 2016 », date de la parution en ligne ; la référence est citée 2017 (volume 14).
+
 ## 7. Problèmes connus et limitations
 
 Voir la table en tête. Faits relevés pour l'étape 7, non jugés ici : `CT2` (comme `CTER`) ne porte aucune ligne CMAP, alors que le CMAP de chaque `RESI` exige `+N` ; à vérifier sur le `.psf` produit.
