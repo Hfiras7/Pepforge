@@ -122,11 +122,14 @@ parametrized:
 
 # Refus attendus : jamais comptés comme peptides paramétrés. `stage` : module2 (l'adaptateur
 # n'est pas appelé) ou adapter. `contains` : fragments que le message doit porter.
+# `states` (refus à l'adaptateur) : états du module 2 avant le refus, tirés du raisonnement de
+# la table (section 2 : pKa et pH de chaque case vide), recoupés avec `hand_net_charge`.
 refused:
   - id: R1
     sequence: H-CGC-OH
     ph: 7.4
     disulfide: [1, 3]
+    states: {N: nterm_protonated, C: cterm_deprotonated}
     stage: adapter
     error: UnsupportedFeatureError
     contains: ["DISU", "(1, 3)"]
@@ -140,6 +143,7 @@ refused:
   - id: R3
     sequence: H-PA-OH
     ph: 10.0
+    states: {N: nterm_deprotonated, C: cterm_deprotonated}
     stage: adapter
     error: MissingParameterError
     contains: ["Pro N-terminale neutre", "top_all36_prot.rtf", "toppar_c36_feb26"]
@@ -150,6 +154,7 @@ refused:
   - id: R4
     sequence: Ac-AYA-NH2
     ph: 12.0
+    states: {"2": tyr_deprotonated}
     stage: adapter
     error: MissingParameterError
     contains: ["Tyr déprotonée", "top_all36_prot.rtf", "toppar_c36_feb26"]
@@ -157,9 +162,10 @@ refused:
   - id: R5
     sequence: Ac-ARA-NH2
     ph: 14.0
+    states: {"2": arg_deprotonated}
     stage: adapter
     error: MissingParameterError
-    contains: ["Arg neutre", "toppar_all36_prot_arg0.str"]
+    contains: ["Arg neutre", "toppar_all36_prot_arg0.str", "top_all36_prot.rtf", "toppar_c36_feb26"]
     hand_net_charge: 0
     note: >-
       pH 14, à 0,2 du pKa de Arg (13,8) : accepté par Firas seulement pour atteindre la case
@@ -167,6 +173,7 @@ refused:
   - id: R6
     sequence: Ac-A-NHMe
     ph: 7.4
+    states: {}
     stage: adapter
     error: UnsupportedFeatureError
     contains: ["peptide d'un seul résidu refusé", "do NOT use to create dipeptides, see ACED"]

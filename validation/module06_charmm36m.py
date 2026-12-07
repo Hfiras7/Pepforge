@@ -153,13 +153,24 @@ def validate_parametrized(
     params = adapter.parametrize(result)
     expected_resi = [names[0] for names in case["residues"]]
     ledger.check(
-        f"{where} : RESI par position", params.residue_names == expected_resi, params.residue_names
+        f"{where} : RESI par position",
+        params.residue_names == expected_resi,
+        list(params.residue_names),
     )
     patches = [[p.name, *p.positions, p.reason] for p in params.patches]
+    applied = [
+        [p.name for p in params.patches if p.positions == (position,)]
+        for position in range(1, len(params.residue_names) + 1)
+    ]
+    ledger.check(
+        f"{where} : patches sommés dans le .rtf = patches appliqués, par position",
+        applied == [names[1:] for names in case["residues"]],
+        [list(a) for a in applied],
+    )
     ledger.check(
         f"{where} : patches (nom, position, raison)",
         all(len(p.positions) == 1 for p in params.patches) and patches == case["patches"],
-        patches,
+        [list(p) for p in patches],
     )
     rtf_sum = sum((residue_charge(rtf, names) for names in case["residues"]), Decimal(0))
     ledger.check(
@@ -197,11 +208,24 @@ def validate_refused(
     case: dict[str, Any], adapter: Charmm36mAdapter, ledger: Ledger
 ) -> dict[str, Any]:
     where = f"refus {case['id']} {case['sequence']} pH {case['ph']}"
-    stage = "module2"
+    stage = "build"
     raised: Exception | None = None
     try:
-        result = assign_protonation(build(case), case["ph"])
+        peptide = build(case)
+        stage = "module2"
+        result = assign_protonation(peptide, case["ph"])
         stage = "adapter"
+        states = _states(result)
+        ledger.check(
+            f"{where} : états du module 2 avant le refus = états de la table",
+            states == case.get("states"),
+            states,
+        )
+        ledger.check(
+            f"{where} : charge du module 2 = charge à la main",
+            result.net_charge == case.get("hand_net_charge"),
+            result.net_charge,
+        )
         adapter.parametrize(result)
     except Exception as error:  # le type exact est jugé ci-dessous, jamais accepté d'office
         raised = error
@@ -243,30 +267,43 @@ def validate_consistency(
                 and ref["net_charge"] == case["hand_net_charge"],
                 None if ref is None else {"disulfide": ref.get("disulfide")},
             )
-    refused = {(r["sequence"], r["ph"]) for r in reference.get("refused", [])}
-    table_module2 = {(c["sequence"], c["ph"]) for c in table["refused"] if c["stage"] == "module2"}
+    refused = {(r["sequence"], r["ph"], r["error"]) for r in reference.get("refused", [])}
+    table_module2 = {
+        (c["sequence"], c["ph"], c["error"]) for c in table["refused"] if c["stage"] == "module2"
+    }
     ledger.check(
         "refus du module 2 = ceux de charges.yaml", refused == table_module2, sorted(refused)
     )
-    covered = len(table["parametrized"]) + sum(1 for c in table["refused"] if "disulfide" in c)
+    keys = [
+        (c["sequence"], c["ph"], str(c.get("imposed")))
+        for c in [*table["parametrized"], *(c for c in table["refused"] if "disulfide" in c)]
+    ]
+    reference_keys = [
+        (p["sequence"], p["ph"], str(p.get("imposed"))) for p in reference["peptides"]
+    ]
     ledger.check(
-        "les cas de charges.yaml sont tous couverts",
-        covered == len(reference["peptides"]),
-        {"table": covered, "charges.yaml": len(reference["peptides"])},
+        "chaque cas de charges.yaml couvert une fois, et seulement eux",
+        sorted(keys) == sorted(reference_keys) and len(set(keys)) == len(keys),
+        {"table": len(keys), "charges.yaml": len(reference_keys)},
     )
     lines = {name: rtf[name]["line"] if name in rtf else None for name in table["entry_lines"]}
     ledger.check("lignes des entrées = lignes du .rtf", lines == table["entry_lines"], lines)
 
 
 def main() -> int:
-    table = yaml.safe_load(EXPECTED_TABLE.read_text(encoding="utf-8"))
-    rtf_path = ROOT / table["topology"]
     ledger = Ledger()
     try:
+        table = yaml.safe_load(EXPECTED_TABLE.read_text(encoding="utf-8"))
+        rtf_path = ROOT / table["topology"]
         rtf = read_rtf(rtf_path)
         adapter = Charmm36mAdapter()
-    except (OSError, PepForgeError) as error:  # données illisibles ou refusées : échec nommé
-        ledger.check("chargement de l'adaptateur", False, f"{type(error).__name__} : {error}")
+    except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError, PepForgeError) as error:
+        # table, .rtf ou données illisibles ou refusés : échec nommé, résultats écrits
+        ledger.check(
+            "chargement de la table, du .rtf et de l'adaptateur",
+            False,
+            f"{type(error).__name__} : {error}",
+        )
         return _write(
             {"provenance": {"commit": git_output(ROOT, "rev-parse", "HEAD")}}, ledger, [], []
         )
