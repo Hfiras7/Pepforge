@@ -714,16 +714,20 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 **M6.0** (faite le 5 décembre 2026, arbitrée par Firas à 21 h 54 UTC, Q-M6.0-1 à 10) : 23 `RESI` isomorphes au CCD ; Asn HD21/HD22 et `CT2` HT1/HT2 par la géométrie (cis à O), Gln garde HE21 ; atomes équivalents : identité si même nom, sinon ordre des noms (convention, pas de pro-R/pro-S) ; `PCTE` pour l'acide protoné, `CYM` pour la Cys déprotonée ; Pro N-terminale neutre, Tyr déprotonée et Arg neutre : `MissingParameterError` nommée (stream arg0 noté comme piste, non chargé) ; patches toujours nommés, fusion des groupes terminaux à l'étape 7 ; URL du téléchargement non fournie.
 
-**M6.1** : `Charmm36mAdapter`, `forcefields/data/charmm36m*` et `validation/charmm_toppar.py` (voir [ARCHITECTURE.md, sections 5.9 et 7.12](ARCHITECTURE.md#712-table-charmm36m-étape-6-m61)).
+**M6.1** (PR #35, fusionnée le 7 décembre 2026 : `3180de6`) : `Charmm36mAdapter`, `forcefields/data/charmm36m*` et `validation/charmm_toppar.py` (voir [ARCHITECTURE.md, sections 5.9 et 7.12](ARCHITECTURE.md#712-table-charmm36m-étape-6-m61)). Défauts injectés : 74, 67 tués par une assertion, 6 arrêtés par une garde nommée, A40 équivalent (accepté par Firas).
+
+**M6.2** (cadrage accepté par Firas le 7 décembre 2026, Q-M6.2-1 à 7 ; table attendue acceptée le même jour) : `validation/module06_charmm36m.py` sur les peptides de référence de `tests/reference/charges.yaml` (11 paramétrés, 6 refus nommés), 125/125 ; [bilan](bilans/module-06-charmm36m.md).
+
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 7 décembre 2026 après sa revue des correspondances de nomenclature et des citations, section 9 du [bilan](bilans/module-06-charmm36m.md) ; Q-M6.2-4), sans valeur de « prêt pour la dynamique moléculaire ». *Historique : jusqu'à cette revue, le statut en vigueur était TERMINÉ MAIS NON VALIDÉ.*
 
 **Faits relevés pour l'étape 7, non jugés ici** : `CT2` ne porte aucune ligne CMAP (pas plus que `CTER`), alors que le CMAP de chaque `RESI` exige `+N` : avec `CT2`, le dernier résidu n'aurait pas de CMAP, à vérifier sur le `.psf` produit ; `ACE` et `ACP` ne servent pas à un dipeptide bloqué (`ACED`, `ACPD`, non relevés) : un peptide d'un seul résidu est refusé.
 
 **Critères d'acceptation**
 
-- [ ] `assert_forcefield_contract` passe sur tous les peptides de référence, avec le `ProtonationResult` du module 2 ; un test échoue si la protonation est ignorée.
-- [ ] Critère reformulé pour CHARMM (remplace « `NHE`/`NME` en AMBER », cadrage section 3) : `amide` (−CO−NH2) et `n_methylamide` (−CO−NH−CH3) donnent deux patches distincts (`CT2`, `CT3`), jugés par leurs atomes lourds et leurs liaisons relus dans le toppar, jamais par leur nom ; test dédié. La même règle vaut pour ACE, l'acide libre, l'amine libre et les tautomères His.
-- [ ] Un résidu, un état ou une extrémité absents du toppar lèvent `MissingParameterError` nommée, sans repli.
-- [ ] Un modèle d'eau non inscrit lève `ConfigurationError` ; seul le TIP3P modifié de CHARMM est inscrit, sourcé (toppar, Jorgensen 1983 tableau I, Huang 2017 p. 6-7).
+- [x] `assert_forcefield_contract` passe sur tous les peptides de référence, avec le `ProtonationResult` du module 2 ; un test échoue si la protonation est ignorée. *Peptides de référence = `tests/reference/charges.yaml` (Q-M6.2-2) : 11 des 12 peptides acceptés passent ; H-CGC-OH, avec son pont, est refusé par son nom (`DISU`, étape 7 ou ultérieure). Preuves : [bilan, section 6.3](bilans/module-06-charmm36m.md).*
+- [x] Critère reformulé pour CHARMM (remplace « `NHE`/`NME` en AMBER », cadrage section 3) : `amide` (−CO−NH2) et `n_methylamide` (−CO−NH−CH3) donnent deux patches distincts (`CT2`, `CT3`), jugés par leurs atomes lourds et leurs liaisons relus dans le toppar, jamais par leur nom ; test dédié. La même règle vaut pour ACE, l'acide libre, l'amine libre et les tautomères His.
+- [x] Un résidu, un état ou une extrémité absents du toppar lèvent `MissingParameterError` nommée, sans repli.
+- [x] Un modèle d'eau non inscrit lève `ConfigurationError` ; seul le TIP3P modifié de CHARMM est inscrit, sourcé (toppar, Jorgensen 1983 tableau I, Huang 2017 p. 6-7).
 
 **Tests** : K, U (chaque correspondance) ; V : règle 7 de `CLAUDE.md`, charge nette et absence de paramètre manquant pour chaque résidu pris en charge.
 

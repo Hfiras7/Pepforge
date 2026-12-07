@@ -1,0 +1,180 @@
+# Table attendue de la validation de l'étape 6 (M6.2), transcrite AVANT le script
+# validation/module06_charmm36m.py depuis /mnt/project-files/etape-06/m6.2/table-attendue-M6.2.md,
+# acceptée par Firas le 7 décembre 2026 (09 h 13 UTC).
+#
+# États : raisonnement écrit à la main dans tests/reference/charges.yaml (module 2), jamais
+# une sortie du code. RESI, patches et lignes : déclarations charmm36m.yaml (relevés M6.0),
+# relues dans top_all36_prot.rtf. Charges : celles de charges.yaml, calculées à la main.
+# Relecture de Firas du 7/12 : RGD (états et charges, 0 et 0), N-ter à 0,7992 et His à 0,9
+# du pKa validés ; la mention « à relire » de charges.yaml est levée pour ces cas par cette
+# relecture (charges.yaml n'est pas modifié en M6.2).
+version: 1
+reference_peptides: tests/reference/charges.yaml
+topology: src/pepforge/forcefields/data/charmm36m/top_all36_prot.rtf
+
+entry_lines:
+  ARG: 127
+  ASP: 248
+  CYS: 288
+  GLU: 380
+  GLY: 428
+  HSE: 509
+  HSP: 562
+  LYS: 727
+  PRO: 902
+  SER: 946
+  TYR: 1093
+  NTER: 1280
+  GLYP: 1297
+  ACE: 1331
+  CTER: 1460
+  PCTE: 1490
+  CT2: 1532
+  ASPP: 1576
+  DISU: 1673
+
+# Cas paramétrés : `residues` donne, par position, le RESI puis ses patches dans l'ordre
+# (patch d'état, puis patch terminal) ; `patches` donne (nom, position, raison).
+parametrized:
+  - id: 1
+    sequence: H-GGG-OH
+    ph: 7.4
+    states: {N: nterm_protonated, C: cterm_deprotonated}
+    residues: [[GLY, GLYP], [GLY], [GLY, CTER]]
+    patches: [[GLYP, 1, nterm_protonated], [CTER, 3, cterm_deprotonated]]
+    net_charge: 0
+    reread: "N-ter à 0,6 du pKa (f = 0,7992) : forme protonée validée par Firas le 7/12"
+  - id: 2
+    sequence: Ac-GGG-NH2
+    ph: 7.4
+    states: {}
+    residues: [[GLY, ACE], [GLY], [GLY, CT2]]
+    patches: [[ACE, 1, acetyl], [CT2, 3, amide]]
+    net_charge: 0
+  - id: 3
+    sequence: Ac-GPG-NH2
+    ph: 7.4
+    states: {}
+    residues: [[GLY, ACE], [PRO], [GLY, CT2]]
+    patches: [[ACE, 1, acetyl], [CT2, 3, amide]]
+    net_charge: 0
+  - id: 4
+    sequence: Ac-KDEY-NH2
+    ph: 7.4
+    states: {"1": lys_protonated, "2": asp_deprotonated, "3": glu_deprotonated, "4": tyr_protonated}
+    residues: [[LYS, ACE], [ASP], [GLU], [TYR, CT2]]
+    patches: [[ACE, 1, acetyl], [CT2, 4, amide]]
+    net_charge: -1
+  - id: 5
+    sequence: Ac-EEEE-NH2
+    ph: 7.4
+    states: {"1": glu_deprotonated, "2": glu_deprotonated, "3": glu_deprotonated, "4": glu_deprotonated}
+    residues: [[GLU, ACE], [GLU], [GLU], [GLU, CT2]]
+    patches: [[ACE, 1, acetyl], [CT2, 4, amide]]
+    net_charge: -4
+  - id: 6
+    sequence: H-GDG-OH
+    ph: 2.0
+    states: {N: nterm_protonated, "2": asp_protonated, C: cterm_protonated}
+    residues: [[GLY, GLYP], [ASP, ASPP], [GLY, PCTE]]
+    patches: [[GLYP, 1, nterm_protonated], [ASPP, 2, asp_protonated], [PCTE, 3, cterm_protonated]]
+    net_charge: 1
+  - id: 7
+    sequence: Ac-GHG-NH2
+    ph: 5.0
+    states: {"2": his_protonated}
+    residues: [[GLY, ACE], [HSP], [GLY, CT2]]
+    patches: [[ACE, 1, acetyl], [CT2, 3, amide]]
+    net_charge: 1
+  - id: 8
+    sequence: Ac-GHG-NH2
+    ph: 7.4
+    imposed: {"2": his_epsilon}
+    states: {"2": his_epsilon}
+    residues: [[GLY, ACE], [HSE], [GLY, CT2]]
+    patches: [[ACE, 1, acetyl], [CT2, 3, amide]]
+    net_charge: 0
+    reread: "His à 0,9 du pKa, tautomère his_epsilon imposé : validé par Firas le 7/12"
+  - id: 9
+    sequence: H-CG-OH
+    ph: 7.4
+    states: {N: nterm_protonated, "1": cys_protonated, C: cterm_deprotonated}
+    residues: [[CYS, NTER], [GLY, CTER]]
+    patches: [[NTER, 1, nterm_protonated], [CTER, 2, cterm_deprotonated]]
+    net_charge: 0
+    reread: "N-ter à 0,6 du pKa (f = 0,7992) : forme protonée validée par Firas le 7/12"
+  - id: 10
+    sequence: Ac-RGDS-NH2
+    ph: 7.4
+    states: {"1": arg_protonated, "3": asp_deprotonated}
+    residues: [[ARG, ACE], [GLY], [ASP], [SER, CT2]]
+    patches: [[ACE, 1, acetyl], [CT2, 4, amide]]
+    net_charge: 0
+    reread: "RGD, « à relire » dans charges.yaml : états et charge validés par Firas le 7/12"
+  - id: 11
+    sequence: H-RGDS-OH
+    ph: 7.4
+    states: {N: nterm_protonated, "1": arg_protonated, "3": asp_deprotonated, C: cterm_deprotonated}
+    residues: [[ARG, NTER], [GLY], [ASP], [SER, CTER]]
+    patches: [[NTER, 1, nterm_protonated], [CTER, 4, cterm_deprotonated]]
+    net_charge: 0
+    reread: "RGD et N-ter à 0,7992 : validés par Firas le 7/12"
+
+# Refus attendus : jamais comptés comme peptides paramétrés. `stage` : module2 (l'adaptateur
+# n'est pas appelé) ou adapter. `contains` : fragments que le message doit porter.
+# `states` (refus à l'adaptateur) : états du module 2 avant le refus, tirés du raisonnement de
+# la table (section 2 : pKa et pH de chaque case vide), recoupés avec `hand_net_charge`.
+refused:
+  - id: R1
+    sequence: H-CGC-OH
+    ph: 7.4
+    disulfide: [1, 3]
+    states: {N: nterm_protonated, C: cterm_deprotonated}
+    stage: adapter
+    error: UnsupportedFeatureError
+    contains: ["DISU", "(1, 3)"]
+    hand_net_charge: 0
+  - id: R2
+    sequence: Ac-GHG-NH2
+    ph: 7.4
+    stage: module2
+    error: ChemistryError
+    contains: ["his_delta ou his_epsilon"]
+  - id: R3
+    sequence: H-PA-OH
+    ph: 10.0
+    states: {N: nterm_deprotonated, C: cterm_deprotonated}
+    stage: adapter
+    error: MissingParameterError
+    contains: ["Pro N-terminale neutre", "top_all36_prot.rtf", "toppar_c36_feb26"]
+    hand_net_charge: -1
+    note: >-
+      Le pKa N-ter générique (8,0) sous-estime celui de l'amine de Pro (remarque de Firas,
+      7/12) : cas utilisé seulement pour atteindre la case vide ; module 2 non modifié.
+  - id: R4
+    sequence: Ac-AYA-NH2
+    ph: 12.0
+    states: {"2": tyr_deprotonated}
+    stage: adapter
+    error: MissingParameterError
+    contains: ["Tyr déprotonée", "top_all36_prot.rtf", "toppar_c36_feb26"]
+    hand_net_charge: -1
+  - id: R5
+    sequence: Ac-ARA-NH2
+    ph: 14.0
+    states: {"2": arg_deprotonated}
+    stage: adapter
+    error: MissingParameterError
+    contains: ["Arg neutre", "toppar_all36_prot_arg0.str", "top_all36_prot.rtf", "toppar_c36_feb26"]
+    hand_net_charge: 0
+    note: >-
+      pH 14, à 0,2 du pKa de Arg (13,8) : accepté par Firas seulement pour atteindre la case
+      vide, ce n'est pas un état physiologique.
+  - id: R6
+    sequence: Ac-A-NHMe
+    ph: 7.4
+    states: {}
+    stage: adapter
+    error: UnsupportedFeatureError
+    contains: ["peptide d'un seul résidu refusé", "do NOT use to create dipeptides, see ACED"]
+    hand_net_charge: 0

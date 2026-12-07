@@ -655,6 +655,10 @@ M5.3b (corrections R2 à R7) : le refus `covalent_contact_possible` porte `overl
 
 `validation/charmm_toppar.py` contrôle les SHA-256 du toppar, relit chaque ligne citée par `charmm36m.yaml`, puis dérive `charmm36m_names.yaml` : isomorphisme CCD ↔ `RESI` (+ patch d'état) pour chaque couple (résidu, état), puis pour chaque extrémité sur **chaque** résidu auquel elle s'applique (la correspondance doit être la même partout, sinon arrêt), et vérifie que la charge recalculée depuis le `.rtf` égale la somme des charges formelles du module 2. Les décisions géométriques (Asn, Gln, `CT2`) sont relues côté CCD (coordonnées idéales, ou règle `amide_cap` de `hydrogens.yaml`) et côté CHARMM (ligne IC et commentaire cités). Des H équivalents de charges différentes sans décision géométrique arrêtent le script. `tests/test_charmm36m.py` régénère la table et la recompare au fichier versionné.
 
+### 7.13 Validation de l'étape 6 (M6.2)
+
+`validation/module06_charmm36m.py` rejoue les peptides de référence de `tests/reference/charges.yaml` contre `validation/data/module06_charmm36m_expected.yaml`, table transcrite avant le script et acceptée par Firas le 7 décembre 2026. Chaque cas est protoné par le module 2 puis paramétré par l'adaptateur ; la charge attendue est celle calculée à la main, recoupée par une somme des charges relue dans le `.rtf` par un lecteur propre au script (ni l'adaptateur ni la table dérivée). Un refus attendu est jugé sur le type exact de l'exception, l'étape qui le lève et les fragments de son message, et n'est jamais compté comme un peptide paramétré. Résultats dans `validation/results/module06_charmm36m.yaml` ; code 0 si tout passe, 1 sinon (écart à présenter, jamais corrigé en changeant une attente).
+
 ## 8. Modifier un module isolément
 
 | Je veux... | Je touche | Je ne touche pas | Je vérifie |
