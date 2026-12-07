@@ -735,7 +735,9 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 ---
 
-## Étape 7 — Topologie pour NAMD
+## Étape X1 (ex-étape 7) — Topologie pour NAMD
+
+**Statut : SUSPENDUE** (décision de Firas, 7 décembre 2026) : l'étape 7 est renommée X1 et suspendue, NAMD et VMD ne pouvant pas être téléchargés depuis son poste. Son cadrage (Q-M7-1 à 13) reste accepté tel quel et reprendra quand Firas aura déposé les outils.
 
 **Moteur retenu : NAMD**, d'après le projet de thèse (NAMD pour l'affinement des modèles, la dynamique moléculaire et la minimisation d'énergie, VMD pour l'outillage). Fichiers visés : `.psf` et `.pdb` via `psfgen`, plus les `.prm`, `.rtf` et `.str` du champ de force. Rappel : un `.str` CHARMM est un *stream file* de topologie et de paramètres, pas un fichier de coordonnées.
 
