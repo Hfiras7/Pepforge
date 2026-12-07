@@ -559,7 +559,7 @@ flowchart LR
 
 **Tests** : K, U, I (séquence → protonation → construction) ; V : géométrie (longueurs de liaison, angles dièdres de la conformation demandée) comparée à des valeurs de référence sourcées ; tests marqués `external` si un outil externe est utilisé.
 
-**Revue** : inspection visuelle d'au moins une structure par peptide de référence (PyMOL ou VMD), consignée dans la PR. *M5.4 : fichiers des 22 cas construits et de `capped_l_peptide` fournis à Firas (`/mnt/project-files/module-05/m5.4/inspection/`) ; inspection en attente, reprise telle quelle au bilan, section 9.*
+**Revue** : inspection visuelle d'au moins une structure par peptide de référence (PyMOL ou VMD), consignée dans la PR. *M5.4 : fichiers des 22 cas construits et de `capped_l_peptide` fournis à Firas (`/mnt/project-files/module-05/m5.4/inspection/`) ; inspection faite par Firas le 7 décembre 2026 (PyMOL), conforme sur tous les points, reprise mot pour mot au bilan, section 9.*
 
 ### M5.1 — Hydrogènes et extrémités (lancée par Firas le 3 décembre 2026, 22 h 17 UTC)
 
@@ -667,7 +667,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 ### M5.4 — Validation et bilan de l'étape 5 (cadrage accepté par Firas le 5 décembre 2026, 17 h 12 UTC)
 
-**Statut : bilan remis, en attente de l'inspection visuelle de Firas.** Statut proposé du module : TERMINÉ ET VALIDÉ, avec limitations, inscrit seulement après l'inspection (Q-M5.4-2) ; [bilan](bilans/module-05-construction-3d.md).
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 7 décembre 2026 après son inspection visuelle, Q-M5.4-2) ; validé porte sur les contrôles et leur concordance avec les sources, 13 cas sur 28 ne sont pas prêts pour une simulation ; [bilan](bilans/module-05-construction-3d.md). *Historique : jusqu'à l'inspection, TERMINÉ MAIS NON VALIDÉ.*
 
 **Décisions de Firas (Q-M5.4-1 à 6)** : critère `clashes_intrachain` jugé sur les 22 cas construits, les 6 refusés listés avec leurs chevauchements sans garde (18, 4, 2, 6, 6, 17), renvoyés à 5R, jamais comptés comme réussis ; phrase en tête du bilan sur la portée de « validé » ; inspection des 22 structures et de `capped_l_peptide`, avec un .pml des paires sérieuses ; chemins /tmp inscrits comme limitation, sans correction ; pas de nouvelle campagne de défauts tant que `src/` ne change pas (toute modification de `src/` arrête M5.4) ; PR #32 fusionnée.
 
@@ -677,7 +677,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 - [x] Critères de l'étape 5 cochés avec leur preuve (bilan, section 6.3).
 - [x] Fichiers d'inspection régénérés depuis `ddc0bd9` : 23 structures (PDB, mmCIF), `inspection.pml` (36 paires sérieuses), chargé sans erreur par PyMOL open-source 3.2.0a0.
 - [x] Validations relancées sur la tête finale (résultats dans `validation/results/`).
-- [ ] Inspection visuelle de Firas reprise telle quelle au bilan, section 9.
+- [x] Inspection visuelle de Firas reprise telle quelle au bilan, section 9 (7 décembre 2026).
 
 ### M5.3b — Corrections R2 à R7 du code de M5.3 (cadrage accepté par Firas le 5 décembre 2026, 18 h 17 UTC)
 

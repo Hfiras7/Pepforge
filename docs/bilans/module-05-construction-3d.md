@@ -4,7 +4,7 @@
 
 Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas sur 28 ne sont pas prêts pour une simulation (FAIL ou refusés).
 
-**Statut proposé : TERMINÉ ET VALIDÉ, avec limitations** (Q-M5.4-2). **Non inscrit** : le statut ne sera inscrit qu'après l'inspection visuelle de Firas (section 9). Jusque-là, le statut en vigueur est **TERMINÉ MAIS NON VALIDÉ**.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 7 décembre 2026 après son inspection visuelle, section 9 ; Q-M5.4-2). *Historique : jusqu'à cette inspection, le statut en vigueur était TERMINÉ MAIS NON VALIDÉ.*
 
 ## Limitations (en tête du bilan, liste acceptée par Firas le 4 décembre 2026, complétée le 5 décembre)
 
@@ -154,10 +154,23 @@ Voir le tableau en tête du bilan. En outre :
 
 ## 8. Statut final
 
-**Proposé : TERMINÉ ET VALIDÉ, avec limitations.** Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas sur 28 ne sont pas prêts pour une simulation (FAIL ou refusés). Inscrit seulement après l'inspection visuelle de Firas (Q-M5.4-2) ; en vigueur jusque-là : TERMINÉ MAIS NON VALIDÉ.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations**, accepté par Firas le 7 décembre 2026 (section 9). Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas sur 28 ne sont pas prêts pour une simulation (FAIL ou refusés). *Historique : statut en vigueur jusqu'à son inspection, TERMINÉ MAIS NON VALIDÉ.*
 
 ## 9. Inspection visuelle de Firas
 
-**En attente de Firas.**
+Fichiers fournis (hors dépôt, `/mnt/project-files/module-05/m5.4/inspection/`, SHA-256 dans `SHA256SUMS`) : PDB et mmCIF des 22 cas construits et de `capped_l_peptide` hydrogéné à pH 7,4, et `inspection.pml` (PyMOL : un groupe par cas, chaque paire sérieuse de `structure.clashes_intrachain` en pointillé rouge, son chevauchement en commentaire). Régénérés le 7 décembre 2026 sur `main` à `3180de6` dans `/mnt/project-files/etape-05/inspection/` (SHA-256 identiques), avec une liste de contrôle mesurée par peptide et un script ChimeraX.
 
-Fichiers fournis (hors dépôt, `/mnt/project-files/module-05/m5.4/inspection/`, SHA-256 dans `SHA256SUMS`) : PDB et mmCIF des 22 cas construits et de `capped_l_peptide` hydrogéné à pH 7,4, et `inspection.pml` (PyMOL : un groupe par cas, chaque paire sérieuse de `structure.clashes_intrachain` en pointillé rouge, son chevauchement en commentaire). Le texte de Firas sera repris ici tel quel, daté, sans reformulation.
+Inspection de Firas, reçue le 7 décembre 2026 (16 h 56 UTC), reprise mot pour mot, ni écrite ni complétée par Claude. Comme pour sa revue de l'étape 6, seule l'option gardée est inscrite sur chaque ligne : les alternatives vides du formulaire (« / remarque : ___ », « / ___ », « / statut refusé : ___ ») sont retirées ; le champ « version ___ » est laissé tel que Firas l'a envoyé :
+
+> Inspection visuelle de Firas, 7 décembre 2026 (logiciel : PyMOL, version ___).
+> Fichiers inspectés : /mnt/project-files/etape-05/inspection/ (22 cas construits et capped_l_peptide hydrogéné, SHA-256 identiques au paquet M5.4).
+>
+> 1. Chiralité L des 22 cas et de capped_l_peptide : conforme.
+> 2. Liaisons peptidiques trans (ω) : conforme.
+> 3. Extrémités conservées (ACE, -CO-NH2, NME, amine libre, acide libre) : conforme.
+> 4. H amide dans le plan de la liaison peptidique : conforme.
+> 5. Pucker de Pro (Ac-GPG-NH2, UP et DOWN) : conforme.
+> 6. capped_l_peptide, ILE4 HG22–HD13 (0,47 Å) : conforme au FAIL attendu.
+> 7. Autres chevauchements sérieux (KDEY, EEEE étendu, GHG étendus, ACTIG, GPG) : conformes aux FAIL attendus, renvoyés à 5R ; contacts O–H quasi covalents de EEEE et KDEY couverts par la limitation de la PR 37.
+> 8. Autre remarque : aucune.
+> Conclusion : statut accepté, TERMINÉ ET VALIDÉ, avec limitations (« Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas sur 28 ne sont pas prêts pour une simulation »).
