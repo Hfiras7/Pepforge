@@ -1,0 +1,690 @@
+provenance:
+  python: 3.13.18
+  pyyaml: 6.0.3
+  commit: ac5d299f35115f8345bb6c93c1efedd582297410
+  working_tree_modified:
+  - validation/results/module06_charmm36m.yaml
+  expected_table: validation/data/module06_charmm36m_expected.yaml
+  expected_table_sha256: f9fd75b577a38f9b044a5458bb64ee5118dd8e0d2ec9a0fc2a86951e939ec761
+  toppar: toppar_c36_feb26
+  topology_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+parametrized:
+- id: 1
+  sequence: H-GGG-OH
+  ph: 7.4
+  residue_names: &id001
+  - GLY
+  - GLY
+  - GLY
+  patches: &id002
+  - - GLYP
+    - 1
+    - nterm_protonated
+  - - CTER
+    - 3
+    - cterm_deprotonated
+  net_charge: 0.0
+  rtf_charge: '0.00'
+- id: 2
+  sequence: Ac-GGG-NH2
+  ph: 7.4
+  residue_names: &id003
+  - GLY
+  - GLY
+  - GLY
+  patches: &id004
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 3
+    - amide
+  net_charge: 0.0
+  rtf_charge: '0.00'
+- id: 3
+  sequence: Ac-GPG-NH2
+  ph: 7.4
+  residue_names: &id005
+  - GLY
+  - PRO
+  - GLY
+  patches: &id006
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 3
+    - amide
+  net_charge: 0.0
+  rtf_charge: '0.00'
+- id: 4
+  sequence: Ac-KDEY-NH2
+  ph: 7.4
+  residue_names: &id007
+  - LYS
+  - ASP
+  - GLU
+  - TYR
+  patches: &id008
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 4
+    - amide
+  net_charge: -1.0
+  rtf_charge: '-1.000'
+- id: 5
+  sequence: Ac-EEEE-NH2
+  ph: 7.4
+  residue_names: &id009
+  - GLU
+  - GLU
+  - GLU
+  - GLU
+  patches: &id010
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 4
+    - amide
+  net_charge: -4.0
+  rtf_charge: '-4.00'
+- id: 6
+  sequence: H-GDG-OH
+  ph: 2.0
+  residue_names: &id011
+  - GLY
+  - ASP
+  - GLY
+  patches: &id012
+  - - GLYP
+    - 1
+    - nterm_protonated
+  - - ASPP
+    - 2
+    - asp_protonated
+  - - PCTE
+    - 3
+    - cterm_protonated
+  net_charge: 1.0
+  rtf_charge: '1.00'
+- id: 7
+  sequence: Ac-GHG-NH2
+  ph: 5.0
+  residue_names: &id013
+  - GLY
+  - HSP
+  - GLY
+  patches: &id014
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 3
+    - amide
+  net_charge: 1.0
+  rtf_charge: '1.00'
+- id: 8
+  sequence: Ac-GHG-NH2
+  ph: 7.4
+  residue_names: &id015
+  - GLY
+  - HSE
+  - GLY
+  patches: &id016
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 3
+    - amide
+  net_charge: 0.0
+  rtf_charge: '0.00'
+- id: 9
+  sequence: H-CG-OH
+  ph: 7.4
+  residue_names: &id017
+  - CYS
+  - GLY
+  patches: &id018
+  - - NTER
+    - 1
+    - nterm_protonated
+  - - CTER
+    - 2
+    - cterm_deprotonated
+  net_charge: 0.0
+  rtf_charge: '0.00'
+- id: 10
+  sequence: Ac-RGDS-NH2
+  ph: 7.4
+  residue_names: &id019
+  - ARG
+  - GLY
+  - ASP
+  - SER
+  patches: &id020
+  - - ACE
+    - 1
+    - acetyl
+  - - CT2
+    - 4
+    - amide
+  net_charge: 0.0
+  rtf_charge: '0.00'
+- id: 11
+  sequence: H-RGDS-OH
+  ph: 7.4
+  residue_names: &id021
+  - ARG
+  - GLY
+  - ASP
+  - SER
+  patches: &id022
+  - - NTER
+    - 1
+    - nterm_protonated
+  - - CTER
+    - 4
+    - cterm_deprotonated
+  net_charge: 0.0
+  rtf_charge: '0.00'
+refused:
+- id: R1
+  stage: adapter
+  error: UnsupportedFeatureError
+  message: 'CHARMM36m : Pont disulfure : PRES DISU relevé, mais refusé, le constructeur ne construisant
+    aucun pont (Q-M6-7) ; positions (1, 3)'
+- id: R2
+  stage: module2
+  error: ChemistryError
+  message: 'résidu HIS 2 : forme déprotonée majoritaire à pH 7.4, mais le pKa ne départage pas ses états
+    (his_delta ou his_epsilon). L''état doit être imposé dans la configuration.'
+- id: R3
+  stage: adapter
+  error: MissingParameterError
+  message: 'CHARMM36m : extrémité N free_amine (nterm_deprotonated) sur PRO : Pro N-terminale neutre :
+    aucun PRES dans top_all36_prot.rtf (Q-M6.0-6) (toppar_c36_feb26)'
+- id: R4
+  stage: adapter
+  error: MissingParameterError
+  message: 'CHARMM36m : résidu TYR 2, état tyr_deprotonated : Tyr déprotonée : aucun RESI ni PRES dans
+    top_all36_prot.rtf (Q-M6.0-6) (toppar_c36_feb26)'
+- id: R5
+  stage: adapter
+  error: MissingParameterError
+  message: 'CHARMM36m : résidu ARG 2, état arg_deprotonated : Arg neutre : aucune entrée dans top_all36_prot.rtf
+    (Q-M6.0-6) ; piste future, le stream stream/prot/toppar_all36_prot_arg0.str de l''archive, non chargé
+    (toppar_c36_feb26)'
+- id: R6
+  stage: adapter
+  error: UnsupportedFeatureError
+  message: 'CHARMM36m : peptide d''un seul résidu refusé ; ACE et ACP portent « do NOT use to create dipeptides,
+    see ACED » (ACPD), patches non relevés en M6.0'
+summary:
+  checks: 104
+  passed: 104
+  failed: []
+  parametrized: 11
+  refused: 6
+checks:
+- check: 'cas 1 : charge de la table = charges.yaml'
+  ok: true
+  detail: 0
+- check: 'cas 2 : charge de la table = charges.yaml'
+  ok: true
+  detail: 0
+- check: 'cas 3 : charge de la table = charges.yaml'
+  ok: true
+  detail: 0
+- check: 'cas 4 : charge de la table = charges.yaml'
+  ok: true
+  detail: -1
+- check: 'cas 5 : charge de la table = charges.yaml'
+  ok: true
+  detail: -4
+- check: 'cas 6 : charge de la table = charges.yaml'
+  ok: true
+  detail: 1
+- check: 'cas 7 : charge de la table = charges.yaml'
+  ok: true
+  detail: 1
+- check: 'cas 8 : charge de la table = charges.yaml'
+  ok: true
+  detail: 0
+- check: 'cas 9 : charge de la table = charges.yaml'
+  ok: true
+  detail: 0
+- check: 'cas 10 : charge de la table = charges.yaml'
+  ok: true
+  detail: 0
+- check: 'cas 11 : charge de la table = charges.yaml'
+  ok: true
+  detail: 0
+- check: 'refus R1 : pont et charge de charges.yaml'
+  ok: true
+  detail:
+    disulfide:
+    - 1
+    - 3
+- check: refus du module 2 = ceux de charges.yaml
+  ok: true
+  detail:
+  - - Ac-GHG-NH2
+    - 7.4
+- check: les cas de charges.yaml sont tous couverts
+  ok: true
+  detail:
+    table: 12
+    charges.yaml: 12
+- check: lignes des entrées = lignes du .rtf
+  ok: true
+  detail:
+    ARG: 127
+    ASP: 248
+    CYS: 288
+    GLU: 380
+    GLY: 428
+    HSE: 509
+    HSP: 562
+    LYS: 727
+    PRO: 902
+    SER: 946
+    TYR: 1093
+    NTER: 1280
+    GLYP: 1297
+    ACE: 1331
+    CTER: 1460
+    PCTE: 1490
+    CT2: 1532
+    ASPP: 1576
+    DISU: 1673
+- check: 'cas 1 H-GGG-OH pH 7.4 : états du module 2 = états à la main'
+  ok: true
+  detail:
+    N: nterm_protonated
+    C: cterm_deprotonated
+- check: 'cas 1 H-GGG-OH pH 7.4 : RESI par position'
+  ok: true
+  detail: *id001
+- check: 'cas 1 H-GGG-OH pH 7.4 : patches (nom, position, raison)'
+  ok: true
+  detail: *id002
+- check: 'cas 1 H-GGG-OH pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: 0.0
+    module2: 0
+    rtf: '0.00'
+    hand: 0
+- check: 'cas 1 H-GGG-OH pH 7.4 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 1 H-GGG-OH pH 7.4 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 1 H-GGG-OH pH 7.4 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 : états du module 2 = états à la main'
+  ok: true
+  detail: {}
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 : RESI par position'
+  ok: true
+  detail: *id003
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 : patches (nom, position, raison)'
+  ok: true
+  detail: *id004
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: 0.0
+    module2: 0
+    rtf: '0.00'
+    hand: 0
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 : états du module 2 = états à la main'
+  ok: true
+  detail: {}
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 : RESI par position'
+  ok: true
+  detail: *id005
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 : patches (nom, position, raison)'
+  ok: true
+  detail: *id006
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: 0.0
+    module2: 0
+    rtf: '0.00'
+    hand: 0
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : états du module 2 = états à la main'
+  ok: true
+  detail:
+    '1': lys_protonated
+    '2': asp_deprotonated
+    '3': glu_deprotonated
+    '4': tyr_protonated
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : RESI par position'
+  ok: true
+  detail: *id007
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : patches (nom, position, raison)'
+  ok: true
+  detail: *id008
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: -1.0
+    module2: -1
+    rtf: '-1.000'
+    hand: -1
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : états du module 2 = états à la main'
+  ok: true
+  detail:
+    '1': glu_deprotonated
+    '2': glu_deprotonated
+    '3': glu_deprotonated
+    '4': glu_deprotonated
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : RESI par position'
+  ok: true
+  detail: *id009
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : patches (nom, position, raison)'
+  ok: true
+  detail: *id010
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: -4.0
+    module2: -4
+    rtf: '-4.00'
+    hand: -4
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 6 H-GDG-OH pH 2.0 : états du module 2 = états à la main'
+  ok: true
+  detail:
+    N: nterm_protonated
+    '2': asp_protonated
+    C: cterm_protonated
+- check: 'cas 6 H-GDG-OH pH 2.0 : RESI par position'
+  ok: true
+  detail: *id011
+- check: 'cas 6 H-GDG-OH pH 2.0 : patches (nom, position, raison)'
+  ok: true
+  detail: *id012
+- check: 'cas 6 H-GDG-OH pH 2.0 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: 1.0
+    module2: 1
+    rtf: '1.00'
+    hand: 1
+- check: 'cas 6 H-GDG-OH pH 2.0 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 6 H-GDG-OH pH 2.0 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 6 H-GDG-OH pH 2.0 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 : états du module 2 = états à la main'
+  ok: true
+  detail:
+    '2': his_protonated
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 : RESI par position'
+  ok: true
+  detail: *id013
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 : patches (nom, position, raison)'
+  ok: true
+  detail: *id014
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: 1.0
+    module2: 1
+    rtf: '1.00'
+    hand: 1
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 : états du module 2 = états à la main'
+  ok: true
+  detail:
+    '2': his_epsilon
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 : RESI par position'
+  ok: true
+  detail: *id015
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 : patches (nom, position, raison)'
+  ok: true
+  detail: *id016
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: 0.0
+    module2: 0
+    rtf: '0.00'
+    hand: 0
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 9 H-CG-OH pH 7.4 : états du module 2 = états à la main'
+  ok: true
+  detail:
+    N: nterm_protonated
+    '1': cys_protonated
+    C: cterm_deprotonated
+- check: 'cas 9 H-CG-OH pH 7.4 : RESI par position'
+  ok: true
+  detail: *id017
+- check: 'cas 9 H-CG-OH pH 7.4 : patches (nom, position, raison)'
+  ok: true
+  detail: *id018
+- check: 'cas 9 H-CG-OH pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: 0.0
+    module2: 0
+    rtf: '0.00'
+    hand: 0
+- check: 'cas 9 H-CG-OH pH 7.4 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 9 H-CG-OH pH 7.4 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 9 H-CG-OH pH 7.4 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : états du module 2 = états à la main'
+  ok: true
+  detail:
+    '1': arg_protonated
+    '3': asp_deprotonated
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : RESI par position'
+  ok: true
+  detail: *id019
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : patches (nom, position, raison)'
+  ok: true
+  detail: *id020
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: 0.0
+    module2: 0
+    rtf: '0.00'
+    hand: 0
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'cas 11 H-RGDS-OH pH 7.4 : états du module 2 = états à la main'
+  ok: true
+  detail:
+    N: nterm_protonated
+    '1': arg_protonated
+    '3': asp_deprotonated
+    C: cterm_deprotonated
+- check: 'cas 11 H-RGDS-OH pH 7.4 : RESI par position'
+  ok: true
+  detail: *id021
+- check: 'cas 11 H-RGDS-OH pH 7.4 : patches (nom, position, raison)'
+  ok: true
+  detail: *id022
+- check: 'cas 11 H-RGDS-OH pH 7.4 : charge nette = charge à la main = somme relue dans le .rtf'
+  ok: true
+  detail:
+    adapter: 0.0
+    module2: 0
+    rtf: '0.00'
+    hand: 0
+- check: 'cas 11 H-RGDS-OH pH 7.4 : aucun paramètre manquant'
+  ok: true
+  detail: []
+- check: 'cas 11 H-RGDS-OH pH 7.4 : fichiers du toppar déclarés'
+  ok: true
+  detail:
+  - par_all36m_prot.prm
+  - top_all36_prot.rtf
+  - toppar_water_ions.str
+- check: 'cas 11 H-RGDS-OH pH 7.4 : assert_forcefield_contract'
+  ok: true
+  detail: passe
+- check: 'refus R1 H-CGC-OH pH 7.4 : refusé par adapter, UnsupportedFeatureError'
+  ok: true
+  detail:
+    stage: adapter
+    error: UnsupportedFeatureError
+- check: 'refus R1 H-CGC-OH pH 7.4 : message nommé'
+  ok: true
+  detail: 'CHARMM36m : Pont disulfure : PRES DISU relevé, mais refusé, le constructeur ne construisant
+    aucun pont (Q-M6-7) ; positions (1, 3)'
+- check: 'refus R2 Ac-GHG-NH2 pH 7.4 : refusé par module2, ChemistryError'
+  ok: true
+  detail:
+    stage: module2
+    error: ChemistryError
+- check: 'refus R2 Ac-GHG-NH2 pH 7.4 : message nommé'
+  ok: true
+  detail: 'résidu HIS 2 : forme déprotonée majoritaire à pH 7.4, mais le pKa ne départage pas ses états
+    (his_delta ou his_epsilon). L''état doit être imposé dans la configuration.'
+- check: 'refus R3 H-PA-OH pH 10.0 : refusé par adapter, MissingParameterError'
+  ok: true
+  detail:
+    stage: adapter
+    error: MissingParameterError
+- check: 'refus R3 H-PA-OH pH 10.0 : message nommé'
+  ok: true
+  detail: 'CHARMM36m : extrémité N free_amine (nterm_deprotonated) sur PRO : Pro N-terminale neutre :
+    aucun PRES dans top_all36_prot.rtf (Q-M6.0-6) (toppar_c36_feb26)'
+- check: 'refus R4 Ac-AYA-NH2 pH 12.0 : refusé par adapter, MissingParameterError'
+  ok: true
+  detail:
+    stage: adapter
+    error: MissingParameterError
+- check: 'refus R4 Ac-AYA-NH2 pH 12.0 : message nommé'
+  ok: true
+  detail: 'CHARMM36m : résidu TYR 2, état tyr_deprotonated : Tyr déprotonée : aucun RESI ni PRES dans
+    top_all36_prot.rtf (Q-M6.0-6) (toppar_c36_feb26)'
+- check: 'refus R5 Ac-ARA-NH2 pH 14.0 : refusé par adapter, MissingParameterError'
+  ok: true
+  detail:
+    stage: adapter
+    error: MissingParameterError
+- check: 'refus R5 Ac-ARA-NH2 pH 14.0 : message nommé'
+  ok: true
+  detail: 'CHARMM36m : résidu ARG 2, état arg_deprotonated : Arg neutre : aucune entrée dans top_all36_prot.rtf
+    (Q-M6.0-6) ; piste future, le stream stream/prot/toppar_all36_prot_arg0.str de l''archive, non chargé
+    (toppar_c36_feb26)'
+- check: 'refus R6 Ac-A-NHMe pH 7.4 : refusé par adapter, UnsupportedFeatureError'
+  ok: true
+  detail:
+    stage: adapter
+    error: UnsupportedFeatureError
+- check: 'refus R6 Ac-A-NHMe pH 7.4 : message nommé'
+  ok: true
+  detail: 'CHARMM36m : peptide d''un seul résidu refusé ; ACE et ACP portent « do NOT use to create dipeptides,
+    see ACED » (ACPD), patches non relevés en M6.0'
