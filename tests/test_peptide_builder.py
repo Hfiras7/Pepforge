@@ -27,6 +27,7 @@ from pepforge.build import (
     check_buildable,
     peptide_builder,
 )
+from pepforge.build.rotamers import RotamerPolicy
 from pepforge.checks import Status
 from pepforge.config import PrepConfig, SimulationGoal, StructureSelection, ValidationLevel
 from pepforge.core import Link, LinkKind, ProtonationResult
@@ -155,6 +156,17 @@ CONTACT_REFUSED = {
     "H-RGDS-OH": ("A:GLY2:O–A:ASP3:OD1", 1.19),
     "Ac-ACTIG-NH2": ("A:ALA1:O–A:CYS2:SG", 1.99),
 }
+# Depuis 5R (Q-M5R-5, Q-M5R.0-7) : garde étendue aux H, inter-résidus ; seul cas de la table
+# qui change, Ac-EEEE-NH2 étendu (O(i−1)–HG3 de Glu à 1,31 Å ≤ 1,42 Å, rayons O 0,66 et H 0,31
+# de Cordero 2008, tableau 2, p. 2835, + 0,45 Å).
+HYDROGEN_CONTACT_REFUSED = {
+    "Ac-EEEE-NH2": (
+        "A:ACE0:O–A:GLU1:HG3",
+        "A:GLU1:O–A:GLU2:HG3",
+        "A:GLU2:O–A:GLU3:HG3",
+        "A:GLU3:O–A:GLU4:HG3",
+    ),
+}
 CASES = [
     pytest.param(
         seq,
@@ -167,11 +179,18 @@ CASES = [
     )
     for seq, ph, prot, heavy, h in TABLE
     for conf in (EXTENDED, HELIX)
-    if not (conf == EXTENDED and seq in CONTACT_REFUSED)
+    if not (conf == EXTENDED and (seq in CONTACT_REFUSED or seq in HYDROGEN_CONTACT_REFUSED))
 ]
 
 
 # --- Outils --------------------------------------------------------------------------------
+
+
+RULE_WORDING_5R = (
+    "règle provisoire : rayons lus (Cordero 2008, tableau 2, p. 2835), "
+    "tolérance d'Open Babel (O'Boyle 2011)"
+)
+"""Libellé de la garde décidé par Firas (Q-M5R.0-6), recopié mot pour mot."""
 
 
 def _sub(a: Vec, b: Vec) -> Vec:
@@ -222,15 +241,17 @@ def _build(
 ) -> tuple[BuiltPeptide, Journal]:
     peptide = parse_sequence(sequence, notation="one_letter")
     journal = Journal()
-    built = PeptideBuilder(conformation, _protonate(peptide, ph, protonation or {})).construct(
-        peptide, journal
-    )
+    built = PeptideBuilder(
+        conformation, _protonate(peptide, ph, protonation or {}), rotamers=RotamerPolicy.ccd_ideal()
+    ).construct(peptide, journal)
     return built, journal
 
 
 def _build_into(sequence: str, conformation: str, journal: Journal) -> BuiltPeptide:
     peptide = parse_sequence(sequence, notation="one_letter")
-    return PeptideBuilder(conformation, _protonate(peptide, 7.4, {})).construct(peptide, journal)
+    return PeptideBuilder(
+        conformation, _protonate(peptide, 7.4, {}), rotamers=RotamerPolicy.ccd_ideal()
+    ).construct(peptide, journal)
 
 
 def _xyz(structure: Structure) -> dict[tuple[int, str], Vec]:
@@ -387,7 +408,9 @@ def test_a_non_planar_carbonyl_column_refuses_the_build(monkeypatch: pytest.Monk
     monkeypatch.setattr(backbone, "read_data_file", lambda name: data)
     geometry = backbone.load_backbone_geometry.__wrapped__()
     peptide = parse_sequence("Ac-AAA-NH2", notation="one_letter")
-    builder = PeptideBuilder(HELIX, _protonate(peptide, 7.4, {}), geometry=geometry)
+    builder = PeptideBuilder(
+        HELIX, _protonate(peptide, 7.4, {}), geometry=geometry, rotamers=RotamerPolicy.ccd_ideal()
+    )
     journal = Journal()
     with pytest.raises(ReferenceDataError, match=r"360\.1° au lieu de 360\.0°"):
         builder.construct(peptide, journal)
@@ -411,7 +434,9 @@ def test_atom_counts_match_the_m5_2_0_table(
 
 def test_builder_contract() -> None:
     peptide = parse_sequence("Ac-RGDS-NH2", notation="one_letter")
-    builder = PeptideBuilder(HELIX, _protonate(peptide, 7.4, {}))
+    builder = PeptideBuilder(
+        HELIX, _protonate(peptide, 7.4, {}), rotamers=RotamerPolicy.ccd_ideal()
+    )
     assert isinstance(builder, StructureBuilder)
     assert_builder_contract(builder, peptide)
 
@@ -611,7 +636,9 @@ def test_a_declared_bridge_is_a_named_refusal() -> None:
     peptide = parse_sequence("H-CGC-OH", notation="one_letter").with_link(
         Link(LinkKind.DISULFIDE, 1, 3)
     )
-    builder = PeptideBuilder(HELIX, _protonate(peptide, 7.4, {}))
+    builder = PeptideBuilder(
+        HELIX, _protonate(peptide, 7.4, {}), rotamers=RotamerPolicy.ccd_ideal()
+    )
     with pytest.raises(BuildRefusedError, match="pont disulfure") as error:
         builder.build(peptide, Journal())
     assert error.value.refusal == "disulfide_not_built"
@@ -660,7 +687,7 @@ def test_contact_guard_applies_to_the_helix_too(
     entry = next(e for e in journal.entries if e.action == "build_peptide")
     expected = f"{pair} à {distance:.2f} Å (borne {bound:.2f} Å)"
     assert expected in entry.parameters["closest_contacts"]
-    assert "règle de construction provisoire, borne à sourcer" in entry.parameters["contact_guard"]
+    assert RULE_WORDING_5R in entry.parameters["contact_guard"]
     assert "provisoire" in entry.parameters["contact_guard_rule"]
     pairs = {
         p.label: p
@@ -675,11 +702,47 @@ def test_contact_guard_applies_to_the_helix_too(
     assert pairs[pair].distance > pairs[pair].bound
 
 
+@pytest.mark.parametrize("sequence", sorted(HYDROGEN_CONTACT_REFUSED))
+def test_the_guard_extended_to_hydrogens_refuses_the_named_case(sequence: str) -> None:
+    """Q-M5R-5 : garde après la pose des H, inter-résidus seulement ; refus nommé, avec les
+    chevauchements du peptide hydrogéné ; jamais une paire intra-résidu (clashes_intrachain)."""
+    journal = Journal()
+    with pytest.raises(BuildRefusedError) as raised:
+        _build_into(sequence, EXTENDED, journal)
+    error = raised.value
+    assert error.refusal == "covalent_contact_possible"
+    assert error.overlaps_computed is True and error.overlaps
+    message = str(error)
+    assert RULE_WORDING_5R in message and "garde étendue aux H, Q-M5R-5" in message
+    for pair in HYDROGEN_CONTACT_REFUSED[sequence]:
+        assert f"{pair} à 1.31 Å ≤ 1.42 Å" in message
+    entry = next(e for e in journal.entries if e.action == "hydrogen_contact_guard")
+    assert len(entry.parameters["contacts"]) == len(HYDROGEN_CONTACT_REFUSED[sequence])
+    assert [e.action for e in journal.entries][-1] == "build_refused"
+
+
+def test_the_hydrogen_guard_skips_pairs_within_two_bonds() -> None:
+    """C(i)–N(i+1) (une liaison) a sa distance imposée par la construction, sous la borne :
+    jamais évaluée ; les paires intra-résidu non plus."""
+    built, journal = _build("Ac-GGG-NH2", EXTENDED)
+    atoms = built.structure.atoms
+    judge = peptide_builder.OverlapJudge(atoms, built.sites, built.protonation)
+    positions = [(a.x, a.y, a.z) for a in atoms]
+    every = [(i, j) for i in range(len(atoms)) for j in range(i + 1, len(atoms))]
+    criteria = load_covalent_criteria()
+    assert peptide_builder.hydrogen_contact_pairs(atoms, positions, every, judge, criteria) == []
+    index = {(a.residue_number, a.name): k for k, a in enumerate(atoms)}
+    near = (index[(1, "C")], index[(2, "N")])
+    assert math.dist(positions[near[0]], positions[near[1]]) <= criteria.max_distance("C", "N")
+    entry = next(e for e in journal.entries if e.action == "build_peptide")
+    assert "Q-M5R-5" in entry.parameters["hydrogen_guard"]
+
+
 def test_contact_guard_is_never_an_overlap_judgement() -> None:
     with pytest.raises(BuildRefusedError) as error:
         _build("Ac-RGDS-NH2", EXTENDED)
     message = str(error.value)
-    assert "règle de construction provisoire, borne à sourcer" in message
+    assert RULE_WORDING_5R in message
     assert "recouvrement" not in message and "chevauchement" not in message.split("jamais")[0]
     assert "rotamère" in message
 
@@ -751,7 +814,9 @@ def test_unknown_or_missing_conformation_is_a_configuration_error() -> None:
     peptide = parse_sequence("Ac-GGG-NH2", notation="one_letter")
     protonation = _protonate(peptide, 7.4, {})
     with pytest.raises(Exception) as caught:
-        PeptideBuilder("beta_sheet", protonation).build(peptide, Journal())
+        PeptideBuilder("beta_sheet", protonation, rotamers=RotamerPolicy.ccd_ideal()).build(
+            peptide, Journal()
+        )
     # Refus nommé, jamais une KeyError (D26, Firas, 4 décembre 2026, 8 h 40 UTC).
     assert type(caught.value) is ConfigurationError, f"refus non nommé : {caught.value!r}"
     message = str(caught.value)
@@ -760,20 +825,27 @@ def test_unknown_or_missing_conformation_is_a_configuration_error() -> None:
     geometry = load_backbone_geometry()
     injected = dataclasses.replace(geometry, conformations={HELIX: geometry.conformation(HELIX)})
     with pytest.raises(ConfigurationError, match="absente de géométrie fournie au constructeur"):
-        PeptideBuilder(EXTENDED, protonation, geometry=injected).build(peptide, Journal())
+        PeptideBuilder(
+            EXTENDED, protonation, geometry=injected, rotamers=RotamerPolicy.ccd_ideal()
+        ).build(peptide, Journal())
     with pytest.raises(ReferenceDataError, match="aucune conformation définie"):
         PeptideBuilder(
-            HELIX, protonation, geometry=dataclasses.replace(geometry, conformations={})
+            HELIX,
+            protonation,
+            geometry=dataclasses.replace(geometry, conformations={}),
+            rotamers=RotamerPolicy.ccd_ideal(),
         ).build(peptide, Journal())
     with pytest.raises(TypeError):
-        PeptideBuilder(protonation=protonation)  # type: ignore[call-arg]
+        PeptideBuilder(protonation=protonation, rotamers=RotamerPolicy.ccd_ideal())  # type: ignore[call-arg]
 
 
 def test_protonation_of_another_peptide_is_refused() -> None:
     peptide = parse_sequence("Ac-GGG-NH2", notation="one_letter")
     other = parse_sequence("Ac-GAG-NH2", notation="one_letter")
     with pytest.raises(ConfigurationError, match="protonation"):
-        PeptideBuilder(HELIX, _protonate(other, 7.4, {})).build(peptide, Journal())
+        PeptideBuilder(HELIX, _protonate(other, 7.4, {}), rotamers=RotamerPolicy.ccd_ideal()).build(
+            peptide, Journal()
+        )
 
 
 def test_histidine_without_tautomer_is_refused_before_building() -> None:
@@ -938,7 +1010,9 @@ def test_a_hydrogen_refusal_is_journaled_as_a_refusal_not_a_build() -> None:
     peptide = parse_sequence("Ac-GRG-NH2", notation="one_letter")
     journal = Journal()
     with pytest.raises(ChemistryError, match="Arg"):
-        PeptideBuilder(HELIX, _protonate(peptide, 13.9, {})).construct(peptide, journal)
+        PeptideBuilder(
+            HELIX, _protonate(peptide, 13.9, {}), rotamers=RotamerPolicy.ccd_ideal()
+        ).construct(peptide, journal)
     assert [e.action for e in journal.entries] == ["build_refused"]
     assert journal.entries[0].parameters["error_type"] == "ChemistryError"
 
@@ -948,8 +1022,12 @@ def test_a_peptide_carrying_other_protonation_states_is_refused() -> None:
     peptide = parse_sequence("H-GDG-OH", notation="one_letter")
     at_ph_2 = _protonate(peptide, 2.0, {}).peptide
     with pytest.raises(ConfigurationError, match="états de protonation"):
-        PeptideBuilder(HELIX, _protonate(peptide, 7.4, {})).build(at_ph_2, Journal())
-    built = PeptideBuilder(HELIX, _protonate(peptide, 2.0, {})).build(at_ph_2, Journal())
+        PeptideBuilder(
+            HELIX, _protonate(peptide, 7.4, {}), rotamers=RotamerPolicy.ccd_ideal()
+        ).build(at_ph_2, Journal())
+    built = PeptideBuilder(
+        HELIX, _protonate(peptide, 2.0, {}), rotamers=RotamerPolicy.ccd_ideal()
+    ).build(at_ph_2, Journal())
     assert built.peptide == at_ph_2
 
 
@@ -957,7 +1035,9 @@ def test_the_protonation_used_is_kept_with_the_build() -> None:
     """Le peptide reçu peut ne porter aucun état : ceux construits sont dans `protonation`."""
     peptide = parse_sequence("Ac-GHG-NH2", notation="one_letter")
     protonation = _protonate(peptide, 7.4, {"2": "his_epsilon"})
-    built = PeptideBuilder(HELIX, protonation).construct(peptide, Journal())
+    built = PeptideBuilder(HELIX, protonation, rotamers=RotamerPolicy.ccd_ideal()).construct(
+        peptide, Journal()
+    )
     assert built.protonation is protonation
     assert built.structure.peptide is not None
     assert built.structure.peptide.residues[1].protonation is None

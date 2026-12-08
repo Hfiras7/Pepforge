@@ -21,6 +21,7 @@ from typing import Any
 import pytest
 
 from pepforge.build import PROLINE_REFUSAL, BuiltPeptide, PeptideBuilder, peptide_builder
+from pepforge.build.rotamers import RotamerPolicy
 from pepforge.checks import Status
 from pepforge.exceptions import BuildRefusedError, ConfigurationError, ReferenceDataError
 from pepforge.io.sequence import parse_sequence
@@ -142,7 +143,11 @@ def _gpg(conformation: str, pucker: str | None, **kwargs: Any) -> tuple[BuiltPep
     journal = Journal()
     puckers = None if pucker is None else {"PRO2": pucker}
     built = PeptideBuilder(
-        conformation, _protonate(peptide, 7.4, {}), proline_puckers=puckers, **kwargs
+        conformation,
+        _protonate(peptide, 7.4, {}),
+        proline_puckers=puckers,
+        **kwargs,
+        rotamers=RotamerPolicy.ccd_ideal(),
     ).construct(peptide, journal)
     return built, journal
 
@@ -282,7 +287,10 @@ def test_ring_hydrogen_limitation_is_quantified_per_residue() -> None:
 def test_extended_proline_is_a_named_refusal(pucker: str) -> None:
     peptide = parse_sequence("Ac-GPG-NH2", notation="one_letter")
     builder = PeptideBuilder(
-        EXTENDED, _protonate(peptide, 7.4, {}), proline_puckers={"PRO2": pucker}
+        EXTENDED,
+        _protonate(peptide, 7.4, {}),
+        proline_puckers={"PRO2": pucker},
+        rotamers=RotamerPolicy.ccd_ideal(),
     )
     journal = Journal()
     with pytest.raises(BuildRefusedError) as error:
@@ -336,9 +344,12 @@ def test_missing_pucker_is_a_named_configuration_error() -> None:
 def test_wrong_pucker_declarations_are_named_errors(puckers: dict[str, str], message: str) -> None:
     peptide = parse_sequence("Ac-GPG-NH2", notation="one_letter")
     with pytest.raises(ConfigurationError, match=message):
-        PeptideBuilder(HELIX, _protonate(peptide, 7.4, {}), proline_puckers=puckers).build(
-            peptide, Journal()
-        )
+        PeptideBuilder(
+            HELIX,
+            _protonate(peptide, 7.4, {}),
+            proline_puckers=puckers,
+            rotamers=RotamerPolicy.ccd_ideal(),
+        ).build(peptide, Journal())
 
 
 def test_a_closure_without_the_declared_sign_of_chi2_is_refused(
@@ -356,13 +367,19 @@ def test_a_closure_without_the_declared_sign_of_chi2_is_refused(
 def test_n_terminal_free_proline_is_refused_and_acetylated_proline_is_built() -> None:
     peptide = parse_sequence("H-PG-OH", notation="one_letter")
     with pytest.raises(BuildRefusedError) as error:
-        PeptideBuilder(HELIX, _protonate(peptide, 7.4, {}), proline_puckers={"PRO1": "UP"}).build(
-            peptide, Journal()
-        )
+        PeptideBuilder(
+            HELIX,
+            _protonate(peptide, 7.4, {}),
+            proline_puckers={"PRO1": "UP"},
+            rotamers=RotamerPolicy.ccd_ideal(),
+        ).build(peptide, Journal())
     assert error.value.refusal == "proline_n_terminal_no_phi"
     capped = parse_sequence("Ac-PG-NH2", notation="one_letter")
     built = PeptideBuilder(
-        HELIX, _protonate(capped, 7.4, {}), proline_puckers={"PRO1": "DOWN"}
+        HELIX,
+        _protonate(capped, 7.4, {}),
+        proline_puckers={"PRO1": "DOWN"},
+        rotamers=RotamerPolicy.ccd_ideal(),
     ).construct(capped, Journal())
     xyz = _xyz(built.structure)
     assert _dihedral(xyz[(0, "C")], xyz[(1, "N")], xyz[(1, "CA")], xyz[(1, "C")]) == pytest.approx(

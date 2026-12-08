@@ -17,9 +17,11 @@ from pepforge.build.peptide_builder import (
     check_buildable,
     contact_pairs,
 )
+from pepforge.build.rotamers import NO_ROTAMER_REFUSAL, RotamerChoice, RotamerPolicy
 
 __all__ = [
     "CONTACT_REFUSAL",
+    "NO_ROTAMER_REFUSAL",
     "PROLINE_REFUSAL",
     "BuiltPeptide",
     "ContactPair",
@@ -28,6 +30,8 @@ __all__ = [
     "PeptideBuilder",
     "ResidueHydrogens",
     "ResidueSite",
+    "RotamerChoice",
+    "RotamerPolicy",
     "StructureBuilder",
     "StructureModifier",
     "check_buildable",

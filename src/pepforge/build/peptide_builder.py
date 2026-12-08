@@ -31,13 +31,24 @@ from __future__ import annotations
 import heapq
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from typing import NoReturn
 
 from pepforge.build.hydrogens import HydrogenPlacement, HydrogenPlacer, ResidueSite
 from pepforge.build.hydrogens import place_by_internal as _place
-from pepforge.build.overlaps import steric_overlaps
+from pepforge.build.overlaps import OverlapJudge, steric_overlaps
+from pepforge.build.rotamers import (
+    CCD_IDEAL,
+    DECLARED,
+    NO_ROTAMER_REFUSAL,
+    ROTAMER_LIMITATION,
+    ROTATABLE_GROUPS_LIMITATION,
+    RotamerChoice,
+    RotamerPolicy,
+    SideChainRotor,
+    declared_choices,
+)
 from pepforge.core.peptide import LinkKind, Peptide
 from pepforge.core.protonation import ProtonationResult
 from pepforge.core.structure import Atom, Structure
@@ -70,6 +81,7 @@ from pepforge.residues.hydrogens import (
     load_ccd_geometry,
     residue_roles,
 )
+from pepforge.residues.rotamers import RotamerLibrary, load_rotamer_library
 from pepforge.residues.structure_components import CovalentCriteria, load_covalent_criteria
 
 Vec = tuple[float, float, float]
@@ -100,6 +112,12 @@ RING_HYDROGENS_LIMITATION = (
 )
 
 CONTACT_REFUSAL = (
+    "contact covalent possible entre résidus (règle provisoire : rayons lus (Cordero 2008, "
+    "tableau 2, p. 2835), tolérance d'Open Babel (O'Boyle 2011))"
+)
+"""Libellé arrêté par Firas (Q-M5R.0-6, 8 décembre 2026) ; avant 5R : « règle de construction
+provisoire, borne à sourcer » (`CONTACT_REFUSAL_BEFORE_5R`)."""
+CONTACT_REFUSAL_BEFORE_5R = (
     "contact covalent possible entre résidus (règle de construction provisoire, borne à sourcer)"
 )
 """Libellé de la garde de contact (Firas, 4 décembre 2026, 8 h 18 UTC) : garde provisoire,
@@ -109,13 +127,22 @@ Firas Q-M5.3-6) : chaque refus rapporte les chevauchements que ce contrôle aura
 sur le peptide construit sans la garde."""
 
 
+GUARD_RULE_WORDING = (
+    "règle provisoire : rayons lus (Cordero 2008, tableau 2, p. 2835), tolérance d'Open Babel "
+    "(O'Boyle 2011)"
+)
+"""Formule de Firas (Q-M5R.0-6) ; avant 5R : « règle de construction provisoire, borne à
+sourcer » (`GUARD_RULE_WORDING_BEFORE_5R`)."""
+GUARD_RULE_WORDING_BEFORE_5R = "règle de construction provisoire, borne à sourcer"
+
+
 def contact_guard_bound(criteria: CovalentCriteria) -> str:
     """Borne de la garde de contact et sa provenance, lues dans `covalent_geometry.yaml`."""
     return (
         f"d ≤ r1 + r2 + {criteria.tolerance} Å (covalent_geometry.yaml) ; rayons : "
         f"{' '.join(criteria.radii_source.split()[:12])}… ; tolérance : "
-        f"{' '.join(criteria.tolerance_source.split()[:12])}… ; règle de construction "
-        "provisoire, borne à sourcer, jamais un jugement de chevauchement"
+        f"{' '.join(criteria.tolerance_source.split()[:12])}… ; {GUARD_RULE_WORDING}, jamais un "
+        "jugement de chevauchement"
     )
 
 
@@ -130,6 +157,17 @@ SIDE_CHAIN_LIMITATION = (
     "contacts courts (refus covalent_contact_possible en forme étendue) ; les chevauchements "
     "sont jugés par structure.clashes_intrachain (M5.3), jamais ajustés ; renvoyés à l'étape 5R"
 )
+HYDROGEN_GUARD_LIMITATION = (
+    "garde de contact étendue aux H après leur pose, entre résidus seulement (Q-M5R-5) ; "
+    "règle provisoire : rayons lus (Cordero 2008, tableau 2, p. 2835), tolérance d'Open Babel "
+    "(O'Boyle 2011) (Q-M5R.0-6)"
+)
+CHAIN_BACKBONE_NAMES = frozenset(
+    {"N", "CA", "C", "O", "OXT", "H", "H1", "H2", "H3", "HA", "HA2", "HA3", "HXT"}
+)
+"""Atomes de squelette et d'extrémité d'un acide aminé : ceux des résidus suivants sont jugés
+pendant le choix d'un rotamère, pas leurs chaînes latérales, encore à choisir (Q-M5R.0-3)."""
+
 FREE_ACID_LIMITATION = (
     "C-terminal libre : géométrie lourde du CCD idéal (C, O, OXT), celle de l'acide neutre, "
     "y compris pour COO− (Q-M5.2.0-8) ; C–OXT n'est pas jugé"
@@ -335,7 +373,7 @@ def contact_pairs(
     Paires d'atomes lourds de résidus différents, celles de `JUNCTION_BONDED_PAIRS` entre
     les numéros de `junctions` exceptées ; borne `r1 + r2 + tolerance` de
     `covalent_geometry.yaml` (même distance que l'étape C). Règle de construction
-    provisoire, borne à sourcer : jamais un jugement de chevauchement. Un métal ne peut pas
+    provisoire (Q-M5R.0-6) : jamais un jugement de chevauchement. Un métal ne peut pas
     figurer dans un peptide construit (vingt standards, ACE, NH2, NME) : `ReferenceDataError`.
 
     Avec `closest`, seules les paires à la borne ou en deçà et les `closest` plus proches de
@@ -390,6 +428,47 @@ def covalent_contacts(
     ]
 
 
+def hydrogen_contact_pairs(
+    atoms: Sequence[Atom],
+    positions: Sequence[Vec],
+    pairs: Sequence[tuple[int, int]],
+    judge: OverlapJudge,
+    criteria: CovalentCriteria,
+) -> list[ContactPair]:
+    """Paires de `pairs` sous la borne de la garde, entre résidus, à plus de deux liaisons.
+
+    Même borne que la garde des atomes lourds (r1 + r2 + tolérance, `covalent_geometry.yaml`) ;
+    la séparation vient de la topologie des noms (`OverlapJudge`), jamais des distances : une
+    paire à une ou deux liaisons à travers la jonction (H(i+1)–C(i), C(i)–N(i+1)...) a sa
+    distance imposée par la construction et n'est pas évaluée. Règle provisoire (Q-M5R.0-6).
+    """
+    found: list[ContactPair] = []
+    near: dict[int, dict[int, int]] = {}
+    for i, j in pairs:
+        first, second = atoms[i], atoms[j]
+        if first.residue_number == second.residue_number:
+            continue
+        distance = math.dist(positions[i], positions[j])
+        bound = criteria.max_distance(first.element, second.element)
+        if distance > bound:
+            continue
+        if i not in near:
+            near[i] = judge.separation(i, 2)
+        if j in near[i]:
+            continue
+        low, high = sorted((first, second), key=lambda a: a.residue_number)
+        found.append(
+            ContactPair(
+                f"{low.chain_id}:{low.residue_name}{low.residue_number}:{low.name}–"
+                f"{high.chain_id}:{high.residue_name}{high.residue_number}:{high.name}",
+                distance,
+                bound,
+            )
+        )
+    found.sort(key=lambda pair: (pair.distance - pair.bound, pair.label))
+    return found
+
+
 def _states(peptide: Peptide) -> list[str | None]:
     """États de protonation des résidus puis des deux extrémités (`None` : non fixé)."""
     return [
@@ -414,6 +493,8 @@ class PeptideBuilder:
     obligatoire : aucune conformation n'est choisie par défaut. `protonation` est celle du
     module 2 pour ce peptide ; le peptide reçu par `build` doit être le même.
     `proline_puckers` déclare le pucker de chaque Pro (`{"PRO2": "UP"}`).
+    `rotamers` est la politique des chaînes latérales (étape 5R), argument nommé obligatoire,
+    sans défaut : `RotamerPolicy.declared_rotamers(...)`, `.rule()` ou `.ccd_ideal()`.
     """
 
     conformation: str
@@ -427,6 +508,11 @@ class PeptideBuilder:
     covalent: CovalentCriteria | None = None
     chain_id: str = "A"
     name: str = "build.peptide"
+    rotamers: RotamerPolicy = field(kw_only=True)
+    """Politique de rotamères (Q-M5R-4, Q-M5R.0-2) : obligatoire, aucune par défaut."""
+
+    rotamer_library: RotamerLibrary | None = field(default=None, kw_only=True)
+    """Bibliothèque injectée (tests) ; par défaut, Top8000 versionnée, SHA-256 vérifiés."""
 
     def build(self, peptide: Peptide, journal: Journal) -> Structure:
         return self.construct(peptide, journal).structure
@@ -491,6 +577,8 @@ class PeptideBuilder:
         rings = self._rings(units, positions, puckers, geometry, conformation, deviations, reported)
         atoms = self._atoms(units, positions, ccd)
         criteria = self.covalent or load_covalent_criteria()
+        policy = self._policy()
+        choices, atoms = self._apply_rotamers(policy, peptide, units, atoms, criteria)
         pairs = contact_pairs(
             atoms, frozenset(pairwise(u.number for u in units)), criteria, closest=3
         )
@@ -503,7 +591,11 @@ class PeptideBuilder:
         )
         if contacts:
             self._refuse_contacts(contacts, criteria, conformation, structure, units, journal)
-        limitations = [SIDE_CHAIN_LIMITATION]
+        limitations = (
+            [SIDE_CHAIN_LIMITATION]
+            if policy.kind == CCD_IDEAL
+            else [ROTAMER_LIMITATION, ROTATABLE_GROUPS_LIMITATION]
+        )
         if peptide.c_terminus.key == FREE_ACID:
             limitations.append(FREE_ACID_LIMITATION)
         if rings:
@@ -530,6 +622,7 @@ class PeptideBuilder:
         # échec du placement ne laisse jamais une entrée « construit » sans « refusé ».
         hydrogen_journal = Journal()
         placement = HydrogenPlacer(sites).place(structure, hydrogen_journal)
+        self._hydrogen_guard(placement.structure, sites, criteria, conformation, journal)
         for built_ring in rings:
             limitations.append(self._ring_hydrogens(placement.structure, built_ring.number, ccd))
         journal.record(
@@ -552,6 +645,9 @@ class PeptideBuilder:
             closest_contacts=[p.describe() for p in pairs[:3]],
             proline_rings=[r.as_dict() for r in rings],
             proline_ring_source=geometry.proline_ring.source if rings else "",
+            rotamer_policy=policy.describe(),
+            rotamers=[choice.as_dict() for choice in choices],
+            hydrogen_guard=HYDROGEN_GUARD_LIMITATION,
         )
         journal.entries.extend(hydrogen_journal.entries)
         return BuiltPeptide(
@@ -562,6 +658,174 @@ class PeptideBuilder:
             tuple(deviations),
             tuple(limitations),
             self.protonation,
+        )
+
+    def _policy(self) -> RotamerPolicy:
+        if not isinstance(self.rotamers, RotamerPolicy):
+            raise ConfigurationError(
+                "construction : politique de rotamères absente ou invalide "
+                f"({type(self.rotamers).__name__}) ; à nommer : RotamerPolicy.declared_rotamers, "
+                "RotamerPolicy.rule ou RotamerPolicy.ccd_ideal (aucune par défaut, Q-M5R-4)"
+            )
+        return self.rotamers
+
+    def _apply_rotamers(
+        self,
+        policy: RotamerPolicy,
+        peptide: Peptide,
+        units: Sequence[_Unit],
+        atoms: tuple[Atom, ...],
+        criteria: CovalentCriteria,
+    ) -> tuple[list[RotamerChoice], tuple[Atom, ...]]:
+        """χ des chaînes latérales selon la politique ; rend les choix et les atomes lourds.
+
+        `ccd_ideal` : rien ne change. Sinon, les H sont posés sur une copie (pour la topologie
+        et la forme `rule`), les χ appliqués par rotation rigide, puis seules les positions des
+        atomes lourds sont gardées : les H définitifs sont reposés par `HydrogenPlacer`.
+        """
+        if policy.kind == CCD_IDEAL:
+            return [], atoms
+        library = self.rotamer_library or load_rotamer_library()
+        amino = [(u.number, u.comp_id) for u in units if not u.cap]
+        sites = self._sites(units)
+        draft = HydrogenPlacer(sites).place(
+            Structure(atoms=atoms, peptide=peptide, source=f"{self.name}:rotamères"), Journal()
+        )
+        placed = draft.structure.atoms
+        judge = OverlapJudge(placed, sites, self.protonation)
+        if judge.problems:
+            raise StructureError(
+                "rotamères : topologie incomplète, aucun rotamère posé : "
+                + " ; ".join(judge.problems)
+            )
+        index = {(a.residue_number, a.name): i for i, a in enumerate(placed)}
+        rotor = SideChainRotor(index, judge.graph)
+        positions = [(a.x, a.y, a.z) for a in placed]
+        if policy.kind == DECLARED:
+            chosen = declared_choices(policy, amino, library)
+            choices = []
+            for number, code in amino:
+                entry = library.get(code)
+                if entry is None or number not in chosen:
+                    continue
+                choice = chosen[number]
+                rotor.apply(positions, number, entry.chi_atoms, choice.rotamer.chi, choice.label)
+                choices.append(choice)
+        else:
+            choices = self._rule(amino, library, placed, positions, rotor, judge, criteria)
+        moved = {
+            (placed[i].residue_number, placed[i].name): positions[i] for i in range(len(placed))
+        }
+        return choices, tuple(
+            replace(
+                a,
+                x=moved[(a.residue_number, a.name)][0],
+                y=moved[(a.residue_number, a.name)][1],
+                z=moved[(a.residue_number, a.name)][2],
+            )
+            for a in atoms
+        )
+
+    def _rule(
+        self,
+        amino: Sequence[tuple[int, str]],
+        library: RotamerLibrary,
+        placed: Sequence[Atom],
+        positions: list[Vec],
+        rotor: SideChainRotor,
+        judge: OverlapJudge,
+        criteria: CovalentCriteria,
+    ) -> list[RotamerChoice]:
+        """Forme `rule` (Q-M5R-4) : résidus de N vers C, rotamères par effectif décroissant ;
+        le premier qui passe la garde inter-résidus avec H puis aucun chevauchement sérieux
+        est retenu ; aucun : refus nommé `no_rotamer_without_overlap`."""
+        choices: list[RotamerChoice] = []
+        for number, code in amino:
+            entry = library.get(code)
+            if entry is None:
+                continue
+            label = f"{code}{number}"
+            own = [i for i, a in enumerate(placed) if a.residue_number == number]
+            context = [
+                i
+                for i, a in enumerate(placed)
+                if a.residue_number < number
+                or (a.residue_number > number and (a.hetero or a.name in CHAIN_BACKBONE_NAMES))
+            ]
+            rejected: list[str] = []
+            for rotamer in entry.rotamers:
+                trial = list(positions)
+                moved = rotor.apply(trial, number, entry.chi_atoms, rotamer.chi, label)
+                pairs = sorted(
+                    {(min(i, j), max(i, j)) for i in moved for j in (*own, *context) if i != j}
+                )
+                contacts = hydrogen_contact_pairs(placed, trial, pairs, judge, criteria)
+                if contacts:
+                    rejected.append(f"{rotamer.name} : garde {contacts[0].describe()}")
+                    continue
+                serious = judge.serious_among(pairs, trial)
+                if serious:
+                    rejected.append(f"{rotamer.name} : chevauchement {serious[0].describe()}")
+                    continue
+                positions[:] = trial
+                choices.append(RotamerChoice(label, rotamer, tuple(rejected)))
+                break
+            else:
+                raise BuildRefusedError(
+                    f"{NO_ROTAMER_REFUSAL} : aucun rotamère Top8000 de {label} ne passe la garde "
+                    "de contact avec H puis les chevauchements (forme rule, Q-M5R-4 ; valeurs "
+                    "publiées, sans ajustement ni repli sur le CCD) ; essayés : "
+                    + " ; ".join(rejected),
+                    NO_ROTAMER_REFUSAL,
+                )
+        return choices
+
+    def _hydrogen_guard(
+        self,
+        structure: Structure,
+        sites: Sequence[ResidueSite],
+        criteria: CovalentCriteria,
+        conformation: Conformation,
+        journal: Journal,
+    ) -> None:
+        """Garde de contact étendue aux H (Q-M5R-5) : paires inter-résidus dont un atome au
+        moins est un H, séparées par plus de deux liaisons ; refus nommé
+        `covalent_contact_possible`, avec les chevauchements du peptide hydrogéné."""
+        atoms = structure.atoms
+        judge = OverlapJudge(atoms, sites, self.protonation)
+        if judge.problems:
+            raise StructureError(
+                "garde de contact avec H : topologie incomplète : " + " ; ".join(judge.problems)
+            )
+        positions = [(a.x, a.y, a.z) for a in atoms]
+        pairs = [
+            (i, j)
+            for i in range(len(atoms))
+            for j in range(i + 1, len(atoms))
+            if atoms[i].residue_number != atoms[j].residue_number
+            and "H" in (atoms[i].element.upper(), atoms[j].element.upper())
+        ]
+        contacts = hydrogen_contact_pairs(atoms, positions, pairs, judge, criteria)
+        if not contacts:
+            return
+        report = judge.report()
+        overlaps = tuple(pair.describe() for pair in report.serious)
+        journal.record(
+            "hydrogen_contact_guard",
+            "garde de contact étendue aux H : peptide hydrogéné refusé (Q-M5R-5)",
+            contacts=[c.describe() for c in contacts],
+            overlaps=list(overlaps),
+        )
+        raise BuildRefusedError(
+            f"{CONTACT_REFUSAL} : "
+            + " ; ".join(f"{c.label} à {c.distance:.2f} Å ≤ {c.bound:.2f} Å" for c in contacts)
+            + f" (garde étendue aux H, Q-M5R-5 ; {contact_guard_bound(criteria)}) ; "
+            f"conformation {conformation.key} ; {len(overlaps)} chevauchement(s) que "
+            "structure.clashes_intrachain trouve sur le peptide hydrogéné : "
+            + (" ; ".join(overlaps) or "aucun"),
+            "covalent_contact_possible",
+            overlaps=overlaps,
+            overlaps_computed=True,
         )
 
     def _sites(self, units: Sequence[_Unit]) -> tuple[ResidueSite, ...]:
