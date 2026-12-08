@@ -1,0 +1,420 @@
+results:
+- id: 1
+  sequence: H-GGG-OH
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: 405752637b198043b3975fd08f41343a00ed371d28bf0693ef2dc0bb5a8a3685
+  atoms: 24
+  charge: '0.000000'
+  cmap: 1
+  namd_structure_summary:
+    BONDS: 23
+    ANGLES: 39
+    ATOMS: 24
+    DIHEDRALS: 47
+    IMPROPERS: 5
+    CROSSTERMS: 1
+  namd_energy_line: 'ENERGY:       0         7.0363         4.5629         1.4382         0.0001             28.1850         1.4303         0.0000         0.0000         0.0000             42.6527         0.0000        42.6527        42.7513         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 2
+  sequence: Ac-GGG-NH2
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: 8078e54fe4a9e9bdd45df3edb988349e19e580c59d1a1e8dd436661d4b4fd802
+  atoms: 30
+  charge: '0.000000'
+  cmap: 2
+  namd_structure_summary:
+    BONDS: 29
+    ANGLES: 48
+    ATOMS: 30
+    DIHEDRALS: 58
+    IMPROPERS: 10
+    CROSSTERMS: 2
+  namd_energy_line: 'ENERGY:       0         3.6659         5.1063        -2.1156         0.0000            -47.4045         1.1335         0.0000         0.0000         0.0000            -39.6144         0.0000       -39.6144       -39.5320         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 3
+  sequence: Ac-GPG-NH2
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: 355b95cfe749cc65fa17b6021cf1c5de9f752ce4fe9a4f36607e3dcacff8afce
+  atoms: 37
+  charge: '0.000000'
+  cmap: 2
+  namd_structure_summary:
+    BONDS: 37
+    ANGLES: 66
+    ATOMS: 37
+    DIHEDRALS: 91
+    IMPROPERS: 10
+    CROSSTERMS: 2
+  namd_energy_line: 'ENERGY:       0         5.1703        12.7545        17.8545         0.0001            -30.2392        11.7536         0.0000         0.0000         0.0000             17.2938         0.0000        17.2938        17.3968         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 4
+  sequence: Ac-KDEY-NH2
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: 070cc8969ddb0ec45aa7b79da2827e731d20576fb1a13c02784c95491a206435
+  atoms: 79
+  charge: '-1.000000'
+  cmap: 3
+  namd_structure_summary:
+    BONDS: 79
+    ANGLES: 139
+    ATOMS: 79
+    DIHEDRALS: 199
+    IMPROPERS: 14
+    CROSSTERMS: 3
+  namd_energy_line: 'ENERGY:       0        18.0070         9.2588        36.9597         0.0004           -110.5663        14.7012         0.0000         0.0000         0.0000            -31.6391         0.0000       -31.6391       -31.3707         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 5
+  sequence: Ac-EEEE-NH2
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: e3739c66ca29ddff062ad6e587b1db8c6c7ee7fec7053e39f5b01ec5c7c6c3d8
+  atoms: 69
+  charge: '-4.000000'
+  cmap: 3
+  namd_structure_summary:
+    BONDS: 68
+    ANGLES: 120
+    ATOMS: 69
+    DIHEDRALS: 170
+    IMPROPERS: 16
+    CROSSTERMS: 3
+  namd_energy_line: 'ENERGY:       0        26.6436        10.7630        25.9602         0.0005            111.2203         2.5784         0.0000         0.0000         0.0000            177.1662         0.0000       177.1662       177.4850         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 6
+  sequence: H-GDG-OH
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: a5b45731a7d3de382c3a46a7a0d5759a0a6a28a71a526b6984ef3a5b0261b005
+  atoms: 31
+  charge: '1.000000'
+  cmap: 1
+  namd_structure_summary:
+    BONDS: 30
+    ANGLES: 50
+    ATOMS: 31
+    DIHEDRALS: 66
+    IMPROPERS: 6
+    CROSSTERMS: 1
+  namd_energy_line: 'ENERGY:       0         4.5644         9.0538         4.7280         0.0002            -10.3684         1.8824         0.0000         0.0000         0.0000              9.8605         0.0000         9.8605         9.9700         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 7
+  sequence: Ac-GHG-NH2
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: c4c23060ddd9600cf45041b071aa9b88c3922378be945e85d0122177b5cf8552
+  atoms: 41
+  charge: '1.000000'
+  cmap: 2
+  namd_structure_summary:
+    BONDS: 41
+    ANGLES: 69
+    ATOMS: 41
+    DIHEDRALS: 93
+    IMPROPERS: 14
+    CROSSTERMS: 2
+  namd_energy_line: 'ENERGY:       0         4.8761         5.9875        13.3053         0.0000             -7.7185        -0.1445         0.0000         0.0000         0.0000             16.3059         0.0000        16.3059        16.4163         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 8
+  sequence: Ac-GHG-NH2
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: 251a60eb7aca0644839136326f936b76a1369eaedc1a08b2ff953c78515657b9
+  atoms: 40
+  charge: '0.000000'
+  cmap: 2
+  namd_structure_summary:
+    BONDS: 40
+    ANGLES: 67
+    ATOMS: 40
+    DIHEDRALS: 89
+    IMPROPERS: 16
+    CROSSTERMS: 2
+  namd_energy_line: 'ENERGY:       0         4.9972         7.5269         7.8070         0.0000            -66.7647        -0.0991         0.0000         0.0000         0.0000            -46.5326         0.0000       -46.5326       -46.4184         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 9
+  sequence: H-CG-OH
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: f136eca7f957f6ef08942887b51282d6c6c4a6994894e198704ff7142f2c462c
+  atoms: 21
+  charge: '0.000000'
+  cmap: 0
+  namd_structure_summary:
+    BONDS: 20
+    ANGLES: 34
+    ATOMS: 21
+    DIHEDRALS: 43
+    IMPROPERS: 3
+    CROSSTERMS: 0
+  namd_energy_line: 'ENERGY:       0         6.4620         3.1973         8.1643         0.0001             -2.5722         2.9856         0.0000         0.0000         0.0000             18.2371         0.0000        18.2371        18.3232         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 10
+  sequence: Ac-RGDS-NH2
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: 4673d86a2cd7a3a2d3691c6b82b076f54fe59e04f17f9120c8ed6fed5c2d0e6e
+  atoms: 63
+  charge: '0.000000'
+  cmap: 3
+  namd_structure_summary:
+    BONDS: 62
+    ANGLES: 106
+    ATOMS: 63
+    DIHEDRALS: 146
+    IMPROPERS: 16
+    CROSSTERMS: 3
+  namd_energy_line: 'ENERGY:       0        14.0677        10.1301        21.3673         0.0002           -277.2237        11.7626         0.0000         0.0000         0.0000           -219.8958         0.0000      -219.8958      -219.6087         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 11
+  sequence: H-RGDS-OH
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: 7ca82924ba1bdc7bbe8e7a89794180cf8d6c94d3d5a34ed3b2f82be2baef1f8a
+  atoms: 57
+  charge: '0.000000'
+  cmap: 2
+  namd_structure_summary:
+    BONDS: 56
+    ANGLES: 97
+    ATOMS: 57
+    DIHEDRALS: 135
+    IMPROPERS: 11
+    CROSSTERMS: 2
+  namd_energy_line: 'ENERGY:       0        17.5974         9.7440        21.2191         0.0002           -143.2579        11.8940         0.0000         0.0000         0.0000            -82.8031         0.0000       -82.8031       -82.4756         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
+- id: 12
+  sequence: Ac-GGG-NHMe
+  conformation: alpha_helix
+  refusals: {}
+  psfgen_script_sha256: 9e938d6739ae5d08e132c0f5ed5f9c396ccf819e3415450cc8e683b7f43ee799
+  atoms: 33
+  charge: '0.000000'
+  cmap: 3
+  namd_structure_summary:
+    BONDS: 32
+    ANGLES: 54
+    ATOMS: 33
+    DIHEDRALS: 64
+    IMPROPERS: 8
+    CROSSTERMS: 3
+  namd_energy_line: 'ENERGY:       0         4.5121         4.5995        -5.3967         0.0000             -6.2613         0.2405         0.0000         0.0000         0.0000             -2.3060         0.0000        -2.3060        -2.2245         0.0000'
+  warnings_psfgen: []
+  flags_namd: []
+  unset: []
+  checks:
+    psfgen_rc_0: true
+    psfgen_sans_warning_ni_error: true
+    psf_entete:
+    - PSF
+    - CMAP
+    atomes_par_residu: true
+    nombre_atomes: true
+    charge: true
+    cmap_terme_a_terme: true
+    pdb_sans_coordonnee_non_posee: true
+    pdb_meme_ordre_que_psf: true
+    namd_rc_0: true
+    namd_sans_warning_ni_fatal: true
+    namd_crossterms_relus: true
+  all_ok: true
