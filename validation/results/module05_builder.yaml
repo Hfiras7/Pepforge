@@ -1,11 +1,8 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 7243a855bbf3ed576e43303acbd092d5cc9880e6
+  commit: e9fd9a583b6bb17cda3bb9fc8f61ec84296dc0f5
   working_tree_modified:
-  - src/pepforge/build/peptide_builder.py
-  - tests/test_rotamers.py
-  - validation/module05r_rotamers.py
   - validation/results/module05r_rotamers.yaml
 peptides:
 - case: H-GGG-OH_pH7.4_extended
