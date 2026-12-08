@@ -133,3 +133,5 @@ Texte de Firas (8 décembre 2026, 12 h 56 UTC), repris mot pour mot ; seules les
 > 6. OH, SH et NH3+ au dièdre du CCD, levée par M5R.0 bis : pris acte.
 > 7. Autre remarque : aucune.
 > Conclusion : statut accepté, TERMINÉ ET VALIDÉ, avec limitations.
+
+*Note datée du 8 décembre 2026 (14 h 09 UTC), hors citation : version de PyMOL précisée par Firas, 3.1.8 (build Schrödinger, Windows, 8 décembre 2026). Le « version ___ » de la citation est laissé tel qu'il l'a écrit.*
