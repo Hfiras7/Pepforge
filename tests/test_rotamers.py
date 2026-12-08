@@ -402,7 +402,11 @@ def test_step_5_results_are_unchanged_except_eeee_extended() -> None:
     (`module05_builder_before_5R.yaml`, copie telle quelle) : peptides, refus et contrôles
     identiques, hors provenance, sauf Ac-EEEE-NH2 étendu, désormais refusé par la garde
     étendue aux H. Seule substitution déclarée : le libellé de la garde (Q-M5R.0-6), ancien
-    texte remplacé par le nouveau dans les messages de refus de l'étape 5."""
+    texte remplacé par le nouveau dans les messages de refus de l'étape 5.
+
+    Ce test juge les fichiers versionnés : `validation/module05_builder.py` régénère le
+    second et compare lui-même chaque cas construit à ses tables attendues ; les tests du
+    constructeur (`test_peptide_builder.py`, `test_overlaps.py`) rejouent les mêmes cas."""
     before = yaml.safe_load((RESULTS / "module05_builder_before_5R.yaml").read_text("utf-8"))
     after = yaml.safe_load((RESULTS / "module05_builder.yaml").read_text("utf-8"))
     # Copie de validation/results/module05_builder.yaml de main 9bc6f6e, produite sur b1a96d2.
@@ -422,3 +426,47 @@ def test_step_5_results_are_unchanged_except_eeee_extended() -> None:
     assert "garde étendue aux H" in refusal["message"]
     assert after["summary"]["failed"] == []
     assert after["summary"]["built"] == before["summary"]["built"] - 1
+
+
+# --- Revue high de M5R.1 -------------------------------------------------------------------
+
+
+def test_a_failed_diagnostic_never_hides_the_hydrogen_guard_refusal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Comme `_refuse_contacts` (M5.3b) : le diagnostic des chevauchements n'est qu'un
+    diagnostic ; son échec est écrit, `overlaps_computed` faux, le refus nommé est levé."""
+
+    def broken(self: Any) -> Any:
+        raise RuntimeError("diagnostic cassé")
+
+    monkeypatch.setattr(OverlapJudge, "report", broken)
+    journal = Journal()
+    with pytest.raises(BuildRefusedError) as raised:
+        _construct("Ac-EEEE-NH2", EXTENDED, RotamerPolicy.ccd_ideal(), journal=journal)
+    error = raised.value
+    assert error.refusal == "covalent_contact_possible"
+    assert (error.overlaps, error.overlaps_computed, error.overlaps_error) == (
+        (),
+        False,
+        "RuntimeError",
+    )
+    assert "chevauchements non calculés (RuntimeError : diagnostic cassé)" in str(error)
+    entry = next(e for e in journal.entries if e.action == "hydrogen_contact_guard")
+    assert entry.parameters["overlaps_computed"] is False
+
+
+def test_the_hydrogen_guard_refuses_a_metal_by_name() -> None:
+    """Même invariant que la garde des atomes lourds : un métal n'a rien à faire dans un
+    peptide construit (`ReferenceDataError` nommée, jamais une borne silencieuse)."""
+    built = _construct("Ac-GGG-NH2", EXTENDED, RotamerPolicy.ccd_ideal())
+    atoms = list(built.structure.atoms)
+    index = _index(atoms)
+    k = index[(2, "HA2")]
+    atoms[k] = dataclasses.replace(atoms[k], element="ZN")
+    judge = OverlapJudge(built.structure.atoms, built.sites, built.protonation)
+    positions = [(a.x, a.y, a.z) for a in atoms]
+    pairs = [(index[(1, "O")], k)]
+    criteria = peptide_builder.load_covalent_criteria()
+    with pytest.raises(ReferenceDataError, match="métal dans un peptide construit"):
+        peptide_builder.hydrogen_contact_pairs(atoms, positions, pairs, judge, criteria)

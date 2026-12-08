@@ -448,6 +448,11 @@ def hydrogen_contact_pairs(
         first, second = atoms[i], atoms[j]
         if first.residue_number == second.residue_number:
             continue
+        if criteria.is_metal(first.element) or criteria.is_metal(second.element):
+            raise ReferenceDataError(
+                f"{first.residue_name}{first.residue_number} ou {second.residue_name}"
+                f"{second.residue_number} : métal dans un peptide construit"
+            )
         distance = math.dist(positions[i], positions[j])
         bound = criteria.max_distance(first.element, second.element)
         if distance > bound:
@@ -808,24 +813,38 @@ class PeptideBuilder:
         contacts = hydrogen_contact_pairs(atoms, positions, pairs, judge, criteria)
         if not contacts:
             return
-        report = judge.report()
-        overlaps = tuple(pair.describe() for pair in report.serious)
+        # Diagnostic seulement (comme `_refuse_contacts`, M5.3b) : quel que soit son échec,
+        # le refus nommé est levé, et `overlaps_computed`/`overlaps_error` le disent.
+        overlaps: tuple[str, ...] = ()
+        failure: str | None = None
+        try:
+            report = judge.report()
+        except Exception as error:
+            failure = type(error).__name__
+            explanation = f"chevauchements non calculés ({failure} : {error})"
+        else:
+            overlaps = tuple(pair.describe() for pair in report.serious)
+            explanation = (
+                f"{len(overlaps)} chevauchement(s) que structure.clashes_intrachain trouve sur "
+                "le peptide hydrogéné : " + (" ; ".join(overlaps) or "aucun")
+            )
         journal.record(
             "hydrogen_contact_guard",
             "garde de contact étendue aux H : peptide hydrogéné refusé (Q-M5R-5)",
             contacts=[c.describe() for c in contacts],
             overlaps=list(overlaps),
+            overlaps_computed=failure is None,
+            overlaps_error=failure,
         )
         raise BuildRefusedError(
             f"{CONTACT_REFUSAL} : "
             + " ; ".join(f"{c.label} à {c.distance:.2f} Å ≤ {c.bound:.2f} Å" for c in contacts)
             + f" (garde étendue aux H, Q-M5R-5 ; {contact_guard_bound(criteria)}) ; "
-            f"conformation {conformation.key} ; {len(overlaps)} chevauchement(s) que "
-            "structure.clashes_intrachain trouve sur le peptide hydrogéné : "
-            + (" ; ".join(overlaps) or "aucun"),
+            f"conformation {conformation.key} ; {explanation}",
             "covalent_contact_possible",
             overlaps=overlaps,
-            overlaps_computed=True,
+            overlaps_computed=failure is None,
+            overlaps_error=failure,
         )
 
     def _sites(self, units: Sequence[_Unit]) -> tuple[ResidueSite, ...]:

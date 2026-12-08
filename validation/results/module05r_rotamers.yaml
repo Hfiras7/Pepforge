@@ -1,9 +1,10 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: beffe2bbc87b03b3e3a2609c0c20a1085d0b4105
+  commit: 7243a855bbf3ed576e43303acbd092d5cc9880e6
   working_tree_modified:
-  - validation/data/module05r_rotamers_expected.yaml
+  - src/pepforge/build/peptide_builder.py
+  - tests/test_rotamers.py
   - validation/module05r_rotamers.py
   library: 'Top8000 (commit 7b0c33d), Hintze B. J., Lewis S. M., Richardson J. S., Richardson D. C., «
     MolProbity''s ultimate rotamer-library distributions for model validation », Proteins 84(9), 1177-1189

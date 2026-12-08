@@ -33,7 +33,7 @@ from provenance import git_output, modified_paths
 from pepforge.build import PeptideBuilder, RotamerPolicy
 from pepforge.build.rotamers import NO_ROTAMER_REFUSAL, dihedral
 from pepforge.config import PrepConfig
-from pepforge.exceptions import BuildRefusedError
+from pepforge.exceptions import BuildRefusedError, PepForgeError
 from pepforge.io.sequence import parse_sequence
 from pepforge.io.structure import write_structure
 from pepforge.pipeline import ProtonationStage, StageContext
@@ -135,7 +135,11 @@ def main() -> int:
             journal = Journal()
             try:
                 built = _construct(sequence, conformation, ph, protonation, puckers, journal)
-            except BuildRefusedError as error:
+            except PepForgeError as error:
+                if not isinstance(error, BuildRefusedError):
+                    ledger.check(f"{name} : erreur inattendue", False, type(error).__name__)
+                    report["cases"].append({"case": name, "result": type(error).__name__})
+                    continue
                 message = str(error)
                 tried = [_normalize(t) for t in message.split("essayés : ", 1)[-1].split(" ; ")]
                 chosen = next(
@@ -162,6 +166,9 @@ def main() -> int:
                 )
                 continue
             ledger.check(f"{name} : construit", "refusal" not in want, "construit")
+            if "refusal" in want:
+                report["cases"].append({"case": name, "result": "construit"})
+                continue
             entry = next(e for e in journal.entries if e.action == "build_peptide")
             got = [
                 {

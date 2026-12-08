@@ -1,22 +1,12 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 9bc6f6e7e0666b93232b3ebcafd89e03bb6e181b
+  commit: 7243a855bbf3ed576e43303acbd092d5cc9880e6
   working_tree_modified:
-  - .gitattributes
-  - src/pepforge/build/__init__.py
-  - src/pepforge/build/overlaps.py
   - src/pepforge/build/peptide_builder.py
-  - src/pepforge/build/rotamers.py
-  - src/pepforge/residues/data/rotamers.yaml
-  - src/pepforge/residues/data/rotamers_top8000/
-  - src/pepforge/residues/rotamers.py
-  - tests/test_overlaps.py
-  - tests/test_overlaps_corrections.py
-  - tests/test_peptide_builder.py
-  - tests/test_proline_builder.py
   - tests/test_rotamers.py
-  - validation/module05_builder.py
+  - validation/module05r_rotamers.py
+  - validation/results/module05r_rotamers.yaml
 peptides:
 - case: H-GGG-OH_pH7.4_extended
   heavy_atoms: 13
