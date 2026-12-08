@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: b81deec0696bdd0e349006c2144a9713bc06dc5b
+  commit: 9d67039b26cce5f1ce1ca88cac8e6c2dcac0d1af
   working_tree_modified: []
   library: 'Top8000 (commit 7b0c33d), Hintze B. J., Lewis S. M., Richardson J. S., Richardson D. C., «
     MolProbity''s ultimate rotamer-library distributions for model validation », Proteins 84(9), 1177-1189
