@@ -20,19 +20,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 2
   sequence: Ac-GGG-NH2
@@ -55,19 +55,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 3
   sequence: Ac-GPG-NH2
@@ -90,19 +90,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 4
   sequence: Ac-KDEY-NH2
@@ -125,19 +125,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 5
   sequence: Ac-EEEE-NH2
@@ -160,19 +160,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 6
   sequence: H-GDG-OH
@@ -195,19 +195,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 7
   sequence: Ac-GHG-NH2
@@ -230,19 +230,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 8
   sequence: Ac-GHG-NH2
@@ -265,19 +265,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 9
   sequence: H-CG-OH
@@ -300,18 +300,18 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 10
   sequence: Ac-RGDS-NH2
@@ -334,19 +334,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 11
   sequence: H-RGDS-OH
@@ -369,19 +369,19 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
 - id: 12
   sequence: Ac-GGG-NHMe
@@ -404,17 +404,17 @@ results:
   unset: []
   checks:
     psfgen_rc_0: true
-    psfgen_sans_warning_ni_error: true
-    psf_entete:
+    psfgen_no_warning_or_error: true
+    psf_header:
     - PSF
     - CMAP
-    atomes_par_residu: true
-    nombre_atomes: true
-    charge: true
-    cmap_terme_a_terme: true
-    pdb_sans_coordonnee_non_posee: true
-    pdb_meme_ordre_que_psf: true
+    atoms_per_residue: true
+    atom_count: true
+    net_charge: true
+    cmap_term_by_term: true
+    pdb_occupancy_all_1_00: true
+    pdb_same_order_as_psf: true
     namd_rc_0: true
-    namd_sans_warning_ni_fatal: true
-    namd_crossterms_relus: true
+    namd_no_warning_or_fatal: true
+    namd_crossterms_read: true
   all_ok: true
