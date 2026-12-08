@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 9d67039b26cce5f1ce1ca88cac8e6c2dcac0d1af
+  commit: 23145ede90e310db582484acd1806ea90315abc4
   working_tree_modified: []
 peptides:
 - case: H-GGG-OH_pH7.4_extended
