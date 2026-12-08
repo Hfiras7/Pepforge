@@ -57,4 +57,10 @@ Ac-ACTIG-NH2 en hélice, CYS2 `m`, THR3 `m`, ILE4 `mt` avec χ2 = 169° publié 
 - `validation/module05r_rotamers.py` : 28 cas en forme règle contre `validation/data/module05r_rotamers_expected.yaml` (transcrite de la table indépendante de M5R.0, SHA-256 de la source inscrit) ; 20 `PASS`, 2 `FAIL` (GPG), 6 refus `no_rotamer_without_overlap` ; résultats dans `validation/results/module05r_rotamers.yaml`.
 - `validation/module05_builder.py` en `ccd_ideal` : identique aux résultats de `main`, sauf Ac-EEEE-NH2 étendu ; seule substitution déclarée, le libellé de la garde (Q-M5R.0-6) dans les messages de refus.
 
-Sections suivantes (tests et résultats chiffrés, défauts injectés, revue, problèmes, inspection en section 9, statut) : complétées à la présentation de la PR et en M5R.2.
+## 4. Tests, défauts injectés et revue (M5R.1)
+
+- Tests : 2 213 passent, 4 sautés (jonctions Windows), dont `tests/test_rotamers.py` (33).
+- Défauts injectés, hors dépôt (`/mnt/project-files/etape-5R/m5r.1/defauts/`), même exécuteur et même règle que M5.3 : premier passage, 69 défauts sur le code d'avant la revue, 49 tués par une assertion, 6 arrêtés sans assertion, 14 survivants ; second passage sur le code final, 23 défauts (zone corrigée par la revue, P29 réécrit, F01 à F04 nouveaux), 15 tués, 2 arrêtés, 5 survivants, 1 invalide (P27, ligne disparue). Survivants et arrêtés présentés à Firas, aucun test ajouté ni équivalence déclarée avant son accord.
+- Revue de code high : 8 constats ; 4 corrigés (diagnostic de la garde avec H enveloppé comme celui de M5.3b, métal nommé dans la garde avec H, validation robuste à un cas inattendu, portée du test du garde-fou écrite) ; 4 présentés à Firas (contexte de la forme règle sans les chaînes latérales fixes des résidus suivants, ordre des erreurs avant la garde lourde, coût quadratique, borne « deux liaisons » sans fichier de données).
+
+Sections suivantes (problèmes, inspection en section 9, statut) : complétées en M5R.2.
