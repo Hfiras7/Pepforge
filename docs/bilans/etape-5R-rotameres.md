@@ -1,0 +1,60 @@
+# Bilan de l'étape 5R : rotamères des chaînes latérales construites
+
+> Bilan **en cours**, ouvert à la sous-étape M5R.1 (8 décembre 2026, branche `m5r.1-rotameres`, partie de `main` à `9bc6f6e`). Il sera complété en M5R.2 (inspection visuelle de Firas, section 9 mot pour mot, puis statut). Cadrage 5R accepté par Firas le 7 décembre 2026 à 17 h 30 UTC (Q-M5R-1 à 10) ; M5R.0 arbitrée le 8 décembre 2026 à 1 h 30 et 1 h 33 UTC (Q-M5R.0-1 à 8). Méthode imposée par Firas le 27 novembre 2026 : cycle de sept étapes, bilan, puis arrêt.
+
+**Statut : EN COURS** (M5R.1 présentée en PR, non fusionnée). Aucun statut final n'est inscrit avant l'inspection de Firas.
+
+## Limitations
+
+| Limitation | Étape qui la lèvera |
+|---|---|
+| **Ac-ACTIG-NH2 hélice, ILE4 mt refusé par ILE4 C–HG23 0,40281 Å (seuil 0,4 Å, Word 1999a p. 1718) ; marge 0,0028 Å, sous la résolution du CSV (χ entiers) ; seuil franchi vers χ1 ≈ −62,75°** (texte de Firas, 8 décembre 2026, 1 h 33 UTC). Refus accepté avec χ1 = −63° tel que publié, sans ajustement, sans repli sur le CCD, sans tolérance ajoutée. Cas et valeur figés par `tests/test_rotamers.py` | aucune prévue |
+| **Groupes OH, SH et NH3+ au dièdre du CCD idéal**, sans optimisation : Word et al. 1999b (doi 10.1006/jmbi.1998.2401) non déposé (Q-M5R.0-1). Méthyles décalés, comme reduce (Word 1999a p. 1726 ; Williams 2018, manuscrit p. 10) : ceux du CCD idéal le sont déjà. Le `FAIL` de `capped_l_peptide` (ILE4 HG22–HD13, structure importée, aucun rotamère appliqué, Q-M5R-8) reste en l'état | M5R.0 bis, cadrée après le dépôt de Word 1999b |
+| **Cinq refus en forme étendue**, attendus (Q-M5R.0-4) : Ac-KDEY-NH2 (ASP2), H-GDG-OH (ASP2), Ac-RGDS-NH2 et H-RGDS-OH (ASP3), Ac-ACTIG-NH2 (THR3), refus `no_rotamer_without_overlap`. φ = ψ = 180° (IUPAC 1970) n'est pas une conformation de brin β ; une conformation β sourcée est hors 5R | hors 5R |
+| **Ac-GPG-NH2 en hélice (UP et DOWN)** : `FAIL` de `clashes_intrachain` hors 5R. Cause : ψ(i−1) en région α devant Pro (MacArthur et Thornton 1991, p. 401, fig. 5), pas un rotamère (Pro suit Ho et al. 2005, pucker déclaré) | hors 5R |
+| **Bibliothèque indépendante du squelette** : Top8000 (Hintze et al. 2016) donne une fréquence sans φ ni ψ ; ses auteurs la destinent à la validation. La fréquence ordonne les essais, les contrôles décident (Q-M5R-2) | — |
+| **Départage des effectifs égaux** (ARG, LYS, MET) par le nom du rotamère : règle sans source, écrite dans `rotamers.yaml` | — |
+| **Garde de contact toujours provisoire** : rayons lus (Cordero 2008, tableau 2, p. 2835), tolérance de 0,45 Å d'Open Babel (O'Boyle 2011), convention logicielle et non constante physique (Q-M5R.0-6) | à décider |
+| **Ac-EEEE-NH2 étendu** désormais refusé en `ccd_ideal` par la garde étendue aux H (O(i−1)–HG3 1,31 Å ≤ 1,42 Å, quatre paires) : seul changement des résultats de l'étape 5 (garde-fou Q-M5R.0-7). En forme règle, il est construit (Glu `pt0` ×4) et `PASS` | — |
+
+### Tableau χ1 → chevauchement ILE4 C–HG23 (Q-M5R.0-5)
+
+Ac-ACTIG-NH2 en hélice, CYS2 `m`, THR3 `m`, ILE4 `mt` avec χ2 = 169° publié ; seul χ1 varie, pour ce calcul seulement (le constructeur ne modifie jamais une valeur publiée). Tableau remis à Firas le 8 décembre 2026, repris tel quel :
+
+| χ1 | Chevauchement |
+|---|---|
+| −64° | 0,414 Å |
+| −63,5° | 0,409 Å |
+| −63° | 0,403 Å |
+| −62,5° | 0,397 Å |
+| −62° | 0,391 Å |
+
+**Correction à signaler** : recalculée par le constructeur de M5R.1, la valeur à −63,5° est 0,408455 Å, soit **0,408** au millième, et non 0,409 : erreur d'arrondi dans le tableau remis. Les autres lignes sont confirmées : 0,414028 ; 0,402812 ; 0,397101 ; 0,391321 Å. À −62,75°, 0,399965 Å : le seuil de 0,4 Å est franchi entre −62,80° (0,400536 Å) et −62,75°. Valeurs non arrondies figées par `tests/test_rotamers.py::test_actig_helix_ile4_chi1_scan`.
+
+---
+
+## 1. Nom et numéro
+
+Étape 5R du plan, **rotamères des chaînes latérales construites** (la correction d'une structure importée et la mutation sont cadrées à part, 5R-b, Q-M5R-1).
+
+| Sous-étape | Contenu | Livraison |
+|---|---|---|
+| M5R.0 | relevés (Top8000, Cordero 2008, Word 1999a, atomes des χ), table attendue des 28 cas, sans code | `/mnt/project-files/etape-5R/m5r.0/`, arbitrée le 8/12 |
+| M5R.1 | données, code, tests, validation, défauts injectés, revue high, vérificateur | branche `m5r.1-rotameres`, PR à présenter sans fusion |
+| M5R.2 | bilan, inspection de Firas, statut | à venir |
+
+## 2. Fonctionnalités (M5R.1)
+
+- `PeptideBuilder(..., rotamers=RotamerPolicy...)` : argument nommé obligatoire, trois formes, aucune par défaut (`declared_rotamers`, `rule`, `ccd_ideal`).
+- Bibliothèque Top8000 versionnée (`residues/data/rotamers_top8000/`, 18 CSV et LICENSE, commit `7b0c33d`, CC BY 4.0), `rotamers.yaml` (source, SHA-256, atomes des χ de cctbx `sidechain_angles.props`, commit `347159c`).
+- Rotation rigide des χ ; H reposés par `HydrogenPlacer`.
+- Garde de contact étendue aux H après leur pose, entre résidus ; libellé de Q-M5R.0-6.
+- Refus nommé `no_rotamer_without_overlap`.
+- `OverlapJudge` : topologie construite une fois, paires jugées à la demande.
+
+## 3. Validation (M5R.1)
+
+- `validation/module05r_rotamers.py` : 28 cas en forme règle contre `validation/data/module05r_rotamers_expected.yaml` (transcrite de la table indépendante de M5R.0, SHA-256 de la source inscrit) ; 20 `PASS`, 2 `FAIL` (GPG), 6 refus `no_rotamer_without_overlap` ; résultats dans `validation/results/module05r_rotamers.yaml`.
+- `validation/module05_builder.py` en `ccd_ideal` : identique aux résultats de `main`, sauf Ac-EEEE-NH2 étendu ; seule substitution déclarée, le libellé de la garde (Q-M5R.0-6) dans les messages de refus.
+
+Sections suivantes (tests et résultats chiffrés, défauts injectés, revue, problèmes, inspection en section 9, statut) : complétées à la présentation de la PR et en M5R.2.

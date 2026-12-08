@@ -50,8 +50,11 @@ covalent_radii:
     cet article et concordantes pour chaque élément de cette liste : ASE 3.30.0
     (ase/data/__init__.py, covalent_radii ; archive PyPI ase-3.30.0.tar.gz,
     SHA-256 59e1b1e5...30ff) et RDKit (Code/GraphMol/atomic_data.cpp, colonne
-    rCov, branche master). L'article lui-même n'a pas été consulté (accès
-    payant) : la concordance des deux copies est la vérification faite.
+    rCov, branche master). L'article a été lu à l'étape 5R (PDF déposé par
+    Firas le 7 décembre 2026, SHA-256 68b572de…) : tableau 2, p. 2835, pour
+    les éléments des peptides construits, H 0,31, C sp3 0,76, C sp2 0,73,
+    N 0,71, O 0,66, S 1,05 ; les autres valeurs restent vérifiées par la
+    seule concordance des deux copies.
 
 detection:
   # Deux atomes lourds de résidus différents sont en « liaison possible » quand

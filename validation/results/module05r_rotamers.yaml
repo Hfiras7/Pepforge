@@ -1,0 +1,1646 @@
+provenance:
+  python: 3.13.18
+  pyyaml: 6.0.3
+  commit: beffe2bbc87b03b3e3a2609c0c20a1085d0b4105
+  working_tree_modified:
+  - validation/data/module05r_rotamers_expected.yaml
+  - validation/module05r_rotamers.py
+  library: 'Top8000 (commit 7b0c33d), Hintze B. J., Lewis S. M., Richardson J. S., Richardson D. C., «
+    MolProbity''s ultimate rotamer-library distributions for model validation », Proteins 84(9), 1177-1189
+    (2016), DOI 10.1002/prot.25039 ; PDF déposé par Firas le 7 décembre 2026 (SHA-256 b56406ea…), lu p.
+    3 à 9 : 212 rotamères nommés (p. 5), noms m/p/t ou valeur arrondie (p. 6), valeur centrale = centre
+    de masse sur les contours (p. 4-5).'
+  expected_source_sha256: 448219bfaea3a18ba033ae86105575d78f526a2dab2ea71e49731f595ee5c392
+cases:
+- case: H-GGG-OH_pH7.4_extended
+  rotamers: &id001 []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY3:O–A:GLY3:H : 0.06 Å (d 2.34 Å, 4 liaisons, liaison H jugée au-delà de 0.6 Å)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLY3:O–A:GLY3:H : 0.06 Å (d 2.34 Å, 4 liaisons, liaison H jugée au-delà de 0.6 Å)'
+    pairs: aucune
+  result: pass
+- case: H-GGG-OH_pH7.4_alpha_helix
+  rotamers: &id002 []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY1:H3–A:GLY2:H : 0.13 Å (d 1.87 Å, > 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLY1:H3–A:GLY2:H : 0.13 Å (d 1.87 Å, > 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-GGG-NH2_pH7.4_extended
+  rotamers: &id003 []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY3:O–A:GLY3:H : 0.05 Å (d 2.35 Å, 4 liaisons, liaison H jugée au-delà de 0.6 Å)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLY3:O–A:GLY3:H : 0.05 Å (d 2.35 Å, 4 liaisons, liaison H jugée au-delà de 0.6 Å)'
+    pairs: aucune
+  result: pass
+- case: Ac-GGG-NH2_pH7.4_alpha_helix
+  rotamers: &id004 []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY1:O–A:GLY2:C : 0.08 Å (d 3.02 Å, 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:ACE0:O–A:GLY1:C : 0.08 Å (d 3.02 Å, 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-GGG-NHMe_pH7.4_extended
+  rotamers: &id005 []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY3:O–A:GLY3:H : 0.05 Å (d 2.35 Å, 4 liaisons, liaison H jugée au-delà de 0.6 Å)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLY3:O–A:GLY3:H : 0.05 Å (d 2.35 Å, 4 liaisons, liaison H jugée au-delà de 0.6 Å)'
+    pairs: aucune
+  result: pass
+- case: Ac-GGG-NHMe_pH7.4_alpha_helix
+  rotamers: &id006 []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY1:O–A:GLY2:C : 0.08 Å (d 3.02 Å, 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:ACE0:O–A:GLY1:C : 0.08 Å (d 3.02 Å, 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-KDEY-NH2_pH7.4_extended
+  result: refus no_rotamer_without_overlap
+  message: 'no_rotamer_without_overlap : aucun rotamère Top8000 de ASP2 ne passe la garde de contact avec
+    H puis les chevauchements (forme rule, Q-M5R-4 ; valeurs publiées, sans ajustement ni repli sur le
+    CCD) ; essayés : m-30 : chevauchement A:LYS1:O–A:ASP2:OD1 : 0.98 Å (d 1.82 Å, > 4 liaisons) ; t0 :
+    garde A:ASP2:OD1–A:GLU3:H à 1.21 Å (borne 1.42 Å) ; p0 : chevauchement A:ASP2:C–A:ASP2:OD1 : 0.43
+    Å (d 2.67 Å, 4 liaisons) ; t70 : chevauchement A:ASP2:CG–A:GLU3:H : 0.67 Å (d 2.03 Å, > 4 liaisons)'
+  journal_refusal: no_rotamer_without_overlap
+- case: Ac-KDEY-NH2_pH7.4_alpha_helix
+  rotamers: &id007
+  - residue: LYS1
+    rotamer: mttt
+    chi:
+    - -68.0
+    - -179.0
+    - -179.0
+    - 179.0
+    rejected_before: []
+  - residue: ASP2
+    rotamer: m-30
+    chi:
+    - -69.0
+    - -29.0
+    rejected_before: []
+  - residue: GLU3
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  - residue: TYR4
+    rotamer: t80
+    chi:
+    - -178.0
+    - 76.0
+    rejected_before:
+    - rotamer: m-80
+      kind: chevauchement
+      pair: A:ACE0:O–A:TYR4:CD2
+      overlap: 0.85
+      distance: 2.3
+  max_chi_error: 5.684341886080802e-14
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:TYR4:C–A:TYR4:CD2 : 0.17 Å (d 3.28 Å, 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:TYR4:C–A:TYR4:CD2 : 0.17 Å (d 3.28 Å, 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-EEEE-NH2_pH7.4_extended
+  rotamers: &id008
+  - residue: GLU1
+    rotamer: pt0
+    chi:
+    - 65.0
+    - -177.0
+    - 1.0
+    rejected_before:
+    - rotamer: mt-10
+      kind: garde
+      pair: A:ACE0:O–A:GLU1:HG3
+      distance: 1.29
+      bound: 1.42
+    - rotamer: tt0
+      kind: chevauchement
+      pair: A:GLU1:HG2–A:GLU2:H
+      overlap: 0.85
+      distance: 1.32
+    - rotamer: mm-30
+      kind: garde
+      pair: A:ACE0:O–A:GLU1:HG2
+      distance: 1.21
+      bound: 1.42
+    - rotamer: tp30
+      kind: chevauchement
+      pair: A:GLU1:HG3–A:GLU2:H
+      overlap: 0.95
+      distance: 1.22
+    - rotamer: mp0
+      kind: garde
+      pair: A:ACE0:O–A:GLU1:CD
+      distance: 1.68
+      bound: 1.87
+  - residue: GLU2
+    rotamer: pt0
+    chi:
+    - 65.0
+    - -177.0
+    - 1.0
+    rejected_before:
+    - rotamer: mt-10
+      kind: garde
+      pair: A:GLU1:O–A:GLU2:HG3
+      distance: 1.29
+      bound: 1.42
+    - rotamer: tt0
+      kind: chevauchement
+      pair: A:GLU2:HG2–A:GLU3:H
+      overlap: 0.85
+      distance: 1.32
+    - rotamer: mm-30
+      kind: garde
+      pair: A:GLU1:O–A:GLU2:HG2
+      distance: 1.21
+      bound: 1.42
+    - rotamer: tp30
+      kind: chevauchement
+      pair: A:GLU2:HG3–A:GLU3:H
+      overlap: 0.95
+      distance: 1.22
+    - rotamer: mp0
+      kind: garde
+      pair: A:GLU1:O–A:GLU2:CD
+      distance: 1.68
+      bound: 1.87
+  - residue: GLU3
+    rotamer: pt0
+    chi:
+    - 65.0
+    - -177.0
+    - 1.0
+    rejected_before:
+    - rotamer: mt-10
+      kind: garde
+      pair: A:GLU2:O–A:GLU3:HG3
+      distance: 1.29
+      bound: 1.42
+    - rotamer: tt0
+      kind: chevauchement
+      pair: A:GLU3:HG2–A:GLU4:H
+      overlap: 0.85
+      distance: 1.32
+    - rotamer: mm-30
+      kind: garde
+      pair: A:GLU2:O–A:GLU3:HG2
+      distance: 1.21
+      bound: 1.42
+    - rotamer: tp30
+      kind: chevauchement
+      pair: A:GLU3:HG3–A:GLU4:H
+      overlap: 0.95
+      distance: 1.22
+    - rotamer: mp0
+      kind: garde
+      pair: A:GLU2:O–A:GLU3:CD
+      distance: 1.68
+      bound: 1.87
+  - residue: GLU4
+    rotamer: pt0
+    chi:
+    - 65.0
+    - -177.0
+    - 1.0
+    rejected_before:
+    - rotamer: mt-10
+      kind: garde
+      pair: A:GLU3:O–A:GLU4:HG3
+      distance: 1.29
+      bound: 1.42
+    - rotamer: tt0
+      kind: chevauchement
+      pair: A:GLU4:HG2–A:NH25:HN1
+      overlap: 0.84
+      distance: 1.33
+    - rotamer: mm-30
+      kind: garde
+      pair: A:GLU3:O–A:GLU4:HG2
+      distance: 1.21
+      bound: 1.42
+    - rotamer: tp30
+      kind: chevauchement
+      pair: A:GLU4:HG3–A:NH25:HN1
+      overlap: 0.95
+      distance: 1.22
+    - rotamer: mp0
+      kind: garde
+      pair: A:GLU3:O–A:GLU4:CD
+      distance: 1.68
+      bound: 1.87
+  max_chi_error: 5.684341886080802e-14
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLU3:C–A:GLU3:HG3 : 0.37 Å (d 2.50 Å, 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLU3:C–A:GLU3:HG3 : 0.37 Å (d 2.50 Å, 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-EEEE-NH2_pH7.4_alpha_helix
+  rotamers: &id009
+  - residue: GLU1
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  - residue: GLU2
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  - residue: GLU3
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  - residue: GLU4
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  max_chi_error: 8.526512829121202e-14
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:ACE0:O–A:GLU4:HG3 : 0.18 Å (d 2.39 Å, > 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:ACE0:O–A:GLU4:HG3 : 0.18 Å (d 2.39 Å, > 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: H-GDG-OH_pH2.0_extended
+  result: refus no_rotamer_without_overlap
+  message: 'no_rotamer_without_overlap : aucun rotamère Top8000 de ASP2 ne passe la garde de contact avec
+    H puis les chevauchements (forme rule, Q-M5R-4 ; valeurs publiées, sans ajustement ni repli sur le
+    CCD) ; essayés : m-30 : chevauchement A:GLY1:O–A:ASP2:OD1 : 0.98 Å (d 1.82 Å, > 4 liaisons) ; t0 :
+    garde A:ASP2:OD1–A:GLY3:H à 1.18 Å (borne 1.42 Å) ; p0 : chevauchement A:ASP2:C–A:ASP2:OD1 : 0.43
+    Å (d 2.67 Å, 4 liaisons) ; t70 : chevauchement A:ASP2:CG–A:GLY3:H : 0.71 Å (d 1.99 Å, > 4 liaisons)'
+  journal_refusal: no_rotamer_without_overlap
+- case: H-GDG-OH_pH2.0_alpha_helix
+  rotamers: &id010
+  - residue: ASP2
+    rotamer: m-30
+    chi:
+    - -69.0
+    - -29.0
+    rejected_before: []
+  max_chi_error: 2.842170943040401e-14
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:ASP2:OD1–A:ASP2:HA : 0.16 Å (d 2.41 Å, 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:ASP2:OD1–A:ASP2:HA : 0.16 Å (d 2.41 Å, 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-GHG-NH2_pH5.0_extended
+  rotamers: &id011
+  - residue: HIS2
+    rotamer: p-80
+    chi:
+    - 65.0
+    - -81.0
+    rejected_before:
+    - rotamer: m-70
+      kind: chevauchement
+      pair: A:GLY1:O–A:HIS2:CG
+      overlap: 0.98
+      distance: 2.17
+    - rotamer: t70
+      kind: chevauchement
+      pair: A:HIS2:CG–A:GLY3:H
+      overlap: 0.75
+      distance: 2.0
+    - rotamer: m90
+      kind: chevauchement
+      pair: A:GLY1:O–A:HIS2:ND1
+      overlap: 1.07
+      distance: 1.88
+    - rotamer: t-90
+      kind: chevauchement
+      pair: A:HIS2:CG–A:GLY3:H
+      overlap: 0.7
+      distance: 2.05
+    - rotamer: m170
+      kind: garde
+      pair: A:GLY1:O–A:HIS2:CD2
+      distance: 1.61
+      bound: 1.87
+  max_chi_error: 2.842170943040401e-14
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY1:O–A:HIS2:HB3 : 0.35 Å (d 2.22 Å, > 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLY1:O–A:HIS2:HB3 : 0.35 Å (d 2.22 Å, > 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-GHG-NH2_pH5.0_alpha_helix
+  rotamers: &id012
+  - residue: HIS2
+    rotamer: m-70
+    chi:
+    - -64.0
+    - -75.0
+    rejected_before: []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY1:O–A:HIS2:C : 0.13 Å (d 2.97 Å, 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLY1:O–A:HIS2:C : 0.13 Å (d 2.97 Å, 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-GHG-NH2_pH7.4_his_epsilon_extended
+  rotamers: &id013
+  - residue: HIS2
+    rotamer: p-80
+    chi:
+    - 65.0
+    - -81.0
+    rejected_before:
+    - rotamer: m-70
+      kind: chevauchement
+      pair: A:GLY1:O–A:HIS2:CG
+      overlap: 0.98
+      distance: 2.17
+    - rotamer: t70
+      kind: chevauchement
+      pair: A:HIS2:CG–A:GLY3:H
+      overlap: 0.75
+      distance: 2.0
+    - rotamer: m90
+      kind: chevauchement
+      pair: A:GLY1:O–A:HIS2:ND1
+      overlap: 1.07
+      distance: 1.88
+    - rotamer: t-90
+      kind: chevauchement
+      pair: A:HIS2:CG–A:GLY3:H
+      overlap: 0.7
+      distance: 2.05
+    - rotamer: m170
+      kind: garde
+      pair: A:GLY1:O–A:HIS2:CD2
+      distance: 1.61
+      bound: 1.87
+  max_chi_error: 2.842170943040401e-14
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY1:O–A:HIS2:HB3 : 0.35 Å (d 2.22 Å, > 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLY1:O–A:HIS2:HB3 : 0.35 Å (d 2.22 Å, > 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix
+  rotamers: &id014
+  - residue: HIS2
+    rotamer: m-70
+    chi:
+    - -64.0
+    - -75.0
+    rejected_before: []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY1:O–A:HIS2:C : 0.13 Å (d 2.97 Å, 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLY1:O–A:HIS2:C : 0.13 Å (d 2.97 Å, 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: H-CG-OH_pH7.4_extended
+  rotamers: &id015
+  - residue: CYS1
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:CYS1:HB3–A:GLY2:N : 0.16 Å (d 2.56 Å, 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:CYS1:HB3–A:GLY2:N : 0.17 Å (d 2.55 Å, 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: H-CG-OH_pH7.4_alpha_helix
+  rotamers: &id016
+  - residue: CYS1
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:CYS1:H3–A:GLY2:H : 0.19 Å (d 1.81 Å, > 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:CYS1:H3–A:GLY2:H : 0.19 Å (d 1.81 Å, > 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: H-CGC-OH_pH7.4_extended
+  rotamers: &id017
+  - residue: CYS1
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  - residue: CYS3
+    rotamer: p
+    chi:
+    - 65.0
+    rejected_before:
+    - rotamer: m
+      kind: garde
+      pair: A:GLY2:O–A:CYS3:SG
+      distance: 2.05
+      bound: 2.16
+    - rotamer: t
+      kind: chevauchement
+      pair: A:CYS3:SG–A:CYS3:OXT
+      overlap: 0.47
+      distance: 2.73
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:GLY2:O–A:CYS3:HB3 : 0.37 Å (d 2.20 Å, > 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:GLY2:O–A:CYS3:HB3 : 0.37 Å (d 2.20 Å, > 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: H-CGC-OH_pH7.4_alpha_helix
+  rotamers: &id018
+  - residue: CYS1
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  - residue: CYS3
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:CYS1:H3–A:GLY2:H : 0.19 Å (d 1.81 Å, > 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:CYS1:H3–A:GLY2:H : 0.19 Å (d 1.81 Å, > 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-RGDS-NH2_pH7.4_extended
+  result: refus no_rotamer_without_overlap
+  message: 'no_rotamer_without_overlap : aucun rotamère Top8000 de ASP3 ne passe la garde de contact avec
+    H puis les chevauchements (forme rule, Q-M5R-4 ; valeurs publiées, sans ajustement ni repli sur le
+    CCD) ; essayés : m-30 : chevauchement A:GLY2:O–A:ASP3:OD1 : 0.98 Å (d 1.82 Å, > 4 liaisons) ; t0 :
+    garde A:ASP3:OD1–A:SER4:H à 1.21 Å (borne 1.42 Å) ; p0 : chevauchement A:ASP3:C–A:ASP3:OD1 : 0.43
+    Å (d 2.67 Å, 4 liaisons) ; t70 : chevauchement A:ASP3:CG–A:SER4:H : 0.67 Å (d 2.03 Å, > 4 liaisons)'
+  journal_refusal: no_rotamer_without_overlap
+- case: Ac-RGDS-NH2_pH7.4_alpha_helix
+  rotamers: &id019
+  - residue: ARG1
+    rotamer: mtt180
+    chi:
+    - -67.0
+    - 180.0
+    - -179.0
+    - 177.0
+    rejected_before: []
+  - residue: ASP3
+    rotamer: m-30
+    chi:
+    - -69.0
+    - -29.0
+    rejected_before: []
+  - residue: SER4
+    rotamer: p
+    chi:
+    - 66.0
+    rejected_before: []
+  max_chi_error: 5.684341886080802e-14
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:ARG1:O–A:SER4:OG : 0.38 Å (d 2.42 Å, > 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:ARG1:O–A:SER4:OG : 0.38 Å (d 2.42 Å, > 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: H-RGDS-OH_pH7.4_extended
+  result: refus no_rotamer_without_overlap
+  message: 'no_rotamer_without_overlap : aucun rotamère Top8000 de ASP3 ne passe la garde de contact avec
+    H puis les chevauchements (forme rule, Q-M5R-4 ; valeurs publiées, sans ajustement ni repli sur le
+    CCD) ; essayés : m-30 : chevauchement A:GLY2:O–A:ASP3:OD1 : 0.98 Å (d 1.82 Å, > 4 liaisons) ; t0 :
+    garde A:ASP3:OD1–A:SER4:H à 1.21 Å (borne 1.42 Å) ; p0 : chevauchement A:ASP3:C–A:ASP3:OD1 : 0.43
+    Å (d 2.67 Å, 4 liaisons) ; t70 : chevauchement A:ASP3:CG–A:SER4:H : 0.67 Å (d 2.03 Å, > 4 liaisons)'
+  journal_refusal: no_rotamer_without_overlap
+- case: H-RGDS-OH_pH7.4_alpha_helix
+  rotamers: &id020
+  - residue: ARG1
+    rotamer: mtt180
+    chi:
+    - -67.0
+    - 180.0
+    - -179.0
+    - 177.0
+    rejected_before: []
+  - residue: ASP3
+    rotamer: m-30
+    chi:
+    - -69.0
+    - -29.0
+    rejected_before: []
+  - residue: SER4
+    rotamer: p
+    chi:
+    - 66.0
+    rejected_before: []
+  max_chi_error: 2.842170943040401e-14
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_pdb:
+    count: '0'
+    worst: 'A:ARG1:O–A:SER4:OG : 0.38 Å (d 2.42 Å, > 4 liaisons)'
+    pairs: aucune
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+  clashes_cif:
+    count: '0'
+    worst: 'A:ARG1:O–A:SER4:OG : 0.38 Å (d 2.42 Å, > 4 liaisons)'
+    pairs: aucune
+  result: pass
+- case: Ac-ACTIG-NH2_pH7.4_extended
+  result: refus no_rotamer_without_overlap
+  message: 'no_rotamer_without_overlap : aucun rotamère Top8000 de THR3 ne passe la garde de contact avec
+    H puis les chevauchements (forme rule, Q-M5R-4 ; valeurs publiées, sans ajustement ni repli sur le
+    CCD) ; essayés : p : garde A:CYS2:O–A:THR3:HG23 à 1.38 Å (borne 1.42 Å) ; m : chevauchement A:THR3:HG22–A:ILE4:N
+    : 0.87 Å (d 1.85 Å, > 4 liaisons) ; t : chevauchement A:THR3:HG1–A:ILE4:H : 0.67 Å (d 1.33 Å, > 4
+    liaisons)'
+  journal_refusal: no_rotamer_without_overlap
+- case: Ac-ACTIG-NH2_pH7.4_alpha_helix
+  result: refus no_rotamer_without_overlap
+  message: 'no_rotamer_without_overlap : aucun rotamère Top8000 de ILE4 ne passe la garde de contact avec
+    H puis les chevauchements (forme rule, Q-M5R-4 ; valeurs publiées, sans ajustement ni repli sur le
+    CCD) ; essayés : mt : chevauchement A:ILE4:C–A:ILE4:HG23 : 0.40 Å (d 2.47 Å, 4 liaisons) ; mm : chevauchement
+    A:ILE4:HG21–A:ILE4:HD12 : 0.48 Å (d 1.86 Å, > 4 liaisons) ; pt : chevauchement A:ALA1:O–A:ILE4:HG13
+    : 1.09 Å (d 1.48 Å, > 4 liaisons) ; tt : garde A:ALA1:O–A:ILE4:HG23 à 1.37 Å (borne 1.42 Å) ; tp :
+    garde A:ALA1:O–A:ILE4:HG23 à 1.39 Å (borne 1.42 Å) ; mp : garde A:ACE0:O–A:ILE4:HD12 à 1.29 Å (borne
+    1.42 Å) ; pp : garde A:ALA1:O–A:ILE4:HG12 à 1.34 Å (borne 1.42 Å)'
+  journal_refusal: no_rotamer_without_overlap
+- case: Ac-GPG-NH2_pH7.4_alpha_helix_UP
+  rotamers: &id021 []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: fail
+  clashes_pdb:
+    count: '1'
+    worst: 'A:GLY1:N–A:PRO2:CD : 0.49 Å (d 2.76 Å, 4 liaisons)'
+    pairs: 'A:GLY1:N–A:PRO2:CD : 0.49 Å (d 2.76 Å, 4 liaisons)'
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: fail
+  clashes_cif:
+    count: '1'
+    worst: 'A:GLY1:N–A:PRO2:CD : 0.49 Å (d 2.76 Å, 4 liaisons)'
+    pairs: 'A:GLY1:N–A:PRO2:CD : 0.49 Å (d 2.76 Å, 4 liaisons)'
+  result: fail
+- case: Ac-GPG-NH2_pH7.4_alpha_helix_DOWN
+  rotamers: &id022 []
+  max_chi_error: 0.0
+  statuses_pdb:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: fail
+  clashes_pdb:
+    count: '3'
+    worst: 'A:GLY1:N–A:PRO2:HD2 : 0.70 Å (d 2.02 Å, > 4 liaisons)'
+    pairs: 'A:GLY1:N–A:PRO2:HD2 : 0.70 Å (d 2.02 Å, > 4 liaisons); A:GLY1:N–A:PRO2:CD : 0.49 Å (d 2.76
+      Å, 4 liaisons); A:ACE0:C–A:PRO2:HD2 : 0.44 Å (d 2.43 Å, > 4 liaisons)'
+  statuses_cif:
+    structure.junction_assessment: pass
+    structure.altlocs_resolved: pass
+    structure.missing_heavy_atoms: pass
+    structure.terminal_caps: pass
+    structure.chirality: pass
+    structure.hydrogens: pass
+    structure.clashes_intrachain: fail
+  clashes_cif:
+    count: '3'
+    worst: 'A:GLY1:N–A:PRO2:HD2 : 0.71 Å (d 2.01 Å, > 4 liaisons)'
+    pairs: 'A:GLY1:N–A:PRO2:HD2 : 0.71 Å (d 2.01 Å, > 4 liaisons); A:GLY1:N–A:PRO2:CD : 0.49 Å (d 2.76
+      Å, 4 liaisons); A:ACE0:C–A:PRO2:HD2 : 0.44 Å (d 2.43 Å, > 4 liaisons)'
+  result: fail
+summary:
+  checks: 129
+  passed: 129
+  failed: []
+  built: 22
+  refused:
+  - Ac-KDEY-NH2_pH7.4_extended
+  - H-GDG-OH_pH2.0_extended
+  - Ac-RGDS-NH2_pH7.4_extended
+  - H-RGDS-OH_pH7.4_extended
+  - Ac-ACTIG-NH2_pH7.4_extended
+  - Ac-ACTIG-NH2_pH7.4_alpha_helix
+checks:
+- check: 'table attendue : 28 cas, mêmes noms'
+  ok: true
+  observed: 28
+- check: 'H-GGG-OH_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'H-GGG-OH_pH7.4_extended : rotamères retenus et écartés'
+  ok: true
+  observed: *id001
+- check: 'H-GGG-OH_pH7.4_extended : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'H-GGG-OH_pH7.4_extended (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-GGG-OH_pH7.4_extended (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-GGG-OH_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-GGG-OH_pH7.4_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id002
+- check: 'H-GGG-OH_pH7.4_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'H-GGG-OH_pH7.4_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-GGG-OH_pH7.4_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GGG-NH2_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GGG-NH2_pH7.4_extended : rotamères retenus et écartés'
+  ok: true
+  observed: *id003
+- check: 'Ac-GGG-NH2_pH7.4_extended : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'Ac-GGG-NH2_pH7.4_extended (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GGG-NH2_pH7.4_extended (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id004
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GGG-NH2_pH7.4_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GGG-NHMe_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GGG-NHMe_pH7.4_extended : rotamères retenus et écartés'
+  ok: true
+  observed: *id005
+- check: 'Ac-GGG-NHMe_pH7.4_extended : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'Ac-GGG-NHMe_pH7.4_extended (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GGG-NHMe_pH7.4_extended (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id006
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GGG-NHMe_pH7.4_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-KDEY-NH2_pH7.4_extended : refus attendu'
+  ok: true
+  observed: no_rotamer_without_overlap
+- check: 'Ac-KDEY-NH2_pH7.4_extended : résidu refusé'
+  ok: true
+  observed: ASP2
+- check: 'Ac-KDEY-NH2_pH7.4_extended : rotamères essayés'
+  ok: true
+  observed:
+  - rotamer: m-30
+    kind: chevauchement
+    pair: A:LYS1:O–A:ASP2:OD1
+    overlap: 0.98
+    distance: 1.82
+  - rotamer: t0
+    kind: garde
+    pair: A:ASP2:OD1–A:GLU3:H
+    distance: 1.21
+    bound: 1.42
+  - rotamer: p0
+    kind: chevauchement
+    pair: A:ASP2:C–A:ASP2:OD1
+    overlap: 0.43
+    distance: 2.67
+  - rotamer: t70
+    kind: chevauchement
+    pair: A:ASP2:CG–A:GLU3:H
+    overlap: 0.67
+    distance: 2.03
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id007
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 5.684341886080802e-14
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-KDEY-NH2_pH7.4_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-EEEE-NH2_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-EEEE-NH2_pH7.4_extended : rotamères retenus et écartés'
+  ok: true
+  observed: *id008
+- check: 'Ac-EEEE-NH2_pH7.4_extended : χ mesurés = χ publiés'
+  ok: true
+  observed: 5.684341886080802e-14
+- check: 'Ac-EEEE-NH2_pH7.4_extended (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-EEEE-NH2_pH7.4_extended (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id009
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 8.526512829121202e-14
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-EEEE-NH2_pH7.4_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-GDG-OH_pH2.0_extended : refus attendu'
+  ok: true
+  observed: no_rotamer_without_overlap
+- check: 'H-GDG-OH_pH2.0_extended : résidu refusé'
+  ok: true
+  observed: ASP2
+- check: 'H-GDG-OH_pH2.0_extended : rotamères essayés'
+  ok: true
+  observed:
+  - rotamer: m-30
+    kind: chevauchement
+    pair: A:GLY1:O–A:ASP2:OD1
+    overlap: 0.98
+    distance: 1.82
+  - rotamer: t0
+    kind: garde
+    pair: A:ASP2:OD1–A:GLY3:H
+    distance: 1.18
+    bound: 1.42
+  - rotamer: p0
+    kind: chevauchement
+    pair: A:ASP2:C–A:ASP2:OD1
+    overlap: 0.43
+    distance: 2.67
+  - rotamer: t70
+    kind: chevauchement
+    pair: A:ASP2:CG–A:GLY3:H
+    overlap: 0.71
+    distance: 1.99
+- check: 'H-GDG-OH_pH2.0_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-GDG-OH_pH2.0_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id010
+- check: 'H-GDG-OH_pH2.0_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 2.842170943040401e-14
+- check: 'H-GDG-OH_pH2.0_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-GDG-OH_pH2.0_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GHG-NH2_pH5.0_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GHG-NH2_pH5.0_extended : rotamères retenus et écartés'
+  ok: true
+  observed: *id011
+- check: 'Ac-GHG-NH2_pH5.0_extended : χ mesurés = χ publiés'
+  ok: true
+  observed: 2.842170943040401e-14
+- check: 'Ac-GHG-NH2_pH5.0_extended (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GHG-NH2_pH5.0_extended (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id012
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GHG-NH2_pH5.0_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended : rotamères retenus et écartés'
+  ok: true
+  observed: *id013
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended : χ mesurés = χ publiés'
+  ok: true
+  observed: 2.842170943040401e-14
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_extended (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id014
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-CG-OH_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'H-CG-OH_pH7.4_extended : rotamères retenus et écartés'
+  ok: true
+  observed: *id015
+- check: 'H-CG-OH_pH7.4_extended : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'H-CG-OH_pH7.4_extended (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-CG-OH_pH7.4_extended (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-CG-OH_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-CG-OH_pH7.4_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id016
+- check: 'H-CG-OH_pH7.4_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'H-CG-OH_pH7.4_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-CG-OH_pH7.4_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-CGC-OH_pH7.4_extended : construit'
+  ok: true
+  observed: construit
+- check: 'H-CGC-OH_pH7.4_extended : rotamères retenus et écartés'
+  ok: true
+  observed: *id017
+- check: 'H-CGC-OH_pH7.4_extended : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'H-CGC-OH_pH7.4_extended (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-CGC-OH_pH7.4_extended (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-CGC-OH_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-CGC-OH_pH7.4_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id018
+- check: 'H-CGC-OH_pH7.4_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'H-CGC-OH_pH7.4_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-CGC-OH_pH7.4_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-RGDS-NH2_pH7.4_extended : refus attendu'
+  ok: true
+  observed: no_rotamer_without_overlap
+- check: 'Ac-RGDS-NH2_pH7.4_extended : résidu refusé'
+  ok: true
+  observed: ASP3
+- check: 'Ac-RGDS-NH2_pH7.4_extended : rotamères essayés'
+  ok: true
+  observed:
+  - rotamer: m-30
+    kind: chevauchement
+    pair: A:GLY2:O–A:ASP3:OD1
+    overlap: 0.98
+    distance: 1.82
+  - rotamer: t0
+    kind: garde
+    pair: A:ASP3:OD1–A:SER4:H
+    distance: 1.21
+    bound: 1.42
+  - rotamer: p0
+    kind: chevauchement
+    pair: A:ASP3:C–A:ASP3:OD1
+    overlap: 0.43
+    distance: 2.67
+  - rotamer: t70
+    kind: chevauchement
+    pair: A:ASP3:CG–A:SER4:H
+    overlap: 0.67
+    distance: 2.03
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id019
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 5.684341886080802e-14
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-RGDS-NH2_pH7.4_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-RGDS-OH_pH7.4_extended : refus attendu'
+  ok: true
+  observed: no_rotamer_without_overlap
+- check: 'H-RGDS-OH_pH7.4_extended : résidu refusé'
+  ok: true
+  observed: ASP3
+- check: 'H-RGDS-OH_pH7.4_extended : rotamères essayés'
+  ok: true
+  observed:
+  - rotamer: m-30
+    kind: chevauchement
+    pair: A:GLY2:O–A:ASP3:OD1
+    overlap: 0.98
+    distance: 1.82
+  - rotamer: t0
+    kind: garde
+    pair: A:ASP3:OD1–A:SER4:H
+    distance: 1.21
+    bound: 1.42
+  - rotamer: p0
+    kind: chevauchement
+    pair: A:ASP3:C–A:ASP3:OD1
+    overlap: 0.43
+    distance: 2.67
+  - rotamer: t70
+    kind: chevauchement
+    pair: A:ASP3:CG–A:SER4:H
+    overlap: 0.67
+    distance: 2.03
+- check: 'H-RGDS-OH_pH7.4_alpha_helix : construit'
+  ok: true
+  observed: construit
+- check: 'H-RGDS-OH_pH7.4_alpha_helix : rotamères retenus et écartés'
+  ok: true
+  observed: *id020
+- check: 'H-RGDS-OH_pH7.4_alpha_helix : χ mesurés = χ publiés'
+  ok: true
+  observed: 2.842170943040401e-14
+- check: 'H-RGDS-OH_pH7.4_alpha_helix (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'H-RGDS-OH_pH7.4_alpha_helix (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - pass
+  - '0'
+- check: 'Ac-ACTIG-NH2_pH7.4_extended : refus attendu'
+  ok: true
+  observed: no_rotamer_without_overlap
+- check: 'Ac-ACTIG-NH2_pH7.4_extended : résidu refusé'
+  ok: true
+  observed: THR3
+- check: 'Ac-ACTIG-NH2_pH7.4_extended : rotamères essayés'
+  ok: true
+  observed:
+  - rotamer: p
+    kind: garde
+    pair: A:CYS2:O–A:THR3:HG23
+    distance: 1.38
+    bound: 1.42
+  - rotamer: m
+    kind: chevauchement
+    pair: A:THR3:HG22–A:ILE4:N
+    overlap: 0.87
+    distance: 1.85
+  - rotamer: t
+    kind: chevauchement
+    pair: A:THR3:HG1–A:ILE4:H
+    overlap: 0.67
+    distance: 1.33
+- check: 'Ac-ACTIG-NH2_pH7.4_alpha_helix : refus attendu'
+  ok: true
+  observed: no_rotamer_without_overlap
+- check: 'Ac-ACTIG-NH2_pH7.4_alpha_helix : résidu refusé'
+  ok: true
+  observed: ILE4
+- check: 'Ac-ACTIG-NH2_pH7.4_alpha_helix : rotamères essayés'
+  ok: true
+  observed:
+  - rotamer: mt
+    kind: chevauchement
+    pair: A:ILE4:C–A:ILE4:HG23
+    overlap: 0.4
+    distance: 2.47
+  - rotamer: mm
+    kind: chevauchement
+    pair: A:ILE4:HG21–A:ILE4:HD12
+    overlap: 0.48
+    distance: 1.86
+  - rotamer: pt
+    kind: chevauchement
+    pair: A:ALA1:O–A:ILE4:HG13
+    overlap: 1.09
+    distance: 1.48
+  - rotamer: tt
+    kind: garde
+    pair: A:ALA1:O–A:ILE4:HG23
+    distance: 1.37
+    bound: 1.42
+  - rotamer: tp
+    kind: garde
+    pair: A:ALA1:O–A:ILE4:HG23
+    distance: 1.39
+    bound: 1.42
+  - rotamer: mp
+    kind: garde
+    pair: A:ACE0:O–A:ILE4:HD12
+    distance: 1.29
+    bound: 1.42
+  - rotamer: pp
+    kind: garde
+    pair: A:ALA1:O–A:ILE4:HG12
+    distance: 1.34
+    bound: 1.42
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP : rotamères retenus et écartés'
+  ok: true
+  observed: *id021
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - fail
+  - '1'
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_UP (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - fail
+  - '1'
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN : construit'
+  ok: true
+  observed: construit
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN : rotamères retenus et écartés'
+  ok: true
+  observed: *id022
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN : χ mesurés = χ publiés'
+  ok: true
+  observed: 0.0
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN (pdb) : clashes_intrachain'
+  ok: true
+  observed:
+  - fail
+  - '3'
+- check: 'Ac-GPG-NH2_pH7.4_alpha_helix_DOWN (cif) : clashes_intrachain'
+  ok: true
+  observed:
+  - fail
+  - '3'

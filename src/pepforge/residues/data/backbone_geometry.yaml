@@ -119,14 +119,20 @@ rules:
     par structure.clashes_intrachain, jamais corrigés en silence.
   contact_guard: covalent_geometry
   contact_guard_source: >-
-    Règle de construction provisoire, borne à sourcer (Firas, 4 décembre 2026, 8 h 18 UTC) :
+    Règle provisoire : rayons lus (Cordero 2008, tableau 2, p. 2835), tolérance d'Open Babel
+    (O'Boyle 2011) (libellé de Firas, Q-M5R.0-6, 8 décembre 2026 ; avant l'étape 5R : « règle
+    de construction provisoire, borne à sourcer », Firas, 4 décembre 2026, 8 h 18 UTC) :
     une structure construite dont deux atomes lourds de résidus différents (liaison
     peptidique exceptée) sont à d ≤ r1 + r2 + tolérance de covalent_geometry.yaml est
     refusée (covalent_contact_possible), dans toutes les conformations. Rayons : copies de la
     table de Cordero et al. 2008 (Dalton Trans., 2832-2838), relues dans ASE 3.30.0
     (ase/data/__init__.py, archive PyPI ase-3.30.0.tar.gz) et RDKit
     (Code/GraphMol/atomic_data.cpp, branche master relue le 28/11/2026, version non relevée),
-    concordantes ; l'article de Cordero et al. 2008 reste à lire. Tolérance = convention
+    concordantes ; article lu à l'étape 5R (PDF déposé par Firas le 7 décembre 2026, SHA-256
+    68b572de…, tableau 2, p. 2835 : H 0,31, C sp3 0,76, C sp2 0,73, N 0,71, O 0,66,
+    S 1,05). Depuis l'étape 5R (Q-M5R-5), la même borne s'applique aussi après la pose des H,
+    entre résidus seulement, aux paires à plus de deux liaisons dont un atome au moins est un
+    H (l'intra-résidu reste à structure.clashes_intrachain). Tolérance = convention
     d'Open Babel, pas une constante physique. Ce n'est jamais un jugement de chevauchement,
     qui appartient à structure.clashes_intrachain (M5.3, steric_overlap.yaml). Garde
     conservée comme pré-filtre de construction (décision de Firas Q-M5.3-6, 4 décembre 2026,
