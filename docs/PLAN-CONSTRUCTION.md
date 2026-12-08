@@ -694,7 +694,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 ## Étape 5R — Rotamères des chaînes latérales construites (sortie de l'étape 5)
 
-**Statut : TERMINÉ MAIS NON VALIDÉ** (M5R.2 : bilan complété, en attente de l'inspection de Firas ; statut proposé TERMINÉ ET VALIDÉ, avec limitations, inscrit seulement après elle, Q-M5R.2-4). **Ordre décidé par Firas (5 décembre 2026, 21 h 26 UTC)** : l'étape 6 (adaptateur CHARMM36m) d'abord ; 5R ensuite, au plus tard avant l'étape 12. Bilan en cours : [docs/bilans/etape-5R-rotameres.md](bilans/etape-5R-rotameres.md).
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 8 décembre 2026 après son inspection visuelle, section 9 du bilan ; Q-M5R.2-4). **Ordre décidé par Firas (5 décembre 2026, 21 h 26 UTC)** : l'étape 6 (adaptateur CHARMM36m) d'abord ; 5R ensuite, au plus tard avant l'étape 12. Bilan en cours : [docs/bilans/etape-5R-rotameres.md](bilans/etape-5R-rotameres.md).
 
 **Cadrage** (accepté par Firas le 7 décembre 2026, 17 h 30 UTC, Q-M5R-1 à 10) : 5R = rotamères des chaînes latérales construites, les 6 refus en forme étendue, garde étendue aux H, `FAIL` de `clashes_intrachain` ; structure importée et mutation cadrées à part (5R-b) ; Ac-GPG-NH2 hors 5R (cause : ψ(i−1) en région α devant Pro, MacArthur et Thornton 1991, p. 401, fig. 5). Bibliothèque **Top8000** seule (Hintze et al. 2016, commit `7b0c33d`, CC BY 4.0), pas de Dunbrack. Trois formes de politique, aucune par défaut : déclarée, règle (N vers C, fréquence décroissante), `ccd_ideal`. Garde aussi après la pose des H, entre résidus seulement. Option reduce retenue pour les groupes tournants, en attente de Word et al. 1999b. Découpage : M5R.0 (relevés, table attendue, sans code), M5R.1 (données, code, tests, défauts, revue, vérificateur, CI, PR sans fusion), M5R.2 (bilan et inspection de Firas, puis statut).
 
@@ -702,14 +702,14 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 **M5R.1** (PR #39, fusionnée le 8 décembre 2026 à 8 h 42 UTC, commit `23145ed`) : `RotamerPolicy`, bibliothèque versionnée, garde avec H, `validation/module05r_rotamers.py` (28 cas en forme règle : 20 `PASS`, 2 `FAIL` GPG, 6 refus `no_rotamer_without_overlap`), garde-fou de l'étape 5 tenu. Arbitrages de Firas du 8 décembre 2026 (3 h 19 et 7 h 03 UTC) : contexte de la forme règle élargi à tous les atomes des résidus suivants sans rotamère et au CB des résidus suivants à rotamère.
 
-**M5R.2** (cadrage accepté par Firas le 8 décembre 2026 à 8 h 42 UTC, Q-M5R.2-1 à 7 ; branche `m5r.2-bilan`, `src/` inchangé) : 5R close sans Word et al. 1999b (limitation OH, SH et NH3+ nommant Ac-ACTIG-NH2 étendu, levée par M5R.0 bis, cadrée après le dépôt) ; bilan complété ; paquet d'inspection des 22 cas construits en forme règle ; section 9 en attente du texte de Firas.
+**M5R.2** (cadrage accepté par Firas le 8 décembre 2026 à 8 h 42 UTC, Q-M5R.2-1 à 7 ; branche `m5r.2-bilan`, `src/` inchangé) : 5R close sans Word et al. 1999b (limitation OH, SH et NH3+ nommant Ac-ACTIG-NH2 étendu, levée par M5R.0 bis, cadrée après le dépôt) ; bilan complété ; paquet d'inspection des 22 cas construits en forme règle ; section 9 : inspection de Firas du 8 décembre 2026, reprise mot pour mot.
 
 **Critère de clôture** (Q-M5R-9) :
 - [x] Les 28 cas sont relancés en forme règle contre une table attendue calculée hors dépôt avant le code (M5R.0).
 - [x] Chaque cas rend `PASS` ou `FAIL` par `clashes_intrachain`, ou un refus nommé de 5R ; aucun `FAIL` n'est un succès.
 - [x] Les 6 cas refusés par la garde lourde sont construits (H-CGC-OH étendu) ou refusés par `no_rotamer_without_overlap`, jamais par la garde seule sans examen des rotamères.
 - [x] Garde-fou en `ccd_ideal` : identique à `module05_builder.yaml`, sauf Ac-EEEE-NH2 étendu (Q-M5R.0-7).
-- [ ] Bilan, inspection de Firas (section 9 mot pour mot) et statut (M5R.2).
+- [x] Bilan, inspection de Firas (section 9 mot pour mot) et statut (M5R.2) : inspection du 8 décembre 2026, statut TERMINÉ ET VALIDÉ, avec limitations.
 
 **Objet** : rotamères des chaînes latérales construites (bibliothèque publiée, lue avant tout choix), cause des refus `covalent_contact_possible` en forme étendue. La correction d'une structure importée et la mutation sont l'étape 5R-b ci-dessous (Q-M5R.2-2).
 

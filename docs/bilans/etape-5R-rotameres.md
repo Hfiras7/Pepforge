@@ -4,7 +4,7 @@
 
 Validé porte sur la forme règle des 28 cas de référence : 20 `PASS`, 2 `FAIL` (Ac-GPG-NH2, hors 5R), 6 refus nommés `no_rotamer_without_overlap` ; aucun cas n'est déclaré prêt pour une dynamique moléculaire.
 
-**Statut proposé : TERMINÉ ET VALIDÉ, avec limitations**, inscrit seulement après l'inspection visuelle de Firas (section 9, Q-M5R.2-4). **Statut en vigueur : TERMINÉ MAIS NON VALIDÉ** jusqu'à cette inspection.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 8 décembre 2026 après son inspection visuelle, section 9 ; Q-M5R.2-4). *Historique : jusqu'à cette inspection, le statut en vigueur était TERMINÉ MAIS NON VALIDÉ.*
 
 Périmètre : rotamères des chaînes latérales construites seulement. La correction d'une structure importée (atomes lourds manquants) et la mutation forment l'entrée à part **5R-b** du plan (Q-M5R.2-2), cadrée quand Firas le décidera, au plus tard avant l'étape 12 ; d'ici là, un atome lourd manquant reste un refus nommé et aucune mutation n'est faite.
 
@@ -117,8 +117,19 @@ Toutes en tête de ce bilan (tableau « Limitations »), chacune avec l'étape q
 
 ## 8. Statut final
 
-Proposé : **TERMINÉ ET VALIDÉ, avec limitations**, avec la phrase de portée en tête de ce bilan (Q-M5R.2-4, acceptée telle quelle par Firas). En vigueur : **TERMINÉ MAIS NON VALIDÉ**, jusqu'à l'inspection visuelle de Firas (section 9).
+**TERMINÉ ET VALIDÉ, avec limitations**, accepté par Firas le 8 décembre 2026 après son inspection visuelle (section 9), avec la phrase de portée en tête de ce bilan (Q-M5R.2-4, acceptée telle quelle). Jusqu'à cette inspection, le statut en vigueur était TERMINÉ MAIS NON VALIDÉ.
 
 ## 9. Inspection visuelle de Firas
 
-**En attente du texte de Firas**, repris mot pour mot dès réception. Paquet préparé : `/mnt/project-files/etape-5R/m5r.2/` (22 structures en forme règle sur `main` à `23145ed`, `inspection.pml`, `inspection.cxc`, mesures, liste de contrôle, trame de cette section).
+Texte de Firas (8 décembre 2026, 12 h 56 UTC), repris mot pour mot ; seules les alternatives qu'il n'a pas gardées sont retirées, à sa demande. Paquet inspecté : `/mnt/project-files/etape-5R/m5r.2/` (22 structures en forme règle sur `main` à `23145ed`, `inspection.pml`, `inspection.cxc`, mesures, liste de contrôle).
+
+> Inspection visuelle de Firas, 8 décembre 2026 (logiciel : PyMOL, version ___).
+> Fichiers inspectés : /mnt/project-files/etape-5R/m5r.2/inspection/ (22 cas construits en forme règle, sur main à 23145ed ; SHA-256 dans SHA256SUMS).
+> 1. Rotamères retenus : conformes.
+> 2. Cas changés par 5R (EEEE étendu, CGC étendu, KDEY hélice, GHG étendu ×2) : conformes.
+> 3. Chiralité L, ω trans, extrémités conservées, H amide dans le plan : conformes.
+> 4. Ac-GPG-NH2 hélice UP et DOWN : conformes au FAIL attendu.
+> 5. Six refus no_rotamer_without_overlap : pris acte.
+> 6. OH, SH et NH3+ au dièdre du CCD, levée par M5R.0 bis : pris acte.
+> 7. Autre remarque : aucune.
+> Conclusion : statut accepté, TERMINÉ ET VALIDÉ, avec limitations.
