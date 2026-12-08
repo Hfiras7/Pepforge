@@ -117,6 +117,12 @@ rules:
     rotamères ; repère local sur CA, N et C, transporté du fragment idéal à la structure
     (χ et angle N–CA–CB du CCD conservés). Limitation écrite ; les chevauchements sont jugés
     par structure.clashes_intrachain, jamais corrigés en silence.
+  hydrogen_guard_excluded_bonds: 2
+  hydrogen_guard_excluded_bonds_source: >-
+    Règle de construction (Q-M5R-5), sans source (décision de Firas Q-M5R.1-2, 8 décembre
+    2026) : la garde de contact étendue aux H, après leur pose et entre résidus, n'évalue pas
+    les paires à une ou deux liaisons (topologie des noms), dont la distance est imposée par
+    la construction (C(i)–N(i+1), H(i+1)–C(i)...).
   contact_guard: covalent_geometry
   contact_guard_source: >-
     Règle provisoire : rayons lus (Cordero 2008, tableau 2, p. 2835), tolérance d'Open Babel

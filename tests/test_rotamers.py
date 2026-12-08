@@ -10,6 +10,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +28,12 @@ from pepforge.build.rotamers import (
     dihedral,
 )
 from pepforge.config import PrepConfig
-from pepforge.exceptions import BuildRefusedError, ConfigurationError, ReferenceDataError
+from pepforge.exceptions import (
+    BuildRefusedError,
+    ConfigurationError,
+    ReferenceDataError,
+    StructureError,
+)
 from pepforge.io.sequence import parse_sequence
 from pepforge.pipeline import ProtonationStage, StageContext
 from pepforge.report.journal import Journal
@@ -188,8 +194,11 @@ def test_the_policy_has_no_default() -> None:
         PeptideBuilder(EXTENDED, protonation)  # type: ignore[call-arg]
     builder = PeptideBuilder(EXTENDED, protonation, rotamers=None)  # type: ignore[arg-type]
     peptide = parse_sequence("Ac-GGG-NH2", notation="one_letter")
-    with pytest.raises(ConfigurationError, match="aucune par défaut"):
+    # P01 : une garde retirée ne doit jamais laisser passer une erreur Python non nommée.
+    with pytest.raises(Exception) as raised:
         builder.construct(peptide, Journal())
+    assert isinstance(raised.value, ConfigurationError)
+    assert "aucune par défaut" in str(raised.value)
 
 
 def test_an_unknown_policy_or_a_declaration_outside_declared_is_refused() -> None:
@@ -210,10 +219,13 @@ def test_an_unknown_policy_or_a_declaration_outside_declared_is_refused() -> Non
 )
 def test_declared_errors_are_named(declared: dict[str, str], text: str) -> None:
     journal = Journal()
-    with pytest.raises(ConfigurationError, match=text):
+    # B03 : erreur nommée attendue, jamais une KeyError.
+    with pytest.raises(Exception) as raised:
         _construct(
             "Ac-ACTIG-NH2", HELIX, RotamerPolicy.declared_rotamers(declared), journal=journal
         )
+    assert isinstance(raised.value, ConfigurationError)
+    assert re.search(text, str(raised.value))
     assert [e.action for e in journal.entries] == ["build_refused"]
 
 
@@ -365,7 +377,20 @@ def test_actig_helix_ile4_mt_overlap_is_frozen() -> None:
     assert report.serious[0].overlap - rules.serious_overlap == pytest.approx(0.0028, abs=5e-5)
     with pytest.raises(BuildRefusedError) as raised:
         _construct("Ac-ACTIG-NH2", HELIX, RotamerPolicy.rule())
-    assert "mt : chevauchement A:ILE4:C–A:ILE4:HG23 : 0.40 Å" in str(raised.value)
+    message = str(raised.value)
+    # O06 : la paire est à 4 liaisons, rapportée comme telle.
+    assert "mt : chevauchement A:ILE4:C–A:ILE4:HG23 : 0.40 Å (d 2.47 Å, 4 liaisons)" in message
+    # P09 : chaque rotamère écarté l'est par son premier motif, garde avec H d'abord.
+    tried = message.split("essayés : ", 1)[1].split(" ; ")
+    assert [t.split(" : ")[1].split()[0] for t in tried] == [
+        "chevauchement",
+        "chevauchement",
+        "chevauchement",
+        "garde",
+        "garde",
+        "garde",
+        "garde",
+    ]
 
 
 @pytest.mark.parametrize(("chi1", "overlap"), ILE4_CHI1_SCAN)
@@ -442,9 +467,11 @@ def test_a_failed_diagnostic_never_hides_the_hydrogen_guard_refusal(
 
     monkeypatch.setattr(OverlapJudge, "report", broken)
     journal = Journal()
-    with pytest.raises(BuildRefusedError) as raised:
+    # F01 : le diagnostic ne laisse jamais passer son exception à la place du refus nommé.
+    with pytest.raises(Exception) as raised:
         _construct("Ac-EEEE-NH2", EXTENDED, RotamerPolicy.ccd_ideal(), journal=journal)
     error = raised.value
+    assert isinstance(error, BuildRefusedError)
     assert error.refusal == "covalent_contact_possible"
     assert (error.overlaps, error.overlaps_computed, error.overlaps_error) == (
         (),
@@ -452,6 +479,7 @@ def test_a_failed_diagnostic_never_hides_the_hydrogen_guard_refusal(
         "RuntimeError",
     )
     assert "chevauchements non calculés (RuntimeError : diagnostic cassé)" in str(error)
+    assert "hydrogen_contact_guard" in [e.action for e in journal.entries]
     entry = next(e for e in journal.entries if e.action == "hydrogen_contact_guard")
     assert entry.parameters["overlaps_computed"] is False
 
@@ -469,4 +497,157 @@ def test_the_hydrogen_guard_refuses_a_metal_by_name() -> None:
     pairs = [(index[(1, "O")], k)]
     criteria = peptide_builder.load_covalent_criteria()
     with pytest.raises(ReferenceDataError, match="métal dans un peptide construit"):
-        peptide_builder.hydrogen_contact_pairs(atoms, positions, pairs, judge, criteria)
+        peptide_builder.hydrogen_contact_pairs(atoms, positions, pairs, judge, criteria, 2)
+
+
+# --- Arbitrage de M5R.1 (Firas, 8 décembre 2026, 3 h 19 UTC) -------------------------------
+
+
+def _rule_choices(sequence: str, conformation: str, library: Any = None) -> list[Any]:
+    journal = Journal()
+    _construct(sequence, conformation, RotamerPolicy.rule(), library=library, journal=journal)
+    entry = next(e for e in journal.entries if e.action == "build_peptide")
+    return [
+        (c["residue"], c["rotamer"], c["rejected_before"]) for c in entry.parameters["rotamers"]
+    ]
+
+
+def test_rule_context_excludes_later_side_chains_still_to_choose() -> None:
+    """Q-M5R.0-3 : les chaînes latérales des résidus suivants qui ont un rotamère à choisir
+    ne sont pas jugées (P14). Ac-WGGR-NH2 en hélice : TRP1 garde `m100` (contre ARG4 au χ
+    du CCD, il serait écarté)."""
+    assert _rule_choices("Ac-WGGR-NH2", HELIX) == [
+        ("TRP1", "m100", []),
+        ("ARG4", "mtt180", []),
+    ]
+
+
+def test_rule_context_includes_every_atom_of_later_residues_without_rotamer() -> None:
+    """Q-M5R.1-1 : un résidu suivant sans rotamère a sa position définitive, tous ses atomes
+    sont jugés. Bibliothèque sans ARG (pour ce test seulement) : ARG4 devient fixe, et
+    TRP1 `m100` est écarté contre lui."""
+    library = load_rotamer_library()
+    residues = dict(library.residues)
+    del residues["ARG"]
+    without_arg = dataclasses.replace(library, residues=residues)
+    assert _rule_choices("Ac-WGGR-NH2", HELIX, without_arg) == [
+        (
+            "TRP1",
+            "t60",
+            ["m100 : chevauchement A:TRP1:CZ3–A:ARG4:NH2 : 0.75 Å (d 2.55 Å, > 4 liaisons)"],
+        )
+    ]
+
+
+def test_a_duplicated_rotamer_name_is_refused() -> None:
+    """R08 : un nom de rotamère en double dans un CSV est refusé, jamais départagé."""
+    library = load_rotamer_library()
+    ile = library.get("ILE")
+    assert ile is not None
+    content = residue_rotamers._read_bytes("ILE.csv")
+    lines = content.decode("ascii").splitlines(keepends=True)
+    doubled = "".join([*lines, lines[1]]).encode("ascii")
+    chi_atoms = [list(q) for q in ile.chi_atoms]
+    with pytest.raises(ReferenceDataError, match="nom de rotamère en double"):
+        residue_rotamers._residue("ILE", doubled, chi_atoms)
+
+
+def test_a_csv_without_chi_atoms_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    """R09 : un fichier versionné sans `chi_atoms` n'est jamais ignoré."""
+    original = residue_rotamers.read_data_file
+
+    def without_ile(name: str) -> Any:
+        data = dict(original(name))
+        data["chi_atoms"] = {k: v for k, v in data["chi_atoms"].items() if k != "ILE"}
+        return data
+
+    load_rotamer_library.cache_clear()
+    monkeypatch.setattr(residue_rotamers, "read_data_file", without_ile)
+    try:
+        with pytest.raises(ReferenceDataError, match=r"fichier\(s\) sans chi_atoms : ILE\.csv"):
+            load_rotamer_library()
+    finally:
+        load_rotamer_library.cache_clear()
+
+
+def test_the_library_is_read_whatever_the_case_of_the_component() -> None:
+    """R11 : le code du composant est lu en majuscules (CCD)."""
+    library = load_rotamer_library()
+    assert library.get("ile") is library.get("ILE") is not None
+
+
+def test_an_incomplete_topology_stops_the_rotamer_choice(monkeypatch: pytest.MonkeyPatch) -> None:
+    """P08 : sur une topologie incomplète, aucun rotamère n'est posé : `StructureError`."""
+
+    class Incomplete(OverlapJudge):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            super().__init__(*args, **kwargs)
+            self.problems = ("site simulé hors topologie",)
+
+    monkeypatch.setattr(peptide_builder, "OverlapJudge", Incomplete)
+    with pytest.raises(Exception) as raised:
+        _construct("Ac-KDEY-NH2", HELIX, RotamerPolicy.rule())
+    assert isinstance(raised.value, StructureError)
+    assert "rotamères : topologie incomplète" in str(raised.value)
+
+
+def test_serious_among_judges_nothing_on_an_incomplete_topology() -> None:
+    """O03 : aucune paire jugée sur un graphe incomplet."""
+    built = _construct("Ac-GGG-NH2", EXTENDED, RotamerPolicy.ccd_ideal())
+    judge = OverlapJudge(built.structure.atoms, built.sites, built.protonation)
+    judge.problems = ("site simulé hors topologie",)
+    positions = [(a.x, a.y, a.z) for a in built.structure.atoms]
+    with pytest.raises(Exception) as raised:
+        judge.serious_among([(0, 5)], positions)
+    assert isinstance(raised.value, StructureError)
+    assert "aucune paire jugée" in str(raised.value)
+
+
+def test_the_hydrogen_guard_judges_pairs_at_three_bonds() -> None:
+    """P26 et R-d : seules les paires à une ou deux liaisons sont exclues
+    (`rules.hydrogen_guard_excluded_bonds` = 2) ; H(2)–CA(1), à trois liaisons, rapproché
+    sous la borne (positions modifiées pour ce test), est rapporté."""
+    geometry = peptide_builder.load_backbone_geometry()
+    assert geometry.hydrogen_guard_excluded_bonds == 2
+    assert "sans source" in geometry.hydrogen_guard_excluded_bonds_source
+    assert geometry.hydrogen_guard_excluded_bonds_source.startswith(
+        "Règle de construction (Q-M5R-5), sans source"
+    )
+    built = _construct("Ac-GGG-NH2", EXTENDED, RotamerPolicy.ccd_ideal())
+    atoms = built.structure.atoms
+    index = _index(atoms)
+    judge = OverlapJudge(atoms, built.sites, built.protonation)
+    positions = [(a.x, a.y, a.z) for a in atoms]
+    h, ca = index[(2, "H")], index[(1, "CA")]
+    assert judge.separation(h, 3)[ca] == 3
+    ca_xyz = positions[ca]
+    positions[h] = (ca_xyz[0] + 1.0, ca_xyz[1], ca_xyz[2])
+    criteria = peptide_builder.load_covalent_criteria()
+    found = peptide_builder.hydrogen_contact_pairs(
+        atoms, positions, [(min(h, ca), max(h, ca))], judge, criteria, 2
+    )
+    assert [p.label for p in found] == ["A:GLY1:CA–A:GLY2:H"]
+
+
+@pytest.mark.parametrize("value", [0, -1, 2.5, "2", True, None])
+def test_the_excluded_bonds_rule_must_be_a_positive_integer(
+    monkeypatch: pytest.MonkeyPatch, value: Any
+) -> None:
+    from pepforge.residues import backbone
+
+    original = backbone.read_data_file
+
+    def altered(name: str) -> Any:
+        data = original(name)
+        if name == backbone.BACKBONE_GEOMETRY:
+            data = dict(data)
+            data["rules"] = {**data["rules"], "hydrogen_guard_excluded_bonds": value}
+        return data
+
+    backbone.load_backbone_geometry.cache_clear()
+    monkeypatch.setattr(backbone, "read_data_file", altered)
+    try:
+        with pytest.raises(ReferenceDataError, match="hydrogen_guard_excluded_bonds"):
+            backbone.load_backbone_geometry()
+    finally:
+        backbone.load_backbone_geometry.cache_clear()

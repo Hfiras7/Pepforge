@@ -716,6 +716,8 @@ def test_the_guard_extended_to_hydrogens_refuses_the_named_case(sequence: str) -
     assert RULE_WORDING_5R in message and "garde étendue aux H, Q-M5R-5" in message
     for pair in HYDROGEN_CONTACT_REFUSED[sequence]:
         assert f"{pair} à 1.31 Å ≤ 1.42 Å" in message
+    # P28 : l'entrée de journal est attendue, son absence est une assertion.
+    assert "hydrogen_contact_guard" in [e.action for e in journal.entries]
     entry = next(e for e in journal.entries if e.action == "hydrogen_contact_guard")
     assert len(entry.parameters["contacts"]) == len(HYDROGEN_CONTACT_REFUSED[sequence])
     assert [e.action for e in journal.entries][-1] == "build_refused"
@@ -730,7 +732,17 @@ def test_the_hydrogen_guard_skips_pairs_within_two_bonds() -> None:
     positions = [(a.x, a.y, a.z) for a in atoms]
     every = [(i, j) for i in range(len(atoms)) for j in range(i + 1, len(atoms))]
     criteria = load_covalent_criteria()
-    assert peptide_builder.hydrogen_contact_pairs(atoms, positions, every, judge, criteria) == []
+    assert (
+        peptide_builder.hydrogen_contact_pairs(
+            atoms,
+            positions,
+            every,
+            judge,
+            criteria,
+            load_backbone_geometry().hydrogen_guard_excluded_bonds,
+        )
+        == []
+    )
     index = {(a.residue_number, a.name): k for k, a in enumerate(atoms)}
     near = (index[(1, "C")], index[(2, "N")])
     assert math.dist(positions[near[0]], positions[near[1]]) <= criteria.max_distance("C", "N")

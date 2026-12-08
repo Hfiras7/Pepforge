@@ -117,6 +117,13 @@ class BackboneGeometry:
     standard_codes: frozenset[str]
     """Acides aminés standards de la bibliothèque (classe `general` sauf Gly et Pro)."""
 
+    hydrogen_guard_excluded_bonds: int
+    """Garde de contact étendue aux H (étape 5R) : paires à ce nombre de liaisons ou moins
+    exclues, distance imposée par la construction (règle de construction, Q-M5R-5, Q-M5R.1-2,
+    sans source)."""
+
+    hydrogen_guard_excluded_bonds_source: str
+
     def residue_class(self, code: str) -> str | None:
         """Classe d'un acide aminé standard (`general`, `glycine`, `proline`), `None` sinon.
 
@@ -264,6 +271,8 @@ _RULE_CHOICES: Mapping[str, tuple[str, ...]] = MappingProxyType(
 """Règles que le constructeur sait appliquer : toute autre valeur est refusée, jamais ignorée."""
 
 _PLANARITY_KEYS = (
+    "hydrogen_guard_excluded_bonds",
+    "hydrogen_guard_excluded_bonds_source",
     "carbonyl_ca_c_o_from_planarity",
     "carbonyl_ca_c_o_from_planarity_source",
     "carbonyl_oxygen_dihedral",
@@ -470,6 +479,17 @@ def load_backbone_geometry() -> BackboneGeometry:
             "découle de la planéité du carbonyle"
         )
     _text(raw_rules, "carbonyl_oxygen_dihedral_source", "rules.")
+    excluded_bonds = raw_rules.get("hydrogen_guard_excluded_bonds")
+    if (
+        isinstance(excluded_bonds, bool)
+        or not isinstance(excluded_bonds, int)
+        or excluded_bonds < 1
+    ):
+        raise ReferenceDataError(
+            f"{BACKBONE_GEOMETRY} : « rules.hydrogen_guard_excluded_bonds » = "
+            f"{excluded_bonds!r} : entier positif attendu"
+        )
+    excluded_bonds_source = _text(raw_rules, "hydrogen_guard_excluded_bonds_source", "rules.")
     conformations = _conformations(
         _section(data, "conformations", ""), junction.omega.trans_min_abs
     )
@@ -495,4 +515,6 @@ def load_backbone_geometry() -> BackboneGeometry:
         standard_codes=frozenset(
             code for code, residue in load_default_library().residues.items() if residue.standard
         ),
+        hydrogen_guard_excluded_bonds=excluded_bonds,
+        hydrogen_guard_excluded_bonds_source=excluded_bonds_source,
     )
