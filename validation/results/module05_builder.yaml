@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: e9fd9a583b6bb17cda3bb9fc8f61ec84296dc0f5
+  commit: 3662a84dcdd0d15449bba9bce2d67ddb99f5df29
   working_tree_modified:
   - validation/results/module05r_rotamers.yaml
 peptides:
