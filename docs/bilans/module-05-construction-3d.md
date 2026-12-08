@@ -21,7 +21,7 @@ Validé porte sur les contrôles et leur concordance avec les sources ; 13 cas s
 | **Chevauchements par paires** (r1 + r2 − d, pas une équation des articles) : ni mesure par points ni occlusion OneDotEach (Williams p. 12) ; faces aromatiques non comptées comme accepteurs ; H porté par S classé polaire d'après le code de reduce | Écrit dans chaque résultat de `structure.clashes_intrachain` | à fixer |
 | **Chemins /tmp aléatoires** dans `validation/results/etape_c_connectivity.yaml` (deux messages `detail`, `2BEG.pdb` et `2n0n_M1.pdb`) | Le fichier change à chaque relance sans changement réel ; non corrigé (Q-M5.4-4) | à fixer, PR distincte sur demande de Firas |
 | **Résidus non construits** (refus nommés) : HYP, MSE, N-méthylés, aza-β³ ; cyclisation, modification, autre liaison, extrémité non chimique | Refus `BuildRefusedError` nommés, jamais une construction approchée | 11 (aza-β³), à fixer pour les autres |
-| **Hors de l'étape 5** : correction d'une structure importée (atomes lourds manquants) et mutation | Atome lourd manquant = refus nommé (`structure.missing_heavy_atoms`) ; aucune mutation | 5R |
+| **Hors de l'étape 5** : correction d'une structure importée (atomes lourds manquants) et mutation | Atome lourd manquant = refus nommé (`structure.missing_heavy_atoms`) ; aucune mutation | 5R (5R-b depuis le 8 décembre 2026, non commencée) |
 | **Un seul peptide par préparation** | Complexe peptide–récepteur non construit ni hydrogéné | 12 |
 | Hélice de Barlow et Thornton 1988 (−62°, −41°), différente de l'IUPAC (−57°, −47°) ; noms H1, H2, H3 du NH3+ de reduce, pas ceux de la règle 3.3.1 de l'IUPAC ; carboxylate libre construit avec la géométrie de l'acide neutre, C–OXT non jugé | Choix écrits dans les données et le journal | — |
 
