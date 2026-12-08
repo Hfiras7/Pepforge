@@ -13,8 +13,10 @@ Décisions de Firas (7 et 8 décembre 2026, Q-M5R-1 à 10, Q-M5R.0-1 à 8) :
   étendue aux H puis aucun chevauchement sérieux est retenu), `ccd_ideal` (χ du CCD idéal,
   résultats de l'étape 5) ;
 - pendant le choix d'un résidu, ses atomes déplacés sont jugés contre son propre résidu, les
-  résidus déjà posés, et le squelette et les groupes terminaux des résidus suivants, dont les
-  chaînes latérales ne sont pas encore choisies (Q-M5R.0-3) ;
+  résidus déjà posés, et, parmi les résidus suivants, le squelette, les groupes terminaux, tous
+  les atomes des résidus sans rotamère et le CB (3e atome de χ1, sur l'axe) des résidus à
+  rotamère, dont les autres atomes de chaîne latérale ne sont pas encore choisis (Q-M5R.0-3,
+  Q-M5R.1-1, arbitrage du 8 décembre 2026) ;
 - aucun rotamère ne passe : refus nommé `no_rotamer_without_overlap`, qui nomme le résidu et,
   pour chaque rotamère essayé, sa première paire de garde ou de chevauchement ;
 - groupes OH, SH et NH3+ au dièdre du CCD (Word 1999b non déposé, Q-M5R.0-1), méthyles

@@ -166,7 +166,9 @@ CHAIN_BACKBONE_NAMES = frozenset(
     {"N", "CA", "C", "O", "OXT", "H", "H1", "H2", "H3", "HA", "HA2", "HA3", "HXT"}
 )
 """Atomes de squelette et d'extrémité d'un acide aminé : ceux des résidus suivants sont jugés
-pendant le choix d'un rotamère, pas leurs chaînes latérales, encore à choisir (Q-M5R.0-3)."""
+pendant le choix d'un rotamère (Q-M5R.0-3) ; s'y ajoutent, dans `_rule`, tous les atomes des
+résidus suivants sans rotamère (Q-M5R.1-1) et le CB des résidus suivants à rotamère
+(arbitrage du 8 décembre 2026)."""
 
 FREE_ACID_LIMITATION = (
     "C-terminal libre : géométrie lourde du CCD idéal (C, O, OXT), celle de l'acide neutre, "
@@ -771,12 +773,17 @@ class PeptideBuilder:
         # Arbitrage de Firas (8 décembre 2026) : le 3e atome de χ1 (CB des 20 standards) est
         # sur l'axe de χ1, sa position ne dépend d'aucun χ ; ses H (HB) suivent χ1 et restent
         # hors du contexte.
-        # (chi_atoms jamais vide : refusé au chargement de la bibliothèque.)
-        axis_end = {
-            number: later.chi_atoms[0][2]
-            for number, code in amino
-            if (later := library.get(code)) is not None
-        }
+        axis_end: dict[int, str] = {}
+        for number, code in amino:
+            later = library.get(code)
+            if later is None:
+                continue
+            if not later.chi_atoms:
+                # Refusé au chargement ; une bibliothèque fournie au constructeur peut l'avoir.
+                raise ReferenceDataError(
+                    f"bibliothèque de rotamères : {later.comp_id} sans chi_atoms (forme rule)"
+                )
+            axis_end[number] = later.chi_atoms[0][2]
         for number, code in amino:
             entry = library.get(code)
             if entry is None:

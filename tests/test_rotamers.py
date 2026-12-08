@@ -569,6 +569,23 @@ def test_rule_context_includes_the_cb_of_later_residues_with_a_rotamer() -> None
     assert _rule_choices("Ac-RGGS-NH2", HELIX) == [("ARG1", "mtt180", []), ("SER4", "p", [])]
 
 
+@pytest.mark.parametrize("comp_id", ["ARG", "SER"])
+def test_a_supplied_library_without_chi_atoms_is_refused_by_name(comp_id: str) -> None:
+    """Une bibliothèque fournie au constructeur sans `chi_atoms` pour un résidu, premier
+    (ARG1) ou suivant (SER4) : erreur nommée, jamais une `IndexError` ni un résidu laissé sans
+    χ (le chargement la refuse déjà)."""
+    library = load_rotamer_library()
+    entry = library.get(comp_id)
+    assert entry is not None
+    residues = dict(library.residues)
+    residues[comp_id] = dataclasses.replace(entry, chi_atoms=())
+    broken = dataclasses.replace(library, residues=residues)
+    with pytest.raises(Exception) as raised:
+        _rule_choices("Ac-RGGS-NH2", HELIX, broken)
+    assert isinstance(raised.value, ReferenceDataError)
+    assert f"{comp_id} sans chi_atoms (forme rule)" in str(raised.value)
+
+
 def test_a_duplicated_rotamer_name_is_refused() -> None:
     """R08 : un nom de rotamère en double dans un CSV est refusé, jamais départagé."""
     library = load_rotamer_library()
