@@ -555,7 +555,7 @@ flowchart LR
 - [x] `assert_builder_contract` passe (`tests/test_peptide_builder.py`).
 - [x] Tous les contrôles `structure.*` de l'étape 4 passent sur les peptides de référence construits ; les `script.*` sont renvoyés à l'étape 7 (face produite). *Reformulé par Firas le 4 décembre 2026 (14 h 03 UTC). Raison : les quatre `script.*` jugent le script et les fichiers produits pour le moteur ; leur face produite n'existe qu'à l'étape 7 et ils restent `FAIL` « pas encore implémenté (7) » d'ici là, si bien que l'ancien libellé (tous les contrôles de l'étape 4) ne pouvait être atteint par aucune étape 5. `structure.clashes_intrachain` reste dans le critère : l'étape 5 n'est pas close tant qu'il est `NOT_VERIFIED`, sauf décision écrite de Firas au bilan.* *Décision écrite de Firas (4 décembre 2026, 14 h 30 UTC), à reporter au bilan : le critère est rempli quand `structure.clashes_intrachain` rend `PASS` ou `FAIL` sur chaque peptide de référence. Les `FAIL` de Q-M5.3-7 sont des résultats attendus, listés et renvoyés à l'étape 5R ; aucun n'est un succès.* *Application décidée par Firas le 5 décembre 2026 (Q-M5.4-1) : rempli sur les 22 cas construits ; 6 cas refusés par covalent_contact_possible, non construits, donc non jugés (bilan, section 6.2).*
 - [x] Extrémités conservées (vérifié par contrôle et par test) : `structure.terminal_caps` `PASS` sur les 22 cas relus ; tests des extrémités de `tests/test_hydrogens.py`.
-- [x] Chaque modification d'une structure importée est journalisée. *Jugé sur les hydrogènes seulement (seule modification d'une structure importée faite à l'étape 5) : l'ajout d'atomes lourds et la mutation relèvent de l'étape 5R (décision de Firas, 4 décembre 2026, 14 h 03 UTC).*
+- [x] Chaque modification d'une structure importée est journalisée. *Jugé sur les hydrogènes seulement (seule modification d'une structure importée faite à l'étape 5) : l'ajout d'atomes lourds et la mutation relèvent de l'étape 5R (décision de Firas, 4 décembre 2026, 14 h 03 UTC), devenue l'étape 5R-b, non commencée (Q-M5R.2-2, 8 décembre 2026).*
 
 **Tests** : K, U, I (séquence → protonation → construction) ; V : géométrie (longueurs de liaison, angles dièdres de la conformation demandée) comparée à des valeurs de référence sourcées ; tests marqués `external` si un outil externe est utilisé.
 
@@ -692,24 +692,32 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 - [x] Campagne de défauts : 108, dont les 77 de M5.3 relancés (5 réécrits, même effet) et 31 propres aux corrections. Première campagne (b1a96d2) : 101 tués, 2 arrêtés sans assertion (N13, N24), 5 survivants (N04, N07, N16, N20, N22), présentés à Firas ; tests acceptés par Firas (5 décembre 2026, 19 h 00 UTC), ajoutés sans toucher `src/` ; seconde campagne (db323b1) : **108/108 tués par une assertion**, N24 compris.
 - [x] `/code-review` high (5 remarques mineures, 3 corrigées dans le code), vérificateur, CI 5/5.
 
-## Étape 5R — Correction d'une structure importée et rotamères (sortie de l'étape 5)
+## Étape 5R — Rotamères des chaînes latérales construites (sortie de l'étape 5)
 
-**Statut : EN COURS** (M5R.1 en PR, non fusionnée). **Ordre décidé par Firas (5 décembre 2026, 21 h 26 UTC)** : l'étape 6 (adaptateur CHARMM36m) d'abord ; 5R ensuite, au plus tard avant l'étape 12. Bilan en cours : [docs/bilans/etape-5R-rotameres.md](bilans/etape-5R-rotameres.md).
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 8 décembre 2026 après son inspection visuelle, section 9 du bilan ; Q-M5R.2-4). **Ordre décidé par Firas (5 décembre 2026, 21 h 26 UTC)** : l'étape 6 (adaptateur CHARMM36m) d'abord ; 5R ensuite, au plus tard avant l'étape 12. Bilan : [docs/bilans/etape-5R-rotameres.md](bilans/etape-5R-rotameres.md).
 
 **Cadrage** (accepté par Firas le 7 décembre 2026, 17 h 30 UTC, Q-M5R-1 à 10) : 5R = rotamères des chaînes latérales construites, les 6 refus en forme étendue, garde étendue aux H, `FAIL` de `clashes_intrachain` ; structure importée et mutation cadrées à part (5R-b) ; Ac-GPG-NH2 hors 5R (cause : ψ(i−1) en région α devant Pro, MacArthur et Thornton 1991, p. 401, fig. 5). Bibliothèque **Top8000** seule (Hintze et al. 2016, commit `7b0c33d`, CC BY 4.0), pas de Dunbrack. Trois formes de politique, aucune par défaut : déclarée, règle (N vers C, fréquence décroissante), `ccd_ideal`. Garde aussi après la pose des H, entre résidus seulement. Option reduce retenue pour les groupes tournants, en attente de Word et al. 1999b. Découpage : M5R.0 (relevés, table attendue, sans code), M5R.1 (données, code, tests, défauts, revue, vérificateur, CI, PR sans fusion), M5R.2 (bilan et inspection de Firas, puis statut).
 
 **M5R.0** (remise le 7 décembre 2026, arbitrée par Firas le 8 décembre 2026, 1 h 30 et 1 h 33 UTC, Q-M5R.0-1 à 8) : Word 1999b non déposé, OH, SH et NH3+ au dièdre du CCD (limitation nommée ; règle de M5R.0 bis cadrée après dépôt) ; politique = argument obligatoire du constructeur ; contexte du choix = résidu lui-même, résidus déjà posés, squelette et groupes terminaux des suivants ; 5 refus en forme étendue attendus (brin β sourcé hors 5R) ; ACTIG hélice, ILE4 `mt` refusé à χ1 = −63° publié (Q-M5R.0-5, sans ajustement, repli ni tolérance) ; libellé « Règle provisoire : rayons lus (Cordero 2008, tableau 2, p. 2835), tolérance d'Open Babel (O'Boyle 2011) » ; garde-fou « identique à module05_builder.yaml, sauf Ac-EEEE-NH2 étendu » ; « valeur centrale (colonne chiN_mean du CSV) ».
 
-**M5R.1** (branche `m5r.1-rotameres`, PR à présenter sans fusion) : `RotamerPolicy`, bibliothèque versionnée, garde avec H, `validation/module05r_rotamers.py` (28 cas en forme règle : 20 `PASS`, 2 `FAIL` GPG, 6 refus `no_rotamer_without_overlap`), garde-fou de l'étape 5 tenu.
+**M5R.1** (PR #39, fusionnée le 8 décembre 2026 à 8 h 42 UTC, commit `23145ed`) : `RotamerPolicy`, bibliothèque versionnée, garde avec H, `validation/module05r_rotamers.py` (28 cas en forme règle : 20 `PASS`, 2 `FAIL` GPG, 6 refus `no_rotamer_without_overlap`), garde-fou de l'étape 5 tenu. Arbitrages de Firas du 8 décembre 2026 (3 h 19 et 7 h 03 UTC) : contexte de la forme règle élargi à tous les atomes des résidus suivants sans rotamère et au CB des résidus suivants à rotamère.
+
+**M5R.2** (cadrage accepté par Firas le 8 décembre 2026 à 8 h 42 UTC, Q-M5R.2-1 à 7 ; branche `m5r.2-bilan`, `src/` inchangé) : 5R close sans Word et al. 1999b (limitation OH, SH et NH3+ nommant Ac-ACTIG-NH2 étendu, levée par M5R.0 bis, cadrée après le dépôt) ; bilan complété ; paquet d'inspection des 22 cas construits en forme règle ; section 9 : inspection de Firas du 8 décembre 2026, reprise mot pour mot.
 
 **Critère de clôture** (Q-M5R-9) :
 - [x] Les 28 cas sont relancés en forme règle contre une table attendue calculée hors dépôt avant le code (M5R.0).
 - [x] Chaque cas rend `PASS` ou `FAIL` par `clashes_intrachain`, ou un refus nommé de 5R ; aucun `FAIL` n'est un succès.
 - [x] Les 6 cas refusés par la garde lourde sont construits (H-CGC-OH étendu) ou refusés par `no_rotamer_without_overlap`, jamais par la garde seule sans examen des rotamères.
 - [x] Garde-fou en `ccd_ideal` : identique à `module05_builder.yaml`, sauf Ac-EEEE-NH2 étendu (Q-M5R.0-7).
-- [ ] Bilan, inspection de Firas (section 9 mot pour mot) et statut (M5R.2).
+- [x] Bilan, inspection de Firas (section 9 mot pour mot) et statut (M5R.2) : inspection du 8 décembre 2026, statut TERMINÉ ET VALIDÉ, avec limitations.
 
-**Objet** : ajout d'atomes lourds manquants dans une structure importée (décision justifiée par atome, Q-M5-5 b), mutation d'un résidu, et rotamères des chaînes latérales construites (bibliothèque publiée, lue avant tout choix), cause des refus `covalent_contact_possible` en forme étendue.
+**Objet** : rotamères des chaînes latérales construites (bibliothèque publiée, lue avant tout choix), cause des refus `covalent_contact_possible` en forme étendue. La correction d'une structure importée et la mutation sont l'étape 5R-b ci-dessous (Q-M5R.2-2).
+
+## Étape 5R-b — Correction d'une structure importée et mutation
+
+**Statut : NON COMMENCÉE** (séparée de 5R par décision de Firas, Q-M5R.2-2, 8 décembre 2026 ; cadrage quand Firas le décidera, au plus tard avant l'étape 12).
+
+**Objet** : ajout d'atomes lourds manquants dans une structure importée (décision justifiée par atome, Q-M5-5 b) et mutation d'un résidu.
 
 **Règle d'ici là** : un atome lourd manquant reste un refus nommé (`structure.missing_heavy_atoms`, étape 4) ; aucune mutation n'est faite.
 
