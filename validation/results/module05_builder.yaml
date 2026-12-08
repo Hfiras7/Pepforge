@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 3662a84dcdd0d15449bba9bce2d67ddb99f5df29
+  commit: 6ee657b99b260250079017517e8c9663c28cb1e0
   working_tree_modified:
   - validation/results/module05r_rotamers.yaml
 peptides:
@@ -969,13 +969,13 @@ refusals:
   message: 'contact covalent possible entre résidus (règle provisoire : rayons lus (Cordero 2008, tableau
     2, p. 2835), tolérance d''Open Babel (O''Boyle 2011)) : A:GLU3:O–A:GLU4:HG3 à 1.31 Å ≤ 1.42 Å ; A:GLU2:O–A:GLU3:HG3
     à 1.31 Å ≤ 1.42 Å ; A:GLU1:O–A:GLU2:HG3 à 1.31 Å ≤ 1.42 Å ; A:ACE0:O–A:GLU1:HG3 à 1.31 Å ≤ 1.42 Å
-    (garde étendue aux H, Q-M5R-5 ; d ≤ r1 + r2 + 0.45 Å (covalent_geometry.yaml) ; rayons : Cordero B.,
-    Gómez V., Platero-Prats A. E., Revés M., Echeverría J., Cremades… ; tolérance : Convention de perception
-    des liaisons d''Open Babel : atomes plus proches que… ; règle provisoire : rayons lus (Cordero 2008,
-    tableau 2, p. 2835), tolérance d''Open Babel (O''Boyle 2011), jamais un jugement de chevauchement)
-    ; conformation extended ; 16 chevauchement(s) que structure.clashes_intrachain trouve sur le peptide
-    hydrogéné : A:GLU3:O–A:GLU4:HG3 : 1.26 Å (d 1.31 Å, > 4 liaisons) ; A:GLU2:O–A:GLU3:HG3 : 1.26 Å (d
-    1.31 Å, > 4 liaisons) ; A:GLU1:O–A:GLU2:HG3 : 1.26 Å (d 1.31 Å, > 4 liaisons) ; A:ACE0:O–A:GLU1:HG3
+    (garde étendue aux H, Q-M5R-5, paires à plus de 2 liaisons ; d ≤ r1 + r2 + 0.45 Å (covalent_geometry.yaml)
+    ; rayons : Cordero B., Gómez V., Platero-Prats A. E., Revés M., Echeverría J., Cremades… ; tolérance
+    : Convention de perception des liaisons d''Open Babel : atomes plus proches que… ; règle provisoire
+    : rayons lus (Cordero 2008, tableau 2, p. 2835), tolérance d''Open Babel (O''Boyle 2011), jamais un
+    jugement de chevauchement) ; conformation extended ; 16 chevauchement(s) que structure.clashes_intrachain
+    trouve sur le peptide hydrogéné : A:GLU3:O–A:GLU4:HG3 : 1.26 Å (d 1.31 Å, > 4 liaisons) ; A:GLU2:O–A:GLU3:HG3
+    : 1.26 Å (d 1.31 Å, > 4 liaisons) ; A:GLU1:O–A:GLU2:HG3 : 1.26 Å (d 1.31 Å, > 4 liaisons) ; A:ACE0:O–A:GLU1:HG3
     : 1.26 Å (d 1.31 Å, > 4 liaisons) ; A:GLU1:O–A:GLU2:CG : 1.00 Å (d 2.10 Å, > 4 liaisons) ; A:ACE0:O–A:GLU1:CG
     : 1.00 Å (d 2.10 Å, > 4 liaisons) ; A:GLU3:O–A:GLU4:CG : 1.00 Å (d 2.10 Å, > 4 liaisons) ; A:GLU2:O–A:GLU3:CG
     : 1.00 Å (d 2.10 Å, > 4 liaisons) ; A:GLU1:C–A:GLU2:HG3 : 0.87 Å (d 2.00 Å, > 4 liaisons) ; A:GLU2:C–A:GLU3:HG3
