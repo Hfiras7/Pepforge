@@ -631,7 +631,15 @@ class PeptideBuilder:
         # échec du placement ne laisse jamais une entrée « construit » sans « refusé ».
         hydrogen_journal = Journal()
         placement = HydrogenPlacer(sites).place(structure, hydrogen_journal)
-        self._hydrogen_guard(placement.structure, sites, criteria, conformation, journal, excluded)
+        self._hydrogen_guard(
+            placement.structure,
+            sites,
+            criteria,
+            conformation,
+            journal,
+            excluded,
+            geometry.hydrogen_guard_excluded_bonds_source,
+        )
         for built_ring in rings:
             limitations.append(self._ring_hydrogens(placement.structure, built_ring.number, ccd))
         journal.record(
@@ -812,9 +820,11 @@ class PeptideBuilder:
         conformation: Conformation,
         journal: Journal,
         excluded: int,
+        excluded_source: str,
     ) -> None:
         """Garde de contact étendue aux H (Q-M5R-5) : paires inter-résidus dont un atome au
-        moins est un H, séparées par plus de deux liaisons ; refus nommé
+        moins est un H, séparées par plus de `rules.hydrogen_guard_excluded_bonds` liaisons
+        (`backbone_geometry.yaml`, Q-M5R.1-2) ; refus nommé
         `covalent_contact_possible`, avec les chevauchements du peptide hydrogéné."""
         atoms = structure.atoms
         judge = OverlapJudge(atoms, sites, self.protonation)
@@ -852,6 +862,8 @@ class PeptideBuilder:
             "hydrogen_contact_guard",
             "garde de contact étendue aux H : peptide hydrogéné refusé (Q-M5R-5)",
             contacts=[c.describe() for c in contacts],
+            excluded_bonds=excluded,
+            excluded_bonds_source=excluded_source,
             overlaps=list(overlaps),
             overlaps_computed=failure is None,
             overlaps_error=failure,
@@ -859,7 +871,8 @@ class PeptideBuilder:
         raise BuildRefusedError(
             f"{CONTACT_REFUSAL} : "
             + " ; ".join(f"{c.label} à {c.distance:.2f} Å ≤ {c.bound:.2f} Å" for c in contacts)
-            + f" (garde étendue aux H, Q-M5R-5 ; {contact_guard_bound(criteria)}) ; "
+            + f" (garde étendue aux H, Q-M5R-5, paires à plus de {excluded} liaisons ; "
+            f"{contact_guard_bound(criteria)}) ; "
             f"conformation {conformation.key} ; {explanation}",
             "covalent_contact_possible",
             overlaps=overlaps,

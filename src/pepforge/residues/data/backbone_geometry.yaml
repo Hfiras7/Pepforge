@@ -137,8 +137,8 @@ rules:
     concordantes ; article lu à l'étape 5R (PDF déposé par Firas le 7 décembre 2026, SHA-256
     68b572de…, tableau 2, p. 2835 : H 0,31, C sp3 0,76, C sp2 0,73, N 0,71, O 0,66,
     S 1,05). Depuis l'étape 5R (Q-M5R-5), la même borne s'applique aussi après la pose des H,
-    entre résidus seulement, aux paires à plus de deux liaisons dont un atome au moins est un
-    H (l'intra-résidu reste à structure.clashes_intrachain). Tolérance = convention
+    entre résidus seulement, aux paires séparées par plus de
+    rules.hydrogen_guard_excluded_bonds liaisons dont un atome au moins est un H (l'intra-résidu reste à structure.clashes_intrachain). Tolérance = convention
     d'Open Babel, pas une constante physique. Ce n'est jamais un jugement de chevauchement,
     qui appartient à structure.clashes_intrachain (M5.3, steric_overlap.yaml). Garde
     conservée comme pré-filtre de construction (décision de Firas Q-M5.3-6, 4 décembre 2026,

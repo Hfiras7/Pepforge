@@ -720,7 +720,41 @@ def test_the_guard_extended_to_hydrogens_refuses_the_named_case(sequence: str) -
     assert "hydrogen_contact_guard" in [e.action for e in journal.entries]
     entry = next(e for e in journal.entries if e.action == "hydrogen_contact_guard")
     assert len(entry.parameters["contacts"]) == len(HYDROGEN_CONTACT_REFUSED[sequence])
+    # Borne lue (Q-M5R.1-2) : rapportée dans le refus et dans son journal, avec sa source.
+    geometry = load_backbone_geometry()
+    assert "paires à plus de 2 liaisons" in message
+    assert entry.parameters.get("excluded_bonds") == geometry.hydrogen_guard_excluded_bonds == 2
+    assert entry.parameters.get("excluded_bonds_source") == (
+        geometry.hydrogen_guard_excluded_bonds_source
+    )
     assert [e.action for e in journal.entries][-1] == "build_refused"
+
+
+def test_the_hydrogen_guard_refusal_reports_the_bound_actually_read() -> None:
+    """Q-M5R.1-2 : la borne de la garde avec H vient de la géométrie du constructeur, jamais
+    d'une valeur écrite dans le code ; le refus et son journal rapportent celle qui a servi."""
+    geometry = dataclasses.replace(load_backbone_geometry(), hydrogen_guard_excluded_bonds=3)
+    peptide = parse_sequence("Ac-EEEE-NH2", notation="one_letter")
+    journal = Journal()
+    builder = PeptideBuilder(
+        EXTENDED,
+        _protonate(peptide, 7.4, {}),
+        rotamers=RotamerPolicy.ccd_ideal(),
+        geometry=geometry,
+    )
+    with pytest.raises(BuildRefusedError) as raised:
+        builder.construct(peptide, journal)
+    assert "paires à plus de 3 liaisons" in str(raised.value)
+    entry = next(e for e in journal.entries if e.action == "hydrogen_contact_guard")
+    assert entry.parameters.get("excluded_bonds") == 3
+
+
+def test_the_hydrogen_guard_bound_source_is_a_dedicated_field() -> None:
+    """La source de la borne est un champ de `BackboneGeometry`, journalisé à part dans
+    `build_peptide` : jamais recopiée une seconde fois dans `rules`."""
+    geometry = load_backbone_geometry()
+    assert "hydrogen_guard_excluded_bonds_source" not in geometry.rules
+    assert geometry.hydrogen_guard_excluded_bonds_source.startswith("Règle de construction")
 
 
 def test_the_hydrogen_guard_skips_pairs_within_two_bonds() -> None:

@@ -271,8 +271,6 @@ _RULE_CHOICES: Mapping[str, tuple[str, ...]] = MappingProxyType(
 """Règles que le constructeur sait appliquer : toute autre valeur est refusée, jamais ignorée."""
 
 _PLANARITY_KEYS = (
-    "hydrogen_guard_excluded_bonds",
-    "hydrogen_guard_excluded_bonds_source",
     "carbonyl_ca_c_o_from_planarity",
     "carbonyl_ca_c_o_from_planarity_source",
     "carbonyl_oxygen_dihedral",
@@ -281,6 +279,12 @@ _PLANARITY_KEYS = (
     "carbonyl_planarity_tolerance",
     "carbonyl_planarity_tolerance_source",
 )
+
+_HYDROGEN_GUARD_KEYS = ("hydrogen_guard_excluded_bonds", "hydrogen_guard_excluded_bonds_source")
+"""Borne de la garde étendue aux H (Q-M5R.1-2) : champs dédiés de `BackboneGeometry`, lus
+à part comme ceux de la planéité, donc hors de `rules`."""
+
+_TYPED_KEYS = _PLANARITY_KEYS + _HYDROGEN_GUARD_KEYS
 
 
 def _rules(raw: Mapping[str, Any]) -> dict[str, str]:
@@ -293,14 +297,14 @@ def _rules(raw: Mapping[str, Any]) -> dict[str, str]:
                 + " ou ".join(allowed)
             )
         rules[key] = str(value)
-    known = set(_RULE_CHOICES) | {f"{k}_source" for k in _RULE_CHOICES} | set(_PLANARITY_KEYS)
+    known = set(_RULE_CHOICES) | {f"{k}_source" for k in _RULE_CHOICES} | set(_TYPED_KEYS)
     unknown = sorted(str(k) for k in raw if k not in known)
     if unknown:
         raise ReferenceDataError(
             f"{BACKBONE_GEOMETRY} : règle(s) inconnue(s) {unknown} : refusée(s), jamais ignorée(s)"
         )
     for key in raw:
-        if key.endswith("_source") and key not in _PLANARITY_KEYS:
+        if key.endswith("_source") and key not in _TYPED_KEYS:
             rules[key] = _text(raw, key, "rules.")
     for key in _RULE_CHOICES:
         if f"{key}_source" not in rules and key not in ("n_ca", "n_ca_c"):
