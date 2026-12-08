@@ -763,9 +763,20 @@ class PeptideBuilder:
         le premier qui passe la garde inter-résidus avec H puis aucun chevauchement sérieux
         est retenu ; aucun : refus nommé `no_rotamer_without_overlap`. Contexte jugé : le
         résidu lui-même, les résidus déjà posés, et parmi les suivants le squelette, les
-        groupes terminaux et tous les atomes des résidus sans rotamère (Q-M5R.1-1)."""
+        groupes terminaux, tous les atomes des résidus sans rotamère (Q-M5R.1-1) et le 3e atome
+        de χ1 des résidus à rotamère (CB, position indépendante des χ ; arbitrage du
+        8 décembre 2026)."""
         choices: list[RotamerChoice] = []
         fixed = {number for number, code in amino if library.get(code) is None}
+        # Arbitrage de Firas (8 décembre 2026) : le 3e atome de χ1 (CB des 20 standards) est
+        # sur l'axe de χ1, sa position ne dépend d'aucun χ ; ses H (HB) suivent χ1 et restent
+        # hors du contexte.
+        # (chi_atoms jamais vide : refusé au chargement de la bibliothèque.)
+        axis_end = {
+            number: later.chi_atoms[0][2]
+            for number, code in amino
+            if (later := library.get(code)) is not None
+        }
         for number, code in amino:
             entry = library.get(code)
             if entry is None:
@@ -773,15 +784,20 @@ class PeptideBuilder:
             label = f"{code}{number}"
             own = [i for i, a in enumerate(placed) if a.residue_number == number]
             # Q-M5R.0-3 et Q-M5R.1-1 : résidus déjà posés, puis, parmi les suivants, le squelette,
-            # les groupes terminaux et tous les atomes des résidus sans rotamère (Gly, Ala, Pro),
-            # dont la position est définitive.
+            # les groupes terminaux, tous les atomes des résidus sans rotamère (Gly, Ala, Pro) et
+            # le CB des résidus à rotamère, dont la position est définitive.
             context = [
                 i
                 for i, a in enumerate(placed)
                 if a.residue_number < number
                 or (
                     a.residue_number > number
-                    and (a.hetero or a.residue_number in fixed or a.name in CHAIN_BACKBONE_NAMES)
+                    and (
+                        a.hetero
+                        or a.residue_number in fixed
+                        or a.name in CHAIN_BACKBONE_NAMES
+                        or a.name == axis_end.get(a.residue_number)
+                    )
                 )
             ]
             rejected: list[str] = []

@@ -539,6 +539,36 @@ def test_rule_context_includes_every_atom_of_later_residues_without_rotamer() ->
     ]
 
 
+def test_rule_context_includes_the_cb_of_later_residues_with_a_rotamer() -> None:
+    """Arbitrage de Firas (8 décembre 2026) : le CB d'un résidu suivant à rotamère est sur
+    l'axe de χ1, sa position ne dépend d'aucun χ ; il est jugé pendant le choix des résidus
+    précédents (ses HB, qui suivent χ1, ne le sont pas). Bibliothèque où ARG commence par
+    `tpm170` (pour ce test seulement) : ARG1 l'écarte contre SER4:CB et prend `mtt180` ;
+    sans CB dans le contexte, ARG1 garderait `tpm170` et SER4 serait refusé."""
+    library = load_rotamer_library()
+    arg = library.get("ARG")
+    assert arg is not None
+    tpm170 = next(r for r in arg.rotamers if r.name == "tpm170")
+    assert arg.rotamers[0].name == "mtt180"
+    residues = dict(library.residues)
+    residues["ARG"] = dataclasses.replace(arg, rotamers=(tpm170, arg.rotamers[0]))
+    reordered = dataclasses.replace(library, residues=residues)
+    try:
+        choices = _rule_choices("Ac-RGGS-NH2", HELIX, reordered)
+    except BuildRefusedError as error:
+        choices = [str(error)]
+    assert choices == [
+        (
+            "ARG1",
+            "mtt180",
+            ["tpm170 : chevauchement A:ARG1:HH12–A:SER4:CB : 0.64 Å (d 2.06 Å, > 4 liaisons)"],
+        ),
+        ("SER4", "p", []),
+    ]
+    # Bibliothèque publiée : même choix, rien n'est écarté.
+    assert _rule_choices("Ac-RGGS-NH2", HELIX) == [("ARG1", "mtt180", []), ("SER4", "p", [])]
+
+
 def test_a_duplicated_rotamer_name_is_refused() -> None:
     """R08 : un nom de rotamère en double dans un CSV est refusé, jamais départagé."""
     library = load_rotamer_library()
