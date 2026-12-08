@@ -19,6 +19,7 @@ import yaml
 
 from pepforge.build import PeptideBuilder, ResidueSite, peptide_builder
 from pepforge.build.overlaps import OverlapPair, _Topology, steric_overlaps
+from pepforge.build.rotamers import RotamerPolicy
 from pepforge.checks import Status
 from pepforge.config import PrepConfig
 from pepforge.core import Link, LinkKind
@@ -67,6 +68,13 @@ ROTAMER_CAUSE = "χ du CCD idéal sans rotamère"
 PROLINE_CAUSE = "MacArthur et Thornton 1991, J. Mol. Biol. 218, 397-412, p. 401, fig. 5"
 
 
+RULE_WORDING_5R = (
+    "règle provisoire : rayons lus (Cordero 2008, tableau 2, p. 2835), "
+    "tolérance d'Open Babel (O'Boyle 2011)"
+)
+"""Libellé de la garde décidé par Firas (Q-M5R.0-6), recopié mot pour mot."""
+
+
 def _slug(sequence: str, ph: float, protonation: dict[str, str], conformation: str) -> str:
     states = "_".join(protonation.values())
     return f"{sequence}_pH{ph}{'_' + states if states else ''}_{conformation}"
@@ -110,9 +118,13 @@ def _build(
         config=PrepConfig(ph=ph, protonation=dict(protonation)), workdir=Path(".")
     )
     protonated = ProtonationStage().run(peptide, context)
-    return PeptideBuilder(conformation, protonated, proline_puckers=puckers).construct(
-        peptide, journal or Journal()
-    )
+    return PeptideBuilder(
+        conformation, protonated, proline_puckers=puckers, rotamers=RotamerPolicy.ccd_ideal()
+    ).construct(peptide, journal or Journal())
+
+
+REFUSED_SINCE_5R = frozenset({"Ac-EEEE-NH2_pH7.4_extended"})
+"""Cas construits en M5.3, refusés depuis 5R par la garde étendue aux H (Q-M5R.0-7)."""
 
 
 def _build_without_guard(
@@ -126,6 +138,7 @@ def _build_without_guard(
             raise
         with monkeypatch.context() as patch:
             patch.setattr(peptide_builder, "contact_pairs", lambda *a, **k: [])
+            patch.setattr(peptide_builder, "hydrogen_contact_pairs", lambda *a, **k: [])
             return _build(*args), error
 
 
@@ -176,7 +189,13 @@ def test_overlaps_match_the_independent_table(
     built, refusal = _build_without_guard(
         monkeypatch, sequence, ph, protonation, conformation, puckers
     )
-    assert (refusal is not None) == (expected["refused_today"] == "covalent_contact_possible")
+    refused = expected["refused_today"] == "covalent_contact_possible"
+    if case in REFUSED_SINCE_5R:
+        # Q-M5R-5 et Q-M5R.0-7 : seul changement de 5R sur cette table, la garde étendue aux H
+        # refuse ce cas (O–HG3 1,31 Å ≤ 1,42 Å) ; ses chevauchements restent ceux de la table.
+        assert not refused
+        refused = True
+    assert (refusal is not None) == refused
     report = steric_overlaps(built.structure.atoms, built.sites, built.protonation)
     assert report.problems == ()
     assert len(report.serious) == expected["count"]
@@ -600,7 +619,7 @@ def test_each_refusal_reports_the_overlaps_found_without_the_guard(
     assert error.refusal == "covalent_contact_possible"
     assert len(error.overlaps) == expected["count"] > 0
     message = str(error)
-    assert "règle de construction provisoire, borne à sourcer" in message
+    assert RULE_WORDING_5R in message
     assert (
         f"{expected['count']} chevauchement(s) que structure.clashes_intrachain aurait "
         "trouvé(s) sans la garde" in message

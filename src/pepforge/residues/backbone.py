@@ -117,6 +117,13 @@ class BackboneGeometry:
     standard_codes: frozenset[str]
     """Acides aminés standards de la bibliothèque (classe `general` sauf Gly et Pro)."""
 
+    hydrogen_guard_excluded_bonds: int
+    """Garde de contact étendue aux H (étape 5R) : paires à ce nombre de liaisons ou moins
+    exclues, distance imposée par la construction (règle de construction, Q-M5R-5, Q-M5R.1-2,
+    sans source)."""
+
+    hydrogen_guard_excluded_bonds_source: str
+
     def residue_class(self, code: str) -> str | None:
         """Classe d'un acide aminé standard (`general`, `glycine`, `proline`), `None` sinon.
 
@@ -273,6 +280,12 @@ _PLANARITY_KEYS = (
     "carbonyl_planarity_tolerance_source",
 )
 
+_HYDROGEN_GUARD_KEYS = ("hydrogen_guard_excluded_bonds", "hydrogen_guard_excluded_bonds_source")
+"""Borne de la garde étendue aux H (Q-M5R.1-2) : champs dédiés de `BackboneGeometry`, lus
+à part comme ceux de la planéité, donc hors de `rules`."""
+
+_TYPED_KEYS = _PLANARITY_KEYS + _HYDROGEN_GUARD_KEYS
+
 
 def _rules(raw: Mapping[str, Any]) -> dict[str, str]:
     rules: dict[str, str] = {}
@@ -284,14 +297,14 @@ def _rules(raw: Mapping[str, Any]) -> dict[str, str]:
                 + " ou ".join(allowed)
             )
         rules[key] = str(value)
-    known = set(_RULE_CHOICES) | {f"{k}_source" for k in _RULE_CHOICES} | set(_PLANARITY_KEYS)
+    known = set(_RULE_CHOICES) | {f"{k}_source" for k in _RULE_CHOICES} | set(_TYPED_KEYS)
     unknown = sorted(str(k) for k in raw if k not in known)
     if unknown:
         raise ReferenceDataError(
             f"{BACKBONE_GEOMETRY} : règle(s) inconnue(s) {unknown} : refusée(s), jamais ignorée(s)"
         )
     for key in raw:
-        if key.endswith("_source") and key not in _PLANARITY_KEYS:
+        if key.endswith("_source") and key not in _TYPED_KEYS:
             rules[key] = _text(raw, key, "rules.")
     for key in _RULE_CHOICES:
         if f"{key}_source" not in rules and key not in ("n_ca", "n_ca_c"):
@@ -470,6 +483,17 @@ def load_backbone_geometry() -> BackboneGeometry:
             "découle de la planéité du carbonyle"
         )
     _text(raw_rules, "carbonyl_oxygen_dihedral_source", "rules.")
+    excluded_bonds = raw_rules.get("hydrogen_guard_excluded_bonds")
+    if (
+        isinstance(excluded_bonds, bool)
+        or not isinstance(excluded_bonds, int)
+        or excluded_bonds < 1
+    ):
+        raise ReferenceDataError(
+            f"{BACKBONE_GEOMETRY} : « rules.hydrogen_guard_excluded_bonds » = "
+            f"{excluded_bonds!r} : entier positif attendu"
+        )
+    excluded_bonds_source = _text(raw_rules, "hydrogen_guard_excluded_bonds_source", "rules.")
     conformations = _conformations(
         _section(data, "conformations", ""), junction.omega.trans_min_abs
     )
@@ -495,4 +519,6 @@ def load_backbone_geometry() -> BackboneGeometry:
         standard_codes=frozenset(
             code for code, residue in load_default_library().residues.items() if residue.standard
         ),
+        hydrogen_guard_excluded_bonds=excluded_bonds,
+        hydrogen_guard_excluded_bonds_source=excluded_bonds_source,
     )

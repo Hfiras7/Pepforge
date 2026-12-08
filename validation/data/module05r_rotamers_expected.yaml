@@ -1,0 +1,822 @@
+# Table attendue de l'étape 5R (forme rule) : NE PAS ÉDITER À LA MAIN.
+version: 1
+source: 'Table attendue de M5R.0 (calcul indépendant du constructeur, hors dépôt : /mnt/project-files/etape-5R/m5r.0/table_attendue_5R.py),
+  acceptée par Firas le 8 décembre 2026 (Q-M5R.0-3, 4, 5, 7) ; transcrite par transcrire_table.py, valeurs
+  inchangées (arrondies au centième comme dans la source)'
+source_sha256: 448219bfaea3a18ba033ae86105575d78f526a2dab2ea71e49731f595ee5c392
+form: rule (N vers C, effectif décroissant ; garde avec H puis chevauchements)
+cases:
+- case: H-GGG-OH_pH7.4_extended
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers: []
+  overlaps: []
+- case: H-GGG-OH_pH7.4_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers: []
+  overlaps: []
+- case: Ac-GGG-NH2_pH7.4_extended
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers: []
+  overlaps: []
+- case: Ac-GGG-NH2_pH7.4_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers: []
+  overlaps: []
+- case: Ac-GGG-NHMe_pH7.4_extended
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers: []
+  overlaps: []
+- case: Ac-GGG-NHMe_pH7.4_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers: []
+  overlaps: []
+- case: Ac-KDEY-NH2_pH7.4_extended
+  ccd_ideal_result: refus covalent_contact_possible (inchangé)
+  result: refus no_rotamer_without_overlap
+  rotamers:
+  - residue: LYS1
+    rotamer: pttt
+    chi:
+    - 65.0
+    - -178.0
+    - -179.0
+    - -180.0
+    rejected_before:
+    - rotamer: mttt
+      kind: garde
+      pair: A:ACE0:O–A:LYS1:HG3
+      distance: 1.31
+      bound: 1.42
+    - rotamer: tttt
+      kind: chevauchement
+      pair: A:LYS1:HG2–A:ASP2:H
+      overlap: 0.85
+      distance: 1.32
+    - rotamer: mmtt
+      kind: garde
+      pair: A:ACE0:O–A:LYS1:HG2
+      distance: 1.23
+      bound: 1.42
+    - rotamer: mttm
+      kind: garde
+      pair: A:ACE0:O–A:LYS1:HG3
+      distance: 1.33
+      bound: 1.42
+    - rotamer: mttp
+      kind: garde
+      pair: A:ACE0:O–A:LYS1:HG3
+      distance: 1.32
+      bound: 1.42
+  refusal: no_rotamer_without_overlap
+  refused_residue: ASP2
+  tried:
+  - rotamer: m-30
+    kind: chevauchement
+    pair: A:LYS1:O–A:ASP2:OD1
+    overlap: 0.98
+    distance: 1.82
+  - rotamer: t0
+    kind: garde
+    pair: A:ASP2:OD1–A:GLU3:H
+    distance: 1.21
+    bound: 1.42
+  - rotamer: p0
+    kind: chevauchement
+    pair: A:ASP2:C–A:ASP2:OD1
+    overlap: 0.43
+    distance: 2.67
+  - rotamer: t70
+    kind: chevauchement
+    pair: A:ASP2:CG–A:GLU3:H
+    overlap: 0.67
+    distance: 2.03
+- case: Ac-KDEY-NH2_pH7.4_alpha_helix
+  ccd_ideal_result: FAIL
+  result: PASS
+  rotamers:
+  - residue: LYS1
+    rotamer: mttt
+    chi:
+    - -68.0
+    - -179.0
+    - -179.0
+    - 179.0
+    rejected_before: []
+  - residue: ASP2
+    rotamer: m-30
+    chi:
+    - -69.0
+    - -29.0
+    rejected_before: []
+  - residue: GLU3
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  - residue: TYR4
+    rotamer: t80
+    chi:
+    - -178.0
+    - 76.0
+    rejected_before:
+    - rotamer: m-80
+      kind: chevauchement
+      pair: A:ACE0:O–A:TYR4:CD2
+      overlap: 0.85
+      distance: 2.3
+  overlaps: []
+- case: Ac-EEEE-NH2_pH7.4_extended
+  ccd_ideal_result: 'refus covalent_contact_possible (nouveau : garde avec H)'
+  result: PASS
+  rotamers:
+  - residue: GLU1
+    rotamer: pt0
+    chi:
+    - 65.0
+    - -177.0
+    - 1.0
+    rejected_before:
+    - rotamer: mt-10
+      kind: garde
+      pair: A:ACE0:O–A:GLU1:HG3
+      distance: 1.29
+      bound: 1.42
+    - rotamer: tt0
+      kind: chevauchement
+      pair: A:GLU1:HG2–A:GLU2:H
+      overlap: 0.85
+      distance: 1.32
+    - rotamer: mm-30
+      kind: garde
+      pair: A:ACE0:O–A:GLU1:HG2
+      distance: 1.21
+      bound: 1.42
+    - rotamer: tp30
+      kind: chevauchement
+      pair: A:GLU1:HG3–A:GLU2:H
+      overlap: 0.95
+      distance: 1.22
+    - rotamer: mp0
+      kind: garde
+      pair: A:ACE0:O–A:GLU1:CD
+      distance: 1.68
+      bound: 1.87
+  - residue: GLU2
+    rotamer: pt0
+    chi:
+    - 65.0
+    - -177.0
+    - 1.0
+    rejected_before:
+    - rotamer: mt-10
+      kind: garde
+      pair: A:GLU1:O–A:GLU2:HG3
+      distance: 1.29
+      bound: 1.42
+    - rotamer: tt0
+      kind: chevauchement
+      pair: A:GLU2:HG2–A:GLU3:H
+      overlap: 0.85
+      distance: 1.32
+    - rotamer: mm-30
+      kind: garde
+      pair: A:GLU1:O–A:GLU2:HG2
+      distance: 1.21
+      bound: 1.42
+    - rotamer: tp30
+      kind: chevauchement
+      pair: A:GLU2:HG3–A:GLU3:H
+      overlap: 0.95
+      distance: 1.22
+    - rotamer: mp0
+      kind: garde
+      pair: A:GLU1:O–A:GLU2:CD
+      distance: 1.68
+      bound: 1.87
+  - residue: GLU3
+    rotamer: pt0
+    chi:
+    - 65.0
+    - -177.0
+    - 1.0
+    rejected_before:
+    - rotamer: mt-10
+      kind: garde
+      pair: A:GLU2:O–A:GLU3:HG3
+      distance: 1.29
+      bound: 1.42
+    - rotamer: tt0
+      kind: chevauchement
+      pair: A:GLU3:HG2–A:GLU4:H
+      overlap: 0.85
+      distance: 1.32
+    - rotamer: mm-30
+      kind: garde
+      pair: A:GLU2:O–A:GLU3:HG2
+      distance: 1.21
+      bound: 1.42
+    - rotamer: tp30
+      kind: chevauchement
+      pair: A:GLU3:HG3–A:GLU4:H
+      overlap: 0.95
+      distance: 1.22
+    - rotamer: mp0
+      kind: garde
+      pair: A:GLU2:O–A:GLU3:CD
+      distance: 1.68
+      bound: 1.87
+  - residue: GLU4
+    rotamer: pt0
+    chi:
+    - 65.0
+    - -177.0
+    - 1.0
+    rejected_before:
+    - rotamer: mt-10
+      kind: garde
+      pair: A:GLU3:O–A:GLU4:HG3
+      distance: 1.29
+      bound: 1.42
+    - rotamer: tt0
+      kind: chevauchement
+      pair: A:GLU4:HG2–A:NH25:HN1
+      overlap: 0.84
+      distance: 1.33
+    - rotamer: mm-30
+      kind: garde
+      pair: A:GLU3:O–A:GLU4:HG2
+      distance: 1.21
+      bound: 1.42
+    - rotamer: tp30
+      kind: chevauchement
+      pair: A:GLU4:HG3–A:NH25:HN1
+      overlap: 0.95
+      distance: 1.22
+    - rotamer: mp0
+      kind: garde
+      pair: A:GLU3:O–A:GLU4:CD
+      distance: 1.68
+      bound: 1.87
+  overlaps: []
+- case: Ac-EEEE-NH2_pH7.4_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers:
+  - residue: GLU1
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  - residue: GLU2
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  - residue: GLU3
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  - residue: GLU4
+    rotamer: mt-10
+    chi:
+    - -67.0
+    - 179.0
+    - -7.0
+    rejected_before: []
+  overlaps: []
+- case: H-GDG-OH_pH2.0_extended
+  ccd_ideal_result: refus covalent_contact_possible (inchangé)
+  result: refus no_rotamer_without_overlap
+  rotamers: []
+  refusal: no_rotamer_without_overlap
+  refused_residue: ASP2
+  tried:
+  - rotamer: m-30
+    kind: chevauchement
+    pair: A:GLY1:O–A:ASP2:OD1
+    overlap: 0.98
+    distance: 1.82
+  - rotamer: t0
+    kind: garde
+    pair: A:ASP2:OD1–A:GLY3:H
+    distance: 1.18
+    bound: 1.42
+  - rotamer: p0
+    kind: chevauchement
+    pair: A:ASP2:C–A:ASP2:OD1
+    overlap: 0.43
+    distance: 2.67
+  - rotamer: t70
+    kind: chevauchement
+    pair: A:ASP2:CG–A:GLY3:H
+    overlap: 0.71
+    distance: 1.99
+- case: H-GDG-OH_pH2.0_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers:
+  - residue: ASP2
+    rotamer: m-30
+    chi:
+    - -69.0
+    - -29.0
+    rejected_before: []
+  overlaps: []
+- case: Ac-GHG-NH2_pH5.0_extended
+  ccd_ideal_result: FAIL
+  result: PASS
+  rotamers:
+  - residue: HIS2
+    rotamer: p-80
+    chi:
+    - 65.0
+    - -81.0
+    rejected_before:
+    - rotamer: m-70
+      kind: chevauchement
+      pair: A:GLY1:O–A:HIS2:CG
+      overlap: 0.98
+      distance: 2.17
+    - rotamer: t70
+      kind: chevauchement
+      pair: A:HIS2:CG–A:GLY3:H
+      overlap: 0.75
+      distance: 2.0
+    - rotamer: m90
+      kind: chevauchement
+      pair: A:GLY1:O–A:HIS2:ND1
+      overlap: 1.07
+      distance: 1.88
+    - rotamer: t-90
+      kind: chevauchement
+      pair: A:HIS2:CG–A:GLY3:H
+      overlap: 0.7
+      distance: 2.05
+    - rotamer: m170
+      kind: garde
+      pair: A:GLY1:O–A:HIS2:CD2
+      distance: 1.61
+      bound: 1.87
+  overlaps: []
+- case: Ac-GHG-NH2_pH5.0_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers:
+  - residue: HIS2
+    rotamer: m-70
+    chi:
+    - -64.0
+    - -75.0
+    rejected_before: []
+  overlaps: []
+- case: Ac-GHG-NH2_pH7.4_his_epsilon_extended
+  ccd_ideal_result: FAIL
+  result: PASS
+  rotamers:
+  - residue: HIS2
+    rotamer: p-80
+    chi:
+    - 65.0
+    - -81.0
+    rejected_before:
+    - rotamer: m-70
+      kind: chevauchement
+      pair: A:GLY1:O–A:HIS2:CG
+      overlap: 0.98
+      distance: 2.17
+    - rotamer: t70
+      kind: chevauchement
+      pair: A:HIS2:CG–A:GLY3:H
+      overlap: 0.75
+      distance: 2.0
+    - rotamer: m90
+      kind: chevauchement
+      pair: A:GLY1:O–A:HIS2:ND1
+      overlap: 1.07
+      distance: 1.88
+    - rotamer: t-90
+      kind: chevauchement
+      pair: A:HIS2:CG–A:GLY3:H
+      overlap: 0.7
+      distance: 2.05
+    - rotamer: m170
+      kind: garde
+      pair: A:GLY1:O–A:HIS2:CD2
+      distance: 1.61
+      bound: 1.87
+  overlaps: []
+- case: Ac-GHG-NH2_pH7.4_his_epsilon_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers:
+  - residue: HIS2
+    rotamer: m-70
+    chi:
+    - -64.0
+    - -75.0
+    rejected_before: []
+  overlaps: []
+- case: H-CG-OH_pH7.4_extended
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers:
+  - residue: CYS1
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  overlaps: []
+- case: H-CG-OH_pH7.4_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers:
+  - residue: CYS1
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  overlaps: []
+- case: H-CGC-OH_pH7.4_extended
+  ccd_ideal_result: refus covalent_contact_possible (inchangé)
+  result: PASS
+  rotamers:
+  - residue: CYS1
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  - residue: CYS3
+    rotamer: p
+    chi:
+    - 65.0
+    rejected_before:
+    - rotamer: m
+      kind: garde
+      pair: A:GLY2:O–A:CYS3:SG
+      distance: 2.05
+      bound: 2.16
+    - rotamer: t
+      kind: chevauchement
+      pair: A:CYS3:SG–A:CYS3:OXT
+      overlap: 0.47
+      distance: 2.73
+  overlaps: []
+- case: H-CGC-OH_pH7.4_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers:
+  - residue: CYS1
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  - residue: CYS3
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  overlaps: []
+- case: Ac-RGDS-NH2_pH7.4_extended
+  ccd_ideal_result: refus covalent_contact_possible (inchangé)
+  result: refus no_rotamer_without_overlap
+  rotamers:
+  - residue: ARG1
+    rotamer: ptt180
+    chi:
+    - 65.0
+    - -177.0
+    - -180.0
+    - 179.0
+    rejected_before:
+    - rotamer: mtt180
+      kind: chevauchement
+      pair: A:ACE0:O–A:ARG1:HG2
+      overlap: 1.14
+      distance: 1.43
+    - rotamer: mtm-85
+      kind: chevauchement
+      pair: A:ACE0:O–A:ARG1:HG2
+      overlap: 1.03
+      distance: 1.54
+    - rotamer: mtt-85
+      kind: chevauchement
+      pair: A:ACE0:O–A:ARG1:HG2
+      overlap: 1.13
+      distance: 1.44
+    - rotamer: mtp180
+      kind: garde
+      pair: A:ACE0:O–A:ARG1:HG2
+      distance: 1.41
+      bound: 1.42
+    - rotamer: mtt90
+      kind: chevauchement
+      pair: A:ACE0:O–A:ARG1:HG2
+      overlap: 1.14
+      distance: 1.43
+    - rotamer: mtm180
+      kind: garde
+      pair: A:ACE0:O–A:ARG1:HG2
+      distance: 1.41
+      bound: 1.42
+    - rotamer: ttt180
+      kind: chevauchement
+      pair: A:ARG1:HG3–A:GLY2:H
+      overlap: 0.75
+      distance: 1.42
+    - rotamer: ttp80
+      kind: chevauchement
+      pair: A:ARG1:HG3–A:GLY2:H
+      overlap: 0.8
+      distance: 1.37
+    - rotamer: mtp85
+      kind: garde
+      pair: A:ACE0:O–A:ARG1:HG2
+      distance: 1.4
+      bound: 1.42
+    - rotamer: ttp-170
+      kind: chevauchement
+      pair: A:ARG1:HG3–A:GLY2:H
+      overlap: 0.8
+      distance: 1.37
+    - rotamer: ttm-80
+      kind: chevauchement
+      pair: A:ARG1:HG3–A:GLY2:H
+      overlap: 0.81
+      distance: 1.36
+    - rotamer: mmt-90
+      kind: garde
+      pair: A:ACE0:O–A:ARG1:HG3
+      distance: 1.34
+      bound: 1.42
+    - rotamer: ttt-90
+      kind: chevauchement
+      pair: A:ARG1:HG3–A:GLY2:H
+      overlap: 0.77
+      distance: 1.4
+    - rotamer: ttm170
+      kind: chevauchement
+      pair: A:ARG1:HG3–A:GLY2:H
+      overlap: 0.75
+      distance: 1.42
+    - rotamer: mmt180
+      kind: garde
+      pair: A:ACE0:O–A:ARG1:HG3
+      distance: 1.37
+      bound: 1.42
+    - rotamer: ttt90
+      kind: chevauchement
+      pair: A:ARG1:HG3–A:GLY2:H
+      overlap: 0.75
+      distance: 1.42
+    - rotamer: mmm-85
+      kind: garde
+      pair: A:ACE0:O–A:ARG1:HG3
+      distance: 1.36
+      bound: 1.42
+    - rotamer: mmm160
+      kind: garde
+      pair: A:ACE0:O–A:ARG1:HG3
+      distance: 1.4
+      bound: 1.42
+    - rotamer: tpt170
+      kind: chevauchement
+      pair: A:ARG1:HG2–A:GLY2:H
+      overlap: 0.84
+      distance: 1.33
+  refusal: no_rotamer_without_overlap
+  refused_residue: ASP3
+  tried:
+  - rotamer: m-30
+    kind: chevauchement
+    pair: A:GLY2:O–A:ASP3:OD1
+    overlap: 0.98
+    distance: 1.82
+  - rotamer: t0
+    kind: garde
+    pair: A:ASP3:OD1–A:SER4:H
+    distance: 1.21
+    bound: 1.42
+  - rotamer: p0
+    kind: chevauchement
+    pair: A:ASP3:C–A:ASP3:OD1
+    overlap: 0.43
+    distance: 2.67
+  - rotamer: t70
+    kind: chevauchement
+    pair: A:ASP3:CG–A:SER4:H
+    overlap: 0.67
+    distance: 2.03
+- case: Ac-RGDS-NH2_pH7.4_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers:
+  - residue: ARG1
+    rotamer: mtt180
+    chi:
+    - -67.0
+    - 180.0
+    - -179.0
+    - 177.0
+    rejected_before: []
+  - residue: ASP3
+    rotamer: m-30
+    chi:
+    - -69.0
+    - -29.0
+    rejected_before: []
+  - residue: SER4
+    rotamer: p
+    chi:
+    - 66.0
+    rejected_before: []
+  overlaps: []
+- case: H-RGDS-OH_pH7.4_extended
+  ccd_ideal_result: refus covalent_contact_possible (inchangé)
+  result: refus no_rotamer_without_overlap
+  rotamers:
+  - residue: ARG1
+    rotamer: mtt180
+    chi:
+    - -67.0
+    - 180.0
+    - -179.0
+    - 177.0
+    rejected_before: []
+  refusal: no_rotamer_without_overlap
+  refused_residue: ASP3
+  tried:
+  - rotamer: m-30
+    kind: chevauchement
+    pair: A:GLY2:O–A:ASP3:OD1
+    overlap: 0.98
+    distance: 1.82
+  - rotamer: t0
+    kind: garde
+    pair: A:ASP3:OD1–A:SER4:H
+    distance: 1.21
+    bound: 1.42
+  - rotamer: p0
+    kind: chevauchement
+    pair: A:ASP3:C–A:ASP3:OD1
+    overlap: 0.43
+    distance: 2.67
+  - rotamer: t70
+    kind: chevauchement
+    pair: A:ASP3:CG–A:SER4:H
+    overlap: 0.67
+    distance: 2.03
+- case: H-RGDS-OH_pH7.4_alpha_helix
+  ccd_ideal_result: PASS
+  result: PASS
+  rotamers:
+  - residue: ARG1
+    rotamer: mtt180
+    chi:
+    - -67.0
+    - 180.0
+    - -179.0
+    - 177.0
+    rejected_before: []
+  - residue: ASP3
+    rotamer: m-30
+    chi:
+    - -69.0
+    - -29.0
+    rejected_before: []
+  - residue: SER4
+    rotamer: p
+    chi:
+    - 66.0
+    rejected_before: []
+  overlaps: []
+- case: Ac-ACTIG-NH2_pH7.4_extended
+  ccd_ideal_result: refus covalent_contact_possible (inchangé)
+  result: refus no_rotamer_without_overlap
+  rotamers:
+  - residue: CYS2
+    rotamer: p
+    chi:
+    - 65.0
+    rejected_before:
+    - rotamer: m
+      kind: garde
+      pair: A:ALA1:O–A:CYS2:SG
+      distance: 2.05
+      bound: 2.16
+    - rotamer: t
+      kind: chevauchement
+      pair: A:CYS2:SG–A:THR3:H
+      overlap: 0.86
+      distance: 1.94
+  refusal: no_rotamer_without_overlap
+  refused_residue: THR3
+  tried:
+  - rotamer: p
+    kind: garde
+    pair: A:CYS2:O–A:THR3:HG23
+    distance: 1.38
+    bound: 1.42
+  - rotamer: m
+    kind: chevauchement
+    pair: A:THR3:HG22–A:ILE4:N
+    overlap: 0.87
+    distance: 1.85
+  - rotamer: t
+    kind: chevauchement
+    pair: A:THR3:HG1–A:ILE4:H
+    overlap: 0.67
+    distance: 1.33
+- case: Ac-ACTIG-NH2_pH7.4_alpha_helix
+  ccd_ideal_result: FAIL
+  result: refus no_rotamer_without_overlap
+  rotamers:
+  - residue: CYS2
+    rotamer: m
+    chi:
+    - -65.0
+    rejected_before: []
+  - residue: THR3
+    rotamer: m
+    chi:
+    - -60.0
+    rejected_before:
+    - rotamer: p
+      kind: chevauchement
+      pair: A:ACE0:O–A:THR3:HG1
+      overlap: 0.81
+      distance: 1.59
+  refusal: no_rotamer_without_overlap
+  refused_residue: ILE4
+  tried:
+  - rotamer: mt
+    kind: chevauchement
+    pair: A:ILE4:C–A:ILE4:HG23
+    overlap: 0.4
+    distance: 2.47
+  - rotamer: mm
+    kind: chevauchement
+    pair: A:ILE4:HG21–A:ILE4:HD12
+    overlap: 0.48
+    distance: 1.86
+  - rotamer: pt
+    kind: chevauchement
+    pair: A:ALA1:O–A:ILE4:HG13
+    overlap: 1.09
+    distance: 1.48
+  - rotamer: tt
+    kind: garde
+    pair: A:ALA1:O–A:ILE4:HG23
+    distance: 1.37
+    bound: 1.42
+  - rotamer: tp
+    kind: garde
+    pair: A:ALA1:O–A:ILE4:HG23
+    distance: 1.39
+    bound: 1.42
+  - rotamer: mp
+    kind: garde
+    pair: A:ACE0:O–A:ILE4:HD12
+    distance: 1.29
+    bound: 1.42
+  - rotamer: pp
+    kind: garde
+    pair: A:ALA1:O–A:ILE4:HG12
+    distance: 1.34
+    bound: 1.42
+- case: Ac-GPG-NH2_pH7.4_alpha_helix_UP
+  ccd_ideal_result: FAIL
+  result: FAIL
+  rotamers: []
+  overlaps:
+  - pair: A:GLY1:N–A:PRO2:CD
+    overlap: 0.49
+    distance: 2.76
+- case: Ac-GPG-NH2_pH7.4_alpha_helix_DOWN
+  ccd_ideal_result: FAIL
+  result: FAIL
+  rotamers: []
+  overlaps:
+  - pair: A:GLY1:N–A:PRO2:HD2
+    overlap: 0.71
+    distance: 2.01
+  - pair: A:GLY1:N–A:PRO2:CD
+    overlap: 0.49
+    distance: 2.76
+  - pair: A:ACE0:C–A:PRO2:HD2
+    overlap: 0.44
+    distance: 2.43

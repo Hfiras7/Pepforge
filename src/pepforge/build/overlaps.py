@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 from pepforge.build.hydrogens import ResidueSite
@@ -298,6 +298,136 @@ class _Topology:
         return None
 
 
+class OverlapJudge:
+    """Topologie et règles d'un peptide hydrogéné, construites une fois, puis paires jugées à
+    la demande sur des positions données (étape 5R : choix des rotamères sur un sous-ensemble
+    de paires). Les positions changent, jamais les atomes : la topologie vient des noms (CCD,
+    H attendus, sites), pas des distances, et reste valable quand une chaîne latérale tourne.
+    """
+
+    def __init__(
+        self,
+        atoms: Sequence[Atom],
+        sites: Sequence[ResidueSite],
+        protonation: ProtonationResult,
+        *,
+        comparison: str | None = None,
+        rules: StericOverlapRules | None = None,
+    ) -> None:
+        self.rules = rules or load_steric_overlap()
+        self.comparison = comparison or self.rules.serious_comparison
+        if self.comparison not in (">=", ">"):
+            raise ReferenceDataError(f"comparaison {self.comparison!r} inconnue (>= ou >)")
+        self.atoms = atoms
+        self.topology = _Topology(
+            atoms, sites, protonation, self.rules, load_hydrogen_rules(), load_ccd_geometry()
+        )
+        self.problems = tuple(self.topology.problems)
+        self.excluded = self.rules.excluded_bond_separation
+        self.reported = self.excluded + 1
+        self.radii: dict[int, float] = {}
+        if not self.problems:
+            for i, radius_class in self.topology.radius_class.items():
+                self.radii[i] = self.rules.radius(radius_class)
+
+    @property
+    def graph(self) -> dict[int, set[int]]:
+        return self.topology.graph
+
+    def separation(self, start: int, limit: int) -> dict[int, int]:
+        """Séparation en liaisons depuis `start`, jusqu'à `limit` (topologie des noms)."""
+        return self.topology.separation(start, limit)
+
+    def pair(
+        self, i: int, j: int, positions: Sequence[tuple[float, float, float]], bonds: int | None
+    ) -> OverlapPair:
+        """Paire (i, j) jugée sur `positions` ; `bonds` = séparation (None au-delà)."""
+        first, second = self.atoms[i], self.atoms[j]
+        distance = math.dist(positions[i], positions[j])
+        overlap = self.radii[i] + self.radii[j] - distance
+        limit = self.topology.hydrogen_bond_limit(i, j)
+        is_serious = (
+            _compare(overlap, limit, self.rules.hbond_comparison)
+            if limit is not None
+            else _compare(overlap, self.rules.serious_overlap, self.comparison)
+        )
+        return OverlapPair(
+            _label(first),
+            _label(second),
+            distance,
+            overlap,
+            bonds,
+            self.reported,
+            limit,
+            is_serious,
+        )
+
+    def serious_among(
+        self,
+        pairs: Iterable[tuple[int, int]],
+        positions: Sequence[tuple[float, float, float]],
+    ) -> list[OverlapPair]:
+        """Paires sérieuses parmi `pairs` (séparées par plus de liaisons que la borne
+        d'exclusion), triées du plus grand chevauchement au plus petit."""
+        if self.problems:
+            raise StructureError(
+                "topologie incomplète, aucune paire jugée : " + " ; ".join(self.problems)
+            )
+        found: list[OverlapPair] = []
+        near: dict[int, dict[int, int]] = {}
+        for i, j in pairs:
+            if i not in near:
+                near[i] = self.separation(i, self.reported)
+            bonds = near[i].get(j)
+            if bonds is not None and bonds <= self.excluded:
+                continue
+            pair = self.pair(i, j, positions, bonds)
+            if pair.serious:
+                found.append(pair)
+        found.sort(key=lambda p: (-p.overlap, p.label))
+        return found
+
+    def report(self) -> OverlapReport:
+        """Toutes les paires du peptide, sur les positions des atomes reçus."""
+        if self.problems:
+            # R3, R5 : les problèmes de topologie sont rapportés avant toute lecture de rayon ;
+            # aucune paire n'est jugée sur un graphe incomplet.
+            return OverlapReport(
+                serious=(),
+                worst=None,
+                judged_pairs=0,
+                problems=self.problems,
+                comparison=self.comparison,
+                rules=self.rules,
+            )
+        atoms = self.atoms
+        positions = [(a.x, a.y, a.z) for a in atoms]
+        serious: list[OverlapPair] = []
+        worst: OverlapPair | None = None
+        judged = 0
+        for i in range(len(atoms)):
+            near = self.separation(i, self.reported)
+            for j in range(i + 1, len(atoms)):
+                bonds = near.get(j)
+                if bonds is not None and bonds <= self.excluded:
+                    continue
+                judged += 1
+                pair = self.pair(i, j, positions, bonds)
+                if pair.serious:
+                    serious.append(pair)
+                if worst is None or pair.overlap > worst.overlap:
+                    worst = pair
+        serious.sort(key=lambda p: (-p.overlap, p.label))
+        return OverlapReport(
+            serious=tuple(serious),
+            worst=worst,
+            judged_pairs=judged,
+            problems=self.problems,
+            comparison=self.comparison,
+            rules=self.rules,
+        )
+
+
 def steric_overlaps(
     atoms: Sequence[Atom],
     sites: Sequence[ResidueSite],
@@ -311,68 +441,4 @@ def steric_overlaps(
     `comparison` remplace la lecture de la borne (« >= » ou « > ») : sert seulement à comparer
     les deux lectures des sources (Q-M5.3-1) ; par défaut, celle des données.
     """
-    rules = rules or load_steric_overlap()
-    comparison = comparison or rules.serious_comparison
-    if comparison not in (">=", ">"):
-        raise ReferenceDataError(f"comparaison {comparison!r} inconnue (>= ou >)")
-    topology = _Topology(
-        atoms, sites, protonation, rules, load_hydrogen_rules(), load_ccd_geometry()
-    )
-    if topology.problems:
-        # R3, R5 : les problèmes de topologie sont rapportés avant toute lecture de rayon ;
-        # aucune paire n'est jugée sur un graphe incomplet.
-        return OverlapReport(
-            serious=(),
-            worst=None,
-            judged_pairs=0,
-            problems=tuple(topology.problems),
-            comparison=comparison,
-            rules=rules,
-        )
-    radii: dict[int, float] = {}
-    for i, radius_class in topology.radius_class.items():
-        radii[i] = rules.radius(radius_class)
-    excluded = rules.excluded_bond_separation
-    reported = excluded + 1
-    serious: list[OverlapPair] = []
-    worst: OverlapPair | None = None
-    judged = 0
-    for i, first in enumerate(atoms):
-        near = topology.separation(i, reported)
-        for j in range(i + 1, len(atoms)):
-            bonds = near.get(j)
-            if bonds is not None and bonds <= excluded:
-                continue
-            second = atoms[j]
-            judged += 1
-            distance = math.dist((first.x, first.y, first.z), (second.x, second.y, second.z))
-            overlap = radii[i] + radii[j] - distance
-            limit = topology.hydrogen_bond_limit(i, j)
-            is_serious = (
-                _compare(overlap, limit, rules.hbond_comparison)
-                if limit is not None
-                else _compare(overlap, rules.serious_overlap, comparison)
-            )
-            pair = OverlapPair(
-                _label(first),
-                _label(second),
-                distance,
-                overlap,
-                bonds,
-                reported,
-                limit,
-                is_serious,
-            )
-            if is_serious:
-                serious.append(pair)
-            if worst is None or overlap > worst.overlap:
-                worst = pair
-    serious.sort(key=lambda p: (-p.overlap, p.label))
-    return OverlapReport(
-        serious=tuple(serious),
-        worst=worst,
-        judged_pairs=judged,
-        problems=tuple(topology.problems),
-        comparison=comparison,
-        rules=rules,
-    )
+    return OverlapJudge(atoms, sites, protonation, comparison=comparison, rules=rules).report()

@@ -1,0 +1,114 @@
+# Bibliothèque de rotamères de l'étape 5R (M5R.1) : Top8000, valeurs centrales.
+#
+# Décisions de Firas : Q-M5R-2 (7 décembre 2026, 17 h 30 UTC) Top8000 seul, données du commit
+# 7b0c33d du dépôt des auteurs, copie octet pour octet avec SHA-256 et licence CC BY 4.0 ;
+# Q-M5R-3 seuls les χ changent (longueurs et angles du CCD idéal) ; Q-M5R.0-8 (8 décembre
+# 2026) : « valeur centrale (colonne chiN_mean du CSV) ». Les fichiers du dossier
+# rotamers_top8000/ ne sont jamais modifiés : un SHA-256 différent lève ReferenceDataError.
+version: 1
+source:
+  citation: >-
+    Hintze B. J., Lewis S. M., Richardson J. S., Richardson D. C., « MolProbity's ultimate
+    rotamer-library distributions for model validation », Proteins 84(9), 1177-1189 (2016),
+    DOI 10.1002/prot.25039 ; PDF déposé par Firas le 7 décembre 2026 (SHA-256 b56406ea…), lu
+    p. 3 à 9 : 212 rotamères nommés (p. 5), noms m/p/t ou valeur arrondie (p. 6), valeur
+    centrale = centre de masse sur les contours (p. 4-5).
+  repository: https://github.com/rlabduke/reference_data
+  commit: 7b0c33dd2885380f44c49ede639d84d5e87abad9
+  directory: Top8000/Top8000_rotamer_central_values
+  retrieved: 7 décembre 2026 (git, extraction partielle)
+  license: >-
+    CC BY 4.0 (fichier LICENSE du dossier, copié tel quel ; README du dépôt : « Please credit
+    the Richardson Lab at Duke University, where these data were produced, and cite the
+    associated publication »)
+  value_column: >-
+    valeur centrale, colonne chiN_mean du CSV (Hintze 2016 la nomme « central value », centre
+    de masse ; le CSV la nomme « mean ») ; publiée au degré entier près
+  order: >-
+    fréquence décroissante (colonne n, effectif dont frequency% est tiré ; frequency% arrondi
+    à 0,01 a des égalités que n départage), puis nom du rotamère par ordre alphabétique pour
+    les effectifs égaux (règle de départage sans source, ARG, LYS, MET)
+chi_atoms_source: >-
+  cctbx_project, mmtbx/rotamer/sidechain_angles.props (commit 347159c38159a3f1af4d710aa2f1a40f90c03084,
+  7 décembre 2026 ; code de MolProbity qui lit ces tables ; licence LBNL de type BSD), lignes
+  « *.chiN » seulement, ses valeurs ne sont pas utilisées ; concordant avec les noms d'atomes
+  IUPAC-IUB 1970 (lus en M5.2.0). χ symétriques (Asp χ2, Glu χ3, Phe et Tyr χ2) définis sur
+  OD1, OE1 et CD1.
+not_used: >-
+  PRO.csv est versionné avec le dossier mais jamais lu : le cycle de Pro suit Ho et al. 2005
+  et son pucker est déclaré par proline_puckers (M5.2.2).
+files:
+  ARG.csv: 326add1b37542fbbde70bbddecd958686359b3fd1e89330972c06b8b319c6da8
+  ASN.csv: c283b77ca7c84fce9dc71efd62aa2ca7334891fff33e72b3351136d626b888dc
+  ASP.csv: 96b1ee9a07631520fdfadf5a14abe2f123c15a08cf5faa322c42a94d26670c5f
+  CYS.csv: ca42ea70811187bea41f2163340aa486b2e4acf616932fca54ea8ef89450c090
+  GLN.csv: 999e29d4143e81bf074b9036655e41ddb02176c1ec6120d15dfcf4003d037b54
+  GLU.csv: ebb53a0b66580df6ccf111990ac5e97b815d3e0cfa763f71c3c8e998e6314a8b
+  HIS.csv: b4124d3b57d351c84d8837776d029aa886018cded967a58411bf585417d98cc4
+  ILE.csv: e0fbdcdf09e91ba18c995dd6ec9b0f530a236717b97f2977c0421e8e4b77bb4e
+  LEU.csv: e57ba51bc59f5accee554d5e4e8483c82470e9958e80bed466b01c7378a12d7e
+  LICENSE: 9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411
+  LYS.csv: 92802a8c0d4b18cc8218cf270ccd902931913c39441e456f328e53ae1b40949b
+  MET.csv: 71d9b9e29aa4e52d1e9d8e3c4f071620884c22b1382ed6066054e56cbb581dcd
+  PHE.csv: d00dbe6b3d45be42e64d9d8d17d96853e872597c968037f5837a43b2c960aa92
+  PRO.csv: 73255de253faed3c964ea2643af7a89946f252c4e0a193455eef64bfd4576c24
+  SER.csv: 7b9190ca374e4f8e2368cc7a01ea1c6cc1fd6102483693d9d27612d637c49c8e
+  THR.csv: d77f353bf55f19a4d17d4312056d89392eb21f3a201fd80e63452d5af88d3e48
+  TRP.csv: 90bf262bb6ae66507b434d327eb0dfa1550d8f97743d0f04ba6cc3f17ea556b8
+  TYR.csv: e94ccb1fb7fa05629559c736f6e071dc4d43d0f29073c81101236e39a6d3be25
+  VAL.csv: fea8f7fd3d504196866f0e47f701776df75496ccc7f3aab9d1b80c395f0069e4
+chi_atoms:
+  ARG:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, CD]
+    - [CB, CG, CD, NE]
+    - [CG, CD, NE, CZ]
+  ASN:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, OD1]
+  ASP:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, OD1]
+  CYS:
+    - [N, CA, CB, SG]
+  GLN:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, CD]
+    - [CB, CG, CD, OE1]
+  GLU:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, CD]
+    - [CB, CG, CD, OE1]
+  HIS:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, ND1]
+  ILE:
+    - [N, CA, CB, CG1]
+    - [CA, CB, CG1, CD1]
+  LEU:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, CD1]
+  LYS:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, CD]
+    - [CB, CG, CD, CE]
+    - [CG, CD, CE, NZ]
+  MET:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, SD]
+    - [CB, CG, SD, CE]
+  PHE:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, CD1]
+  SER:
+    - [N, CA, CB, OG]
+  THR:
+    - [N, CA, CB, OG1]
+  TRP:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, CD1]
+  TYR:
+    - [N, CA, CB, CG]
+    - [CA, CB, CG, CD1]
+  VAL:
+    - [N, CA, CB, CG1]

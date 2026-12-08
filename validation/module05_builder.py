@@ -32,6 +32,7 @@ from provenance import git_output, modified_paths
 
 from pepforge.build import PeptideBuilder
 from pepforge.build.overlaps import steric_overlaps
+from pepforge.build.rotamers import RotamerPolicy
 from pepforge.config import PrepConfig, SimulationGoal, StructureSelection, ValidationLevel
 from pepforge.core import Link, LinkKind
 from pepforge.core.structure import Structure
@@ -81,6 +82,19 @@ REFUSED = {
     ("Ac-RGDS-NH2", "extended"): ("covalent_contact_possible", "A:GLY2:O–A:ASP3:OD1", 1.19),
     ("H-RGDS-OH", "extended"): ("covalent_contact_possible", "A:GLY2:O–A:ASP3:OD1", 1.19),
     ("Ac-ACTIG-NH2", "extended"): ("covalent_contact_possible", "A:ALA1:O–A:CYS2:SG", 1.99),
+}
+# Étape 5R (Q-M5R-5, Q-M5R.0-7) : garde de contact étendue aux H, inter-résidus ; seul cas de
+# la table qui change, nommé : (séquence, conformation) → (identifiant, paires O(i−1)–HG3).
+HYDROGEN_GUARD_REFUSED = {
+    ("Ac-EEEE-NH2", "extended"): (
+        "covalent_contact_possible",
+        [
+            "A:ACE0:O–A:GLU1:HG3",
+            "A:GLU1:O–A:GLU2:HG3",
+            "A:GLU2:O–A:GLU3:HG3",
+            "A:GLU3:O–A:GLU4:HG3",
+        ],
+    ),
 }
 OTHER_REFUSALS = [
     ("H-CGC-OH", "alpha_helix", (1, 3), "disulfide_not_built"),
@@ -281,9 +295,9 @@ def _build(
         config=PrepConfig(ph=ph, protonation=dict(protonation)), workdir=Path(".")
     )
     protonated = ProtonationStage().run(peptide, context)
-    return PeptideBuilder(conformation, protonated, proline_puckers=puckers).construct(
-        peptide, Journal()
-    )
+    return PeptideBuilder(
+        conformation, protonated, proline_puckers=puckers, rotamers=RotamerPolicy.ccd_ideal()
+    ).construct(peptide, Journal())
 
 
 def _dihedral(
@@ -353,7 +367,10 @@ def main() -> int:
             for conformation in CONFORMATIONS:
                 name = _slug(sequence, ph, protonation, conformation)
                 expected = REFUSED.get((sequence, conformation))
-                expected_refusal = expected[0] if expected else None
+                by_hydrogens = HYDROGEN_GUARD_REFUSED.get((sequence, conformation))
+                expected_refusal = (
+                    expected[0] if expected else by_hydrogens[0] if by_hydrogens else None
+                )
                 try:
                     built = _build(sequence, conformation, ph, protonation)
                 except BuildRefusedError as error:
@@ -381,6 +398,19 @@ def main() -> int:
                                 f"{table['serious'][0]['pair'][1]} : "
                                 f"{table['serious'][0]['overlap']:.2f} Å"
                             ),
+                            len(error.overlaps),
+                        )
+                    if by_hydrogens:
+                        table = overlaps[name]
+                        ledger.check(
+                            f"{name} : paires de la garde étendue aux H (Q-M5R-5)",
+                            sorted(q["pair"] for q in pairs) == sorted(by_hydrogens[1])
+                            and "garde étendue aux H" in str(error),
+                            pairs,
+                        )
+                        ledger.check(
+                            f"{name} : chevauchements du peptide hydrogéné = table M5.3",
+                            error.overlaps_computed and len(error.overlaps) == table["count"] > 0,
                             len(error.overlaps),
                         )
                     report["refusals"].append(

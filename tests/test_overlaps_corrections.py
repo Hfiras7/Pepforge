@@ -21,6 +21,7 @@ import pytest
 
 from pepforge.build import PeptideBuilder, ResidueSite, peptide_builder
 from pepforge.build.overlaps import OverlapReport, _site_at, _Topology, steric_overlaps
+from pepforge.build.rotamers import RotamerPolicy
 from pepforge.checks import Status
 from pepforge.checks.base import run_checks
 from pepforge.config import PrepConfig
@@ -52,9 +53,9 @@ def _build(
     peptide = parse_sequence(sequence, notation="one_letter")
     context = StageContext(config=PrepConfig(ph=ph), workdir=Path("."))
     protonated = ProtonationStage().run(peptide, context)
-    return PeptideBuilder(conformation, protonated, proline_puckers=puckers).construct(
-        peptide, journal if journal is not None else Journal()
-    )
+    return PeptideBuilder(
+        conformation, protonated, proline_puckers=puckers, rotamers=RotamerPolicy.ccd_ideal()
+    ).construct(peptide, journal if journal is not None else Journal())
 
 
 def _refusal(sequence: str, ph: float, journal: Journal) -> BuildRefusedError:
