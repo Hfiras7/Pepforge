@@ -1,0 +1,975 @@
+source:
+  rtf: top_all36_prot.rtf
+  rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+  lines:
+    ACE: 1331
+    ARG: 127
+    ASP: 248
+    ASPP: 1576
+    CT2: 1532
+    CT3: 1551
+    CTER: 1460
+    CYS: 288
+    GLU: 380
+    GLY: 428
+    GLYP: 1297
+    HSE: 509
+    HSP: 562
+    LYS: 727
+    NTER: 1280
+    PCTE: 1490
+    PRO: 902
+    SER: 946
+    TYR: 1093
+cases:
+- id: 1
+  sequence: H-GGG-OH
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  residues:
+  - - GLY
+    - GLYP
+  - - GLY
+  - - GLY
+    - CTER
+  atoms_per_residue:
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - OT1
+    - OT2
+  atom_count: 24
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  cmap_count: 1
+  cmap_central_residues:
+  - 2
+- id: 2
+  sequence: Ac-GGG-NH2
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  residues:
+  - - GLY
+    - ACE
+  - - GLY
+  - - GLY
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+  atom_count: 30
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 1
+  - 2
+- id: 3
+  sequence: Ac-GPG-NH2
+  ph: 7.4
+  imposed: {}
+  puckers:
+    PRO2: UP
+  residues:
+  - - GLY
+    - ACE
+  - - PRO
+  - - GLY
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HG1
+    - HG2
+    - N
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+  atom_count: 37
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 1
+  - 2
+- id: 4
+  sequence: Ac-KDEY-NH2
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  residues:
+  - - LYS
+    - ACE
+  - - ASP
+  - - GLU
+  - - TYR
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CB
+    - CD
+    - CE
+    - CG
+    - CY
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE1
+    - HE2
+    - HG1
+    - HG2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - HZ1
+    - HZ2
+    - HZ3
+    - N
+    - NZ
+    - O
+    - OY
+  - - C
+    - CA
+    - CB
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HN
+    - N
+    - O
+    - OD1
+    - OD2
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - N
+    - O
+    - OE1
+    - OE2
+  - - C
+    - CA
+    - CB
+    - CD1
+    - CD2
+    - CE1
+    - CE2
+    - CG
+    - CZ
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE1
+    - HE2
+    - HH
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+    - OH
+  atom_count: 79
+  net_charge: '-1.000'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 4:N
+  cmap_count: 3
+  cmap_central_residues:
+  - 1
+  - 2
+  - 3
+- id: 5
+  sequence: Ac-EEEE-NH2
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  residues:
+  - - GLU
+    - ACE
+  - - GLU
+  - - GLU
+  - - GLU
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CB
+    - CD
+    - CG
+    - CY
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OE1
+    - OE2
+    - OY
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - N
+    - O
+    - OE1
+    - OE2
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - N
+    - O
+    - OE1
+    - OE2
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+    - OE1
+    - OE2
+  atom_count: 69
+  net_charge: '-4.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 4:N
+  cmap_count: 3
+  cmap_central_residues:
+  - 1
+  - 2
+  - 3
+- id: 6
+  sequence: H-GDG-OH
+  ph: 2.0
+  imposed: {}
+  puckers: {}
+  residues:
+  - - GLY
+    - GLYP
+  - - ASP
+    - ASPP
+  - - GLY
+    - PCTE
+  atoms_per_residue:
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - O
+  - - C
+    - CA
+    - CB
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HD2
+    - HN
+    - N
+    - O
+    - OD1
+    - OD2
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT2
+    - N
+    - OT1
+    - OT2
+  atom_count: 31
+  net_charge: '1.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  cmap_count: 1
+  cmap_central_residues:
+  - 2
+- id: 7
+  sequence: Ac-GHG-NH2
+  ph: 5.0
+  imposed: {}
+  puckers: {}
+  residues:
+  - - GLY
+    - ACE
+  - - HSP
+  - - GLY
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - CB
+    - CD2
+    - CE1
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE1
+    - HE2
+    - HN
+    - N
+    - ND1
+    - NE2
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+  atom_count: 41
+  net_charge: '1.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 1
+  - 2
+- id: 8
+  sequence: Ac-GHG-NH2
+  ph: 7.4
+  imposed:
+    '2': his_epsilon
+  puckers: {}
+  residues:
+  - - GLY
+    - ACE
+  - - HSE
+  - - GLY
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - CB
+    - CD2
+    - CE1
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HD2
+    - HE1
+    - HE2
+    - HN
+    - N
+    - ND1
+    - NE2
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+  atom_count: 40
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 1
+  - 2
+- id: 9
+  sequence: H-CG-OH
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  residues:
+  - - CYS
+    - NTER
+  - - GLY
+    - CTER
+  atoms_per_residue:
+  - - C
+    - CA
+    - CB
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - O
+    - SG
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - OT1
+    - OT2
+  atom_count: 21
+  net_charge: '0.00'
+  cmap_terms: []
+  cmap_count: 0
+  cmap_central_residues: []
+- id: 10
+  sequence: Ac-RGDS-NH2
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  residues:
+  - - ARG
+    - ACE
+  - - GLY
+  - - ASP
+  - - SER
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CB
+    - CD
+    - CG
+    - CY
+    - CZ
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE
+    - HG1
+    - HG2
+    - HH11
+    - HH12
+    - HH21
+    - HH22
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - NE
+    - NH1
+    - NH2
+    - O
+    - OY
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - CB
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HN
+    - N
+    - O
+    - OD1
+    - OD2
+  - - C
+    - CA
+    - CB
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+    - OG
+  atom_count: 63
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 4:N
+  cmap_count: 3
+  cmap_central_residues:
+  - 1
+  - 2
+  - 3
+- id: 11
+  sequence: H-RGDS-OH
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  residues:
+  - - ARG
+    - NTER
+  - - GLY
+  - - ASP
+  - - SER
+    - CTER
+  atoms_per_residue:
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - CZ
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE
+    - HG1
+    - HG2
+    - HH11
+    - HH12
+    - HH21
+    - HH22
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - NE
+    - NH1
+    - NH2
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - CB
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HN
+    - N
+    - O
+    - OD1
+    - OD2
+  - - C
+    - CA
+    - CB
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HN
+    - N
+    - OG
+    - OT1
+    - OT2
+  atom_count: 57
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 4:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 2
+  - 3
+- id: 12
+  sequence: Ac-GGG-NHMe
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  residues:
+  - - GLY
+    - ACE
+  - - GLY
+  - - GLY
+    - CT3
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - CAT
+    - HA1
+    - HA2
+    - HN
+    - HNT
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - NT
+    - O
+  atom_count: 33
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:NT
+  cmap_count: 3
+  cmap_central_residues:
+  - 1
+  - 2
+  - 3

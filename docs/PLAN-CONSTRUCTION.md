@@ -758,7 +758,9 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 ## Étape X1 (ex-étape 7) — Topologie pour NAMD
 
-**Statut : SUSPENDUE** (décision de Firas, 7 décembre 2026) : l'étape 7 est renommée X1 et suspendue, NAMD et VMD ne pouvant pas être téléchargés depuis son poste. Son cadrage (Q-M7-1 à 13) reste accepté tel quel et reprendra quand Firas aura déposé les outils.
+*Suspendue* (décision de Firas, 7 décembre 2026) : l'étape 7 est renommée X1 et suspendue, NAMD et VMD ne pouvant pas être téléchargés depuis son poste. Son cadrage (Q-M7-1 à 13) reste accepté tel quel et reprendra quand Firas aura déposé les outils.
+
+**Statut : EN COURS (M7.0)** — reprise par Firas le 8 décembre 2026 (14 h 44 UTC), cadrage Q-M7-1 à 13 accepté tel quel ; outils lancés dans le cloud avec le binaire Linux, sans Remote Control (consigne de Firas, qui remplace la reco de Q-M7-3). **Outils figés pour la thèse** (carte de Firas, 14 h 46 UTC : « figer ce qui est déposé ») : NAMD **3.0.3** multicore (Linux-x86_64 et Win64), son psfgen **2.0** (retenu par la même carte), VMD **1.9.4a55** (Linux) et **1.9.4a53** (Windows), téléchargés par Firas le 8 décembre 2026 depuis `ks.uiuc.edu`, URL exacte non fournie ; empreintes fichier par fichier dans [`etape-07/m7.0/outils-SHA256SUMS.txt`](etape-07/m7.0/outils-SHA256SUMS.txt), binaires jamais versionnés (licences). Relevés, erreurs provoquées et table attendue : [M7.0](etape-07/m7.0/M7.0-outils-releves.md), questions Q-M7.0-1 à 9 arbitrées par Firas le 9 décembre 2026 (section 6 du document : passage psfgen + NAMD au choix, option désactivée par défaut, contrôles de relecture toujours actifs) ; M7.1 ne commence qu'après la fusion de la PR M7.0.
 
 **Moteur retenu : NAMD**, d'après le projet de thèse (NAMD pour l'affinement des modèles, la dynamique moléculaire et la minimisation d'énergie, VMD pour l'outillage). Fichiers visés : `.psf` et `.pdb` via `psfgen`, plus les `.prm`, `.rtf` et `.str` du champ de force. Rappel : un `.str` CHARMM est un *stream file* de topologie et de paramètres, pas un fichier de coordonnées.
 
