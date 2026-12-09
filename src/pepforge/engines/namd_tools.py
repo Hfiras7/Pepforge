@@ -239,13 +239,7 @@ class NamdToolchain:
         # exécutable au lancement = SKIPPED nommé, sans version (rien n'a tourné) ; toute autre
         # impossibilité (délai dépassé, dossier de travail inaccessible, binaire non lançable)
         # = FAIL tool_crash. L'état de l'outil est relu au moment de l'erreur, jamais déduit
-        # du type de l'exception.
-        if not _launchable(path):
-            return RunVerdict(
-                tool,
-                RunStatus.SKIPPED,
-                reason=f"outil absent ou non exécutable au lancement : {path}",
-            )
+        # du type de l'exception (un outil absent fait échouer le lancement lui-même).
         try:
             result = ExternalTool(str(path)).capture(args, cwd=cwd, timeout=self.timeout_seconds)
         except (OSError, ExternalToolError) as error:
