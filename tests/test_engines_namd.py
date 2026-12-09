@@ -77,6 +77,9 @@ from contracts import assert_engine_writer_contract
 DATA = Path(__file__).parent / "data" / "engines" / "m7_0"
 ERRORS = DATA / "erreurs"
 PEPTIDES = DATA / "peptides"
+M7_1 = Path(__file__).parent / "data" / "engines" / "m7_1"
+NQ_PSF = M7_1 / "ac_nq_nh2_helice.psf"
+NQ_PDB = M7_1 / "ac_nq_nh2_helice.pdb"
 RTF = (
     Path(__file__).parents[1]
     / "src"
@@ -147,12 +150,13 @@ def _edit(source: Path, target: Path, old: str, new: str, count: int = 1) -> Pat
 # ------------------------------------------------------------------ données
 
 
-def test_m7_0_copies_are_byte_identical() -> None:
-    lines = (DATA / "SHA256SUMS").read_text(encoding="ascii").splitlines()
-    assert len(lines) == 55
+@pytest.mark.parametrize(("folder", "count"), [(DATA, 55), (M7_1, 3)])
+def test_test_files_are_byte_identical(folder: Path, count: int) -> None:
+    lines = (folder / "SHA256SUMS").read_text(encoding="ascii").splitlines()
+    assert len(lines) == count
     for line in lines:
         digest, name = line.split(None, 1)
-        assert hashlib.sha256((DATA / name.strip()).read_bytes()).hexdigest() == digest, name
+        assert hashlib.sha256((folder / name.strip()).read_bytes()).hexdigest() == digest, name
 
 
 # ------------------------------------------------------------------ lecteur .rtf et topologie
@@ -352,19 +356,71 @@ def test_changed_charge_caught(tmp_path: Path) -> None:
 
 def test_amide_cis_ct2(tmp_path: Path) -> None:
     """HT1 de `CT2` cis à O (rtf l. 1540) ; HT1 et HT2 échangés : refus nommé."""
-    pdb = (PEPTIDES / "cas02.pdb").read_text(encoding="ascii").splitlines(keepends=True)
-    ht1 = next(i for i, line in enumerate(pdb) if line[12:16].strip() == "HT1")
-    ht2 = next(i for i, line in enumerate(pdb) if line[12:16].strip() == "HT2")
-    swapped = list(pdb)
-    swapped[ht1] = pdb[ht1][:30] + pdb[ht2][30:54] + pdb[ht1][54:]
-    swapped[ht2] = pdb[ht2][:30] + pdb[ht1][30:54] + pdb[ht2][54:]
-    target = tmp_path / "x.pdb"
-    target.write_text("".join(swapped), encoding="ascii")
+    target = _swap_coordinates(PEPTIDES / "cas02.pdb", tmp_path / "x.pdb", 3, "HT1", "HT2")
     good = _findings("Ac-GGG-NH2", PEPTIDES / "cas02.psf", PEPTIDES / "cas02.pdb")
     assert _failed(good) == set()
     bad = _findings("Ac-GGG-NH2", PEPTIDES / "cas02.psf", target)
     assert _failed(bad) == {"reread.amide_cis"}
     assert "HT1" in bad["reread.amide_cis"].message
+
+
+def _swap_coordinates(source: Path, target: Path, residue: int, a: str, b: str) -> Path:
+    lines = source.read_text(encoding="ascii").splitlines(keepends=True)
+
+    def find(name: str) -> int:
+        return next(
+            i
+            for i, line in enumerate(lines)
+            if line.startswith("ATOM")
+            and int(line[22:26]) == residue
+            and line[12:16].strip() == name
+        )
+
+    i, j = find(a), find(b)
+    swapped = list(lines)
+    swapped[i] = lines[i][:30] + lines[j][30:54] + lines[i][54:]
+    swapped[j] = lines[j][:30] + lines[i][30:54] + lines[j][54:]
+    target.write_text("".join(swapped), encoding="ascii")
+    return target
+
+
+def test_amide_cis_asn_gln_conform() -> None:
+    findings = _findings("Ac-NQ-NH2", NQ_PSF, NQ_PDB)
+    assert _failed(findings) == set()
+    message = findings["reread.amide_cis"].message
+    assert "1:ASN OD1-CG-ND2-HD21" in message
+    assert "2:GLN OE1-CD-NE2-HE21" in message
+    assert "2:CT2 O-C-NT-HT1" in message
+
+
+@pytest.mark.parametrize(
+    ("residue", "a", "b", "label"),
+    [(1, "HD21", "HD22", "HD21 non cis à OD1"), (2, "HE21", "HE22", "HE21 non cis à OE1")],
+)
+def test_amide_cis_asn_gln_swapped(
+    tmp_path: Path, residue: int, a: str, b: str, label: str
+) -> None:
+    target = _swap_coordinates(NQ_PDB, tmp_path / "x.pdb", residue, a, b)
+    findings = _findings("Ac-NQ-NH2", NQ_PSF, target)
+    assert _failed(findings) == {"reread.amide_cis"}
+    assert label in findings["reread.amide_cis"].message
+
+
+def test_amide_cis_missing_atom_named(tmp_path: Path) -> None:
+    lines = NQ_PDB.read_text(encoding="ascii").splitlines(keepends=True)
+    kept = [
+        line for line in lines if not (line.startswith("ATOM") and line[12:16].strip() == "HD21")
+    ]
+    target = tmp_path / "x.pdb"
+    target.write_text("".join(kept), encoding="ascii")
+    findings = _findings("Ac-NQ-NH2", NQ_PSF, target)
+    assert "atomes absents du .pdb ['HD21']" in findings["reread.amide_cis"].message
+
+
+def test_clean_psfgen_log_is_pass() -> None:
+    output = (M7_1 / "ac_nq_nh2_helice_psfgen.log").read_text(encoding="utf-8")
+    assert classify_output("psfgen", 0, output).status is RunStatus.PASS
+    assert "PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore" in output
 
 
 # ------------------------------------------------------------------ classement des sorties
