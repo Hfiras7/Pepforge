@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import shutil
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cache
@@ -230,10 +231,26 @@ class NamdToolchain:
             f"{tool}_sha256": frozen["sha256"],
         }
         log = cwd / log_name
+        # Arbitrage Q-M7.0-7 : outil absent ou non exécutable au lancement = SKIPPED nommé ;
+        # toute autre impossibilité (délai dépassé, erreur système) = FAIL tool_crash.
+        if shutil.which(str(path)) is None:
+            return RunVerdict(
+                tool,
+                RunStatus.SKIPPED,
+                reason=f"outil absent ou non exécutable au lancement : {path}",
+                versions=versions,
+            )
         try:
             result = ExternalTool(str(path)).capture(args, cwd=cwd, timeout=self.timeout_seconds)
+        except (FileNotFoundError, PermissionError) as error:
+            return RunVerdict(
+                tool,
+                RunStatus.SKIPPED,
+                reason=f"outil absent ou non exécutable au lancement : {type(error).__name__} : "
+                f"{error}",
+                versions=versions,
+            )
         except (OSError, ExternalToolError) as error:
-            # lancement impossible ou délai dépassé : FAIL classé, jamais une trace
             log.write_text(f"{type(error).__name__} : {error}\n", encoding="utf-8")
             return RunVerdict(
                 tool,

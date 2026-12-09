@@ -126,6 +126,13 @@ def write_psfgen_inputs(
         raise UnsupportedFeatureError(
             f"psfgen : patch sur plusieurs résidus non pris en charge ({', '.join(multi)})"
         )
+    outside = [
+        f"{p.name} {p.positions[0]}" for p in parameters.patches if not 1 <= p.positions[0] <= count
+    ]
+    if outside:
+        raise ConfigurationError(
+            f"psfgen : patch hors de la chaîne (1 à {count}) : {', '.join(outside)}"
+        )
     patches = [f"patch {patch.name} {SEGMENT}:{patch.positions[0]}" for patch in parameters.patches]
     script = "\n".join(
         [
