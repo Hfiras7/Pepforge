@@ -1,0 +1,686 @@
+"""Tests de M7.1 : topologie NAMD par psfgen, relecture, outils figés (étape 7).
+
+Construits sur les fichiers **réels** de M7.0 (`tests/data/engines/m7_0/`, copies octet pour
+octet des relevés, SHA-256 contrôlés) : chaque défaillance silencieuse de psfgen (E3, E5,
+E10, E16, E19, patches par défaut) est attrapée par un contrôle de relecture nommé, et
+chaque catégorie de `FAIL` est rendue sur le journal de l'erreur provoquée correspondante.
+
+Les tests qui lancent psfgen portent le marqueur `external` et sont **exclus par défaut**
+(arbitrage de Firas, Q-M7.0-7) : ils ne tournent qu'avec `--run-external`, et sont
+rapportés « sautés » avec leur raison sinon.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import os
+import shutil
+import sys
+from decimal import Decimal
+from functools import cache
+from pathlib import Path
+
+import pytest
+
+from pepforge.build import PeptideBuilder, RotamerPolicy
+from pepforge.config import PrepConfig, SolvationSpec
+from pepforge.core.structure import Structure
+from pepforge.engines.base import EngineFiles
+from pepforge.engines.namd import NOT_VERIFIED, OPTION_DISABLED, NamdWriter, verify_psfgen_outputs
+from pepforge.engines.namd_tools import (
+    TOOL_CRASH,
+    UNEXPECTED_OUTPUT,
+    UNEXPECTED_WARNING,
+    NamdToolchain,
+    RunStatus,
+    RunVerdict,
+    classify_output,
+    load_tools_table,
+)
+from pepforge.engines.psf import read_psf, read_psfgen_pdb
+from pepforge.engines.psfgen import (
+    INPUT_PDB,
+    OUTPUT_PDB,
+    OUTPUT_PSF,
+    SCRIPT_NAME,
+    TOPOLOGY_NAME,
+    write_psfgen_inputs,
+)
+from pepforge.engines.reread import Finding
+from pepforge.exceptions import (
+    ConfigurationError,
+    ExternalRunFailedError,
+    ExternalToolError,
+    ReferenceDataError,
+    StructureError,
+    StructureFormatError,
+    UnsupportedFeatureError,
+)
+from pepforge.forcefields import Charmm36mAdapter
+from pepforge.forcefields.base import ParameterSet
+from pepforge.forcefields.charmm_rtf import (
+    ExpectedTopology,
+    RtfBlock,
+    expected_topology,
+    read_rtf,
+)
+from pepforge.io import parse_sequence
+from pepforge.pipeline.stage import StageContext
+from pepforge.pipeline.stages import ProtonationStage
+from pepforge.report import Journal
+from pepforge.tools import ExternalTool
+
+sys.path.insert(0, str(Path(__file__).parent))
+from contracts import assert_engine_writer_contract
+
+DATA = Path(__file__).parent / "data" / "engines" / "m7_0"
+ERRORS = DATA / "erreurs"
+PEPTIDES = DATA / "peptides"
+RTF = (
+    Path(__file__).parents[1]
+    / "src"
+    / "pepforge"
+    / "forcefields"
+    / "data"
+    / "charmm36m"
+    / "top_all36_prot.rtf"
+)
+LINUX = "Linux-x86_64-multicore"
+
+
+# ------------------------------------------------------------------ aides
+
+
+@cache
+def _blocks() -> dict[str, RtfBlock]:
+    return read_rtf(RTF)
+
+
+@cache
+def _protonated(sequence: str, ph: float = 7.4) -> object:
+    peptide = parse_sequence(sequence, notation="one_letter")
+    context = StageContext(config=PrepConfig(ph=ph, protonation={}), workdir=Path("."))
+    return ProtonationStage().run(peptide, context)
+
+
+@cache
+def _parameters(sequence: str) -> ParameterSet:
+    return Charmm36mAdapter().parametrize(_protonated(sequence))  # type: ignore[arg-type]
+
+
+@cache
+def _expected(sequence: str) -> ExpectedTopology:
+    return expected_topology(_parameters(sequence), _blocks())
+
+
+@cache
+def _structure(sequence: str, conformation: str) -> Structure:
+    peptide = parse_sequence(sequence, notation="one_letter")
+    return (
+        PeptideBuilder(
+            conformation,
+            _protonated(sequence),  # type: ignore[arg-type]
+            proline_puckers=None,
+            rotamers=RotamerPolicy.rule(),
+        )
+        .construct(peptide, Journal())
+        .structure
+    )
+
+
+def _findings(sequence: str, psf: Path, pdb: Path) -> dict[str, Finding]:
+    return {f.check: f for f in verify_psfgen_outputs(_expected(sequence), psf, pdb)}
+
+
+def _failed(findings: dict[str, Finding]) -> set[str]:
+    return {name for name, f in findings.items() if not f.passed}
+
+
+def _edit(source: Path, target: Path, old: str, new: str, count: int = 1) -> Path:
+    text = source.read_text(encoding="ascii")
+    assert text.count(old) >= count, f"motif absent de {source.name} : {old!r}"
+    target.write_text(text.replace(old, new, count), encoding="ascii")
+    return target
+
+
+# ------------------------------------------------------------------ données
+
+
+def test_m7_0_copies_are_byte_identical() -> None:
+    lines = (DATA / "SHA256SUMS").read_text(encoding="ascii").splitlines()
+    assert len(lines) == 55
+    for line in lines:
+        digest, name = line.split(None, 1)
+        assert hashlib.sha256((DATA / name.strip()).read_bytes()).hexdigest() == digest, name
+
+
+# ------------------------------------------------------------------ lecteur .rtf et topologie
+
+
+def test_expected_topology_ac_ggg_nhme_matches_m7_0_psf() -> None:
+    expected = _expected("Ac-GGG-NHMe")
+    assert len(expected.atoms) == 33
+    assert expected.net_charge == Decimal("0.00")
+    assert (len(expected.bonds), len(expected.angles), len(expected.dihedrals)) == (32, 54, 64)
+    assert len(expected.impropers) == 8
+    assert len(expected.cmaps) == 3, "CT3 porte un CMAP sur le dernier résidu"
+
+
+def test_ct2_last_residue_has_no_cmap() -> None:
+    expected = _expected("Ac-GGG-NH2")
+    assert len(expected.cmaps) == 2
+    assert {term[2][0] for term in expected.cmaps} == {1, 2}
+
+
+def test_expected_topology_refuses_absent_block() -> None:
+    blocks = dict(_blocks())
+    del blocks["CT3"]
+    with pytest.raises(ReferenceDataError, match=r"CT3 absent du \.rtf"):
+        expected_topology(_parameters("Ac-GGG-NHMe"), blocks)
+
+
+def test_expected_topology_refuses_explicit_angles() -> None:
+    blocks = dict(_blocks())
+    blocks["GLY"] = dataclasses.replace(blocks["GLY"], explicit_angles_or_dihedrals=True)
+    with pytest.raises(ReferenceDataError, match="angles ou des dièdres explicites"):
+        expected_topology(_parameters("Ac-GGG-NHMe"), blocks)
+
+
+def test_expected_topology_refuses_patch_outside_chain() -> None:
+    params = _parameters("Ac-GGG-NHMe")
+    patch = dataclasses.replace(params.patches[0], positions=(9,))
+    broken = dataclasses.replace(params, patches=[patch, *params.patches[1:]])
+    with pytest.raises(ReferenceDataError, match="hors de la chaîne"):
+        expected_topology(broken, _blocks())
+
+
+def test_read_rtf_refuses_incomplete_cmap(tmp_path: Path) -> None:
+    rtf = tmp_path / "x.rtf"
+    rtf.write_text("RESI XXX 0.00\nATOM C C 0.00\nCMAP A B C D\nEND\n", encoding="ascii")
+    with pytest.raises(ReferenceDataError, match="huit atomes"):
+        read_rtf(rtf)
+
+
+# ------------------------------------------------------------------ lecteurs .psf et .pdb
+
+
+def test_read_psf_xplor() -> None:
+    psf = read_psf(ERRORS / "gggnme.psf")
+    assert "CMAP" in psf.header
+    assert len(psf.atoms) == 33
+    counts = {name: len(terms) for name, terms in psf.terms.items()}
+    assert counts == {"NBOND": 32, "NTHETA": 54, "NPHI": 64, "NIMPHI": 8, "NCRTERM": 3}
+
+
+def test_read_psf_without_cmap_section() -> None:
+    """psfgen n'écrit ni `CMAP` en tête ni `!NCRTERM` pour un peptide sans CMAP (H-CG-OH)."""
+    psf = read_psf(PEPTIDES / "cas09.psf")
+    assert psf.header == ("PSF",)
+    assert psf.terms["NCRTERM"] == ()
+
+
+def test_read_psf_refuses_cmap_header_without_section(tmp_path: Path) -> None:
+    text = (ERRORS / "gggnme.psf").read_text(encoding="ascii")
+    cut = text[: text.index("!NCRTERM")].rsplit("\n", 1)[0] + "\n"
+    target = tmp_path / "x.psf"
+    target.write_text(cut, encoding="ascii")
+    with pytest.raises(StructureFormatError, match="sections absentes : NCRTERM"):
+        read_psf(target)
+
+
+def test_read_psf_refuses_section_without_cmap_header(tmp_path: Path) -> None:
+    target = _edit(ERRORS / "gggnme.psf", tmp_path / "x.psf", "PSF CMAP", "PSF")
+    with pytest.raises(StructureFormatError, match="NCRTERM sans le mot CMAP"):
+        read_psf(target)
+
+
+def test_read_psf_refuses_charmm_format() -> None:
+    """E17 : NAMD refuse le format CHARMM (types numériques) ; le lecteur aussi."""
+    with pytest.raises(StructureFormatError, match="psf_format"):
+        read_psf(ERRORS / "gggnme_charmmfmt.psf")
+
+
+def test_read_psf_refuses_count_mismatch(tmp_path: Path) -> None:
+    target = _edit(ERRORS / "gggnme.psf", tmp_path / "x.psf", "32 !NBOND", "33 !NBOND")
+    with pytest.raises(StructureFormatError, match="psf_format"):
+        read_psf(target)
+
+
+def test_read_psfgen_pdb() -> None:
+    atoms = read_psfgen_pdb(ERRORS / "gggnme_out.pdb")
+    assert len(atoms) == 33
+    assert {a.occupancy for a in atoms} == {"1.00"}
+    assert {a.segment for a in atoms} == {"P"}
+
+
+# ------------------------------------------------------------------ relecture (toujours active)
+
+
+def test_reread_conform_on_m7_0_outputs() -> None:
+    findings = _findings("Ac-GGG-NHMe", ERRORS / "gggnme.psf", ERRORS / "gggnme_out.pdb")
+    assert len(findings) == 15
+    assert _failed(findings) == set()
+
+
+def test_reread_conform_with_proline_ring_and_ct2() -> None:
+    findings = _findings("Ac-GPG-NH2", PEPTIDES / "cas03.psf", PEPTIDES / "cas03.pdb")
+    assert _failed(findings) == set()
+
+
+def test_reread_conform_without_cmap() -> None:
+    findings = _findings("H-CG-OH", PEPTIDES / "cas09.psf", PEPTIDES / "cas09.pdb")
+    assert _failed(findings) == set()
+    assert "0, identiques" in findings["reread.cmap"].message
+
+
+def test_e3_unset_atom_caught_by_occupancy() -> None:
+    findings = _findings("Ac-GGG-NHMe", ERRORS / "out_manquant.psf", ERRORS / "out_manquant.pdb")
+    assert "reread.occupancy" in _failed(findings)
+    assert "-1.00" in findings["reread.occupancy"].message
+    assert "atome sans coordonnée" in findings["reread.occupancy"].message
+
+
+def test_e19_guessed_coordinate_caught_by_occupancy() -> None:
+    findings = _findings("Ac-GGG-NHMe", ERRORS / "out_guess.psf", ERRORS / "out_guess.pdb")
+    assert _failed(findings) == {"reread.occupancy"}
+    assert "coordonnée devinée" in findings["reread.occupancy"].message
+
+
+def test_e5_patch_on_wrong_residue_caught_by_atoms_per_residue() -> None:
+    findings = _findings("Ac-GGG-NHMe", ERRORS / "out.psf", ERRORS / "gggnme_out.pdb")
+    # ASPP sur GLY2 : atomes ajoutés de charge totale nulle, la charge nette ne le voit pas
+    assert _failed(findings) == {"reread.atoms_per_residue", "reread.bonds", "reread.pdb_order"}
+    assert findings["reread.net_charge"].passed
+
+
+def test_e10_regenerate_omitted_caught() -> None:
+    findings = _findings(
+        "Ac-GGG-NHMe", ERRORS / "out_sans_regenerate.psf", ERRORS / "gggnme_out.pdb"
+    )
+    assert _failed(findings) == {
+        "reread.angles_dihedrals_from_bonds",
+        "reread.angles",
+        "reread.dihedrals",
+    }
+
+
+def test_e16_pdb_in_another_order_caught() -> None:
+    findings = _findings("Ac-GGG-NHMe", ERRORS / "gggnme.psf", ERRORS / "gggnme.pdb")
+    assert "reread.pdb_order" in _failed(findings)
+
+
+def test_default_patch_caught() -> None:
+    findings = _findings("Ac-GGG-NHMe", ERRORS / "out_defaut.psf", ERRORS / "gggnme_out.pdb")
+    assert "reread.default_patch" in _failed(findings)
+    assert "defaultpatch" in findings["reread.default_patch"].message
+
+
+def test_cmap_omitted_caught(tmp_path: Path) -> None:
+    """Piège nommé de l'architecture (section 17) : terme CMAP omis."""
+    text = (ERRORS / "gggnme.psf").read_text(encoding="ascii")
+    cut = text[: text.index("!NCRTERM")].rsplit("\n", 1)[0] + "\n"
+    target = tmp_path / "x.psf"
+    target.write_text(cut.replace("PSF CMAP", "PSF", 1), encoding="ascii")
+    findings = _findings("Ac-GGG-NHMe", target, ERRORS / "gggnme_out.pdb")
+    assert _failed(findings) == {"reread.cmap"}
+
+
+def test_duplicate_term_caught(tmp_path: Path) -> None:
+    text = (ERRORS / "gggnme.psf").read_text(encoding="ascii")
+    block = text.split("!NBOND: bonds\n", 1)[1].split("\n\n", 1)[0]
+    first_pair = " ".join(block.split()[:2])
+    new = text.replace("      32 !NBOND", "      33 !NBOND", 1).replace(
+        block + "\n\n", block + f"\n{first_pair}\n\n", 1
+    )
+    target = tmp_path / "x.psf"
+    target.write_text(new, encoding="ascii")
+    findings = _findings("Ac-GGG-NHMe", target, ERRORS / "gggnme_out.pdb")
+    assert "reread.duplicate_terms" in _failed(findings)
+
+
+def test_changed_charge_caught(tmp_path: Path) -> None:
+    target = _edit(
+        ERRORS / "gggnme.psf",
+        tmp_path / "x.psf",
+        "GLY  CAY  CT3   -0.270000",
+        "GLY  CAY  CT3   -0.260000",
+    )
+    findings = _findings("Ac-GGG-NHMe", target, ERRORS / "gggnme_out.pdb")
+    assert _failed(findings) == {"reread.types_and_charges", "reread.net_charge"}
+
+
+def test_amide_cis_ct2(tmp_path: Path) -> None:
+    """HT1 de `CT2` cis à O (rtf l. 1540) ; HT1 et HT2 échangés : refus nommé."""
+    pdb = (PEPTIDES / "cas02.pdb").read_text(encoding="ascii").splitlines(keepends=True)
+    ht1 = next(i for i, line in enumerate(pdb) if line[12:16].strip() == "HT1")
+    ht2 = next(i for i, line in enumerate(pdb) if line[12:16].strip() == "HT2")
+    swapped = list(pdb)
+    swapped[ht1] = pdb[ht1][:30] + pdb[ht2][30:54] + pdb[ht1][54:]
+    swapped[ht2] = pdb[ht2][:30] + pdb[ht1][30:54] + pdb[ht2][54:]
+    target = tmp_path / "x.pdb"
+    target.write_text("".join(swapped), encoding="ascii")
+    good = _findings("Ac-GGG-NH2", PEPTIDES / "cas02.psf", PEPTIDES / "cas02.pdb")
+    assert _failed(good) == set()
+    bad = _findings("Ac-GGG-NH2", PEPTIDES / "cas02.psf", target)
+    assert _failed(bad) == {"reread.amide_cis"}
+    assert "HT1" in bad["reread.amide_cis"].message
+
+
+# ------------------------------------------------------------------ classement des sorties
+
+FAIL_CASES = [
+    # (journal M7.0, outil, catégorie, cas provoqué)
+    ("cas_namd_cmap_sans_parametre", "namd3", "missing_parameters", "E14"),
+    ("cas_namd_liaison_sans_parametre", "namd3", "missing_parameters", "E13"),
+    ("cas_namd_psf_format_charmm", "namd3", "psf_format", "E17"),
+    ("cas_namd_pdb_trop_court", "namd3", "atom_count_mismatch", "E15"),
+    ("cas_namd_parametres_absents", "namd3", "input_missing", "E12"),
+    ("cas_psfgen_topologie_absente", "psfgen", "input_missing", "E7"),
+    ("cas_psfgen_pdb_absent", "psfgen", "input_missing", "E8"),
+    ("cas_psfgen_patch_inconnu", "psfgen", "patch_error", "E4"),
+    ("cas_psfgen_patch_residu_absent", "psfgen", "patch_error", "E6"),
+    ("cas_psfgen_guesscoord", "psfgen", "guessed_coordinates", "E19"),
+    ("cas_psfgen_atome_absent_de_la_topologie", "psfgen", "coordinate_mismatch", "E2"),
+    ("cas_psfgen_patches_par_defaut", "psfgen", "coordinate_mismatch", "E9"),
+    ("cas_psfgen_residu_inconnu", "psfgen", TOOL_CRASH, "E1"),
+    ("cas_namd_option_obsolete", "namd3", UNEXPECTED_WARNING, "E18"),
+]
+
+SILENT_CASES = [
+    # Aucun message, code 0 : E3, E5, E10, E16 (seule la relecture les voit) ; E11 (format
+    # CHARMM, refusé ensuite par NAMD, E17, et par le lecteur de `.psf`).
+    ("cas_psfgen_coordonnee_manquante", "psfgen"),
+    ("cas_psfgen_patch_sur_mauvais_residu", "psfgen"),
+    ("cas_psfgen_sans_regenerate", "psfgen"),
+    ("cas_psfgen_format_charmm", "psfgen"),
+    ("cas_namd_pdb_autre_ordre", "namd3"),
+]
+
+
+def _log(name: str) -> tuple[int, str]:
+    returncode = int((ERRORS / f"{name}.rc").read_text(encoding="ascii").split()[0])
+    return returncode, (ERRORS / f"{name}.log").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(("name", "tool", "category", "case"), FAIL_CASES)
+def test_classify_one_fail_per_category(name: str, tool: str, category: str, case: str) -> None:
+    returncode, output = _log(name)
+    log = ERRORS / f"{name}.log"
+    verdict = classify_output(tool, returncode, output, log)
+    assert verdict.status is RunStatus.FAIL
+    assert verdict.category == category
+    assert verdict.returncode == returncode
+    assert verdict.line and verdict.line in output, "ligne exacte de la sortie"
+    assert verdict.log == log
+    text = verdict.describe()
+    assert category in text and f"code {returncode}" in text and str(log) in text
+
+
+def test_every_category_has_a_provoked_case() -> None:
+    table_categories = {c.category for c in load_tools_table().categories}
+    tested = {category for _, _, category, _ in FAIL_CASES}
+    assert table_categories | {TOOL_CRASH, UNEXPECTED_WARNING} == tested
+    declared = {case for c in load_tools_table().categories for case in c.cases}
+    assert declared <= {case for *_, case in FAIL_CASES}
+
+
+def test_segfault_139_is_tool_crash() -> None:
+    returncode, output = _log("cas_psfgen_residu_inconnu")
+    assert returncode == 139
+    assert classify_output("psfgen", returncode, output).category == TOOL_CRASH
+
+
+@pytest.mark.parametrize(("name", "tool"), SILENT_CASES)
+def test_silent_failures_pass_classification(name: str, tool: str) -> None:
+    """Le classement ne les voit pas : c'est pourquoi la relecture est toujours active."""
+    returncode, output = _log(name)
+    assert classify_output(tool, returncode, output).status is RunStatus.PASS
+
+
+def test_classify_unknown_tool() -> None:
+    with pytest.raises(ConfigurationError, match="outil inconnu"):
+        classify_output("vmd", 0, "")
+
+
+def test_accepted_flagged_lines_empty_and_info_lines_recorded() -> None:
+    table = load_tools_table()
+    assert table.accepted_flagged_lines == ()
+
+
+# ------------------------------------------------------------------ outils figés : SKIPPED
+
+
+def test_unknown_platform_refused() -> None:
+    with pytest.raises(ConfigurationError, match="plateforme"):
+        NamdToolchain(platform="Darwin")
+
+
+def test_skipped_when_tool_not_declared() -> None:
+    verdict = NamdToolchain(platform=LINUX).check("psfgen")
+    assert verdict is not None and verdict.status is RunStatus.SKIPPED
+    assert "non déclaré" in verdict.reason
+
+
+def test_skipped_when_tool_absent(tmp_path: Path) -> None:
+    verdict = NamdToolchain(platform=LINUX, psfgen=tmp_path / "psfgen").check("psfgen")
+    assert verdict is not None and verdict.status is RunStatus.SKIPPED
+    assert "outil absent" in verdict.reason
+
+
+def test_skipped_when_sha256_differs(tmp_path: Path) -> None:
+    fake = tmp_path / "psfgen"
+    fake.write_bytes(b"pas psfgen")
+    toolchain = NamdToolchain(platform=LINUX, psfgen=fake)
+    verdict = toolchain.run("psfgen", ["x"], tmp_path, "psfgen.log")
+    assert verdict.status is RunStatus.SKIPPED
+    assert "SHA-256" in verdict.reason and "PSFGEN 2.0 from NAMD 3.0.3" in verdict.reason
+    assert not (tmp_path / "psfgen.log").exists(), "aucun lancement"
+
+
+def _accept_any_binary(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(NamdToolchain, "check", lambda self, tool: None)
+
+
+def test_run_without_banner_is_unexpected_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _accept_any_binary(monkeypatch)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=Path(sys.executable))
+    verdict = toolchain.run("psfgen", ["-c", "print('ok')"], tmp_path, "psfgen.log")
+    assert verdict.status is RunStatus.FAIL and verdict.category == UNEXPECTED_OUTPUT
+    assert (tmp_path / "psfgen.log").read_text(encoding="utf-8") == "ok\n"
+
+
+def test_run_records_versions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _accept_any_binary(monkeypatch)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=Path(sys.executable))
+    banner = "PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore"
+    verdict = toolchain.run("psfgen", ["-c", f"print({banner!r})"], tmp_path, "psfgen.log")
+    assert verdict.status is RunStatus.PASS
+    assert verdict.versions["psfgen_banner_read"] == banner
+    assert verdict.versions["psfgen_platform"] == LINUX
+    assert verdict.versions["psfgen_sha256"].startswith("46c99e17")
+
+
+def test_run_nonzero_is_tool_crash(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _accept_any_binary(monkeypatch)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=Path(sys.executable))
+    verdict = toolchain.run("psfgen", ["-c", "import sys; sys.exit(3)"], tmp_path, "p.log")
+    assert verdict.status is RunStatus.FAIL and verdict.category == TOOL_CRASH
+    assert verdict.returncode == 3
+
+
+def test_capture_does_not_judge() -> None:
+    result = ExternalTool(sys.executable).capture(["-c", "print('ERROR'); raise SystemExit(2)"])
+    assert result.returncode == 2 and result.stdout == "ERROR\n" and result.version is None
+
+
+def test_capture_timeout_is_named() -> None:
+    with pytest.raises(ExternalToolError, match="délai"):
+        ExternalTool(sys.executable).capture(["-c", "import time; time.sleep(5)"], timeout=0.2)
+
+
+# ------------------------------------------------------------------ entrées de psfgen
+
+
+def test_psfgen_inputs(tmp_path: Path) -> None:
+    structure = _structure("Ac-GGG-NHMe", "extended")
+    inputs = write_psfgen_inputs(structure, _parameters("Ac-GGG-NHMe"), tmp_path)
+    script = inputs.script.read_text(encoding="ascii")
+    commands = [line.strip() for line in script.splitlines() if not line.strip().startswith("#")]
+    assert f"topology {TOPOLOGY_NAME}" in commands
+    assert "first none" in commands and "last none" in commands
+    assert "patch ACE P:1" in commands and "patch CT3 P:3" in commands
+    assert "regenerate angles dihedrals" in commands
+    assert f"writepsf x-plor {OUTPUT_PSF}" in commands
+    assert f"writepdb {OUTPUT_PDB}" in commands
+    assert not any("guesscoord" in c for c in commands)
+    assert not any(c.startswith("/") or ":\\" in c for c in commands), "aucun chemin absolu"
+    pdb = read_psfgen_pdb(tmp_path / INPUT_PDB)
+    assert len(pdb) == inputs.atom_count == 33
+    assert {a.occupancy for a in pdb} == {"1.00"}
+    assert inputs.topology.read_bytes() == RTF.read_bytes()
+    assert inputs.topology_sha256 == hashlib.sha256(RTF.read_bytes()).hexdigest()
+
+
+def test_psfgen_inputs_refuse_unmapped_atom(tmp_path: Path) -> None:
+    params = _parameters("Ac-GGG-NHMe")
+    names = {site: dict(table) for site, table in params.atom_names.items()}
+    names["2"].pop("CA")
+    broken = dataclasses.replace(params, atom_names=names)
+    with pytest.raises(StructureError):
+        write_psfgen_inputs(_structure("Ac-GGG-NHMe", "extended"), broken, tmp_path)
+
+
+def test_psfgen_inputs_require_one_rtf(tmp_path: Path) -> None:
+    params = _parameters("Ac-GGG-NHMe")
+    broken = dataclasses.replace(
+        params,
+        parameter_files=[
+            s for s in params.parameter_files if s.path is None or s.path.name != TOPOLOGY_NAME
+        ],
+    )
+    with pytest.raises(ConfigurationError):
+        write_psfgen_inputs(_structure("Ac-GGG-NHMe", "extended"), broken, tmp_path)
+
+
+# ------------------------------------------------------------------ écrivain NAMD
+
+
+def test_engine_writer_contract(tmp_path: Path) -> None:
+    assert_engine_writer_contract(NamdWriter(), _structure("Ac-GGG-NHMe", "extended"), tmp_path)
+
+
+def test_option_disabled_by_default_launches_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def forbidden(*args: object, **kwargs: object) -> None:
+        raise AssertionError("aucun outil externe ne doit être lancé sans l'option")
+
+    monkeypatch.setattr(ExternalTool, "capture", forbidden)
+    monkeypatch.setattr(ExternalTool, "run", forbidden)
+    files = NamdWriter().write_topology(
+        _structure("Ac-GGG-NHMe", "extended"), _parameters("Ac-GGG-NHMe"), tmp_path
+    )
+    assert files.notes == (OPTION_DISABLED,)
+    assert files.net_charge is None and files.atom_count is None
+    assert set(files.files) == {"psfgen_script", "psfgen_input_pdb", "topology_rtf"}
+    assert not (tmp_path / OUTPUT_PSF).exists()
+
+
+def test_skipped_tool_keeps_inputs_not_verified(tmp_path: Path) -> None:
+    toolchain = NamdToolchain(platform=LINUX, psfgen=tmp_path / "absent")
+    files = NamdWriter(toolchain).write_topology(
+        _structure("Ac-GGG-NHMe", "extended"), _parameters("Ac-GGG-NHMe"), tmp_path / "w"
+    )
+    assert len(files.notes) == 1
+    assert "SKIPPED" in files.notes[0] and "fichiers non vérifiés" in files.notes[0]
+    assert files.net_charge is None
+
+
+def _fake_run(
+    monkeypatch: pytest.MonkeyPatch, verdict: RunVerdict, outputs: tuple[Path, Path] | None
+) -> None:
+    def run(self: NamdToolchain, tool: str, args: list[str], cwd: Path, log: str) -> RunVerdict:
+        (cwd / log).write_text("journal factice\n", encoding="utf-8")
+        if outputs is not None:
+            shutil.copyfile(outputs[0], cwd / OUTPUT_PSF)
+            shutil.copyfile(outputs[1], cwd / OUTPUT_PDB)
+        return dataclasses.replace(verdict, log=cwd / log)
+
+    monkeypatch.setattr(NamdToolchain, "run", run)
+
+
+def _toolchain() -> NamdToolchain:
+    return NamdToolchain(platform=LINUX, psfgen=Path("psfgen"))
+
+
+def test_fail_verdict_raises_with_category_and_keeps_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    returncode, output = _log("cas_psfgen_residu_inconnu")
+    verdict = classify_output("psfgen", returncode, output)
+    _fake_run(monkeypatch, verdict, None)
+    with pytest.raises(ExternalRunFailedError) as caught:
+        NamdWriter(_toolchain()).write_topology(
+            _structure("Ac-GGG-NHMe", "extended"), _parameters("Ac-GGG-NHMe"), tmp_path
+        )
+    error = caught.value
+    assert error.category == TOOL_CRASH and error.returncode == 139
+    assert error.line == verdict.line and error.log == tmp_path / "psfgen.log"
+    assert NOT_VERIFIED in str(error)
+    assert (tmp_path / SCRIPT_NAME).exists() and "psfgen_log" in error.files
+
+
+def test_reread_failure_raises_after_pass(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    passed = RunVerdict("psfgen", RunStatus.PASS, returncode=0)
+    _fake_run(monkeypatch, passed, (ERRORS / "gggnme.psf", ERRORS / "gggnme.pdb"))
+    with pytest.raises(ExternalRunFailedError) as caught:
+        NamdWriter(_toolchain()).write_topology(
+            _structure("Ac-GGG-NHMe", "extended"), _parameters("Ac-GGG-NHMe"), tmp_path
+        )
+    assert caught.value.category == "reread"
+    assert "reread.pdb_order" in str(caught.value)
+
+
+def test_conform_outputs_reread_charge_and_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    passed = RunVerdict("psfgen", RunStatus.PASS, returncode=0, versions={"psfgen": "x"})
+    _fake_run(monkeypatch, passed, (ERRORS / "gggnme.psf", ERRORS / "gggnme_out.pdb"))
+    files = NamdWriter(_toolchain()).write_topology(
+        _structure("Ac-GGG-NHMe", "extended"), _parameters("Ac-GGG-NHMe"), tmp_path
+    )
+    assert isinstance(files, EngineFiles)
+    assert files.atom_count == 33 and files.net_charge == 0.0
+    assert files.notes == ("relecture : 15 contrôles conformes",)
+    assert files.files["topology"] == tmp_path / OUTPUT_PSF
+
+
+def test_solvate_is_step_8(tmp_path: Path) -> None:
+    files = EngineFiles(engine=NamdWriter.engine, files={})
+    with pytest.raises(UnsupportedFeatureError, match="étape 8"):
+        NamdWriter().solvate(files, SolvationSpec(), tmp_path, Journal())
+
+
+# ------------------------------------------------------------------ psfgen réel (external)
+
+
+@pytest.mark.external
+@pytest.mark.parametrize(
+    ("sequence", "conformation"), [("Ac-GGG-NHMe", "extended"), ("Ac-RGDS-NH2", "alpha_helix")]
+)
+def test_psfgen_real_run(tmp_path: Path, sequence: str, conformation: str) -> None:
+    """psfgen figé lancé pour de vrai ; chemin dans `PEPFORGE_PSFGEN`."""
+    path = os.environ.get("PEPFORGE_PSFGEN")
+    toolchain = NamdToolchain(platform=LINUX, psfgen=Path(path) if path else None)
+    skipped = toolchain.check("psfgen")
+    if skipped is not None:
+        pytest.skip(skipped.describe())
+    files = NamdWriter(toolchain).write_topology(
+        _structure(sequence, conformation), _parameters(sequence), tmp_path
+    )
+    assert files.notes == ("relecture : 15 contrôles conformes",)
+    assert files.atom_count == len(_expected(sequence).atoms)
+    assert files.tool_versions["psfgen_banner_read"].startswith("PSFGEN 2.0 from NAMD 3.0.3")

@@ -1,0 +1,7 @@
+PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
+ERROR: Unable to open topology file /inexistant/top.rtf
+
+MOLECULE DESTROYED BY FATAL ERROR!  Use resetpsf to start over.
+    while executing
+"topology /inexistant/top.rtf"
+    (file "cas_psfgen_topologie_absente.pgn" line 1)

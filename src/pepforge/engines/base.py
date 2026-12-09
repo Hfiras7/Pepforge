@@ -44,6 +44,9 @@ class EngineFiles:
 
     atom_count: int | None = None
     tool_versions: dict[str, str] = field(default_factory=dict)
+    notes: tuple[str, ...] = ()
+    """Ce que le rapport doit dire de ces fichiers : outil non lancé (option désactivée),
+    `SKIPPED` nommé, contrôles de relecture passés (étape 7)."""
 
 
 @runtime_checkable

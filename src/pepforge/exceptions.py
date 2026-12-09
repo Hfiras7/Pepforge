@@ -160,6 +160,33 @@ class QualityCheckError(PepForgeError):
         super().__init__(f"Étape « {stage} » : contrôle(s) en échec : {details}")
 
 
+class ExternalRunFailedError(QualityCheckError):
+    """Passage par un outil externe en échec classé (étape 7, arbitrage M7.0 de Firas).
+
+    Porte la catégorie (construite sur une erreur provoquée de M7.0), le code de retour, la
+    ligne exacte de la sortie et le chemin du journal. Les fichiers écrits sont conservés,
+    marqués « non vérifiés » : ni correction automatique, ni relance, ni repli.
+    """
+
+    def __init__(
+        self,
+        stage: str,
+        failures: list[str],
+        *,
+        category: str | None,
+        returncode: int | None,
+        line: str | None,
+        log: object,
+        files: dict[str, object],
+    ) -> None:
+        super().__init__(stage, failures)
+        self.category = category
+        self.returncode = returncode
+        self.line = line
+        self.log = log
+        self.files = files
+
+
 class ExtractionRefusedError(StructureError):
     """L'extraction d'un peptide depuis une chaîne de structure est refusée.
 

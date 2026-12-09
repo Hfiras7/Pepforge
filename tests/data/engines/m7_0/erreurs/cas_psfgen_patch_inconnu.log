@@ -1,0 +1,37 @@
+PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
+psfgen) reading topology file /home/user/Pepforge/src/pepforge/forcefields/data/charmm36m/top_all36_prot.rtf
+
+psfgen) >>>>>>>>CHARMM36 All-Hydrogen Topology File for Proteins <<<<<<
+psfgen) >>>>> Includes phi, psi cross term map (CMAP) correction <<<<<<<
+psfgen) >>>>>>>>>>>>>>>>>>>>>>>>>> May 2011 <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+psfgen)  All comments to the CHARMM web site: www.charmm.org
+psfgen)              parameter set discussion forum
+psfgen) 
+psfgen) Created by CHARMM version 36 1
+psfgen) cross-term entries present in topology definitions
+psfgen) building segment P
+psfgen) setting patch for first residue to NONE
+psfgen) setting patch for last residue to NONE
+psfgen) reading residues from pdb file gggnme.pdb
+psfgen) extracted 3 residues from pdb file
+Info: generating structure...
+psfgen) Info: skipping improper N-C-CA-HN at beginning of segment.
+psfgen) Info: skipping cross-term C-N-CA-C-N-CA-C-N at beginning of segment.
+psfgen) Info: skipping conformation C-N-CA-C at beginning of segment.
+psfgen) Info: skipping conformation C-CA-N-HN at beginning of segment.
+psfgen) Info: skipping bond C-N at end of segment.
+psfgen) Info: skipping improper C-CA-N-O at end of segment.
+psfgen) Info: skipping cross-term C-N-CA-C-N-CA-C-N at end of segment.
+psfgen) Info: skipping conformation CA-C-N-CA at end of segment.
+psfgen) Info: skipping conformation N-CA-C-O at end of segment.
+psfgen) Info: skipping conformation N-CA-C-N at end of segment.
+segment complete.
+psfgen) applying patch ACE to 1 residue(s)
+psfgen) applying patch ZZZZ to 1 residue(s)
+psfgen) unknown patch type ZZZZ
+ERROR: failed to apply patch
+MOLECULE DESTROYED BY FATAL ERROR!  Use resetpsf to start over.
+    while executing
+"patch ZZZZ P:3"
+    (file "cas_psfgen_patch_inconnu.pgn" line 8)
+
