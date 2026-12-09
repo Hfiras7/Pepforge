@@ -16,6 +16,7 @@ chaque catégorie construite sur une erreur provoquée de M7.0.
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -25,7 +26,7 @@ from typing import Any
 
 import yaml
 
-from pepforge.exceptions import ConfigurationError, ReferenceDataError
+from pepforge.exceptions import ConfigurationError, ExternalToolError, ReferenceDataError
 from pepforge.tools import ExternalTool
 
 DATA_FILE = Path(__file__).parent / "data" / "namd_tools.yaml"
@@ -173,6 +174,12 @@ class NamdToolchain:
                 raise ConfigurationError(
                     f"plateforme {self.platform!r} inconnue pour {tool} (figées : {known})"
                 )
+        # Chemin absolu : le fichier dont on contrôle le SHA-256 est exactement celui qui est
+        # lancé, quel que soit le répertoire de travail ou le PATH.
+        for name in ("psfgen", "namd3"):
+            path = getattr(self, name)
+            if path is not None:
+                object.__setattr__(self, name, Path(os.path.abspath(path)))
 
     def check(self, tool: str) -> RunVerdict | None:
         """`SKIPPED` nommé si l'outil est absent ou n'a pas le SHA-256 figé, sinon `None`."""
@@ -182,6 +189,17 @@ class NamdToolchain:
         if path is None or not path.is_file():
             return RunVerdict(
                 tool, RunStatus.SKIPPED, reason=f"outil absent : {path if path else 'non déclaré'}"
+            )
+        if not os.access(path, os.X_OK):
+            return RunVerdict(tool, RunStatus.SKIPPED, reason=f"outil non exécutable : {path}")
+        if frozen.get("banner_read") is None:
+            return RunVerdict(
+                tool,
+                RunStatus.SKIPPED,
+                reason=(
+                    f"{self.platform} : binaire jamais exécuté, bannière à relever avant usage "
+                    "(Q-M7.0-1)"
+                ),
             )
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         if digest != frozen["sha256"]:
@@ -202,29 +220,47 @@ class NamdToolchain:
             return skipped
         table = load_tools_table()
         path = self.psfgen if tool == "psfgen" else self.namd3
-        assert path is not None
-        result = ExternalTool(str(path)).capture(args, cwd=cwd, timeout=self.timeout_seconds)
-        output = result.stdout + result.stderr
-        log = cwd / log_name
-        log.write_text(output, encoding="utf-8")
-        verdict = classify_output(tool, result.returncode, output, log)
+        if path is None:  # exclu par check() ; garde nommée pour le typage
+            raise ConfigurationError(f"{tool} : chemin non déclaré")
+        frozen = table.tools[tool]["platforms"][self.platform]
         banner = table.tools[tool]["banner"]
-        read = next((line.strip() for line in output.splitlines() if banner in line), None)
         versions = {
             tool: banner,
             f"{tool}_platform": self.platform,
-            f"{tool}_sha256": table.tools[tool]["platforms"][self.platform]["sha256"],
-            f"{tool}_banner_read": read or "absente de la sortie",
+            f"{tool}_sha256": frozen["sha256"],
         }
-        if verdict.status is RunStatus.PASS and read is None:
+        log = cwd / log_name
+        try:
+            result = ExternalTool(str(path)).capture(args, cwd=cwd, timeout=self.timeout_seconds)
+        except (OSError, ExternalToolError) as error:
+            # lancement impossible ou délai dépassé : FAIL classé, jamais une trace
+            log.write_text(f"{type(error).__name__} : {error}\n", encoding="utf-8")
+            return RunVerdict(
+                tool,
+                RunStatus.FAIL,
+                TOOL_CRASH,
+                None,
+                None,
+                log,
+                reason=f"lancement impossible : {type(error).__name__} : {error}",
+                versions=versions,
+            )
+        # Une ligne de stdout sans fin de ligne ne doit pas se coller à la première de stderr.
+        separator = "\n" if result.stdout and not result.stdout.endswith("\n") else ""
+        output = result.stdout + separator + result.stderr
+        log.write_text(output, encoding="utf-8")
+        verdict = classify_output(tool, result.returncode, output, log)
+        read = next((line.strip() for line in output.splitlines() if banner in line), None)
+        versions[f"{tool}_banner_read"] = read or "absente de la sortie"
+        if verdict.status is RunStatus.PASS and read != frozen["banner_read"]:
             return RunVerdict(
                 tool,
                 RunStatus.FAIL,
                 UNEXPECTED_OUTPUT,
                 result.returncode,
-                None,
+                read,
                 log,
-                reason=f"bannière « {banner} » absente de la sortie",
+                reason=f"bannière « {frozen['banner_read']} » attendue, lue : {read}",
                 versions=versions,
             )
         return RunVerdict(

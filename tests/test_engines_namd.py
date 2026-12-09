@@ -343,6 +343,21 @@ def test_duplicate_term_caught(tmp_path: Path) -> None:
     assert "reread.duplicate_terms" in _failed(findings)
 
 
+def test_reversed_duplicate_bond_caught(tmp_path: Path) -> None:
+    """Une liaison écrite (i, j) puis (j, i) est un doublon (revue high M7.1)."""
+    text = (ERRORS / "gggnme.psf").read_text(encoding="ascii")
+    block = text.split("!NBOND: bonds\n", 1)[1].split("\n\n", 1)[0]
+    i, j = block.split()[:2]
+    new = text.replace("      32 !NBOND", "      33 !NBOND", 1).replace(
+        block + "\n\n", block + f"\n{j} {i}\n\n", 1
+    )
+    target = tmp_path / "x.psf"
+    target.write_text(new, encoding="ascii")
+    findings = _findings("Ac-GGG-NHMe", target, ERRORS / "gggnme_out.pdb")
+    assert _failed(findings) == {"reread.duplicate_terms"}
+    assert "NBOND" in findings["reread.duplicate_terms"].message
+
+
 def test_changed_charge_caught(tmp_path: Path) -> None:
     target = _edit(
         ERRORS / "gggnme.psf",
@@ -527,11 +542,38 @@ def test_skipped_when_tool_absent(tmp_path: Path) -> None:
 def test_skipped_when_sha256_differs(tmp_path: Path) -> None:
     fake = tmp_path / "psfgen"
     fake.write_bytes(b"pas psfgen")
+    fake.chmod(0o755)
     toolchain = NamdToolchain(platform=LINUX, psfgen=fake)
     verdict = toolchain.run("psfgen", ["x"], tmp_path, "psfgen.log")
     assert verdict.status is RunStatus.SKIPPED
     assert "SHA-256" in verdict.reason and "PSFGEN 2.0 from NAMD 3.0.3" in verdict.reason
     assert not (tmp_path / "psfgen.log").exists(), "aucun lancement"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="bit d'exécution : POSIX seulement")
+def test_skipped_when_not_executable(tmp_path: Path) -> None:
+    fake = tmp_path / "psfgen"
+    fake.write_bytes(b"pas psfgen")
+    fake.chmod(0o644)
+    verdict = NamdToolchain(platform=LINUX, psfgen=fake).check("psfgen")
+    assert verdict is not None and verdict.status is RunStatus.SKIPPED
+    assert "non exécutable" in verdict.reason
+
+
+def test_skipped_on_platform_never_run(tmp_path: Path) -> None:
+    """Win64 : binaire jamais exécuté, bannière à relever (Q-M7.0-1) : jamais lancé."""
+    fake = tmp_path / "psfgen.exe"
+    fake.write_bytes(b"x")
+    fake.chmod(0o755)
+    verdict = NamdToolchain(platform="Win64-multicore", psfgen=fake).check("psfgen")
+    assert verdict is not None and verdict.status is RunStatus.SKIPPED
+    assert "jamais exécuté" in verdict.reason
+
+
+def test_relative_path_is_made_absolute(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=Path("psfgen"))
+    assert toolchain.psfgen == tmp_path / "psfgen"
 
 
 def _accept_any_binary(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -565,6 +607,37 @@ def test_run_nonzero_is_tool_crash(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     verdict = toolchain.run("psfgen", ["-c", "import sys; sys.exit(3)"], tmp_path, "p.log")
     assert verdict.status is RunStatus.FAIL and verdict.category == TOOL_CRASH
     assert verdict.returncode == 3
+
+
+def test_run_banner_of_another_platform_is_unexpected_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _accept_any_binary(monkeypatch)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=Path(sys.executable))
+    banner = "PSFGEN 2.0 from NAMD 3.0.3 for Win64-multicore"
+    verdict = toolchain.run("psfgen", ["-c", f"print({banner!r})"], tmp_path, "psfgen.log")
+    assert verdict.status is RunStatus.FAIL and verdict.category == UNEXPECTED_OUTPUT
+    assert verdict.line == banner
+
+
+def test_run_launch_error_is_classified(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _accept_any_binary(monkeypatch)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=tmp_path / "absent")
+    verdict = toolchain.run("psfgen", ["x"], tmp_path, "psfgen.log")
+    assert verdict.status is RunStatus.FAIL and verdict.category == TOOL_CRASH
+    assert "lancement impossible" in verdict.reason
+    assert (tmp_path / "psfgen.log").exists()
+
+
+def test_stdout_without_newline_does_not_hide_stderr_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _accept_any_binary(monkeypatch)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=Path(sys.executable))
+    code = "import sys; sys.stdout.write('psfgen) exiting'); sys.stderr.write('ERROR: y\\n')"
+    verdict = toolchain.run("psfgen", ["-c", code], tmp_path, "psfgen.log")
+    assert verdict.status is RunStatus.FAIL and verdict.category == UNEXPECTED_WARNING
+    assert verdict.line == "ERROR: y"
 
 
 def test_capture_does_not_judge() -> None:
@@ -622,6 +695,26 @@ def test_psfgen_inputs_require_one_rtf(tmp_path: Path) -> None:
 
 
 # ------------------------------------------------------------------ écrivain NAMD
+
+
+def test_psfgen_inputs_refuse_multi_residue_patch(tmp_path: Path) -> None:
+    params = _parameters("Ac-GGG-NHMe")
+    patch = dataclasses.replace(params.patches[0], positions=(1, 3))
+    broken = dataclasses.replace(params, patches=[patch, *params.patches[1:]])
+    with pytest.raises(UnsupportedFeatureError, match="plusieurs résidus"):
+        write_psfgen_inputs(_structure("Ac-GGG-NHMe", "extended"), broken, tmp_path)
+    with pytest.raises(UnsupportedFeatureError, match="plusieurs résidus"):
+        expected_topology(broken, _blocks())
+
+
+def test_structure_missing_expected_atom_refused_option_disabled(tmp_path: Path) -> None:
+    """Inventaire attendu contre input.pdb, même sans psfgen (revue high M7.1)."""
+    structure = _structure("Ac-GGG-NHMe", "extended")
+    atoms = [a for a in structure.atoms if not (a.residue_number == 2 and a.name == "HA2")]
+    assert len(atoms) == len(structure.atoms) - 1
+    broken = dataclasses.replace(structure, atoms=tuple(atoms))
+    with pytest.raises(StructureError, match="manquants 2:HA"):
+        NamdWriter().write_topology(broken, _parameters("Ac-GGG-NHMe"), tmp_path)
 
 
 def test_engine_writer_contract(tmp_path: Path) -> None:
@@ -712,6 +805,34 @@ def test_conform_outputs_reread_charge_and_count(
     assert files.atom_count == 33 and files.net_charge == 0.0
     assert files.notes == ("relecture : 15 contrôles conformes",)
     assert files.files["topology"] == tmp_path / OUTPUT_PSF
+
+
+def test_missing_output_after_pass_is_classified(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Sortie d'un passage précédent retirée : psfgen PASS sans .psf = FAIL output_missing."""
+    (tmp_path / OUTPUT_PSF).write_text("ancien", encoding="ascii")
+    (tmp_path / OUTPUT_PDB).write_text("ancien", encoding="ascii")
+    _fake_run(monkeypatch, RunVerdict("psfgen", RunStatus.PASS, returncode=0), None)
+    with pytest.raises(ExternalRunFailedError) as caught:
+        NamdWriter(_toolchain()).write_topology(
+            _structure("Ac-GGG-NHMe", "extended"), _parameters("Ac-GGG-NHMe"), tmp_path
+        )
+    assert caught.value.category == "output_missing"
+    assert caught.value.log == tmp_path / "psfgen.log"
+    assert NOT_VERIFIED in str(caught.value)
+
+
+def test_unreadable_output_after_pass_is_psf_format(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    passed = RunVerdict("psfgen", RunStatus.PASS, returncode=0)
+    _fake_run(monkeypatch, passed, (ERRORS / "gggnme_charmmfmt.psf", ERRORS / "gggnme_out.pdb"))
+    with pytest.raises(ExternalRunFailedError) as caught:
+        NamdWriter(_toolchain()).write_topology(
+            _structure("Ac-GGG-NHMe", "extended"), _parameters("Ac-GGG-NHMe"), tmp_path
+        )
+    assert caught.value.category == "psf_format"
 
 
 def test_solvate_is_step_8(tmp_path: Path) -> None:

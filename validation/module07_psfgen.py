@@ -351,8 +351,10 @@ def validate_case(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--psfgen", type=Path, help="psfgen figé ; sans lui, passage sauté")
-    parser.add_argument("--platform", default="Linux-x86_64-multicore")
+    parser.add_argument("--platform", help="plateforme déclarée, exigée avec --psfgen")
     args = parser.parse_args()
+    if args.psfgen is not None and args.platform is None:
+        parser.error("--platform est exigé avec --psfgen (plateforme déclarée, jamais devinée)")
     ledger = Ledger()
     table = yaml.safe_load(EXPECTED_TABLE.read_text(encoding="utf-8"))
     blocks = read_rtf(RTF)

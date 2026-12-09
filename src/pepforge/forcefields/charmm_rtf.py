@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 
-from pepforge.exceptions import ReferenceDataError
+from pepforge.exceptions import ReferenceDataError, UnsupportedFeatureError
 from pepforge.forcefields.base import ParameterSet
 
 AtomKey = tuple[int, str]
@@ -237,6 +237,10 @@ def expected_topology(parameters: ParameterSet, blocks: Mapping[str, RtfBlock]) 
 
     per_position: list[list[RtfBlock]] = [[block(resi)] for resi in parameters.residue_names]
     for patch in parameters.patches:
+        if len(patch.positions) != 1:
+            raise UnsupportedFeatureError(
+                f"topologie attendue : patch {patch.name} sur plusieurs résidus non pris en charge"
+            )
         for position in patch.positions:
             if not 1 <= position <= count:
                 raise ReferenceDataError(

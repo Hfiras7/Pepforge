@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from pepforge.core.structure import Structure
-from pepforge.exceptions import ConfigurationError, StructureError
+from pepforge.exceptions import ConfigurationError, StructureError, UnsupportedFeatureError
 from pepforge.forcefields.base import ParameterSet
 
 SEGMENT = "P"
@@ -47,6 +47,8 @@ class PsfgenInputs:
     topology: Path
     topology_sha256: str
     atom_count: int
+    atom_keys: tuple[tuple[int, str], ...]
+    """(position, nom CHARMM) de chaque atome écrit dans `input.pdb`, dans l'ordre."""
 
 
 def topology_source(parameters: ParameterSet) -> Path:
@@ -96,12 +98,14 @@ def write_psfgen_inputs(
     first, last = 1, count
     workdir.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
+    keys: list[tuple[int, str]] = []
     seen: set[tuple[int, str]] = set()
     for serial, atom in enumerate(structure.atoms, start=1):
         position, name = _charmm_name(atom.residue_number, atom.name, parameters, first, last)
         if (position, name) in seen:
             raise StructureError(f"psfgen : atome {position}:{name} écrit deux fois")
         seen.add((position, name))
+        keys.append((position, name))
         resname = parameters.residue_names[position - 1]
         field = name if len(name) == 4 else f" {name}"
         lines.append(
@@ -117,11 +121,12 @@ def write_psfgen_inputs(
     shutil.copyfile(source, topology)
     digest = hashlib.sha256(topology.read_bytes()).hexdigest()
 
-    patches = [
-        f"patch {patch.name} {SEGMENT}:{position}"
-        for patch in parameters.patches
-        for position in patch.positions
-    ]
+    multi = [p.name for p in parameters.patches if len(p.positions) != 1]
+    if multi:
+        raise UnsupportedFeatureError(
+            f"psfgen : patch sur plusieurs résidus non pris en charge ({', '.join(multi)})"
+        )
+    patches = [f"patch {patch.name} {SEGMENT}:{patch.positions[0]}" for patch in parameters.patches]
     script = "\n".join(
         [
             "# Script psfgen ecrit par PepForge (etape 7, M7.1) : patches nommes, aucun",
@@ -148,4 +153,5 @@ def write_psfgen_inputs(
         topology=topology,
         topology_sha256=digest,
         atom_count=len(lines),
+        atom_keys=tuple(keys),
     )

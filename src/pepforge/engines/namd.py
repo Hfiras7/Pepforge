@@ -30,8 +30,9 @@ from pepforge.config import Engine, SolvationSpec
 from pepforge.core.structure import Structure
 from pepforge.engines.base import EngineFiles
 from pepforge.engines.namd_tools import NamdToolchain, RunStatus
-from pepforge.engines.psf import read_psf, read_psfgen_pdb
+from pepforge.engines.psf import PSF_FORMAT, read_psf, read_psfgen_pdb
 from pepforge.engines.psfgen import (
+    INPUT_PDB,
     OUTPUT_PDB,
     OUTPUT_PSF,
     PSFGEN_LOG,
@@ -43,6 +44,8 @@ from pepforge.engines.reread import Finding, reread
 from pepforge.exceptions import (
     ExternalRunFailedError,
     MissingParameterError,
+    StructureError,
+    StructureFormatError,
     UnsupportedFeatureError,
 )
 from pepforge.forcefields.base import ParameterSet
@@ -52,6 +55,12 @@ from pepforge.report.journal import Journal
 STAGE = "topologie NAMD (psfgen)"
 OPTION_DISABLED = "psfgen non lancé (option désactivée) : fichiers non vérifiés"
 NOT_VERIFIED = "fichiers conservés, non vérifiés par psfgen ni NAMD"
+OUTPUT_MISSING = "output_missing"
+"""psfgen rend PASS mais le `.psf` ou le `.pdb` attendu est absent ou illisible."""
+
+
+def _keys(keys: set[tuple[int, str]]) -> str:
+    return ", ".join(f"{p}:{n}" for p, n in sorted(keys)) or "aucun"
 
 
 def verify_psfgen_outputs(
@@ -79,6 +88,14 @@ class NamdWriter:
             )
         inputs = write_psfgen_inputs(structure, parameters, outdir)
         expected = expected_topology(parameters, read_rtf(inputs.topology))
+        # Inventaire attendu contre fichier produit, dès input.pdb et option désactivée
+        # comprise : un atome attendu absent de la structure serait posé à 0 par psfgen (E3).
+        written, wanted = set(inputs.atom_keys), set(expected.atoms)
+        if written != wanted:
+            raise StructureError(
+                f"NAMD : {INPUT_PDB} ne porte pas les atomes de la topologie attendue (.rtf) : "
+                f"manquants {_keys(wanted - written)}, en trop {_keys(written - wanted)}"
+            )
         files = {
             "psfgen_script": inputs.script,
             "psfgen_input_pdb": inputs.input_pdb,
@@ -89,6 +106,9 @@ class NamdWriter:
             return EngineFiles(
                 engine=self.engine, files=files, tool_versions=versions, notes=(OPTION_DISABLED,)
             )
+        # Sorties d'un passage précédent retirées : jamais relues à la place des nouvelles.
+        for name in (OUTPUT_PSF, OUTPUT_PDB, PSFGEN_LOG):
+            (outdir / name).unlink(missing_ok=True)
         verdict = self.toolchain.run("psfgen", [SCRIPT_NAME], outdir, PSFGEN_LOG)
         versions.update(verdict.versions)
         if verdict.status is RunStatus.SKIPPED:
@@ -123,11 +143,16 @@ class NamdWriter:
         pdb_path = inputs.workdir / OUTPUT_PDB
         files["topology"] = psf_path
         files["coordinates"] = pdb_path
-        findings = verify_psfgen_outputs(expected, psf_path, pdb_path)
+        try:
+            findings = verify_psfgen_outputs(expected, psf_path, pdb_path)
+            psf = read_psf(psf_path)
+        except (StructureFormatError, UnicodeDecodeError) as error:
+            self._fail([f"relecture impossible : {error}"], PSF_FORMAT, 0, None, log, files)
+        except OSError as error:
+            self._fail([f"fichier produit absent : {error}"], OUTPUT_MISSING, 0, None, log, files)
         failed = [f"{f.check} : {f.message}" for f in findings if not f.passed]
         if failed:
             self._fail(failed, "reread", 0, None, log, files)
-        psf = read_psf(psf_path)
         return EngineFiles(
             engine=self.engine,
             files=files,

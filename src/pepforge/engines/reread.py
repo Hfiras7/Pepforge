@@ -189,11 +189,19 @@ def reread(
             )
         )
 
-    duplicated = {
-        section: len(terms) - len(set(terms))
-        for section, terms in psf.terms.items()
-        if len(terms) != len(set(terms))
+    # Doublons jugés sur les termes normalisés : une liaison écrite (1, 2) puis (2, 1), ou un
+    # angle ou un dièdre écrit dans les deux sens, est un seul terme compté deux fois.
+    normalizers: dict[str, Any] = {
+        "NBOND": frozenset,
+        "NTHETA": normalize_angle,
+        "NPHI": normalize_dihedral,
     }
+    duplicated = {}
+    for section, terms in psf.terms.items():
+        normalize = normalizers.get(section, tuple)
+        distinct = {normalize(term) for term in terms}
+        if len(distinct) != len(terms):
+            duplicated[section] = len(terms) - len(distinct)
     findings.append(
         Finding(
             "reread.duplicate_terms",
