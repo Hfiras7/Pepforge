@@ -139,7 +139,7 @@ python validation/charmm_toppar.py            # étape 6 : table CHARMM36m déri
 python validation/module05r_rotamers.py       # M5R.1 : 28 cas en forme règle (rotamères Top8000) contre la table attendue de M5R.0
 python validation/module06_charmm36m.py       # M6.2 : peptides de référence de charges.yaml paramétrés contre leur table attendue (refus nommés compris)
 python validation/module07_psfgen.py          # M7.1 : 12 topologies attendues (code 3 = psfgen sauté, option désactivée)
-python validation/module07_psfgen.py --psfgen CHEMIN   # M7.1 : avec psfgen figé (SHA-256 contrôlé) et relecture du .psf
+python validation/module07_psfgen.py --psfgen CHEMIN --platform Linux-x86_64-multicore   # M7.1 : avec psfgen figé (SHA-256 contrôlé) et relecture du .psf
 pytest --run-external                         # tests external (psfgen réel, PEPFORGE_PSFGEN=CHEMIN), exclus par défaut
 # Campagne Linux et Windows : workflow manuel .github/workflows/etape-a-mutations.yml (workflow_dispatch)
 ```

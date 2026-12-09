@@ -1,25 +1,12 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 222c7564a253f688cbce65507e2230084ac7988c
-  working_tree_modified:
-  - src/pepforge/engines/base.py
-  - src/pepforge/engines/data/
-  - src/pepforge/engines/namd.py
-  - src/pepforge/engines/namd_tools.py
-  - src/pepforge/engines/psf.py
-  - src/pepforge/engines/psfgen.py
-  - src/pepforge/engines/reread.py
-  - src/pepforge/exceptions.py
-  - src/pepforge/forcefields/charmm_rtf.py
-  - src/pepforge/tools/external.py
-  - validation/data/module07_psfgen_expected.yaml
-  - validation/module07_psfgen.py
-  - validation/results/module07_psfgen.yaml
+  commit: 2762e7993132d656c299b7ee706234768007188d
+  working_tree_modified: []
   expected_table: validation/data/module07_psfgen_expected.yaml
   expected_table_sha256: 127f3ee106d9855632c7c1461d3b94591130565b1bd8ed3258500cdf84404181
-  psfgen_option: désactivée
-  platform: null
+  psfgen_option: activée
+  platform: Linux-x86_64-multicore
 cases:
 - id: 1
   sequence: H-GGG-OH
@@ -32,9 +19,13 @@ cases:
   - 39
   - 47
   - 5
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 2
   sequence: Ac-GGG-NH2
   conformation: alpha_helix
@@ -46,9 +37,13 @@ cases:
   - 48
   - 58
   - 10
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 3
   sequence: Ac-GPG-NH2
   conformation: alpha_helix
@@ -60,9 +55,13 @@ cases:
   - 66
   - 91
   - 10
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 4
   sequence: Ac-KDEY-NH2
   conformation: alpha_helix
@@ -74,9 +73,13 @@ cases:
   - 139
   - 199
   - 14
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 5
   sequence: Ac-EEEE-NH2
   conformation: alpha_helix
@@ -88,9 +91,13 @@ cases:
   - 120
   - 170
   - 16
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 6
   sequence: H-GDG-OH
   conformation: alpha_helix
@@ -102,9 +109,13 @@ cases:
   - 50
   - 66
   - 6
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 7
   sequence: Ac-GHG-NH2
   conformation: alpha_helix
@@ -116,9 +127,13 @@ cases:
   - 69
   - 93
   - 14
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 8
   sequence: Ac-GHG-NH2
   conformation: alpha_helix
@@ -130,9 +145,13 @@ cases:
   - 67
   - 89
   - 16
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 9
   sequence: H-CG-OH
   conformation: alpha_helix
@@ -144,9 +163,13 @@ cases:
   - 34
   - 43
   - 3
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 10
   sequence: Ac-RGDS-NH2
   conformation: alpha_helix
@@ -158,9 +181,13 @@ cases:
   - 106
   - 146
   - 16
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 11
   sequence: H-RGDS-OH
   conformation: alpha_helix
@@ -172,9 +199,13 @@ cases:
   - 97
   - 135
   - 11
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 - id: 12
   sequence: Ac-GGG-NHMe
   conformation: extended
@@ -186,17 +217,18 @@ cases:
   - 54
   - 64
   - 8
-  psfgen: 'sauté : psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439
-    différent de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN
-    2.0 from NAMD 3.0.3, Linux-x86_64-multicore)'
+  psfgen: 'relecture : 15 contrôles conformes'
+  tool_versions:
+    top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    psfgen: PSFGEN 2.0 from NAMD 3.0.3
+    psfgen_platform: Linux-x86_64-multicore
+    psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+    psfgen_banner_read: PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
 summary:
-  checks: 218
-  passed: 218
+  checks: 398
+  passed: 398
   failed: []
-  skipped:
-  - 'psfgen : SKIPPED ; SHA-256 f2825ed57aa65e13ea66982074fdfa0d6b16bf88f97c76be6866ea67c9352439 différent
-    de la valeur figée 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4 (PSFGEN 2.0 from
-    NAMD 3.0.3, Linux-x86_64-multicore)'
+  skipped: []
   cases: 12
 checks:
 - check: SHA-256 du .rtf versionné = celui de la table
@@ -266,6 +298,54 @@ checks:
 - check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : commandes du script psfgen (relevées en M7.0, jamais guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 24
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 1
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 23
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 39
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 47
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 5
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: ee22fe6e080e56cf37530d50b331bda4df26f4f473470a7e03937fe4bd2b25d7
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: b5e5a8bfcd0cd08c639c98eb99c69f5d1e17f02378614cb9f8ec3eb7f16b31d9
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: 8fb51d3c4680eda0d8c8352555472566568e7f81e1d05f2bbbe4efca9bde4d16
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: c8109e4f9701d4bf18e17d7afcd9ed12aadb145bfb76ea07b657c367ddda967e
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '0.000000'
+- check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 24
+    net_charge: 0.0
 - check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -328,6 +408,54 @@ checks:
     guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 30
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 2
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 29
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 48
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 58
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 10
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: 5324d83280b189a796feb263989d222c58bc3413eb1b2ec151c549b8713241e2
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: d2e9ae3663b620e4f8a9b1101ee14688a35b8a442060ada2e005e09dd707e4c9
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: d724b4833c026607ec6744a648996855142df48dff3ac5e48153744b434d41db
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: 76cb9792e7ed2732fb019a3f5b921dab5931f824cea6ac00ec47c0606e2863b4
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '0.000000'
+- check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 30
+    net_charge: 0.0
 - check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -390,6 +518,54 @@ checks:
     guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 37
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 2
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 37
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 66
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 91
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 10
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: 909f8e9bb18517a38358ee4ff6b6d590a51ed5ef872036e2f1c15633d9f11038
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 60183a19651ab7e1742eceb54edff2e75765da0f01503e74a769484fcb7d3b4a
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: 5f3bb250ab2119e58c44d8556bb23ac558f72841e52cbdc2079f1eac225c66fb
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: b397c4ab6d3b961578bc63e35ab817a6c88ea99e1f323bfd5d405a56ab8517f5
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '0.000000'
+- check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 37
+    net_charge: 0.0
 - check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -453,6 +629,54 @@ checks:
     guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 79
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 3
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 79
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 139
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 199
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 14
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: a59cd46f4606f4684f5b087d084874848eb153b93735fe4b6c96bd8b0d4a1226
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 4a311e5702cd6447663db28de9ea11d31abf4e93feb8a50448e2956c05b8a3c0
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: eff0e1c7568ef6764a865ff7de28e46fb469de5c220dc83d5643daca84694e3a
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: 9f76384d2a1028908a3a4d2d92f2a9365f03896d1bb4a28ec001b8fa37e2697a
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '-1.000000'
+- check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 79
+    net_charge: -1.0
 - check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -516,6 +740,54 @@ checks:
     guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 69
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 3
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 68
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 120
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 170
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 16
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: 262ff7a89b0d7b6a4a56facd1f4921201fe0ad0bb7a5d22bb37318f285880143
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 65d37ab6f88b6d13376a1a61b7171d07824b4b55d62de20f0146d43b2008b453
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: 223f4cc5617aca711265dc8295ef6acf71f422569ccef7152e72b1b1269de6bb
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: c4b2e6656d3ed240f123a59625c7263969512f2cf07f1d37c206649b2dc623b3
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '-4.000000'
+- check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 69
+    net_charge: -4.0
 - check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -578,6 +850,54 @@ checks:
 - check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : commandes du script psfgen (relevées en M7.0, jamais guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 31
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 1
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 30
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 50
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 66
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 6
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: 84f80ab227ea0d76664ae9fa5c7385ee19752b0df5ea5300cfe5cf0b3a23fe8f
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 460200a094711721c00523e3910ab1f7ac17692a51b40d3eecfe24af02c18694
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: d35694acf493ee3cf5db1aa09d4e9e109ef5cfd43f8e3d44394ac42a54685eb0
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: 84c03eb923a81837767ca939418e8d5b3d27dff959854e5f3ec83f250e422ec4
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '1.000000'
+- check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 31
+    net_charge: 1.0
 - check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -640,6 +960,54 @@ checks:
     guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 41
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 2
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 41
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 69
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 93
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 14
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: 3400f54b654a85a808a8ca99973a25aac78fc55ffcefa37363d275b2e8f802a5
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 6d6db36d6379cab88d0a940a4860fcaf9e8eefb8d6707cdf78ec214920ff74f0
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: 12a49ea5bb7e02c46f1505883c014bc42f9e92e91eafe01d6662b599fc359155
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: a73a64072c600a113cc5ee02b7f5cb0e8becee517267a4054a2e292350130c3a
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '1.000000'
+- check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 41
+    net_charge: 1.0
 - check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -702,6 +1070,54 @@ checks:
     guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 40
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 2
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 40
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 67
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 89
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 16
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: 05e81bc8f1db2fbe02b120ec8c02f1eb60e64fa123eb95805e55354a44e7085f
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 5d561f000dfdb150b6dccab613ee7b011bbc6e6c353306b85f76309d3869a52a
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: 1d3163f314046cef0f092bf8a48518c25837227c62341e5c851d2eebe8883bd2
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: 70ba2395191023ff06720ed04ea6f6fa86ff8c30b26372c2434b76e3516f1c4f
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '0.000000'
+- check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 40
+    net_charge: 0.0
 - check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -762,6 +1178,54 @@ checks:
 - check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : commandes du script psfgen (relevées en M7.0, jamais guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 21
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 0
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 20
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 34
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 43
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 3
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: dd1a8b702f1924be14a12d42bb34061c601bae917293f1e0d16c06cd5687f3ab
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 8dbcc49ed32d0b26e0557d21af0f25d545be071bcba5a41d89539538643f498a
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: 8d0dd82199d3f1f2f06da5eff8c30873948deaaf7b430dfd626dacc1e20b1681
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: c99f4333864b69f2ad57f88b6f96475da590d0d63abb8f38ecdf8ee2e50813dc
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '0.000000'
+- check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 21
+    net_charge: 0.0
 - check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -826,6 +1290,55 @@ checks:
     guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 63
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 3
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 62
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 106
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 146
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 16
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: 5f28bda7de259bbe64127d350b2ae51c3d8aa3a6280e314f52dc80a4f134afef
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 9964b490d112660c804d237fcec2bddc1200dbf62685bb8876653bc145245891
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: b61ffe76a5854448d763f91036f23e2e4e4c1c08e6e29764bc2a77569704ff2e
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: 79abc86710e20fc406dcb32b33319d1cb44adfc6be2f1e2baf7fe984c8d1df11
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : charge nette (décimales
+    exactes)'
+  ok: true
+  detail: '0.000000'
+- check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 63
+    net_charge: 0.0
 - check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : RESI puis patches par position'
   ok: true
   detail:
@@ -889,6 +1402,54 @@ checks:
     guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 57
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 2
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 56
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 97
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 135
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 11
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: ef3f0eaa4f66b49aa1d1d0ee6955cd7d39fba8cec871b85b5ae8c19c49c93b6b
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 52780a5b65d1d04816b7efe15ecc5b12ceb32cad034ebe142104920142d634b6
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: bc455405f24b88231f7be3c9a0c86218f374d0c1f14aa7f01dca71d6500049ed
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: 327349e36c4ff01a3efb902ef277832cbecbeb76d507a26bd7b5186ce5b57048
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '0.000000'
+- check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 57
+    net_charge: 0.0
 - check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : RESI puis patches par position'
   ok: true
   detail:
@@ -951,3 +1512,51 @@ checks:
     guesscoord)'
   ok: true
   detail: conforme
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : passage psfgen et relecture conformes'
+  ok: true
+  detail:
+  - 'relecture : 15 contrôles conformes'
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : atoms_per_residue'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : atom_count'
+  ok: true
+  detail: 33
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : cmap_terms'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : cmap_count'
+  ok: true
+  detail: 3
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : bond_count'
+  ok: true
+  detail: 32
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : angle_count'
+  ok: true
+  detail: 54
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : dihedral_count'
+  ok: true
+  detail: 64
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : improper_count'
+  ok: true
+  detail: 8
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : bonds_sha256'
+  ok: true
+  detail: 3f8950a04644156672e08bfa3e9dd5721176d7ae8d38b4263fc7c23601fe5e1c
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : angles_sha256'
+  ok: true
+  detail: 99c49c92db485885ba229d2ef12538a790b44fc525091374cdfd35f8b40a75b0
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : dihedrals_sha256'
+  ok: true
+  detail: a6c5354f95961aa7f5095a059bf82c41ce6f299051a2c957076359c6f299f60b
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : impropers_sha256'
+  ok: true
+  detail: 885cb69a054674c4cf861936b8c52f6c223b43b0ff5489b13ae63797545c4f83
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : charge nette (décimales exactes)'
+  ok: true
+  detail: '0.000000'
+- check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : charge et atomes relus dans le .psf par l''écrivain'
+  ok: true
+  detail:
+    atom_count: 33
+    net_charge: 0.0
