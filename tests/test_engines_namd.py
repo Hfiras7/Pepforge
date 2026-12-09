@@ -239,7 +239,8 @@ def test_psfgen_inputs_refuse_patch_outside_chain(tmp_path: Path) -> None:
     patch = dataclasses.replace(params.patches[0], positions=(9,))
     broken = dataclasses.replace(params, patches=[patch, *params.patches[1:]])
     with pytest.raises(ConfigurationError, match="patch hors de la chaîne"):
-        write_psfgen_inputs(_structure("Ac-GGG-NHMe", "extended"), broken, tmp_path)
+        write_psfgen_inputs(_structure("Ac-GGG-NHMe", "extended"), broken, tmp_path / "out")
+    assert not (tmp_path / "out").exists()  # refus jugé avant toute écriture
 
 
 def test_read_rtf_refuses_incomplete_cmap(tmp_path: Path) -> None:
@@ -850,18 +851,66 @@ def test_run_tool_missing_at_launch_is_skipped(
     verdict = _run_without_exception(toolchain, ["x"], tmp_path)
     assert verdict.status is RunStatus.SKIPPED
     assert "absent ou non exécutable au lancement" in verdict.reason
+    assert verdict.versions == {}  # rien n'a tourné : aucune version rapportée
 
 
-def test_run_launch_os_error_is_skipped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def _shell_tool(directory: Path) -> Path:
+    tool = directory / "outil.sh"
+    tool.write_text("#!/bin/sh\necho ok\n", encoding="ascii")
+    tool.chmod(0o755)
+    return tool
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="droits d'exécution POSIX")
+@pytest.mark.parametrize("error", [PermissionError, ExternalToolError])
+def test_run_tool_lost_during_launch_is_skipped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: type[Exception]
+) -> None:
+    """Outil devenu non exécutable (PermissionError) ou retiré (ExternalToolError de path())."""
     _accept_any_binary(monkeypatch)
+    tool = _shell_tool(tmp_path)
 
-    def refused(*args: object, **kwargs: object) -> None:
-        raise PermissionError("permission refusée")
+    def lost(*args: object, **kwargs: object) -> None:
+        if error is PermissionError:
+            tool.chmod(0o644)
+        else:
+            tool.unlink()
+        raise error("outil perdu")
 
-    monkeypatch.setattr(ExternalTool, "capture", refused)
-    toolchain = NamdToolchain(platform=LINUX, psfgen=Path(sys.executable))
+    monkeypatch.setattr(ExternalTool, "capture", lost)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=tool)
     verdict = _run_without_exception(toolchain, ["x"], tmp_path)
-    assert verdict.status is RunStatus.SKIPPED and "PermissionError" in verdict.reason
+    assert verdict.status is RunStatus.SKIPPED
+    assert error.__name__ in verdict.reason and verdict.versions == {}
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="droits d'exécution POSIX")
+def test_run_unreachable_workdir_is_tool_crash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Outil présent et exécutable, dossier de travail absent : FAIL, jamais SKIPPED."""
+    _accept_any_binary(monkeypatch)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=_shell_tool(tmp_path))
+    verdict = _run_without_exception(toolchain, [], tmp_path / "absent")
+    assert verdict.status is RunStatus.FAIL and verdict.category == TOOL_CRASH
+    assert "lancement impossible : FileNotFoundError" in verdict.reason
+    assert verdict.log is None  # journal impossible à écrire dans un dossier absent
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="format exécutable POSIX")
+def test_run_unlaunchable_binary_is_tool_crash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Binaire présent et exécutable mais pas lançable (ENOEXEC) : FAIL tool_crash, journal."""
+    _accept_any_binary(monkeypatch)
+    tool = tmp_path / "pas_un_binaire"
+    tool.write_bytes(b"\x00\x01\x02\x03")
+    tool.chmod(0o755)
+    toolchain = NamdToolchain(platform=LINUX, psfgen=tool)
+    verdict = _run_without_exception(toolchain, [], tmp_path)
+    assert verdict.status is RunStatus.FAIL and verdict.category == TOOL_CRASH
+    assert verdict.reason.startswith("lancement impossible : OSError")
+    assert verdict.log == tmp_path / "psfgen.log" and verdict.log.exists()
 
 
 def test_run_timeout_is_tool_crash(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

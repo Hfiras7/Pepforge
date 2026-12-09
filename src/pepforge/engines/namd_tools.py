@@ -18,7 +18,6 @@ from __future__ import annotations
 import hashlib
 import os
 import re
-import shutil
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cache
@@ -154,6 +153,11 @@ def classify_output(tool: str, returncode: int, output: str, log: Path | None = 
     return RunVerdict(tool, RunStatus.PASS, None, returncode, None, log)
 
 
+def _launchable(path: Path) -> bool:
+    """Outil présent et exécutable, relu sur le disque à l'instant de l'appel."""
+    return path.is_file() and os.access(path, os.X_OK)
+
+
 @dataclass(frozen=True)
 class NamdToolchain:
     """Option du passage par les outils NAMD : chemins des binaires et plateforme déclarée.
@@ -231,34 +235,39 @@ class NamdToolchain:
             f"{tool}_sha256": frozen["sha256"],
         }
         log = cwd / log_name
-        # Arbitrage Q-M7.0-7 : outil absent ou non exécutable au lancement = SKIPPED nommé ;
-        # toute autre impossibilité (délai dépassé, erreur système) = FAIL tool_crash.
-        if shutil.which(str(path)) is None:
+        # Arbitrage de Firas sur T14 (9 décembre 2026, selon Q-M7.0-7) : outil absent ou non
+        # exécutable au lancement = SKIPPED nommé, sans version (rien n'a tourné) ; toute autre
+        # impossibilité (délai dépassé, dossier de travail inaccessible, binaire non lançable)
+        # = FAIL tool_crash. L'état de l'outil est relu au moment de l'erreur, jamais déduit
+        # du type de l'exception.
+        if not _launchable(path):
             return RunVerdict(
                 tool,
                 RunStatus.SKIPPED,
                 reason=f"outil absent ou non exécutable au lancement : {path}",
-                versions=versions,
             )
         try:
             result = ExternalTool(str(path)).capture(args, cwd=cwd, timeout=self.timeout_seconds)
-        except (FileNotFoundError, PermissionError) as error:
-            return RunVerdict(
-                tool,
-                RunStatus.SKIPPED,
-                reason=f"outil absent ou non exécutable au lancement : {type(error).__name__} : "
-                f"{error}",
-                versions=versions,
-            )
         except (OSError, ExternalToolError) as error:
-            log.write_text(f"{type(error).__name__} : {error}\n", encoding="utf-8")
+            if not _launchable(path):
+                return RunVerdict(
+                    tool,
+                    RunStatus.SKIPPED,
+                    reason=f"outil absent ou non exécutable au lancement : {path} "
+                    f"({type(error).__name__} : {error})",
+                )
+            try:
+                log.write_text(f"{type(error).__name__} : {error}\n", encoding="utf-8")
+                written: Path | None = log
+            except OSError:
+                written = None  # dossier de travail inaccessible : la raison le dit
             return RunVerdict(
                 tool,
                 RunStatus.FAIL,
                 TOOL_CRASH,
                 None,
                 None,
-                log,
+                written,
                 reason=f"lancement impossible : {type(error).__name__} : {error}",
                 versions=versions,
             )

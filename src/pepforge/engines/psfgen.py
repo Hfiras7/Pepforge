@@ -95,6 +95,21 @@ def write_psfgen_inputs(
     count = len(parameters.residue_names)
     if count == 0:
         raise ConfigurationError("psfgen : ParameterSet sans résidu")
+    # Refus jugés avant toute écriture : un refus ne laisse jamais un input.pdb neuf à côté
+    # d'un build.pgn d'une préparation précédente.
+    multi = [p.name for p in parameters.patches if len(p.positions) != 1]
+    if multi:
+        raise UnsupportedFeatureError(
+            f"psfgen : patch sur plusieurs résidus non pris en charge ({', '.join(multi)})"
+        )
+    outside = [
+        f"{p.name} {p.positions[0]}" for p in parameters.patches if not 1 <= p.positions[0] <= count
+    ]
+    if outside:
+        raise ConfigurationError(
+            f"psfgen : patch hors de la chaîne (1 à {count}) : {', '.join(outside)}"
+        )
+    source = topology_source(parameters)
     first, last = 1, count
     workdir.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
@@ -116,23 +131,10 @@ def write_psfgen_inputs(
     input_pdb = workdir / INPUT_PDB
     input_pdb.write_text("\n".join(lines) + "\nEND\n", encoding="ascii")
 
-    source = topology_source(parameters)
     topology = workdir / TOPOLOGY_NAME
     shutil.copyfile(source, topology)
     digest = hashlib.sha256(topology.read_bytes()).hexdigest()
 
-    multi = [p.name for p in parameters.patches if len(p.positions) != 1]
-    if multi:
-        raise UnsupportedFeatureError(
-            f"psfgen : patch sur plusieurs résidus non pris en charge ({', '.join(multi)})"
-        )
-    outside = [
-        f"{p.name} {p.positions[0]}" for p in parameters.patches if not 1 <= p.positions[0] <= count
-    ]
-    if outside:
-        raise ConfigurationError(
-            f"psfgen : patch hors de la chaîne (1 à {count}) : {', '.join(outside)}"
-        )
     patches = [f"patch {patch.name} {SEGMENT}:{patch.positions[0]}" for patch in parameters.patches]
     script = "\n".join(
         [
