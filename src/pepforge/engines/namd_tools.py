@@ -262,7 +262,9 @@ class NamdToolchain:
                 None,
                 None,
                 written,
-                reason=f"lancement impossible : {type(error).__name__} : {error}",
+                reason=f"lancement impossible, outil présent et exécutable ({path}) : le "
+                "lancement a échoué, ce n'est pas un plantage de l'outil : "
+                f"{type(error).__name__} : {error}",
                 versions=versions,
             )
         # Une ligne de stdout sans fin de ligne ne doit pas se coller à la première de stderr.

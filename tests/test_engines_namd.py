@@ -893,7 +893,8 @@ def test_run_unreachable_workdir_is_tool_crash(
     toolchain = NamdToolchain(platform=LINUX, psfgen=_shell_tool(tmp_path))
     verdict = _run_without_exception(toolchain, [], tmp_path / "absent")
     assert verdict.status is RunStatus.FAIL and verdict.category == TOOL_CRASH
-    assert "lancement impossible : FileNotFoundError" in verdict.reason
+    assert verdict.reason.startswith("lancement impossible, outil présent et exécutable")
+    assert "ce n'est pas un plantage de l'outil : FileNotFoundError" in verdict.reason
     assert verdict.log is None  # journal impossible à écrire dans un dossier absent
 
 
@@ -909,7 +910,8 @@ def test_run_unlaunchable_binary_is_tool_crash(
     toolchain = NamdToolchain(platform=LINUX, psfgen=tool)
     verdict = _run_without_exception(toolchain, [], tmp_path)
     assert verdict.status is RunStatus.FAIL and verdict.category == TOOL_CRASH
-    assert verdict.reason.startswith("lancement impossible : OSError")
+    assert verdict.reason.startswith("lancement impossible, outil présent et exécutable")
+    assert "ce n'est pas un plantage de l'outil : OSError" in verdict.reason
     assert verdict.log == tmp_path / "psfgen.log" and verdict.log.exists()
 
 
