@@ -3,9 +3,10 @@
 Les contrôles `script.net_charge`, `script.atom_count`, `script.missing_parameters` et
 `script.termini` comparent un inventaire **attendu**, construit depuis la représentation
 interne, à ce que le script a **réellement produit** (méthode de la section 17 de
-l'architecture). La face produite appartient à l'étape 7 (topologie NAMD) : d'ici là, chaque
-contrôle reste un `FAIL` « pas encore implémenté dans PepForge (7) », mais ses détails portent
-la face attendue calculée, pour qu'elle soit relue et testée avant d'être utilisée.
+l'architecture). Depuis M7.2b, la face produite est relue dans le `.psf`
+(`pipeline.topology_checks`) ; sans `.psf` relu, chaque contrôle est un `FAIL` « non exécuté »
+(`NOT_EXECUTED`, ou `NOT_EXECUTED_OPTION_DISABLED` quand l'option psfgen est désactivée), dont
+les détails portent la face attendue calculée.
 
 Conception acceptée par Firas le 3 décembre 2026 (13 h 03 UTC, Q-M43-1 à 3) :
 
@@ -21,7 +22,7 @@ Conception acceptée par Firas le 3 décembre 2026 (13 h 03 UTC, Q-M43-1 à 3) :
 - « aucun paramètre manquant », sans calcul ;
 - un peptide que la bibliothèque ne sait pas encore décrire (résidu absent du CCD versionné,
   aza-β³ compris, modification, cyclisation) donne un `FAIL` « non calculable (11) » qui nomme
-  les éléments en cause, distinct de « pas encore implémenté (7) ».
+  les éléments en cause, distinct de « non exécuté ».
 
 Ce module vit dans `pipeline` parce qu'il lit le CCD versionné (`pepforge.residues`), que
 `checks` n'a pas le droit d'importer (Q-M43-2) : la matrice de dépendances est inchangée.
@@ -51,8 +52,15 @@ TERMINI = "script.termini"
 SCRIPT_CONTROLS = (NET_CHARGE, ATOM_COUNT, MISSING_PARAMETERS, TERMINI)
 """Les quatre contrôles de fin de script, dans l'ordre du catalogue."""
 
-PRODUCED_FACE_STEP = "7"
-"""Étape qui écrira la face produite (relecture des fichiers du script)."""
+NOT_EXECUTED = "non exécuté : aucun .psf produit ni déclaré"
+"""Face produite absente : aucun `.psf` n'a été relu (M7.2b ; arbitrage de Firas du
+10 décembre 2026, Q-M7.2b.0-2). Jamais `NOT_VERIFIED` : un contrôle non exécuté reste `FAIL`."""
+
+NOT_EXECUTED_OPTION_DISABLED = (
+    "non exécuté : option psfgen désactivée, aucun .psf produit ni déclaré"
+)
+"""Texte de Firas (Q-M7.2b.0-2) quand l'option psfgen est désactivée et qu'aucun fichier
+n'est déclaré : le niveau 0 n'est alors pas atteint."""
 
 NOT_COMPUTABLE_STEP = "11"
 """Étape de la bibliothèque qui saura décrire les résidus aujourd'hui non calculables."""
@@ -224,19 +232,19 @@ def _control(control_id: str) -> Control:
     return next(c for c in CONTROLS if c.control_id == control_id)
 
 
-def _pending(control_id: str, computed: str, details: dict[str, str]) -> CheckResult:
-    """`FAIL` « pas encore implémenté (7) » portant la face attendue calculée."""
+def _pending(control_id: str, computed: str, details: dict[str, str], reason: str) -> CheckResult:
+    """`FAIL` « non exécuté » portant la face attendue calculée (`COMPUTED_DETAIL`) ; la
+    relecture du `.psf` (`pipeline.topology_checks`) le remplace par son verdict."""
     control = _control(control_id)
     return CheckResult(
         control_id,
         Status.FAIL,
-        f"niveau {int(control.level)} — {control.label} (face attendue calculée) : pas encore "
-        f"implémenté dans PepForge ({PRODUCED_FACE_STEP})",
+        f"niveau {int(control.level)} — {control.label} (face attendue calculée) : {reason}",
         checklist_item=control.checklist_item,
         details={
             EXPECTED_FACE_DETAIL: control.expected_face,
             COMPUTED_DETAIL: computed,
-            PRODUCED_DETAIL: f"pas encore implémenté ({PRODUCED_FACE_STEP})",
+            PRODUCED_DETAIL: reason,
             **details,
         },
     )
@@ -245,7 +253,7 @@ def _pending(control_id: str, computed: str, details: dict[str, str]) -> CheckRe
 def _not_computable(
     control_id: str, causes: Sequence[str], step: str | None, why: str
 ) -> CheckResult:
-    """`FAIL` « non calculable », distinct de « pas encore implémenté (7) »."""
+    """`FAIL` « non calculable », distinct de « non exécuté »."""
     control = _control(control_id)
     suffix = f" ({step})" if step else ""
     return CheckResult(
@@ -258,7 +266,7 @@ def _not_computable(
             EXPECTED_FACE_DETAIL: control.expected_face,
             NOT_COMPUTABLE_DETAIL: step or "aucune étape",
             CAUSES_DETAIL: " ; ".join(causes),
-            PRODUCED_DETAIL: f"pas encore implémenté ({PRODUCED_FACE_STEP})",
+            PRODUCED_DETAIL: NOT_EXECUTED,
         },
     )
 
@@ -289,7 +297,10 @@ def _blocking(
 
 
 def expected_atom_count(
-    chains: Sequence[ScriptChain], table: CcdTable, components: StructureComponents
+    chains: Sequence[ScriptChain],
+    table: CcdTable,
+    components: StructureComponents,
+    reason: str = NOT_EXECUTED,
 ) -> CheckResult:
     """`script.atom_count` : atomes lourds attendus, chaîne par chaîne puis au total."""
     blocked = _blocking(ATOM_COUNT, chains, table, components)
@@ -317,11 +328,14 @@ def expected_atom_count(
     details["hydrogènes"] = (
         f"renvoyés à l'étape {HYDROGENS_STEP} (protonation et patches du champ de force)"
     )
-    return _pending(ATOM_COUNT, f"{total} atomes lourds", details)
+    return _pending(ATOM_COUNT, f"{total} atomes lourds", details, reason)
 
 
 def expected_termini(
-    chains: Sequence[ScriptChain], table: CcdTable, components: StructureComponents
+    chains: Sequence[ScriptChain],
+    table: CcdTable,
+    components: StructureComponents,
+    reason: str = NOT_EXECUTED,
 ) -> CheckResult:
     """`script.termini` : chaque extrémité décrite par ses atomes lourds et ses liaisons."""
     blocked = _blocking(TERMINI, chains, table, components)
@@ -336,6 +350,7 @@ def expected_termini(
         TERMINI,
         f"{2 * len(chains)} extrémités décrites par leurs atomes lourds et leurs liaisons",
         details,
+        reason,
     )
 
 
@@ -345,6 +360,7 @@ def expected_net_charge(
     goal: SimulationGoal,
     table: CcdTable,
     components: StructureComponents,
+    reason: str = NOT_EXECUTED,
 ) -> CheckResult:
     """`script.net_charge` : charge du module 2 au pH de la configuration, détaillée.
 
@@ -378,7 +394,7 @@ def expected_net_charge(
             details={
                 EXPECTED_FACE_DETAIL: control.expected_face,
                 CAUSES_DETAIL: " ; ".join(problems),
-                PRODUCED_DETAIL: f"pas encore implémenté ({PRODUCED_FACE_STEP})",
+                PRODUCED_DETAIL: NOT_EXECUTED,
             },
         )
     details = {"pH": str(ph), "objectif": SIMULATION_GOAL_LABELS[goal]}
@@ -399,7 +415,7 @@ def expected_net_charge(
         else " ; ".join(f"{c.label} {details[f'chaîne {c.label} : charge']}" for c in chains)
         + f" ; total {total:+d}"
     )
-    return _pending(NET_CHARGE, computed, details)
+    return _pending(NET_CHARGE, computed, details, reason)
 
 
 def _identity(peptide: Peptide) -> tuple[object, ...]:
@@ -418,9 +434,9 @@ def _protonated(chains: Sequence[ScriptChain]) -> list[tuple[ScriptChain, Proton
     return [(chain, chain.protonation) for chain in chains if chain.protonation is not None]
 
 
-def expected_missing_parameters() -> CheckResult:
+def expected_missing_parameters(reason: str = NOT_EXECUTED) -> CheckResult:
     """`script.missing_parameters` : face attendue « aucun paramètre manquant », sans calcul."""
-    return _pending(MISSING_PARAMETERS, NO_MISSING_PARAMETER, {})
+    return _pending(MISSING_PARAMETERS, NO_MISSING_PARAMETER, {}, reason)
 
 
 def script_expectations(
@@ -428,10 +444,12 @@ def script_expectations(
     config: PrepConfig,
     table: CcdTable | None = None,
     components: StructureComponents | None = None,
+    reason: str = NOT_EXECUTED,
 ) -> list[CheckResult]:
     """Les quatre résultats de fin de script, face attendue calculée, dans l'ordre du
     catalogue. Le pH et l'objectif sont **lus** dans `config`, jamais déduits : absents, une
-    `ConfigurationError`."""
+    `ConfigurationError`. Chaque résultat est un `FAIL` « non exécuté » (`reason`) qui porte
+    la face attendue calculée ; `pipeline.topology_checks` le juge sur le `.psf` relu."""
     if config.ph is None:
         raise ConfigurationError(
             "pH absent de la configuration (`ph`) : la charge attendue en dépend, sans valeur "
@@ -457,8 +475,8 @@ def script_expectations(
     table = table or load_ccd_components()
     components = components or load_structure_components()
     return [
-        expected_net_charge(chains, config.ph, config.goal, table, components),
-        expected_atom_count(chains, table, components),
-        expected_missing_parameters(),
-        expected_termini(chains, table, components),
+        expected_net_charge(chains, config.ph, config.goal, table, components, reason),
+        expected_atom_count(chains, table, components, reason),
+        expected_missing_parameters(reason),
+        expected_termini(chains, table, components, reason),
     ]

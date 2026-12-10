@@ -176,7 +176,7 @@ def _rewrite_section(source: Path, target: Path, label: str, width: int, edit: o
 # ------------------------------------------------------------------ données
 
 
-@pytest.mark.parametrize(("folder", "count"), [(DATA, 55), (M7_1, 3)])
+@pytest.mark.parametrize(("folder", "count"), [(DATA, 73), (M7_1, 3)])
 def test_test_files_are_byte_identical(folder: Path, count: int) -> None:
     lines = (folder / "SHA256SUMS").read_text(encoding="ascii").splitlines()
     assert len(lines) == count

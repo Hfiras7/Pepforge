@@ -79,15 +79,16 @@ def test_an_unexecuted_stage_control_is_requested_but_not_executed() -> None:
         assert "demandé mais non exécuté" in results[check_id].message
 
 
-def test_inventory_comparisons_wait_for_step_7() -> None:
+def test_inventory_comparisons_are_available_since_m72b() -> None:
+    """M4.4 les laissait « pas encore implémenté (7) » ; depuis M7.2b (Q-M7.2b.0-9), ils sont
+    disponibles : sans résultat produit, l'audit les rend « demandé mais non exécuté »."""
     inventory = [c for c in CONTROLS if c.control_id.startswith("inventory.")]
     assert len(inventory) == 8
     results = {r.check_id: r for r in audit(LEVEL0, [], InputRoute.SEQUENCE, FREE)}
     for control in inventory:
-        assert not control.available and control.pending_step == "7"
-        assert results[control.control_id].message.endswith(
-            "pas encore implémenté dans PepForge (7)"
-        )
+        assert control.available and control.pending_step is None
+        assert results[control.control_id].status is Status.FAIL
+        assert "demandé mais non exécuté" in results[control.control_id].message
 
 
 def test_a_stage_already_run_in_the_context_is_refused_not_overwritten(tmp_path: Path) -> None:

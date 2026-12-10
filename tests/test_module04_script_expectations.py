@@ -3,8 +3,9 @@
 Conception acceptée par Firas le 3 décembre 2026 (13 h 03 UTC, Q-M43-1 à 3) : atomes lourds
 depuis le CCD versionné (hydrogènes renvoyés à l'étape 6), charge du module 2 au pH lu dans la
 configuration et détaillée, extrémités jugées sur leurs atomes lourds, « aucun paramètre
-manquant » sans calcul, et `FAIL` « non calculable (11) » distinct de « pas encore implémenté
-(7) ». La face produite reste à l'étape 7.
+manquant » sans calcul, et `FAIL` « non calculable (11) » distinct du `FAIL` sans face produite.
+Depuis M7.2b (Q-M7.2b.0-2 et 9), ce dernier est « non exécuté : aucun .psf produit ni déclaré »
+(`NOT_EXECUTED`) : la face produite est relue dans le `.psf` par `pipeline.topology_checks`.
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ from pepforge.pipeline.script_expectations import (
     MISSING_PARAMETERS,
     NET_CHARGE,
     NOT_COMPUTABLE_DETAIL,
+    NOT_EXECUTED,
     SCRIPT_CONTROLS,
     TERMINI,
     ScriptChain,
@@ -54,7 +56,8 @@ SYNTHETIC = Path(__file__).parent / "data" / "structures"
 CAPPED_L_SHA256 = "eea6e14e0b3e624b61c449614fa4ffa21a5f79cd96068ac25cdaca3f5e3b583a"
 FREE = SimulationGoal.FREE_PEPTIDE
 COMPLEX = SimulationGoal.PEPTIDE_RECEPTOR_COMPLEX
-PENDING_7 = "pas encore implémenté dans PepForge (7)"
+PENDING_7 = NOT_EXECUTED
+"""Ancien « pas encore implémenté (7) », remplacé en M7.2b (Q-M7.2b.0-9)."""
 
 
 def _config(ph: float | None = 7.0, goal: SimulationGoal | None = FREE) -> PrepConfig:
@@ -375,7 +378,7 @@ def test_the_four_results_come_in_catalogue_order_with_their_face() -> None:
     by_id = {c.control_id: c for c in CONTROLS}
     for result in results:
         assert result.details["face_attendue"] == by_id[result.check_id].expected_face
-        assert result.details["face_produite"] == "pas encore implémenté (7)"
+        assert result.details["face_produite"] == NOT_EXECUTED
         assert result.checklist_item == by_id[result.check_id].checklist_item
 
 
@@ -393,11 +396,12 @@ def test_audit_keeps_the_computed_face_and_stays_failed() -> None:
 
 def test_catalogue_faces_name_the_m43_rules() -> None:
     by_id = {c.control_id: c for c in CONTROLS}
-    assert "étape 6" in by_id[ATOM_COUNT].expected_face
+    assert "topologie attendue du `.rtf`" in by_id[ATOM_COUNT].expected_face
     assert "CCD versionné" in by_id[ATOM_COUNT].expected_face
     assert "pH lu dans la configuration" in by_id[NET_CHARGE].expected_face
     assert "jamais le nom" in by_id[TERMINI].expected_face
-    assert "sans calcul" in by_id[MISSING_PARAMETERS].expected_face
+    assert "entrée du `.prm`" in by_id[MISSING_PARAMETERS].expected_face
+    assert "pas jugée" in by_id[MISSING_PARAMETERS].expected_face
 
 
 def test_a_bridged_cysteine_at_ph9_is_no_ionizable_thiol_and_keeps_its_heavy_atoms() -> None:

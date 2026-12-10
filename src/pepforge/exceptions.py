@@ -142,6 +142,15 @@ class StructureFormatError(StructureError):
     """
 
 
+class TerminusPositionError(StructureFormatError):
+    """Position d'une extrémité ionisable introuvable ou hors de place dans un `.psf` relu.
+
+    `GroupAssignment.site` vaut `N` ou `C` pour une extrémité : sa position est **lue** sur la
+    ligne `REMARKS patch` du `.psf` (arbitrage de Firas du 10 décembre 2026, Q-M7.2b.0-3,
+    option A), et doit être le premier ou le dernier résidu. Aucune attribution par défaut.
+    """
+
+
 class RetrievalError(StructureError):
     """Un fichier de structure n'a pas pu être obtenu (disque ou URL), ou il est refusé.
 

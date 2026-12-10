@@ -196,13 +196,13 @@ def validate_catalogue(expected: dict[str, Any], ledger: Ledger) -> None:
                 "objectifs": sorted(g.value for g in control.goals),
             },
         )
-    for control_id in expected["pending_step_7"]:
+    for control_id in expected["topology_controls_m72b"]:
         control = by_id.get(control_id)
         ledger.check(
-            f"catalogue : {control_id} en attente de l'étape 7",
+            f"catalogue : {control_id} disponible depuis M7.2b",
             control is not None
-            and not control.available
-            and control.pending_step == "7"
+            and control.available
+            and control.pending_step is None
             and bool(control.expected_face.strip()),
             None
             if control is None
@@ -576,7 +576,7 @@ def validate_end_to_end(
     expected: dict[str, Any], files: dict[str, Any], paths: dict[str, Path], ledger: Ledger
 ) -> list[dict[str, Any]]:
     observed = []
-    pending = [c.control_id for c in CONTROLS if c.pending_step == "7" and c.level == LEVEL_0]
+    topology = expected["topology_controls_m72b"]
     for name in expected["files"]:
         config = PrepConfig(
             input_structure=str(paths[name]),
@@ -608,11 +608,12 @@ def validate_end_to_end(
                 statuses.get(control_id) == status,
                 statuses.get(control_id),
             )
-        for control_id in pending:
+        for control_id in topology:
             message = next((r.message for r in verdict.results if r.check_id == control_id), "")
+            want = expected["not_executed_messages"][control_id.split(".")[0]]
             ledger.check(
-                f"{name} : {control_id} FAIL « {expected['pending_7_message']} »",
-                statuses.get(control_id) == "fail" and expected["pending_7_message"] in message,
+                f"{name} : {control_id} FAIL « {want} »",
+                statuses.get(control_id) == "fail" and want in message,
                 message[:160],
             )
         ledger.check(
@@ -711,7 +712,10 @@ def main() -> int:
             validate_1g1z_junctions(table["junctions_1g1z"], paths, ledger)
         with ledger.section("bout en bout"):
             report["end_to_end"] = validate_end_to_end(
-                table["end_to_end"], table["structure_files"], paths, ledger
+                {**table["end_to_end"], **table["catalogue"]},
+                table["structure_files"],
+                paths,
+                ledger,
             )
     failed = [c["check"] for c in ledger.checks if not c["ok"]]
     report["summary"] = {
