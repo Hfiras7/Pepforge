@@ -9,7 +9,7 @@ ses atomes, et classé :
 - `wildcard_only` : aucune entrée exacte, mais une entrée où `X` tient la place d'un type
   correspond. Le terme est « trouvé », sans plus : quelle entrée NAMD retient n'est pas
   jugé ici (règle à lire dans le guide de NAMD 3.0, M7.2a, Q-M7.2-9 ; Firas, Q-M7.2b.0-5 :
-  le mot de la résolution n'est pas employé avant M7.2a) ;
+  aucune entrée n'est dite retenue avant M7.2a) ;
 - `absent` : aucune entrée, exacte ou à joker.
 
 La signification de `X` est la convention des fichiers CHARMM : l'en-tête et les
