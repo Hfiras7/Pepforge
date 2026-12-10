@@ -1,47 +1,8 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 466185bd71053ca9a5b6e0042bbc7f2c46017282
-  working_tree_modified:
-  - src/pepforge/checks/levels.py
-  - src/pepforge/engines/psf_inventory.py
-  - src/pepforge/exceptions.py
-  - src/pepforge/forcefields/charmm36m.py
-  - src/pepforge/forcefields/charmm_prm.py
-  - src/pepforge/pipeline/script_expectations.py
-  - src/pepforge/pipeline/topology_checks.py
-  - tests/data/engines/m7_0/README.md
-  - tests/data/engines/m7_0/SHA256SUMS
-  - tests/data/engines/m7_0/peptides/cas01.pdb
-  - tests/data/engines/m7_0/peptides/cas01.psf
-  - tests/data/engines/m7_0/peptides/cas04.pdb
-  - tests/data/engines/m7_0/peptides/cas04.psf
-  - tests/data/engines/m7_0/peptides/cas05.pdb
-  - tests/data/engines/m7_0/peptides/cas05.psf
-  - tests/data/engines/m7_0/peptides/cas06.pdb
-  - tests/data/engines/m7_0/peptides/cas06.psf
-  - tests/data/engines/m7_0/peptides/cas07.pdb
-  - tests/data/engines/m7_0/peptides/cas07.psf
-  - tests/data/engines/m7_0/peptides/cas08.pdb
-  - tests/data/engines/m7_0/peptides/cas08.psf
-  - tests/data/engines/m7_0/peptides/cas10.pdb
-  - tests/data/engines/m7_0/peptides/cas10.psf
-  - tests/data/engines/m7_0/peptides/cas11.pdb
-  - tests/data/engines/m7_0/peptides/cas11.psf
-  - tests/data/engines/m7_0/peptides/cas12.pdb
-  - tests/data/engines/m7_0/peptides/cas12.psf
-  - tests/test_engines_namd.py
-  - tests/test_levels.py
-  - tests/test_module04_catalogue.py
-  - tests/test_module04_script_expectations.py
-  - tests/test_module04_socle.py
-  - tests/test_topology_checks.py
-  - validation/data/module04_checks_expected.yaml
-  - validation/data/module07_inventory_expected.yaml
-  - validation/module04_checks.py
-  - validation/module07_inventory.py
-  - validation/results/module04_checks.yaml
-  - validation/results/module07_inventory.yaml
+  commit: ed33c612b10b29b887824ef637f0cc410f7ac8a5
+  working_tree_modified: []
   expected_table: validation/data/module07_inventory_expected.yaml
   expected_table_sha256: a0395e72123c9ef4eecc023dcfe74b6f0fa123f631cd857b7711eb234d5c4f4f
   outil_externe: aucun (relevés réels de M7.0)
