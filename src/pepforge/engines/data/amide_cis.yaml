@@ -1,0 +1,19 @@
+# Contrôle cis des hydrogènes d'amide sur le .pdb écrit par psfgen (Q-M7-6, cadrage de
+# l'étape 7 accepté par Firas le 7 décembre 2026, tel quel le 8 décembre 2026).
+# L'hydrogène nommé doit être cis à l'oxygène nommé, d'après les commentaires du .rtf
+# versionné (top_all36_prot.rtf, SHA-256 671b23bb…3199). « Cis » : |dièdre O–C–N–H| < 90°,
+# définition géométrique (Q-M7-6), pas une valeur tirée d'un article.
+cis_limit_degrees: 90.0
+source: >-
+  top_all36_prot.rtf l. 204 « HD21 (cis to OD1) », l. 328 « HE21 (cis to OE1) »,
+  l. 1540 « HT1 is cis to O » ; Q-M7-6
+entries:
+  - block: ASN
+    atoms: [OD1, CG, ND2, HD21]
+    rtf_line: 204
+  - block: GLN
+    atoms: [OE1, CD, NE2, HE21]
+    rtf_line: 328
+  - block: CT2
+    atoms: [O, C, NT, HT1]
+    rtf_line: 1540

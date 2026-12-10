@@ -52,6 +52,33 @@ class ExternalTool:
                 return line.strip()
         return None
 
+    def capture(
+        self, args: Sequence[str], cwd: Path | None = None, timeout: float | None = None
+    ) -> ToolResult:
+        """Exécute l'outil une fois et rend sa sortie **sans la juger** (`version` à `None`).
+
+        Pour les outils dont le verdict se construit hors de cette classe, sur une table
+        versionnée de motifs relevés en provoquant les erreurs (psfgen et NAMD, étape 7) :
+        l'appelant classe le code de retour et chaque ligne. Un délai dépassé lève
+        `ExternalToolError`, jamais un résultat partiel.
+        """
+        command = [self.path(), *args]
+        try:
+            proc = subprocess.run(
+                command, capture_output=True, text=True, cwd=cwd, check=False, timeout=timeout
+            )
+        except subprocess.TimeoutExpired:
+            raise ExternalToolError(
+                f"{self.executable} : délai de {timeout} s dépassé, sortie non jugée"
+            ) from None
+        return ToolResult(
+            command=command,
+            returncode=proc.returncode,
+            stdout=proc.stdout,
+            stderr=proc.stderr,
+            version=None,
+        )
+
     def run(self, args: Sequence[str], cwd: Path | None = None) -> ToolResult:
         """Exécute l'outil, puis vérifie le code de retour et la sortie."""
         command = [self.path(), *args]

@@ -1,0 +1,52 @@
+PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
+psfgen) reading topology file /home/user/Pepforge/src/pepforge/forcefields/data/charmm36m/top_all36_prot.rtf
+
+psfgen) >>>>>>>>CHARMM36 All-Hydrogen Topology File for Proteins <<<<<<
+psfgen) >>>>> Includes phi, psi cross term map (CMAP) correction <<<<<<<
+psfgen) >>>>>>>>>>>>>>>>>>>>>>>>>> May 2011 <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+psfgen)  All comments to the CHARMM web site: www.charmm.org
+psfgen)              parameter set discussion forum
+psfgen) 
+psfgen) Created by CHARMM version 36 1
+psfgen) cross-term entries present in topology definitions
+psfgen) building segment P
+psfgen) reading residues from pdb file gggnme.pdb
+psfgen) extracted 3 residues from pdb file
+Info: generating structure...
+psfgen) Info: skipping improper N-C-CA-HN at beginning of segment.
+psfgen) Info: skipping cross-term C-N-CA-C-N-CA-C-N at beginning of segment.
+psfgen) Info: skipping conformation C-N-CA-C at beginning of segment.
+psfgen) Info: skipping conformation C-CA-N-HN at beginning of segment.
+psfgen) Info: skipping bond C-N at end of segment.
+psfgen) Info: skipping improper C-CA-N-O at end of segment.
+psfgen) Info: skipping cross-term C-N-CA-C-N-CA-C-N at end of segment.
+psfgen) Info: skipping conformation CA-C-N-CA at end of segment.
+psfgen) Info: skipping conformation N-CA-C-O at end of segment.
+psfgen) Info: skipping conformation N-CA-C-N at end of segment.
+segment complete.
+psfgen) reading coordinates from pdb file gggnme.pdb for segment P
+psfgen) Warning: failed to set coordinate for atom CY	 GLY:1	  P
+psfgen) Warning: failed to set coordinate for atom OY	 GLY:1	  P
+psfgen) Warning: failed to set coordinate for atom CAY	 GLY:1	  P
+psfgen) Warning: failed to set coordinate for atom HY1	 GLY:1	  P
+psfgen) Warning: failed to set coordinate for atom HY2	 GLY:1	  P
+psfgen) Warning: failed to set coordinate for atom HY3	 GLY:1	  P
+psfgen) Warning: failed to set coordinate for atom HN	 GLY:1	  P
+psfgen) Warning: failed to set coordinate for atom O	 GLY:3	  P
+psfgen) Warning: failed to set coordinate for atom NT	 GLY:3	  P
+psfgen) Warning: failed to set coordinate for atom CAT	 GLY:3	  P
+psfgen) Warning: failed to set coordinate for atom HNT	 GLY:3	  P
+psfgen) Warning: failed to set coordinate for atom HT1	 GLY:3	  P
+psfgen) Warning: failed to set coordinate for atom HT2	 GLY:3	  P
+psfgen) Warning: failed to set coordinate for atom HT3	 GLY:3	  P
+psfgen) Info: writing psf file out_defaut.psf
+psfgen) total of 24 atoms
+psfgen) total of 23 bonds
+psfgen) total of 39 angles
+psfgen) total of 47 dihedrals
+psfgen) total of 5 impropers
+psfgen) total of 0 explicit exclusions
+psfgen) total of 1 cross-terms
+psfgen) Info: psf file complete.
+
+

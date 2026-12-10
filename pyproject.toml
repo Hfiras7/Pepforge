@@ -42,6 +42,9 @@ packages = ["src/pepforge"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "external: lance un outil externe (psfgen, NAMD) ; exclu sans --run-external",
+]
 
 [tool.ruff]
 line-length = 100

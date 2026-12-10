@@ -1,0 +1,1083 @@
+source:
+  rtf: top_all36_prot.rtf
+  rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+  lines:
+    ACE: 1331
+    ARG: 127
+    ASP: 248
+    ASPP: 1576
+    CT2: 1532
+    CT3: 1551
+    CTER: 1460
+    CYS: 288
+    GLU: 380
+    GLY: 428
+    GLYP: 1297
+    HSE: 509
+    HSP: 562
+    LYS: 727
+    NTER: 1280
+    PCTE: 1490
+    PRO: 902
+    SER: 946
+    TYR: 1093
+cases:
+- id: 1
+  sequence: H-GGG-OH
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - GLY
+    - GLYP
+  - - GLY
+  - - GLY
+    - CTER
+  atoms_per_residue:
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - OT1
+    - OT2
+  atom_count: 24
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  cmap_count: 1
+  cmap_central_residues:
+  - 2
+  bond_count: 23
+  angle_count: 39
+  dihedral_count: 47
+  improper_count: 5
+  bonds_sha256: ee22fe6e080e56cf37530d50b331bda4df26f4f473470a7e03937fe4bd2b25d7
+  angles_sha256: b5e5a8bfcd0cd08c639c98eb99c69f5d1e17f02378614cb9f8ec3eb7f16b31d9
+  dihedrals_sha256: 8fb51d3c4680eda0d8c8352555472566568e7f81e1d05f2bbbe4efca9bde4d16
+  impropers_sha256: c8109e4f9701d4bf18e17d7afcd9ed12aadb145bfb76ea07b657c367ddda967e
+- id: 2
+  sequence: Ac-GGG-NH2
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - GLY
+    - ACE
+  - - GLY
+  - - GLY
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+  atom_count: 30
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 1
+  - 2
+  bond_count: 29
+  angle_count: 48
+  dihedral_count: 58
+  improper_count: 10
+  bonds_sha256: 5324d83280b189a796feb263989d222c58bc3413eb1b2ec151c549b8713241e2
+  angles_sha256: d2e9ae3663b620e4f8a9b1101ee14688a35b8a442060ada2e005e09dd707e4c9
+  dihedrals_sha256: d724b4833c026607ec6744a648996855142df48dff3ac5e48153744b434d41db
+  impropers_sha256: 76cb9792e7ed2732fb019a3f5b921dab5931f824cea6ac00ec47c0606e2863b4
+- id: 3
+  sequence: Ac-GPG-NH2
+  ph: 7.4
+  imposed: {}
+  puckers:
+    PRO2: UP
+  conformation: alpha_helix
+  residues:
+  - - GLY
+    - ACE
+  - - PRO
+  - - GLY
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HG1
+    - HG2
+    - N
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+  atom_count: 37
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 1
+  - 2
+  bond_count: 37
+  angle_count: 66
+  dihedral_count: 91
+  improper_count: 10
+  bonds_sha256: 909f8e9bb18517a38358ee4ff6b6d590a51ed5ef872036e2f1c15633d9f11038
+  angles_sha256: 60183a19651ab7e1742eceb54edff2e75765da0f01503e74a769484fcb7d3b4a
+  dihedrals_sha256: 5f3bb250ab2119e58c44d8556bb23ac558f72841e52cbdc2079f1eac225c66fb
+  impropers_sha256: b397c4ab6d3b961578bc63e35ab817a6c88ea99e1f323bfd5d405a56ab8517f5
+- id: 4
+  sequence: Ac-KDEY-NH2
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - LYS
+    - ACE
+  - - ASP
+  - - GLU
+  - - TYR
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CB
+    - CD
+    - CE
+    - CG
+    - CY
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE1
+    - HE2
+    - HG1
+    - HG2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - HZ1
+    - HZ2
+    - HZ3
+    - N
+    - NZ
+    - O
+    - OY
+  - - C
+    - CA
+    - CB
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HN
+    - N
+    - O
+    - OD1
+    - OD2
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - N
+    - O
+    - OE1
+    - OE2
+  - - C
+    - CA
+    - CB
+    - CD1
+    - CD2
+    - CE1
+    - CE2
+    - CG
+    - CZ
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE1
+    - HE2
+    - HH
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+    - OH
+  atom_count: 79
+  net_charge: '-1.000'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 4:N
+  cmap_count: 3
+  cmap_central_residues:
+  - 1
+  - 2
+  - 3
+  bond_count: 79
+  angle_count: 139
+  dihedral_count: 199
+  improper_count: 14
+  bonds_sha256: a59cd46f4606f4684f5b087d084874848eb153b93735fe4b6c96bd8b0d4a1226
+  angles_sha256: 4a311e5702cd6447663db28de9ea11d31abf4e93feb8a50448e2956c05b8a3c0
+  dihedrals_sha256: eff0e1c7568ef6764a865ff7de28e46fb469de5c220dc83d5643daca84694e3a
+  impropers_sha256: 9f76384d2a1028908a3a4d2d92f2a9365f03896d1bb4a28ec001b8fa37e2697a
+- id: 5
+  sequence: Ac-EEEE-NH2
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - GLU
+    - ACE
+  - - GLU
+  - - GLU
+  - - GLU
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CB
+    - CD
+    - CG
+    - CY
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OE1
+    - OE2
+    - OY
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - N
+    - O
+    - OE1
+    - OE2
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - N
+    - O
+    - OE1
+    - OE2
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HG2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+    - OE1
+    - OE2
+  atom_count: 69
+  net_charge: '-4.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 4:N
+  cmap_count: 3
+  cmap_central_residues:
+  - 1
+  - 2
+  - 3
+  bond_count: 68
+  angle_count: 120
+  dihedral_count: 170
+  improper_count: 16
+  bonds_sha256: 262ff7a89b0d7b6a4a56facd1f4921201fe0ad0bb7a5d22bb37318f285880143
+  angles_sha256: 65d37ab6f88b6d13376a1a61b7171d07824b4b55d62de20f0146d43b2008b453
+  dihedrals_sha256: 223f4cc5617aca711265dc8295ef6acf71f422569ccef7152e72b1b1269de6bb
+  impropers_sha256: c4b2e6656d3ed240f123a59625c7263969512f2cf07f1d37c206649b2dc623b3
+- id: 6
+  sequence: H-GDG-OH
+  ph: 2.0
+  imposed: {}
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - GLY
+    - GLYP
+  - - ASP
+    - ASPP
+  - - GLY
+    - PCTE
+  atoms_per_residue:
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - O
+  - - C
+    - CA
+    - CB
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HD2
+    - HN
+    - N
+    - O
+    - OD1
+    - OD2
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT2
+    - N
+    - OT1
+    - OT2
+  atom_count: 31
+  net_charge: '1.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  cmap_count: 1
+  cmap_central_residues:
+  - 2
+  bond_count: 30
+  angle_count: 50
+  dihedral_count: 66
+  improper_count: 6
+  bonds_sha256: 84f80ab227ea0d76664ae9fa5c7385ee19752b0df5ea5300cfe5cf0b3a23fe8f
+  angles_sha256: 460200a094711721c00523e3910ab1f7ac17692a51b40d3eecfe24af02c18694
+  dihedrals_sha256: d35694acf493ee3cf5db1aa09d4e9e109ef5cfd43f8e3d44394ac42a54685eb0
+  impropers_sha256: 84c03eb923a81837767ca939418e8d5b3d27dff959854e5f3ec83f250e422ec4
+- id: 7
+  sequence: Ac-GHG-NH2
+  ph: 5.0
+  imposed: {}
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - GLY
+    - ACE
+  - - HSP
+  - - GLY
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - CB
+    - CD2
+    - CE1
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE1
+    - HE2
+    - HN
+    - N
+    - ND1
+    - NE2
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+  atom_count: 41
+  net_charge: '1.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 1
+  - 2
+  bond_count: 41
+  angle_count: 69
+  dihedral_count: 93
+  improper_count: 14
+  bonds_sha256: 3400f54b654a85a808a8ca99973a25aac78fc55ffcefa37363d275b2e8f802a5
+  angles_sha256: 6d6db36d6379cab88d0a940a4860fcaf9e8eefb8d6707cdf78ec214920ff74f0
+  dihedrals_sha256: 12a49ea5bb7e02c46f1505883c014bc42f9e92e91eafe01d6662b599fc359155
+  impropers_sha256: a73a64072c600a113cc5ee02b7f5cb0e8becee517267a4054a2e292350130c3a
+- id: 8
+  sequence: Ac-GHG-NH2
+  ph: 7.4
+  imposed:
+    '2': his_epsilon
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - GLY
+    - ACE
+  - - HSE
+  - - GLY
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - CB
+    - CD2
+    - CE1
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HD2
+    - HE1
+    - HE2
+    - HN
+    - N
+    - ND1
+    - NE2
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+  atom_count: 40
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 1
+  - 2
+  bond_count: 40
+  angle_count: 67
+  dihedral_count: 89
+  improper_count: 16
+  bonds_sha256: 05e81bc8f1db2fbe02b120ec8c02f1eb60e64fa123eb95805e55354a44e7085f
+  angles_sha256: 5d561f000dfdb150b6dccab613ee7b011bbc6e6c353306b85f76309d3869a52a
+  dihedrals_sha256: 1d3163f314046cef0f092bf8a48518c25837227c62341e5c851d2eebe8883bd2
+  impropers_sha256: 70ba2395191023ff06720ed04ea6f6fa86ff8c30b26372c2434b76e3516f1c4f
+- id: 9
+  sequence: H-CG-OH
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - CYS
+    - NTER
+  - - GLY
+    - CTER
+  atoms_per_residue:
+  - - C
+    - CA
+    - CB
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - O
+    - SG
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - OT1
+    - OT2
+  atom_count: 21
+  net_charge: '0.00'
+  cmap_terms: []
+  cmap_count: 0
+  cmap_central_residues: []
+  bond_count: 20
+  angle_count: 34
+  dihedral_count: 43
+  improper_count: 3
+  bonds_sha256: dd1a8b702f1924be14a12d42bb34061c601bae917293f1e0d16c06cd5687f3ab
+  angles_sha256: 8dbcc49ed32d0b26e0557d21af0f25d545be071bcba5a41d89539538643f498a
+  dihedrals_sha256: 8d0dd82199d3f1f2f06da5eff8c30873948deaaf7b430dfd626dacc1e20b1681
+  impropers_sha256: c99f4333864b69f2ad57f88b6f96475da590d0d63abb8f38ecdf8ee2e50813dc
+- id: 10
+  sequence: Ac-RGDS-NH2
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - ARG
+    - ACE
+  - - GLY
+  - - ASP
+  - - SER
+    - CT2
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CB
+    - CD
+    - CG
+    - CY
+    - CZ
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE
+    - HG1
+    - HG2
+    - HH11
+    - HH12
+    - HH21
+    - HH22
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - NE
+    - NH1
+    - NH2
+    - O
+    - OY
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - CB
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HN
+    - N
+    - O
+    - OD1
+    - OD2
+  - - C
+    - CA
+    - CB
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HN
+    - HT1
+    - HT2
+    - N
+    - NT
+    - O
+    - OG
+  atom_count: 63
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 4:N
+  cmap_count: 3
+  cmap_central_residues:
+  - 1
+  - 2
+  - 3
+  bond_count: 62
+  angle_count: 106
+  dihedral_count: 146
+  improper_count: 16
+  bonds_sha256: 5f28bda7de259bbe64127d350b2ae51c3d8aa3a6280e314f52dc80a4f134afef
+  angles_sha256: 9964b490d112660c804d237fcec2bddc1200dbf62685bb8876653bc145245891
+  dihedrals_sha256: b61ffe76a5854448d763f91036f23e2e4e4c1c08e6e29764bc2a77569704ff2e
+  impropers_sha256: 79abc86710e20fc406dcb32b33319d1cb44adfc6be2f1e2baf7fe984c8d1df11
+- id: 11
+  sequence: H-RGDS-OH
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  conformation: alpha_helix
+  residues:
+  - - ARG
+    - NTER
+  - - GLY
+  - - ASP
+  - - SER
+    - CTER
+  atoms_per_residue:
+  - - C
+    - CA
+    - CB
+    - CD
+    - CG
+    - CZ
+    - HA
+    - HB1
+    - HB2
+    - HD1
+    - HD2
+    - HE
+    - HG1
+    - HG2
+    - HH11
+    - HH12
+    - HH21
+    - HH22
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - NE
+    - NH1
+    - NH2
+    - O
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - CB
+    - CG
+    - HA
+    - HB1
+    - HB2
+    - HN
+    - N
+    - O
+    - OD1
+    - OD2
+  - - C
+    - CA
+    - CB
+    - HA
+    - HB1
+    - HB2
+    - HG1
+    - HN
+    - N
+    - OG
+    - OT1
+    - OT2
+  atom_count: 57
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 4:N
+  cmap_count: 2
+  cmap_central_residues:
+  - 2
+  - 3
+  bond_count: 56
+  angle_count: 97
+  dihedral_count: 135
+  improper_count: 11
+  bonds_sha256: ef3f0eaa4f66b49aa1d1d0ee6955cd7d39fba8cec871b85b5ae8c19c49c93b6b
+  angles_sha256: 52780a5b65d1d04816b7efe15ecc5b12ceb32cad034ebe142104920142d634b6
+  dihedrals_sha256: bc455405f24b88231f7be3c9a0c86218f374d0c1f14aa7f01dca71d6500049ed
+  impropers_sha256: 327349e36c4ff01a3efb902ef277832cbecbeb76d507a26bd7b5186ce5b57048
+- id: 12
+  sequence: Ac-GGG-NHMe
+  ph: 7.4
+  imposed: {}
+  puckers: {}
+  conformation: extended
+  residues:
+  - - GLY
+    - ACE
+  - - GLY
+  - - GLY
+    - CT3
+  atoms_per_residue:
+  - - C
+    - CA
+    - CAY
+    - CY
+    - HA1
+    - HA2
+    - HN
+    - HY1
+    - HY2
+    - HY3
+    - N
+    - O
+    - OY
+  - - C
+    - CA
+    - HA1
+    - HA2
+    - HN
+    - N
+    - O
+  - - C
+    - CA
+    - CAT
+    - HA1
+    - HA2
+    - HN
+    - HNT
+    - HT1
+    - HT2
+    - HT3
+    - N
+    - NT
+    - O
+  atom_count: 33
+  net_charge: '0.00'
+  cmap_terms:
+  - - 1:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 2:N
+    - 2:CA
+    - 2:C
+    - 3:N
+  - - 1:CY
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 1:N
+    - 1:CA
+    - 1:C
+    - 2:N
+  - - 2:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:N
+    - 3:CA
+    - 3:C
+    - 3:NT
+  cmap_count: 3
+  cmap_central_residues:
+  - 1
+  - 2
+  - 3
+  bond_count: 32
+  angle_count: 54
+  dihedral_count: 64
+  improper_count: 8
+  bonds_sha256: 3f8950a04644156672e08bfa3e9dd5721176d7ae8d38b4263fc7c23601fe5e1c
+  angles_sha256: 99c49c92db485885ba229d2ef12538a790b44fc525091374cdfd35f8b40a75b0
+  dihedrals_sha256: a6c5354f95961aa7f5095a059bf82c41ce6f299051a2c957076359c6f299f60b
+  impropers_sha256: 885cb69a054674c4cf861936b8c52f6c223b43b0ff5489b13ae63797545c4f83

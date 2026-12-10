@@ -1,0 +1,89 @@
+# Outils NAMD figés pour la thèse (étape X1, M7.0 ; carte de Firas du 8 décembre 2026 :
+# « figer ce qui est déposé »). Téléchargés par Firas le 8 décembre 2026 depuis
+# ks.uiuc.edu, URL exacte non fournie. Binaires jamais versionnés (licences) : seuls leurs
+# SHA-256 le sont (docs/etape-07/m7.0/outils-SHA256SUMS.txt).
+# Arbitrage M7.0 (Firas, 9 décembre 2026) : passage psfgen + NAMD au choix, option
+# désactivée par défaut ; outil absent ou SHA-256 différent = SKIPPED nommé ; code ≠ 0 ou
+# ligne Warning/ERROR/FATAL hors de la liste versionnée = FAIL classé.
+version: 1
+source: >-
+  docs/etape-07/m7.0/M7.0-outils-releves.md (sections 1, 3 et 6) ; relevés sur le binaire
+  Linux, 8 décembre 2026
+tools:
+  psfgen:
+    banner: "PSFGEN 2.0 from NAMD 3.0.3"
+    platforms:
+      Linux-x86_64-multicore:
+        file: NAMD_3.0.3_Linux-x86_64-multicore/psfgen
+        sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
+        banner_read: "PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore"
+      Win64-multicore:
+        file: NAMD_3.0.3_Win64-multicore/psfgen.exe
+        sha256: d2b2c4786ca0a28fb324a664c11434712314d526099135ddb7e4567017b69504
+        banner_read: null  # binaire jamais exécuté : bannière à relever avant usage (Q-M7.0-1)
+  namd3:
+    banner: "NAMD 3.0.3"
+    platforms:
+      Linux-x86_64-multicore:
+        file: NAMD_3.0.3_Linux-x86_64-multicore/namd3
+        sha256: 44635739998128a55bfe13cac07fae5d7f3f7033a0c8417a15dec87ef3328b4a
+        banner_read: "Info: NAMD 3.0.3 for Linux-x86_64-multicore"
+      Win64-multicore:
+        file: NAMD_3.0.3_Win64-multicore/namd3.exe
+        sha256: 7414accf0cc26879091fd33c3a7e9aab160e1015f0a2e6ba9d739040a0cd9730
+        banner_read: null
+# Une ligne de sortie est « signalée » si elle contient l'un de ces mots (casse ignorée).
+flag_pattern: "\\b(warning|error|fatal)\\b"
+# Liste versionnée des lignes signalées acceptées (Q-M7.0-4) : vide. Aucune ligne de passage
+# normal relevée en M7.0 ne contient « Warning », « ERROR » ni « FATAL ».
+accepted_flagged_lines: []
+# Lignes « Info » relevées sur chaque passage normal de psfgen 2.0 (Q-M7.0-4) : ce ne sont
+# pas des avertissements ; listées pour mémoire, aucune n'est signalée par flag_pattern.
+info_lines_recorded:
+  - "psfgen) Info: skipping improper N-C-CA-HN at beginning of segment."
+  - "psfgen) Info: skipping cross-term C-N-CA-C-N-CA-C-N at beginning of segment."
+  - "psfgen) Info: skipping conformation C-N-CA-C at beginning of segment."
+  - "psfgen) Info: skipping conformation C-CA-N-HN at beginning of segment."
+  - "psfgen) Info: skipping bond C-N at end of segment."
+  - "psfgen) Info: skipping improper C-CA-N-O at end of segment."
+  - "psfgen) Info: skipping cross-term C-N-CA-C-N-CA-C-N at end of segment."
+  - "psfgen) Info: skipping conformation CA-C-N-CA at end of segment."
+  - "psfgen) Info: skipping conformation N-CA-C-O at end of segment."
+  - "psfgen) Info: skipping conformation N-CA-C-N at end of segment."
+# Catégories de FAIL, chacune construite sur une erreur provoquée de M7.0 (section 3).
+# Ordre = priorité : la première catégorie dont le motif se trouve dans la sortie l'emporte.
+# Sans motif reconnu : code ≠ 0 → tool_crash (E1, code 139) ; code 0 et ligne signalée →
+# unexpected_warning (E18).
+categories:
+  - category: missing_parameters
+    tool: namd3
+    pattern: "FATAL ERROR: UNABLE TO FIND \\S+ PARAMETERS"
+    cases: [E13, E14]
+  - category: psf_format
+    tool: namd3
+    pattern: "FATAL ERROR: Structure \\(psf\\) file is either in CHARMM format"
+    cases: [E17]
+  - category: atom_count_mismatch
+    tool: namd3
+    pattern: "FATAL ERROR: Number of pdb and psf atoms are not the same"
+    cases: [E15]
+  - category: input_missing
+    tool: namd3
+    pattern: "FATAL ERROR: UNABLE TO OPEN CHARMM PARAMETER FILE"
+    cases: [E12]
+  - category: input_missing
+    tool: psfgen
+    pattern: "ERROR: Unable to open (topology|pdb) file"
+    cases: [E7, E8]
+  - category: patch_error
+    tool: psfgen
+    pattern: "ERROR: failed to apply patch"
+    cases: [E4, E6]
+  - category: guessed_coordinates
+    tool: psfgen
+    pattern: "Warning: (poorly guessed coordinate|failed to guess coordinate)"
+    cases: [E19]
+  - category: coordinate_mismatch
+    tool: psfgen
+    pattern: "Warning: failed to set coordinate for atom"
+    cases: [E2, E9]
