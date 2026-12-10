@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 4d6004964f92859231fcb8cc7e7d1d60a7a6c45b
+  commit: db3ec243c87409656da7e7bf9925693e882d8123
   working_tree_modified: []
   expected_table: validation/data/module07_psfgen_expected.yaml
   expected_table_sha256: 127f3ee106d9855632c7c1461d3b94591130565b1bd8ed3258500cdf84404181
