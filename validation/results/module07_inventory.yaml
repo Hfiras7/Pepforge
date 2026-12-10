@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: ed33c612b10b29b887824ef637f0cc410f7ac8a5
+  commit: c7768dbe4e0d58cdbb97dc508610a908742bedba
   working_tree_modified: []
   expected_table: validation/data/module07_inventory_expected.yaml
   expected_table_sha256: a0395e72123c9ef4eecc023dcfe74b6f0fa123f631cd857b7711eb234d5c4f4f
@@ -328,14 +328,17 @@ fail_example:
   - script.atom_count
   - script.termini
 summary:
-  checks: 218
-  passed: 218
+  checks: 219
+  passed: 219
   failed: []
   cases: 12
 checks:
 - check: SHA-256 du .rtf versionné = celui de la table
   ok: true
   detail: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+- check: SHA-256 du .prm versionné = SHA256SUMS du toppar figé
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
 - check: 'peptides/cas01.psf : SHA-256 = SHA256SUMS'
   ok: true
   detail: 86b9c32ec991de3b1332fa20cf65a9bb212d24aedb3761164f48430407a1281f
