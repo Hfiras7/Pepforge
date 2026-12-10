@@ -204,8 +204,9 @@ def _coverage(psf: PsfFile, prm: PrmEntries) -> ParameterCoverage:
         for term in psf.terms[section]:
             types = tuple(psf.atoms[i - 1].atom_type for i in term)
             match = prm.lookup(prm_section, types)
-            if section in SYMMETRIC:
-                types = min(types, types[::-1])  # même terme lu dans les deux sens
+            if section in SYMMETRIC and types[::-1] < types:
+                # même terme lu dans les deux sens : types et atomes retournés ensemble
+                types, term = types[::-1], tuple(term)[::-1]
             tally[match] += 1
             text = f"{label} {' '.join(types)}"
             if match is Match.ABSENT:
@@ -230,11 +231,13 @@ def _coverage(psf: PsfFile, prm: PrmEntries) -> ParameterCoverage:
 
 def readback(psf: PsfFile, prm: PrmEntries, element_of: Callable[[Decimal], str]) -> PsfReadback:
     """Relit le `.psf` ; plus d'un segment : `UnsupportedFeatureError` (Q-M7.2b.0-7)."""
+    if not psf.atoms:
+        raise _error("aucun atome relu")
     segments = sorted({atom.segment for atom in psf.atoms})
     if len(segments) != 1:
         raise UnsupportedFeatureError(
             f"{SINGLE_SEGMENT} : {len(segments)} segments relus dans le .psf "
-            f"({', '.join(segments) or 'aucun atome'})"
+            f"({', '.join(segments)})"
         )
     segment = segments[0]
     residues: dict[int, str] = {}

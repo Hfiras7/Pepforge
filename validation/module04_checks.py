@@ -5,7 +5,8 @@ Table attendue transcrite avant ce script dans `validation/data/module04_checks_
 M4.4). Chaque résultat est **obtenu réellement** par le code de PepForge :
 
 1. catalogue : les dix contrôles d'étape entrés au catalogue (niveau 0, disponibles, toutes
-   voies et tous objectifs, face attendue), et les douze contrôles en attente de l'étape 7 ;
+   voies et tous objectifs, face attendue), et les douze contrôles `inventory.*` et `script.*`,
+   disponibles depuis M7.2b (`FAIL` « non exécuté » sans `.psf` relu) ;
 2. `structure.altlocs_resolved` sur les 39 cas de B0 (`run_structure_input`), avec
    l'exception levée après l'étape ; pour un cas sans résultat, l'audit du niveau 0 doit
    rendre `FAIL` « demandé mais non exécuté » ;

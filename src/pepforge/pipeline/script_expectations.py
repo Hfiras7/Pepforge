@@ -251,7 +251,7 @@ def _pending(control_id: str, computed: str, details: dict[str, str], reason: st
 
 
 def _not_computable(
-    control_id: str, causes: Sequence[str], step: str | None, why: str
+    control_id: str, causes: Sequence[str], step: str | None, why: str, reason: str
 ) -> CheckResult:
     """`FAIL` « non calculable », distinct de « non exécuté »."""
     control = _control(control_id)
@@ -266,7 +266,7 @@ def _not_computable(
             EXPECTED_FACE_DETAIL: control.expected_face,
             NOT_COMPUTABLE_DETAIL: step or "aucune étape",
             CAUSES_DETAIL: " ; ".join(causes),
-            PRODUCED_DETAIL: NOT_EXECUTED,
+            PRODUCED_DETAIL: reason,
         },
     )
 
@@ -276,6 +276,7 @@ def _blocking(
     chains: Sequence[ScriptChain],
     table: CcdTable,
     components: StructureComponents,
+    reason: str,
 ) -> CheckResult | None:
     """Premier obstacle au calcul : un élément non calculable avant 11, puis une extrémité non
     observée (aucune étape ne sait aujourd'hui lui donner un état chimique)."""
@@ -286,13 +287,17 @@ def _blocking(
     ]
     if eleven:
         return _not_computable(
-            control_id, eleven, NOT_COMPUTABLE_STEP, "bibliothèque de résidus de l'étape 11"
+            control_id,
+            eleven,
+            NOT_COMPUTABLE_STEP,
+            "bibliothèque de résidus de l'étape 11",
+            reason,
         )
     unobserved = [
         f"{chain.label}: {cause}" for chain in chains for cause in _unobserved_ends(chain.peptide)
     ]
     if unobserved:
-        return _not_computable(control_id, unobserved, None, "extrémité sans état chimique")
+        return _not_computable(control_id, unobserved, None, "extrémité sans état chimique", reason)
     return None
 
 
@@ -303,7 +308,7 @@ def expected_atom_count(
     reason: str = NOT_EXECUTED,
 ) -> CheckResult:
     """`script.atom_count` : atomes lourds attendus, chaîne par chaîne puis au total."""
-    blocked = _blocking(ATOM_COUNT, chains, table, components)
+    blocked = _blocking(ATOM_COUNT, chains, table, components, reason)
     if blocked is not None:
         return blocked
     details: dict[str, str] = {}
@@ -338,7 +343,7 @@ def expected_termini(
     reason: str = NOT_EXECUTED,
 ) -> CheckResult:
     """`script.termini` : chaque extrémité décrite par ses atomes lourds et ses liaisons."""
-    blocked = _blocking(TERMINI, chains, table, components)
+    blocked = _blocking(TERMINI, chains, table, components, reason)
     if blocked is not None:
         return blocked
     details: dict[str, str] = {}
@@ -369,7 +374,7 @@ def expected_net_charge(
     exécuté ». Complexe : par chaîne, puis au total (le nombre de chaînes est vérifié contre
     l'objectif par `script_expectations`).
     """
-    blocked = _blocking(NET_CHARGE, chains, table, components)
+    blocked = _blocking(NET_CHARGE, chains, table, components, reason)
     if blocked is not None:
         return blocked
     control = _control(NET_CHARGE)
@@ -394,7 +399,7 @@ def expected_net_charge(
             details={
                 EXPECTED_FACE_DETAIL: control.expected_face,
                 CAUSES_DETAIL: " ; ".join(problems),
-                PRODUCED_DETAIL: NOT_EXECUTED,
+                PRODUCED_DETAIL: reason,
             },
         )
     details = {"pH": str(ph), "objectif": SIMULATION_GOAL_LABELS[goal]}

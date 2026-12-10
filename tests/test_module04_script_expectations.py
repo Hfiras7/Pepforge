@@ -38,6 +38,8 @@ from pepforge.pipeline.script_expectations import (
     NET_CHARGE,
     NOT_COMPUTABLE_DETAIL,
     NOT_EXECUTED,
+    NOT_EXECUTED_OPTION_DISABLED,
+    PRODUCED_DETAIL,
     SCRIPT_CONTROLS,
     TERMINI,
     ScriptChain,
@@ -360,6 +362,23 @@ def test_an_unobserved_end_is_not_computable_without_a_step() -> None:
     assert "non calculable, extrémité sans état chimique" in result.message
     assert result.details[NOT_COMPUTABLE_DETAIL] == "aucune étape"
     assert "(11)" not in result.message
+
+
+def test_not_computable_and_inconsistent_results_carry_the_given_reason() -> None:
+    """Revue M7.2b : la face produite d'un `FAIL` « non calculable » ou « incohérent » suit la
+    raison donnée (option désactivée, `.psf` relu), jamais un « non exécuté » figé."""
+    chain = ScriptChain("P", _non_standard(), None)
+    for reason in (NOT_EXECUTED_OPTION_DISABLED, ".psf relu"):
+        results = script_expectations([chain], _config(7.0, FREE), reason=reason)
+        for result in results:
+            assert result.details[PRODUCED_DETAIL] == reason, result.check_id
+    peptide = _peptide("AG")
+    inconsistent = script_expectations(
+        [ScriptChain("P", peptide, None)], _config(7.0, FREE), reason=NOT_EXECUTED_OPTION_DISABLED
+    )
+    net = {r.check_id: r for r in inconsistent}[NET_CHARGE]
+    assert "incohérente" in net.message
+    assert net.details[PRODUCED_DETAIL] == NOT_EXECUTED_OPTION_DISABLED
 
 
 # --- Entrées et audit ----------------------------------------------------------------------

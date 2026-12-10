@@ -234,6 +234,18 @@ def main() -> int:
             hashlib.sha256(RTF.read_bytes()).hexdigest() == table["source"]["rtf_sha256"],
             table["source"]["rtf_sha256"],
         )
+        toppar = {
+            name.strip(): digest
+            for digest, name in (
+                line.split(None, 1)
+                for line in (DATA / "SHA256SUMS").read_text(encoding="ascii").splitlines()
+            )
+        }
+        ledger.check(
+            "SHA-256 du .prm versionné = SHA256SUMS du toppar figé",
+            _text_sha256(PRM) == toppar.get(PRM.name),
+            _text_sha256(PRM),
+        )
         sums = {
             name.strip(): digest
             for digest, name in (
@@ -244,12 +256,17 @@ def main() -> int:
             name = f"peptides/{case['psf']}"
             digest = hashlib.sha256((PEPTIDES / case["psf"]).read_bytes()).hexdigest()
             ledger.check(f"{name} : SHA-256 = SHA256SUMS", sums.get(name) == digest, digest)
-    prm = read_prm(PRM)
-    for case in table["cases"]:
-        with ledger.section(f"cas {case['id']}"):
-            report["cases"].append(validate_case(case, prm, ledger))
-    with ledger.section("exemple FAIL"):
-        report["fail_example"] = validate_fail_example(table, prm, ledger)
+    prm = None
+    with ledger.section("lecture du .prm"):
+        prm = read_prm(PRM)
+    if prm is None:
+        ledger.check("cas et exemple FAIL : non exécutés (.prm illisible)", False, str(PRM))
+    else:
+        for case in table["cases"]:
+            with ledger.section(f"cas {case['id']}"):
+                report["cases"].append(validate_case(case, prm, ledger))
+        with ledger.section("exemple FAIL"):
+            report["fail_example"] = validate_fail_example(table, prm, ledger)
     failed = [c["check"] for c in ledger.checks if not c["ok"]]
     report["summary"] = {
         "checks": len(ledger.checks),

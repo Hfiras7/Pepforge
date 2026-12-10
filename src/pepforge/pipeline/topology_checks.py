@@ -45,8 +45,8 @@ from pepforge.config import PrepConfig, SimulationGoal
 from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, ProtonationResult
 from pepforge.core.structure import Structure
 from pepforge.engines.base import EngineFiles
-from pepforge.engines.namd import NamdWriter, verify_psfgen_outputs
-from pepforge.engines.psf import PsfFile, read_psf
+from pepforge.engines.namd import OUTPUT_MISSING, NamdWriter, verify_psfgen_outputs
+from pepforge.engines.psf import PSF_FORMAT, PsfFile, read_psf
 from pepforge.engines.psf_inventory import (
     SINGLE_SEGMENT,
     PsfReadback,
@@ -57,6 +57,7 @@ from pepforge.engines.psf_inventory import (
 from pepforge.exceptions import (
     ConfigurationError,
     ExternalRunFailedError,
+    StructureFormatError,
     TerminusPositionError,
     UnsupportedFeatureError,
 )
@@ -114,6 +115,9 @@ WILDCARD_NOTE = (
 )
 CT2_NO_CMAP_NOTE = "dernier résidu sans CMAP (CT2, toppar figé)"
 UNREAD = "relevé sans verdict"
+PSF_READ = ".psf relu"
+"""Face produite d'un `script.*` dont la face attendue n'est pas calculable alors qu'un
+`.psf` a bien été relu : jamais « non exécuté » (revue du 10 décembre 2026)."""
 
 
 @dataclass(frozen=True)
@@ -431,7 +435,7 @@ def judge_topology(
         MISSING_PARAMETERS: lambda r: _missing_parameters(r, back),
         TERMINI: lambda r: _termini(r, protonation, back, ccd, components),
     }
-    for result in script_expectations(_chains(protonation), config, ccd, components):
+    for result in script_expectations(_chains(protonation), config, ccd, components, PSF_READ):
         # Face attendue non calculable ou incohérente : le `FAIL` est rendu tel quel.
         computed = COMPUTED_DETAIL in result.details
         results.append(judges[result.check_id](result) if computed else result)
@@ -549,24 +553,35 @@ class TopologyStage:
 
     def _declared(self, files: EngineFiles, expected: ExpectedTopology) -> EngineFiles:
         assert self.declared is not None
-        findings = verify_psfgen_outputs(expected, self.declared.psf, self.declared.pdb)
-        failed = [f"{f.check} : {f.message}" for f in findings if not f.passed]
         paths = {
             **files.files,
             "topology": self.declared.psf,
             "coordinates": self.declared.pdb,
         }
-        if failed:
-            raise ExternalRunFailedError(
+
+        def fail(failed: list[str], category: str) -> ExternalRunFailedError:
+            return ExternalRunFailedError(
                 f"{self.name} (fichiers déclarés)",
                 [*failed, "fichiers déclarés non vérifiés"],
-                category="reread",
+                category=category,
                 returncode=None,
                 line=None,
                 log=None,
                 files=dict(paths),
             )
-        psf = read_psf(self.declared.psf)
+
+        # Mêmes catégories que la relecture de `NamdWriter` (M7.1) : aucune exception Python
+        # non nommée pour un fichier déclaré absent ou illisible.
+        try:
+            findings = verify_psfgen_outputs(expected, self.declared.psf, self.declared.pdb)
+            psf = read_psf(self.declared.psf)
+        except (StructureFormatError, UnicodeDecodeError) as error:
+            raise fail([f"relecture impossible : {error}"], PSF_FORMAT) from error
+        except OSError as error:
+            raise fail([f"fichier déclaré absent : {error}"], OUTPUT_MISSING) from error
+        failed = [f"{f.check} : {f.message}" for f in findings if not f.passed]
+        if failed:
+            raise fail(failed, "reread")
         return replace(
             files,
             files=paths,

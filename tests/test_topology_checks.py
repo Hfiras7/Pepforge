@@ -7,6 +7,7 @@ d'une extrémité lue sur la ligne `REMARKS patch`). Construits sur les `.psf` *
 
 from __future__ import annotations
 
+import dataclasses
 import re
 import sys
 from decimal import Decimal
@@ -419,6 +420,38 @@ def test_prm_reader_counts_and_lookup() -> None:
     assert prm.lookup("BONDS", ("ZZZ", "C")) is Match.ABSENT
 
 
+def test_cmap_is_looked_up_in_psf_order_only_impropers_in_both() -> None:
+    """Revue M7.2b : huit types CMAP lus à rebours échangent φ et ψ, ce n'est pas le même
+    terme ; les impropres restent cherchés dans les deux sens (relevé : NH2 CC CT2 O)."""
+    prm = read_prm(PRM)
+    (entry, _), *_ = prm.terms["CMAP"]
+    assert prm.lookup("CMAP", entry) is Match.EXACT
+    assert entry[::-1] != entry
+    assert prm.lookup("CMAP", entry[::-1]) is Match.ABSENT
+    improper = ("CC", "NH2", "CT2", "O")
+    assert not any(e == improper for e, _ in prm.terms["IMPROPER"])
+    assert prm.lookup("IMPROPER", improper) is Match.EXACT
+
+
+def test_absent_term_atoms_follow_the_reported_type_order(tmp_path: Path) -> None:
+    """Revue M7.2b : un terme retourné pour le rapport l'est avec ses atomes."""
+    psf = _edit(2, tmp_path, "CAY  CT3 ", "CAY  ZZZ ")
+    back = readback(read_psf(psf), _prm(), element_from_mass)
+    bonds = [a for a in back.coverage.absent if a.startswith("liaisons ")]
+    assert bonds
+    for text in bonds:
+        types, atoms = text.removeprefix("liaisons ").split(" (")
+        names = [a.split(":")[1] for a in atoms.rstrip(")").split()]
+        position = types.split().index("ZZZ")
+        assert names[position] == "CAY", text
+
+
+def test_an_empty_psf_is_a_format_error_not_a_complex(tmp_path: Path) -> None:
+    empty = dataclasses.replace(read_psf(_psf(2)), atoms=())
+    with pytest.raises(StructureFormatError, match="aucun atome"):
+        readback(empty, _prm(), element_from_mass)
+
+
 def test_prm_malformed_line_is_a_named_error(tmp_path: Path) -> None:
     text = PRM.read_text(encoding="ascii")
     bad = tmp_path / "bad.prm"
@@ -513,6 +546,25 @@ def test_declared_files_failing_the_m7_1_reread_are_refused(tmp_path: Path) -> N
     stage = TopologyStage(NamdWriter(), DeclaredFiles(PEPTIDES / "cas10.psf", pdb))
     with pytest.raises(ExternalRunFailedError, match=re.escape("reread.occupancy")):
         stage.run(data, context)
+
+
+@pytest.mark.parametrize(
+    ("psf", "category"),
+    [("absent.psf", "output_missing"), ("bad.psf", "psf_format")],
+)
+def test_declared_files_absent_or_unreadable_are_named(
+    tmp_path: Path, psf: str, category: str
+) -> None:
+    """Revue M7.2b : mêmes catégories que la relecture de M7.1, jamais une exception Python
+    non nommée."""
+    (tmp_path / "bad.psf").write_bytes(b"PSF EXT\n\xff\xfe\n")
+    context = StageContext(config=_config(10), workdir=tmp_path / "w")
+    data = TopologyInput(_structure(10), _protonated(10), _parameters(10))
+    stage = TopologyStage(NamdWriter(), DeclaredFiles(tmp_path / psf, PEPTIDES / "cas10.pdb"))
+    with pytest.raises(ExternalRunFailedError) as caught:
+        stage.run(data, context)
+    assert caught.value.category == category
+    assert "fichiers déclarés non vérifiés" in str(caught.value)
 
 
 def test_declared_files_and_option_together_are_refused(tmp_path: Path) -> None:

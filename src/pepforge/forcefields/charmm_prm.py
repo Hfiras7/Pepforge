@@ -4,7 +4,8 @@ Sert au contrôle `script.missing_parameters` sans NAMD (arbitrage de Firas du 1
 2026, Q-M7.2b.0-5) : chaque terme du `.psf` relu est cherché dans le `.prm` par les types de
 ses atomes, et classé :
 
-- `exact` : une entrée porte ces types, dans un sens ou dans l'autre ;
+- `exact` : une entrée porte ces types, dans un sens ou dans l'autre (CMAP : dans l'ordre du
+  `.psf` seulement, `FORWARD_ONLY`) ;
 - `wildcard_only` : aucune entrée exacte, mais une entrée où `X` tient la place d'un type
   correspond. Le terme est « trouvé », sans plus : quelle entrée NAMD retient n'est pas
   jugé ici (règle à lire dans le guide de NAMD 3.0, M7.2a, Q-M7.2-9 ; Firas, Q-M7.2b.0-5 :
@@ -42,6 +43,13 @@ NONBONDED_COLUMNS = (3, 6)
 """Nombres de colonnes numériques d'une ligne `NONBONDED` : sans, puis avec les colonnes 1-4
 (en-tête du `.prm` : « atom ignored epsilon Rmin/2 ignored eps,1-4 Rmin/2,1-4 »)."""
 
+FORWARD_ONLY = ("CMAP",)
+"""Sections cherchées dans l'ordre du `.psf` seulement. Les huit types d'un CMAP lus à
+rebours échangent les deux dièdres (φ et ψ) : ce n'est pas le même terme. Règle de lecture
+stricte, sans source lue (revue du 10 décembre 2026) : elle ne peut que rendre un terme
+absent, jamais le trouver à tort. Les liaisons, angles, dièdres et impropres sont cherchés
+dans les deux sens (convention CHARMM, source à lire, M7.2a)."""
+
 _SECTIONS = (*TERM_SECTIONS, "CMAP", "NONBONDED", "NBFIX", "HBOND", "ATOMS", "END")
 
 
@@ -69,7 +77,7 @@ class PrmEntries:
     def lookup(self, section: str, types: tuple[str, ...]) -> Match:
         """Classe un terme : entrée exacte, entrée à joker seulement, ou aucune entrée."""
         entries = self.terms[section]
-        reverse = tuple(reversed(types))
+        reverse = types if section in FORWARD_ONLY else tuple(reversed(types))
         if any(entry in (types, reverse) for entry, _ in entries):
             return Match.EXACT
         if any(_fits(entry, types) or _fits(entry, reverse) for entry, _ in entries):
