@@ -412,31 +412,32 @@ def test_every_control_of_the_catalogue_declares_its_expected_face() -> None:
     assert all(c.expected_face.strip() for c in CONTROLS)
 
 
-def test_the_four_end_of_script_controls_are_in_the_catalogue_pending_step_7() -> None:
+def test_the_four_end_of_script_controls_are_in_the_catalogue_available_since_m72b() -> None:
     by_id = {c.control_id: c for c in CONTROLS}
     for control_id in SCRIPT_CONTROLS:
         control = by_id[control_id]
         assert control.level is ValidationLevel.FILE_CONFORMITY
-        assert not control.available
-        assert control.pending_step == "7"
+        assert control.available
+        assert control.pending_step is None
     assert "module 2" in by_id["script.net_charge"].expected_face
     assert "par chaîne" in by_id["script.net_charge"].expected_face
-    assert "psfgen" in by_id["script.missing_parameters"].expected_face
+    assert "M7.2a" in by_id["script.missing_parameters"].expected_face
     assert "N-méthylamide" in by_id["script.termini"].expected_face
 
 
 @pytest.mark.parametrize("level", list(ValidationLevel))
-def test_end_of_script_controls_fail_not_yet_implemented_7_with_their_face(
+def test_end_of_script_controls_without_result_fail_requested_not_executed(
     level: ValidationLevel,
 ) -> None:
-    """Jusqu'à l'étape 7, chaque contrôle de fin de script est un `FAIL` « pas encore
-    implémenté (7) » à tout niveau, jamais un silence ni un « non vérifié »."""
+    """Jusqu'à M7.2b, « pas encore implémenté (7) » ; depuis (Q-M7.2b.0-9), un contrôle de fin
+    de script sans résultat est un `FAIL` « demandé mais non exécuté » à tout niveau, jamais un
+    silence ni un « non vérifié »."""
     by_id = {c.control_id: c for c in CONTROLS}
     results = {r.check_id: r for r in audit(level, [], InputRoute.STRUCTURE_3D, FREE)}
     for control_id in SCRIPT_CONTROLS:
         result = results[control_id]
         assert result.status is Status.FAIL
-        assert result.message.endswith("pas encore implémenté dans PepForge (7)")
+        assert "demandé mais non exécuté" in result.message
         assert result.details["face_attendue"] == by_id[control_id].expected_face
 
 

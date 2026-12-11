@@ -2,11 +2,10 @@ provenance:
   python: 3.13.18
   gemmi: 0.7.5
   pyyaml: 6.0.3
-  commit: b1a96d2e729f7a577e94781e38b1e09cb7206158
-  working_tree_modified:
-  - validation/results/module05_builder.yaml
+  commit: 50f4ffe92a52116d876316216f41f87c768cbe07
+  working_tree_modified: []
   expected_table: validation/data/module04_checks_expected.yaml
-  expected_table_sha256: e31d8afca3e97d6a101c33e1c8d136bff2e8c335ccc996f33f18e495f999d336
+  expected_table_sha256: 8dc403d316f2440526b67503803444ca0d279bc8d4934a54ba1399f9f3337671
 altlocs:
 - id: B-1
   statut: fail
@@ -483,66 +482,66 @@ checks:
     objectifs:
     - free_peptide
     - peptide_receptor_complex
-- check: 'catalogue : inventory.residue_sequence en attente de l''étape 7'
+- check: 'catalogue : inventory.residue_sequence disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : inventory.atom_counts en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : inventory.atom_counts disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : inventory.backbone_bonds en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : inventory.backbone_bonds disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : inventory.n_terminus en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : inventory.n_terminus disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : inventory.c_terminus en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : inventory.c_terminus disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : inventory.disulfides en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : inventory.disulfides disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : inventory.net_charge en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : inventory.net_charge disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : inventory.cmap_terms en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : inventory.cmap_terms disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : script.net_charge en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : script.net_charge disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : script.atom_count en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : script.atom_count disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : script.missing_parameters en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : script.missing_parameters disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
-- check: 'catalogue : script.termini en attente de l''étape 7'
+    disponible: true
+    étape: null
+- check: 'catalogue : script.termini disponible depuis M7.2b'
   ok: true
   detail:
-    disponible: false
-    étape: '7'
+    disponible: true
+    étape: null
 - check: 'catalogue : chaque contrôle d''étape produit est au catalogue, et réciproquement'
   ok: true
   detail: []
@@ -1178,53 +1177,52 @@ checks:
 - check: 'capped_l_peptide.pdb : protonation.imposed_minority pass'
   ok: true
   detail: pass
-- check: 'capped_l_peptide.pdb : inventory.residue_sequence FAIL « pas encore implémenté dans PepForge
-    (7) »'
+- check: 'capped_l_peptide.pdb : inventory.residue_sequence FAIL « demandé mais non exécuté »'
   ok: true
-  detail: 'niveau 0 — séquence et ordre des résidus : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.pdb : inventory.atom_counts FAIL « pas encore implémenté dans PepForge (7)
+  detail: 'niveau 0 — séquence et ordre des résidus : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.pdb : inventory.atom_counts FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — nombre d''atomes par résidu : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.pdb : inventory.backbone_bonds FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — liaisons du squelette, donc absence de rupture de chaîne : demandé mais non exécuté
+    par cette préparation'
+- check: 'capped_l_peptide.pdb : inventory.n_terminus FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — extrémité N conforme au patch demandé : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.pdb : inventory.c_terminus FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — extrémité C conforme au patch demandé : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.pdb : inventory.disulfides FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — ponts disulfure effectivement présents : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.pdb : inventory.net_charge FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — charge nette relue dans le fichier produit : demandé mais non exécuté par cette
+    préparation'
+- check: 'capped_l_peptide.pdb : inventory.cmap_terms FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — nombre de termes CMAP, aucun omis silencieusement : demandé mais non exécuté par
+    cette préparation'
+- check: 'capped_l_peptide.pdb : script.net_charge FAIL « non exécuté : aucun .psf produit ni déclaré
     »'
-  ok: true
-  detail: 'niveau 0 — nombre d''atomes par résidu : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.pdb : inventory.backbone_bonds FAIL « pas encore implémenté dans PepForge (7)
-    »'
-  ok: true
-  detail: 'niveau 0 — liaisons du squelette, donc absence de rupture de chaîne : pas encore implémenté
-    dans PepForge (7)'
-- check: 'capped_l_peptide.pdb : inventory.n_terminus FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — extrémité N conforme au patch demandé : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.pdb : inventory.c_terminus FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — extrémité C conforme au patch demandé : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.pdb : inventory.disulfides FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — ponts disulfure effectivement présents : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.pdb : inventory.net_charge FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — charge nette relue dans le fichier produit : pas encore implémenté dans PepForge
-    (7)'
-- check: 'capped_l_peptide.pdb : inventory.cmap_terms FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — nombre de termes CMAP, aucun omis silencieusement : pas encore implémenté dans PepForge
-    (7)'
-- check: 'capped_l_peptide.pdb : script.net_charge FAIL « pas encore implémenté dans PepForge (7) »'
   ok: true
   detail: 'niveau 0 — charge nette relue dans les fichiers produits par le script (face attendue calculée)
-    : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.pdb : script.atom_count FAIL « pas encore implémenté dans PepForge (7) »'
+    : non exécuté : aucun .psf produit ni déclaré'
+- check: 'capped_l_peptide.pdb : script.atom_count FAIL « non exécuté : aucun .psf produit ni déclaré
+    »'
   ok: true
   detail: 'niveau 0 — nombre d''atomes relu dans les fichiers produits par le script (face attendue calculée)
-    : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.pdb : script.missing_parameters FAIL « pas encore implémenté dans PepForge
-    (7) »'
+    : non exécuté : aucun .psf produit ni déclaré'
+- check: 'capped_l_peptide.pdb : script.missing_parameters FAIL « non exécuté : aucun .psf produit ni
+    déclaré »'
   ok: true
-  detail: 'niveau 0 — aucun paramètre manquant dans les fichiers produits ni dans le journal de l''outil
-    (face attendue calculée) : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.pdb : script.termini FAIL « pas encore implémenté dans PepForge (7) »'
+  detail: 'niveau 0 — aucun terme du fichier produit sans entrée dans le fichier de paramètres (face attendue
+    calculée) : non exécuté : aucun .psf produit ni déclaré'
+- check: 'capped_l_peptide.pdb : script.termini FAIL « non exécuté : aucun .psf produit ni déclaré »'
   ok: true
   detail: 'niveau 0 — extrémités du système produit jugées par leurs atomes, pas par leur nom (face attendue
-    calculée) : pas encore implémenté dans PepForge (7)'
+    calculée) : non exécuté : aucun .psf produit ni déclaré'
 - check: 'capped_l_peptide.pdb : niveau 0 non atteint, audit bloqué, rien hors catalogue'
   ok: true
   detail: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
@@ -1308,53 +1306,52 @@ checks:
 - check: 'capped_l_peptide.cif : protonation.imposed_minority pass'
   ok: true
   detail: pass
-- check: 'capped_l_peptide.cif : inventory.residue_sequence FAIL « pas encore implémenté dans PepForge
-    (7) »'
+- check: 'capped_l_peptide.cif : inventory.residue_sequence FAIL « demandé mais non exécuté »'
   ok: true
-  detail: 'niveau 0 — séquence et ordre des résidus : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.cif : inventory.atom_counts FAIL « pas encore implémenté dans PepForge (7)
+  detail: 'niveau 0 — séquence et ordre des résidus : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.cif : inventory.atom_counts FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — nombre d''atomes par résidu : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.cif : inventory.backbone_bonds FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — liaisons du squelette, donc absence de rupture de chaîne : demandé mais non exécuté
+    par cette préparation'
+- check: 'capped_l_peptide.cif : inventory.n_terminus FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — extrémité N conforme au patch demandé : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.cif : inventory.c_terminus FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — extrémité C conforme au patch demandé : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.cif : inventory.disulfides FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — ponts disulfure effectivement présents : demandé mais non exécuté par cette préparation'
+- check: 'capped_l_peptide.cif : inventory.net_charge FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — charge nette relue dans le fichier produit : demandé mais non exécuté par cette
+    préparation'
+- check: 'capped_l_peptide.cif : inventory.cmap_terms FAIL « demandé mais non exécuté »'
+  ok: true
+  detail: 'niveau 0 — nombre de termes CMAP, aucun omis silencieusement : demandé mais non exécuté par
+    cette préparation'
+- check: 'capped_l_peptide.cif : script.net_charge FAIL « non exécuté : aucun .psf produit ni déclaré
     »'
-  ok: true
-  detail: 'niveau 0 — nombre d''atomes par résidu : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.cif : inventory.backbone_bonds FAIL « pas encore implémenté dans PepForge (7)
-    »'
-  ok: true
-  detail: 'niveau 0 — liaisons du squelette, donc absence de rupture de chaîne : pas encore implémenté
-    dans PepForge (7)'
-- check: 'capped_l_peptide.cif : inventory.n_terminus FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — extrémité N conforme au patch demandé : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.cif : inventory.c_terminus FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — extrémité C conforme au patch demandé : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.cif : inventory.disulfides FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — ponts disulfure effectivement présents : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.cif : inventory.net_charge FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — charge nette relue dans le fichier produit : pas encore implémenté dans PepForge
-    (7)'
-- check: 'capped_l_peptide.cif : inventory.cmap_terms FAIL « pas encore implémenté dans PepForge (7) »'
-  ok: true
-  detail: 'niveau 0 — nombre de termes CMAP, aucun omis silencieusement : pas encore implémenté dans PepForge
-    (7)'
-- check: 'capped_l_peptide.cif : script.net_charge FAIL « pas encore implémenté dans PepForge (7) »'
   ok: true
   detail: 'niveau 0 — charge nette relue dans les fichiers produits par le script (face attendue calculée)
-    : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.cif : script.atom_count FAIL « pas encore implémenté dans PepForge (7) »'
+    : non exécuté : aucun .psf produit ni déclaré'
+- check: 'capped_l_peptide.cif : script.atom_count FAIL « non exécuté : aucun .psf produit ni déclaré
+    »'
   ok: true
   detail: 'niveau 0 — nombre d''atomes relu dans les fichiers produits par le script (face attendue calculée)
-    : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.cif : script.missing_parameters FAIL « pas encore implémenté dans PepForge
-    (7) »'
+    : non exécuté : aucun .psf produit ni déclaré'
+- check: 'capped_l_peptide.cif : script.missing_parameters FAIL « non exécuté : aucun .psf produit ni
+    déclaré »'
   ok: true
-  detail: 'niveau 0 — aucun paramètre manquant dans les fichiers produits ni dans le journal de l''outil
-    (face attendue calculée) : pas encore implémenté dans PepForge (7)'
-- check: 'capped_l_peptide.cif : script.termini FAIL « pas encore implémenté dans PepForge (7) »'
+  detail: 'niveau 0 — aucun terme du fichier produit sans entrée dans le fichier de paramètres (face attendue
+    calculée) : non exécuté : aucun .psf produit ni déclaré'
+- check: 'capped_l_peptide.cif : script.termini FAIL « non exécuté : aucun .psf produit ni déclaré »'
   ok: true
   detail: 'niveau 0 — extrémités du système produit jugées par leurs atomes, pas par leur nom (face attendue
-    calculée) : pas encore implémenté dans PepForge (7)'
+    calculée) : non exécuté : aucun .psf produit ni déclaré'
 - check: 'capped_l_peptide.cif : niveau 0 non atteint, audit bloqué, rien hors catalogue'
   ok: true
   detail: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
