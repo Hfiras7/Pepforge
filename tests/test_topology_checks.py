@@ -691,24 +691,38 @@ def test_symmetric_terms_are_reported_in_their_smaller_type_order() -> None:
         types = text.split()[1:]
         assert types <= types[::-1], text
     raw = read_psf(_psf(3))
-    reversed_in_psf = [
-        term
+    reversed_wildcards = {
+        f"dièdres {' '.join(types[::-1])}"
         for term in raw.terms["NPHI"]
         if (types := [raw.atoms[i - 1].atom_type for i in term])[::-1] < types
-    ]
-    assert reversed_in_psf, "aucun dièdre du .psf dans l'ordre inverse : le test ne jugerait rien"
+    } & set(symmetric)
+    assert reversed_wildcards, "aucun dièdre à joker retourné : le test ne jugerait rien"
+
+
+def test_absent_bonds_and_angles_are_reported_in_their_smaller_type_order(
+    tmp_path: Path,
+) -> None:
+    """I07 (revue) : liaisons et angles, par les termes absents d'un type `ZZZ` (trié après tous
+    les types du toppar) placé sur le premier atome du `.psf`."""
+    psf = _edit(2, tmp_path, "CAY  CT3 ", "CAY  ZZZ ")
+    absent = readback(read_psf(psf), _prm(), element_from_mass).coverage.absent
+    for label in ("liaisons", "angles"):
+        entries = [a.split(" (")[0].split()[1:] for a in absent if a.startswith(f"{label} ")]
+        assert entries, label
+        assert all(types <= types[::-1] for types in entries), (label, entries)
+        assert any(types[-1] == "ZZZ" for types in entries), (label, entries)
 
 
 def test_an_inter_residue_bond_that_is_not_c_n_is_not_a_backbone_bond(tmp_path: Path) -> None:
-    """I17 : une liaison ajoutée entre CA(1) et CA(3) n'est ni une liaison du squelette ni un
-    pont S–S."""
+    """I17 : des liaisons ajoutées CA(1)–CA(3) et C(1)–N(3) (résidus non voisins) ne sont ni
+    des liaisons du squelette ni des ponts S–S."""
     from test_engines_namd import _rewrite_section
 
     psf = read_psf(_psf(2))
     index = {psf.key(i): i for i in range(1, len(psf.atoms) + 1)}
-    extra = [index[(1, "CA")], index[(3, "CA")]]
+    extra = [[index[(1, "CA")], index[(3, "CA")]], [index[(1, "C")], index[(3, "N")]]]
     edited = _rewrite_section(
-        _psf(2), tmp_path / "cas02.psf", "NBOND", 2, lambda terms: [*terms, extra]
+        _psf(2), tmp_path / "cas02.psf", "NBOND", 2, lambda terms: [*terms, *extra]
     )
     back = readback(read_psf(edited), _prm(), element_from_mass)
     assert back.backbone_bonds == 2
@@ -766,8 +780,8 @@ def test_a_total_charge_drift_below_the_per_residue_tolerance_fails(tmp_path: Pa
     psf = _edit(2, tmp_path, "HA1  HB2    0.090000", "HA1  HB2    0.090900", count=3)
     result = _judge(2, psf)["script.net_charge"]
     assert result.status is Status.FAIL
-    assert "total +0.00 relu, +0 attendu (module 2)" in result.message
-    assert "résidu" not in result.message.split("total", 1)[0]
+    assert result.message.endswith("attendu (module 2)"), result.message
+    assert "résidu" not in result.message.split(" : ", 1)[1]
 
 
 def test_a_psf_with_fewer_residues_fails_net_charge_by_its_count() -> None:
@@ -784,7 +798,9 @@ def test_atom_count_judges_heavy_atoms(tmp_path: Path) -> None:
     )
     result = _judge(2, psf)["script.atom_count"]
     assert result.status is Status.FAIL
-    assert result.details["face_produite"].startswith(f"{len(read_psf(_psf(2)).atoms)}, dont")
+    heavy = int(result.details["atomes_lourds_total"])
+    total = len(read_psf(_psf(2)).atoms)
+    assert result.details["face_produite"] == f"{total}, dont {heavy + 1} lourds"
 
 
 def test_atom_count_judges_the_total() -> None:
