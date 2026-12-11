@@ -10,9 +10,11 @@ from __future__ import annotations
 import dataclasses
 import re
 import sys
+from collections.abc import Callable
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
+from typing import TypeVar
 
 import pytest
 
@@ -63,10 +65,14 @@ from pepforge.pipeline.topology_checks import (
     terminus_positions,
 )
 from pepforge.report.journal import Journal
+from pepforge.residues.ccd import load_ccd_components
+from pepforge.residues.structure_components import load_structure_components
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+T = TypeVar("T")
 PEPTIDES = Path(__file__).parent / "data" / "engines" / "m7_0" / "peptides"
+ERRORS = PEPTIDES.parent / "erreurs"
 DATA = Path(__file__).parents[1] / "src" / "pepforge" / "forcefields" / "data" / "charmm36m"
 RTF = DATA / "top_all36_prot.rtf"
 PRM = DATA / "par_all36m_prot.prm"
@@ -128,6 +134,16 @@ def _judge(
     )
     assert tuple(r.check_id for r in judgement.results) == TOPOLOGY_CONTROLS
     return {r.check_id: r for r in judgement.results}
+
+
+def _outcome(call: Callable[[], T]) -> tuple[T | None, BaseException | None]:
+    """Valeur ou exception d'un appel : un test affirme ensuite le type **exact** et le message
+    de l'erreur nommée, pour qu'une autre exception échoue sur une assertion (arbitrage de
+    Firas du 11 décembre 2026, règle de B03, P01 et F01)."""
+    try:
+        return call(), None
+    except Exception as error:  # le type est jugé par l'assertion du test
+        return None, error
 
 
 def _failed(results: dict[str, CheckResult]) -> set[str]:
@@ -207,10 +223,12 @@ def test_terminus_patch_on_another_residue_is_a_named_error(tmp_path: Path) -> N
     """Carte Q3 (option A) : position différente du premier résidu = `TerminusPositionError`
     nommée dans le `FAIL`, jamais une attribution par défaut."""
     psf = _edit(11, tmp_path, "REMARKS patch NTER P:1", "REMARKS patch NTER P:2")
-    results = _judge(11, psf)
+    results, error = _outcome(lambda: _judge(11, psf))
+    assert error is None, f"exception non nommée : {type(error).__name__} {error}"
+    assert results is not None
     result = results["script.net_charge"]
     assert result.status is Status.FAIL
-    assert result.details[ERROR_DETAIL] == "TerminusPositionError"
+    assert result.details.get(ERROR_DETAIL) == "TerminusPositionError"
     assert "attendue sur le résidu 1" in result.message
     assert results["inventory.n_terminus"].status is Status.FAIL
 
@@ -356,14 +374,16 @@ def test_complex_goal_is_refused_by_the_stage(tmp_path: Path) -> None:
     config = PrepConfig(ph=7.4, protonation={}, goal=SimulationGoal.PEPTIDE_RECEPTOR_COMPLEX)
     context = StageContext(config=config, workdir=tmp_path)
     data = TopologyInput(_structure(10), _protonated(10), _parameters(10))
-    with pytest.raises(UnsupportedFeatureError, match=re.escape(SINGLE_SEGMENT)):
-        TopologyStage(NamdWriter()).run(data, context)
+    _, error = _outcome(lambda: TopologyStage(NamdWriter()).run(data, context))
+    assert type(error) is UnsupportedFeatureError, f"{type(error).__name__} {error}"
+    assert f"{SINGLE_SEGMENT} : objectif" in str(error)
 
 
 def test_malformed_patch_remark_is_a_named_format_error(tmp_path: Path) -> None:
     psf = _edit(2, tmp_path, "REMARKS patch ACE P:1", "REMARKS patch ACE P1")
-    with pytest.raises(StructureFormatError, match="psf_format"):
-        _judge(2, psf)
+    _, error = _outcome(lambda: _judge(2, psf))
+    assert type(error) is StructureFormatError, f"{type(error).__name__} {error}"
+    assert "psf_format" in str(error) and "REMARKS patch NOM SEG:NUM" in str(error)
 
 
 def test_non_consecutive_residue_numbers_are_a_named_format_error(tmp_path: Path) -> None:
@@ -374,8 +394,18 @@ def test_non_consecutive_residue_numbers_are_a_named_format_error(tmp_path: Path
     ]
     psf = tmp_path / "cas02.psf"
     psf.write_text("\n".join(lines) + "\n", encoding="ascii")
-    with pytest.raises(StructureFormatError, match="consécutifs"):
-        _judge(2, psf)
+    _, error = _outcome(lambda: _judge(2, psf))
+    assert type(error) is StructureFormatError, f"{type(error).__name__} {error}"
+    assert "psf_format" in str(error) and "consécutifs depuis 1" in str(error)
+
+
+def test_a_residue_read_under_two_names_is_a_named_format_error(tmp_path: Path) -> None:
+    """Défaut I14 (arbitrage du 11 décembre 2026) : un atome du résidu 2 porte un autre nom
+    de résidu."""
+    psf = _edit(2, tmp_path, " P    2    GLY  HN ", " P    2    ALA  HN ")
+    _, error = _outcome(lambda: _judge(2, psf))
+    assert type(error) is StructureFormatError, f"{type(error).__name__} {error}"
+    assert "psf_format" in str(error) and "résidu 2 relu sous deux noms" in str(error)
 
 
 # ------------------------------------------------------------------ groupes terminaux
@@ -448,8 +478,9 @@ def test_absent_term_atoms_follow_the_reported_type_order(tmp_path: Path) -> Non
 
 def test_an_empty_psf_is_a_format_error_not_a_complex(tmp_path: Path) -> None:
     empty = dataclasses.replace(read_psf(_psf(2)), atoms=())
-    with pytest.raises(StructureFormatError, match="aucun atome"):
-        readback(empty, _prm(), element_from_mass)
+    _, error = _outcome(lambda: readback(empty, _prm(), element_from_mass))
+    assert type(error) is StructureFormatError, f"{type(error).__name__} {error}"
+    assert "psf_format" in str(error) and "aucun atome relu" in str(error)
 
 
 def test_prm_malformed_line_is_a_named_error(tmp_path: Path) -> None:
@@ -561,10 +592,10 @@ def test_declared_files_absent_or_unreadable_are_named(
     context = StageContext(config=_config(10), workdir=tmp_path / "w")
     data = TopologyInput(_structure(10), _protonated(10), _parameters(10))
     stage = TopologyStage(NamdWriter(), DeclaredFiles(tmp_path / psf, PEPTIDES / "cas10.pdb"))
-    with pytest.raises(ExternalRunFailedError) as caught:
-        stage.run(data, context)
-    assert caught.value.category == category
-    assert "fichiers déclarés non vérifiés" in str(caught.value)
+    _, error = _outcome(lambda: stage.run(data, context))
+    assert type(error) is ExternalRunFailedError, f"{type(error).__name__} {error}"
+    assert error.category == category
+    assert "fichiers déclarés non vérifiés" in str(error)
 
 
 def test_declared_files_and_option_together_are_refused(tmp_path: Path) -> None:
@@ -581,3 +612,297 @@ def test_the_twelve_controls_are_available_level_0_in_the_catalogue() -> None:
         control = by_id[control_id]
         assert control.available and control.pending_step is None
         assert control.level is ValidationLevel.FILE_CONFORMITY
+
+
+# --------------------------------------------- campagne M7.2b.1 (arbitrage du 11 décembre 2026)
+# Un test par survivant accepté par Firas ; le défaut tué est nommé dans la docstring.
+
+
+def _prm_variant(tmp_path: Path, old: str, new: str) -> Path:
+    text = PRM.read_text(encoding="ascii")
+    assert text.count(old) >= 1, f"motif absent : {old!r}"
+    target = tmp_path / "variante.prm"
+    target.write_text(text.replace(old, new, 1), encoding="ascii")
+    return target
+
+
+def test_nonbonded_header_over_three_lines_keeps_the_counts(tmp_path: Path) -> None:
+    """Q06 : un en-tête `NONBONDED` sur trois lignes (deux lignes de suite) n'est pas lu comme
+    une entrée."""
+    variant = _prm_variant(
+        tmp_path,
+        "cutnb 14.0 ctofnb 12.0 ctonnb 10.0",
+        "cutnb 14.0 ctofnb 12.0 -\nctonnb 10.0",
+    )
+    prm, error = _outcome(lambda: read_prm(variant))
+    assert error is None, f"{type(error).__name__} {error}"
+    assert prm is not None and len(prm.nonbonded) == len(_prm().nonbonded) == 54
+
+
+@pytest.mark.parametrize(
+    ("defect", "old", "new", "message"),
+    [
+        (
+            "Q07",
+            "\nBONDS\n",
+            "\nBONDS\nCT1  CT2\n",
+            "entrée BONDS sans 2 types suivis d'une valeur",
+        ),
+        (
+            "Q08",
+            "C    NH1  CT1  C    NH1  CT1  C    NH1   24\n",
+            "C    NH1  CT1  C    NH1  CT1  C    NH1   24\n0.5 abc\n",
+            "entrée CMAP sans 8 types suivis de la taille de grille",
+        ),
+        (
+            "Q09",
+            "\nCMAP\n",
+            "\nCMAP\nC NH1 CT1 C NH1 CT1 C 24\n",
+            "entrée CMAP sans 8 types suivis de la taille de grille",
+        ),
+        (
+            "Q11",
+            "C      0.000000  -0.110000     2.000000 ",
+            "C      0.000000  -0.110000     2.000000  1.0 ",
+            "ligne NONBONDED sans 3 ou 6 colonnes numériques",
+        ),
+        ("Q13", "\nIMPROPER\n", "\nDIHEDRALS\n", "sections vides ou absentes : IMPROPER"),
+    ],
+)
+def test_a_malformed_prm_is_a_named_error(
+    tmp_path: Path, defect: str, old: str, new: str, message: str
+) -> None:
+    """Q07, Q08, Q09, Q11, Q13 : chaque écart de forme du `.prm` est une erreur nommée."""
+    variant = _prm_variant(tmp_path, old, new)
+    _, error = _outcome(lambda: read_prm(variant))
+    assert type(error) is ReferenceDataError, f"{defect} : {type(error).__name__} {error}"
+    assert message in str(error), defect
+
+
+def test_symmetric_terms_are_reported_in_their_smaller_type_order() -> None:
+    """I07 : liaisons, angles et dièdres rapportés dans le plus petit des deux ordres de types,
+    quel que soit l'ordre du `.psf`."""
+    back = readback(read_psf(_psf(3)), _prm(), element_from_mass)
+    symmetric = [
+        w for w in back.coverage.wildcard_only if w.split()[0] in ("liaisons", "angles", "dièdres")
+    ]
+    assert symmetric
+    for text in symmetric:
+        types = text.split()[1:]
+        assert types <= types[::-1], text
+    raw = read_psf(_psf(3))
+    reversed_in_psf = [
+        term
+        for term in raw.terms["NPHI"]
+        if (types := [raw.atoms[i - 1].atom_type for i in term])[::-1] < types
+    ]
+    assert reversed_in_psf, "aucun dièdre du .psf dans l'ordre inverse : le test ne jugerait rien"
+
+
+def test_an_inter_residue_bond_that_is_not_c_n_is_not_a_backbone_bond(tmp_path: Path) -> None:
+    """I17 : une liaison ajoutée entre CA(1) et CA(3) n'est ni une liaison du squelette ni un
+    pont S–S."""
+    from test_engines_namd import _rewrite_section
+
+    psf = read_psf(_psf(2))
+    index = {psf.key(i): i for i in range(1, len(psf.atoms) + 1)}
+    extra = [index[(1, "CA")], index[(3, "CA")]]
+    edited = _rewrite_section(
+        _psf(2), tmp_path / "cas02.psf", "NBOND", 2, lambda terms: [*terms, extra]
+    )
+    back = readback(read_psf(edited), _prm(), element_from_mass)
+    assert back.backbone_bonds == 2
+    assert back.disulfides == ()
+
+
+def test_a_non_heavy_anchor_fails_termini_without_exception(tmp_path: Path) -> None:
+    """I21 et C13 (un test pour les deux) : masse de N du résidu 1 mise à celle d'un H ;
+    l'ancre n'est plus lourde, `script.termini` échoue en le disant."""
+    psf = _edit(2, tmp_path, "14.0070", " 1.0080")
+    results, error = _outcome(lambda: _judge(2, psf))
+    assert error is None, f"exception non nommée : {type(error).__name__} {error}"
+    assert results is not None
+    termini = results["script.termini"]
+    assert termini.status is Status.FAIL
+    assert "côté N : ancre du squelette absente du .psf" in termini.message
+
+
+def test_a_patch_line_on_another_segment_is_a_named_format_error(tmp_path: Path) -> None:
+    """I23 : ligne `REMARKS patch` nommant un autre segment."""
+    psf = _edit(2, tmp_path, "REMARKS patch ACE P:1", "REMARKS patch ACE Q:1")
+    _, error = _outcome(lambda: _judge(2, psf))
+    assert type(error) is StructureFormatError, f"{type(error).__name__} {error}"
+    assert "segment 'Q'" in str(error)
+
+
+def test_a_c_patch_on_the_first_residue_is_not_read_as_the_n_terminus(tmp_path: Path) -> None:
+    """C01 : `CTER` déplacé sur le résidu 1 ; le côté N garde `GLYP`, le côté C n'a plus de
+    patch."""
+    psf = _edit(1, tmp_path, "REMARKS patch CTER P:3", "REMARKS patch CTER P:1")
+    psf_back = readback(read_psf(psf), _prm(), element_from_mass)
+    results = judge_topology(
+        _protonated(1), _expected(1), read_psf(psf), _config(1), _prm()
+    ).results
+    by_id = {r.check_id: r for r in results}
+    assert psf_back.patches == (("GLYP", 1), ("CTER", 1))
+    assert by_id["inventory.n_terminus"].status is Status.PASS
+    assert by_id["inventory.c_terminus"].status is Status.FAIL
+    assert "aucun patch d'extrémité C relu sur le résidu 3" in by_id["inventory.c_terminus"].message
+
+
+def test_two_n_patches_on_the_first_residue_are_reported(tmp_path: Path) -> None:
+    """C02 : deux patches N sur le résidu 1, jamais le premier retenu."""
+    psf = _edit(
+        1, tmp_path, "REMARKS 2 patches were applied to the molecule.", "REMARKS patch NTER P:1"
+    )
+    result = _judge(1, psf)["inventory.n_terminus"]
+    assert result.status is Status.FAIL
+    assert "plusieurs patches d'extrémité N relus (NTER, GLYP)" in result.message
+
+
+def test_a_total_charge_drift_below_the_per_residue_tolerance_fails(tmp_path: Path) -> None:
+    """C06 : +0,0009 sur un atome de chaque résidu (sous la tolérance par résidu), +0,0027 au
+    total : `script.net_charge` échoue sur le total."""
+    psf = _edit(2, tmp_path, "HA1  HB2    0.090000", "HA1  HB2    0.090900", count=3)
+    result = _judge(2, psf)["script.net_charge"]
+    assert result.status is Status.FAIL
+    assert "total +0.00 relu, +0 attendu (module 2)" in result.message
+    assert "résidu" not in result.message.split("total", 1)[0]
+
+
+def test_a_psf_with_fewer_residues_fails_net_charge_by_its_count() -> None:
+    """C08 : `.psf` de 3 résidus (Ac-GGG-NH2) jugé contre Ac-KDEY-NH2 (4 résidus)."""
+    result = _judge(2, _psf(2), against=4)["script.net_charge"]
+    assert result.status is Status.FAIL
+    assert "3 résidus relus, 4 attendus" in result.message
+
+
+def test_atom_count_judges_heavy_atoms(tmp_path: Path) -> None:
+    """C09 : un H rendu lourd par sa masse ; même total, un lourd de plus."""
+    psf = _edit(
+        2, tmp_path, "HA1  HB2    0.090000        1.0080", "HA1  HB2    0.090000       12.0110"
+    )
+    result = _judge(2, psf)["script.atom_count"]
+    assert result.status is Status.FAIL
+    assert result.details["face_produite"].startswith(f"{len(read_psf(_psf(2)).atoms)}, dont")
+
+
+def test_atom_count_judges_the_total() -> None:
+    """C10 : `cas08.psf` (His neutre) jugé contre le cas 7 (His protonée, pH 5) : mêmes
+    atomes lourds, un H de moins."""
+    result = _judge(8, _psf(8), against=7)["script.atom_count"]
+    assert result.status is Status.FAIL
+    heavy = result.details["atomes_lourds_total"]
+    assert f"dont {heavy} lourds relus" in result.message
+
+
+def test_termini_judge_the_bonds_not_only_the_elements() -> None:
+    """C11 : groupe C relu aux mêmes éléments que l'attendu, liaisons internes différentes."""
+    from pepforge.pipeline import topology_checks
+    from pepforge.pipeline.script_expectations import TERMINI, ScriptChain, script_expectations
+
+    back = readback(read_psf(_psf(2)), _prm(), element_from_mass)
+    assert back.c_end is not None
+    changed = dataclasses.replace(back.c_end, bonds=(*back.c_end.bonds, "C–N"))
+    chain = ScriptChain("peptide", _protonated(2).peptide, _protonated(2))
+    original = next(r for r in script_expectations([chain], _config(2)) if r.check_id == TERMINI)
+    result = topology_checks._termini(
+        original,
+        _protonated(2),
+        dataclasses.replace(back, c_end=changed),
+        load_ccd_components(),
+        load_structure_components(),
+    )
+    assert result.status is Status.FAIL
+    assert "côté C : attendu" in result.message
+
+
+def test_an_inconsistent_expected_face_is_kept_and_says_the_psf_was_read() -> None:
+    """C16 et V06 (un test pour les deux) : configuration à un autre pH que la protonation ;
+    `script.net_charge` reste « face attendue incohérente », face produite « .psf relu »."""
+    config = PrepConfig(ph=2.0, protonation={}, goal=FREE)
+    results = judge_topology(_protonated(10), _expected(10), read_psf(_psf(10)), config, _prm())
+    net = {r.check_id: r for r in results.results}["script.net_charge"]
+    assert net.status is Status.FAIL
+    assert "face attendue incohérente" in net.message
+    assert net.details["face_produite"] == ".psf relu"
+
+
+def test_the_stage_checks_refuse_a_duplicated_result() -> None:
+    """C23 : deux résultats pour un même contrôle = `FAIL`, jamais le premier retenu."""
+    from pepforge.pipeline.topology_checks import TopologyOutput
+
+    first = _judge(10)["inventory.residue_sequence"]
+    output = TopologyOutput(files=None, results=(first, first))  # type: ignore[arg-type]
+    result = TOPOLOGY_CHECKS[0](output)
+    assert result.check_id == "inventory.residue_sequence"
+    assert result.status is Status.FAIL
+    assert "2 résultats produits" in result.message
+
+
+def test_inventory_net_charge_compares_to_module_2() -> None:
+    """C25 : `cas07.psf` (His protonée, +1) jugé contre le cas 8 (neutre)."""
+    result = _judge(7, _psf(7), against=8)["inventory.net_charge"]
+    assert result.status is Status.FAIL
+
+
+def test_two_prm_files_in_the_parameter_set_are_refused() -> None:
+    """C27 : un seul `.prm` jugé, jamais le premier de plusieurs."""
+    from pepforge.pipeline.topology_checks import _prm_path
+
+    parameters = _parameters(10)
+    prm = [s for s in parameters.parameter_files if s.path and s.path.suffix == ".prm"]
+    doubled = dataclasses.replace(parameters, parameter_files=[*parameters.parameter_files, *prm])
+    _, error = _outcome(lambda: _prm_path(doubled))
+    assert type(error) is ConfigurationError, f"{type(error).__name__} {error}"
+    assert "un seul fichier .prm attendu, 2 déclarés" in str(error)
+
+
+def test_a_resi_absent_from_the_toppar_fails_even_with_a_pepforge_code_name(
+    tmp_path: Path,
+) -> None:
+    """C28 (trou réel) : `HSE` renommé `HIS`, code PepForge mais `RESI` absent du toppar :
+    `inventory.residue_sequence` échoue."""
+    count = _psf(8).read_text(encoding="ascii").count(" HSE ")
+    assert count > 0
+    psf = _edit(8, tmp_path, " HSE ", " HIS ", count=count)
+    assert "HIS" not in residue_codes(load_charmm36m())
+    result = _judge(8, psf)["inventory.residue_sequence"]
+    assert result.status is Status.FAIL
+    assert "?HIS" in result.message or "?HIS" in str(result.details)
+
+
+def test_a_mass_outside_the_classification_is_a_named_error() -> None:
+    """M03 : masse 13,0, à plus de la tolérance déclarée de tout élément."""
+    _, error = _outcome(lambda: element_from_mass(Decimal("13.0")))
+    assert type(error) is ReferenceDataError, f"{type(error).__name__} {error}"
+    assert "aucun élément" in str(error)
+
+
+def test_two_masses_closer_than_twice_the_tolerance(monkeypatch: pytest.MonkeyPatch) -> None:
+    """M04 (équivalence refusée par Firas) : table synthétique de deux masses à moins de deux
+    fois la tolérance ; une masse entre les deux est une erreur nommée, une masse proche d'une
+    seule reçoit son élément."""
+    from pepforge.forcefields import charmm36m
+
+    table = ({"A": Decimal("12.000"), "B": Decimal("12.015")}, Decimal("0.01"), "synthétique")
+    monkeypatch.setattr(charmm36m, "_mass_classification", lambda: table)
+    _, error = _outcome(lambda: charmm36m.element_from_mass(Decimal("12.008")))
+    assert type(error) is ReferenceDataError, f"{type(error).__name__} {error}"
+    assert "plusieurs éléments" in str(error)
+    assert charmm36m.element_from_mass(Decimal("11.995")) == "A"
+
+
+def test_declared_files_with_a_default_patch_are_refused(tmp_path: Path) -> None:
+    """I25 (équivalence acceptée sous condition) : fichiers **déclarés** portant une ligne
+    `REMARKS defaultpatch` refusés par la relecture de M7.1 (E16) avant tout jugement. Le cas
+    des fichiers produits :
+    `test_engines_namd.py::test_produced_files_with_a_default_patch_are_refused`."""
+    assert "defaultpatch" in (ERRORS / "out_defaut.psf").read_text(encoding="ascii")
+    context = StageContext(config=_config(12), workdir=tmp_path / "w")
+    data = TopologyInput(_structure(12), _protonated(12), _parameters(12))
+    declared = DeclaredFiles(ERRORS / "out_defaut.psf", ERRORS / "gggnme_out.pdb")
+    _, error = _outcome(lambda: TopologyStage(NamdWriter(), declared).run(data, context))
+    assert type(error) is ExternalRunFailedError, f"{type(error).__name__} {error}"
+    assert error.category == "reread"
+    assert "reread.default_patch" in str(error)
