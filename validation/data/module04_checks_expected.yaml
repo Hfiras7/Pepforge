@@ -39,8 +39,11 @@ catalogue:
     - protonation.deduced_states_follow_ph
     - protonation.near_pka
     - protonation.imposed_minority
-  # Contrôles en attente de l'étape 7 (face produite) : inventory.* (carte 13 h 47) et script.*.
-  pending_step_7:
+  # Contrôles de topologie (face produite relue dans le .psf) : inventory.* (carte 13 h 47) et script.*.
+  # Jusqu'à M7.2b : « en attente de l'étape 7 ». Depuis M7.2b (arbitrage de Firas du
+  # 10 décembre 2026, Q-M7.2b.0-9), disponibles, jugés sur le .psf relu par l'étape de
+  # topologie NAMD (pipeline.topology_checks).
+  topology_controls_m72b:
     - inventory.residue_sequence
     - inventory.atom_counts
     - inventory.backbone_bonds
@@ -211,8 +214,13 @@ end_to_end:
     protonation.deduced_states_follow_ph: pass
     protonation.near_pka: pass
     protonation.imposed_minority: pass
-  # 8 inventory.* et 4 script.* : FAIL « pas encore implémenté dans PepForge (7) ».
-  pending_7_message: "pas encore implémenté dans PepForge (7)"
+  # Jusqu'à M7.2b, les 12 : FAIL « pas encore implémenté dans PepForge (7) ». Depuis M7.2b
+  # (Q-M7.2b.0-2 et 9), sans étape de topologie : les 8 inventory.* sans résultat produit,
+  # FAIL « demandé mais non exécuté » ; les 4 script.* (face attendue seule), FAIL
+  # « non exécuté : aucun .psf produit ni déclaré ».
+  not_executed_messages:
+    inventory: "demandé mais non exécuté"
+    script: "non exécuté : aucun .psf produit ni déclaré"
   verdict:
     reached: false
     blocked: true

@@ -1,0 +1,872 @@
+# Table attendue de M7.2b (12 cas × 12 contrôles), transcrite par
+# /mnt/project-files/etape-07/m7.2/m7.2b.1/transcrire_table.py depuis la table de
+# M7.2b.0 acceptée par Firas le 10 décembre 2026. Ne pas modifier à la main.
+source:
+  table_M7_2b_0_sha256: 2915403ef2745a9fd5ce8c705ddfabc0255316c92c98c0c47242d91acade4df6
+  atomes_lourds_ccd_sha256: fbf7db15c3af39208f75d2d2a4c2ac7feeabbc25e3b90f260f917b6f402b4298
+  generateur_m71_sha256: af252935110653973e9f4ec1821abcd0daf4d556eb29ee478988700a69de5607
+  transcription_sha256: f28d915867ddabe682f2f2ff836903c919351be26304715a2ba32c0f61b375e8
+  rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+  acceptee: Firas, 10 décembre 2026 (arbitrage de M7.2b.0)
+fail_example:
+  psf: cas02.psf
+  against: 12
+  failed:
+  - inventory.atom_counts
+  - inventory.c_terminus
+  - inventory.cmap_terms
+  - script.atom_count
+  - script.termini
+not_executed_message: 'non exécuté : option psfgen désactivée, aucun .psf produit
+  ni déclaré'
+cases:
+- id: 1
+  sequence: H-GGG-OH
+  ph: 7.4
+  imposed: {}
+  psf: cas01.psf
+  inventory:
+    residue_sequence:
+    - GLY
+    - GLY
+    - GLY
+    n_terminus: free_amine
+    c_terminus: free_acid
+    atom_counts:
+    - 9
+    - 7
+    - 8
+    backbone_bonds: 2
+    disulfides: []
+    net_charge: 0
+    cmap_terms: 1
+  script:
+    atom_count: 24
+    heavy_atom_count: 13
+    residue_charges:
+    - '+1.00'
+    - '+0.00'
+    - '-1.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 23
+      - 0
+      - 0
+      angles:
+      - 39
+      - 0
+      - 0
+      dièdres:
+      - 32
+      - 15
+      - 0
+      impropres:
+      - 0
+      - 5
+      - 0
+      CMAP:
+      - 1
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres C CT2 NH3 HC
+    - dièdres HB2 CT2 CC OC
+    - dièdres HB2 CT2 NH3 HC
+    - dièdres NH1 CT2 CC OC
+    - impropres C CT2 NH1 O
+    - impropres CC CT2 OC OC
+    - impropres NH1 C CT2 H
+    types_with_14:
+    - CT2
+    - NH1
+    - O
+    nbfix: []
+- id: 2
+  sequence: Ac-GGG-NH2
+  ph: 7.4
+  imposed: {}
+  psf: cas02.psf
+  inventory:
+    residue_sequence:
+    - GLY
+    - GLY
+    - GLY
+    n_terminus: acetyl
+    c_terminus: amide
+    atom_counts:
+    - 13
+    - 7
+    - 10
+    backbone_bonds: 2
+    disulfides: []
+    net_charge: 0
+    cmap_terms: 2
+  script:
+    atom_count: 30
+    heavy_atom_count: 16
+    residue_charges:
+    - '+0.00'
+    - '+0.00'
+    - '+0.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 29
+      - 0
+      - 0
+      angles:
+      - 48
+      - 0
+      - 0
+      dièdres:
+      - 52
+      - 6
+      - 0
+      impropres:
+      - 2
+      - 8
+      - 0
+      CMAP:
+      - 2
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres HB2 CT2 CC NH2
+    - dièdres HB2 CT2 CC O
+    - dièdres NH1 CT2 CC NH2
+    - dièdres NH1 CT2 CC O
+    - impropres C CT2 NH1 O
+    - impropres C CT3 NH1 O
+    - impropres NH1 C CT2 H
+    - impropres NH2 CC H H
+    types_with_14:
+    - CT2
+    - CT3
+    - NH1
+    - O
+    nbfix: []
+- id: 3
+  sequence: Ac-GPG-NH2
+  ph: 7.4
+  imposed: {}
+  psf: cas03.psf
+  inventory:
+    residue_sequence:
+    - GLY
+    - PRO
+    - GLY
+    n_terminus: acetyl
+    c_terminus: amide
+    atom_counts:
+    - 13
+    - 14
+    - 10
+    backbone_bonds: 2
+    disulfides: []
+    net_charge: 0
+    cmap_terms: 2
+  script:
+    atom_count: 37
+    heavy_atom_count: 19
+    residue_charges:
+    - '+0.00'
+    - '+0.00'
+    - '+0.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 37
+      - 0
+      - 0
+      angles:
+      - 66
+      - 0
+      - 0
+      dièdres:
+      - 58
+      - 33
+      - 0
+      impropres:
+      - 3
+      - 7
+      - 0
+      CMAP:
+      - 2
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres C CP1 CP2 CP2
+    - dièdres C CP1 CP2 HA2
+    - dièdres CP1 CP2 CP2 CP3
+    - dièdres CP1 CP2 CP2 HA2
+    - dièdres CP2 CP2 CP1 HB1
+    - dièdres CP2 CP2 CP1 N
+    - dièdres CP2 CP2 CP3 HA2
+    - dièdres CP2 CP2 CP3 N
+    - dièdres CP3 CP2 CP2 HA2
+    - dièdres HA2 CP2 CP1 N
+    - dièdres HA2 CP2 CP2 HA2
+    - dièdres HA2 CP2 CP3 N
+    - dièdres HA2 CP3 CP2 HA2
+    - dièdres HB1 CP1 CP2 HA2
+    - dièdres HB2 CT2 CC NH2
+    - dièdres HB2 CT2 CC O
+    - dièdres NH1 CT2 CC NH2
+    - dièdres NH1 CT2 CC O
+    - impropres C CP1 NH1 O
+    - impropres C CT2 N O
+    - impropres C CT3 NH1 O
+    - impropres NH1 C CT2 H
+    - impropres NH2 CC H H
+    types_with_14:
+    - CP1
+    - CP2
+    - CP3
+    - CT2
+    - CT3
+    - N
+    - NH1
+    - O
+    nbfix: []
+- id: 4
+  sequence: Ac-KDEY-NH2
+  ph: 7.4
+  imposed: {}
+  psf: cas04.psf
+  inventory:
+    residue_sequence:
+    - LYS
+    - ASP
+    - GLU
+    - TYR
+    n_terminus: acetyl
+    c_terminus: amide
+    atom_counts:
+    - 28
+    - 12
+    - 15
+    - 24
+    backbone_bonds: 3
+    disulfides: []
+    net_charge: -1
+    cmap_terms: 3
+  script:
+    atom_count: 79
+    heavy_atom_count: 42
+    residue_charges:
+    - '+1.00'
+    - '-1.00'
+    - '-1.00'
+    - '+0.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 79
+      - 0
+      - 0
+      angles:
+      - 139
+      - 0
+      - 0
+      dièdres:
+      - 189
+      - 10
+      - 0
+      impropres:
+      - 2
+      - 12
+      - 0
+      CMAP:
+      - 3
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres CC CT1 CT2 HA2
+    - dièdres CT2 CT1 CC NH2
+    - dièdres CT2 CT1 CC O
+    - dièdres CT2A CT2 CC OC
+    - dièdres HB1 CT1 CC NH2
+    - dièdres HB1 CT1 CC O
+    - dièdres NH1 CT1 CC NH2
+    - dièdres NH1 CT1 CC O
+    - impropres C CT1 NH1 O
+    - impropres C CT3 NH1 O
+    - impropres CC CT2 OC OC
+    - impropres CC CT2A OC OC
+    - impropres NH1 C CT1 H
+    - impropres NH2 CC H H
+    types_with_14:
+    - CT1
+    - CT2
+    - CT2A
+    - CT3
+    - HP
+    - NH1
+    - O
+    nbfix: []
+- id: 5
+  sequence: Ac-EEEE-NH2
+  ph: 7.4
+  imposed: {}
+  psf: cas05.psf
+  inventory:
+    residue_sequence:
+    - GLU
+    - GLU
+    - GLU
+    - GLU
+    n_terminus: acetyl
+    c_terminus: amide
+    atom_counts:
+    - 21
+    - 15
+    - 15
+    - 18
+    backbone_bonds: 3
+    disulfides: []
+    net_charge: -4
+    cmap_terms: 3
+  script:
+    atom_count: 69
+    heavy_atom_count: 40
+    residue_charges:
+    - '-1.00'
+    - '-1.00'
+    - '-1.00'
+    - '-1.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 68
+      - 0
+      - 0
+      angles:
+      - 120
+      - 0
+      - 0
+      dièdres:
+      - 156
+      - 14
+      - 0
+      impropres:
+      - 2
+      - 14
+      - 0
+      CMAP:
+      - 3
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres CT2A CT1 CC NH2
+    - dièdres CT2A CT1 CC O
+    - dièdres CT2A CT2 CC OC
+    - dièdres HB1 CT1 CC NH2
+    - dièdres HB1 CT1 CC O
+    - dièdres NH1 CT1 CC NH2
+    - dièdres NH1 CT1 CC O
+    - impropres C CT1 NH1 O
+    - impropres C CT3 NH1 O
+    - impropres CC CT2 OC OC
+    - impropres NH1 C CT1 H
+    - impropres NH2 CC H H
+    types_with_14:
+    - CT1
+    - CT2
+    - CT2A
+    - CT3
+    - NH1
+    - O
+    nbfix: []
+- id: 6
+  sequence: H-GDG-OH
+  ph: 2.0
+  imposed: {}
+  psf: cas06.psf
+  inventory:
+    residue_sequence:
+    - GLY
+    - ASP
+    - GLY
+    n_terminus: free_amine
+    c_terminus: free_acid
+    atom_counts:
+    - 9
+    - 13
+    - 9
+    backbone_bonds: 2
+    disulfides: []
+    net_charge: 1
+    cmap_terms: 1
+  script:
+    atom_count: 31
+    heavy_atom_count: 17
+    residue_charges:
+    - '+1.00'
+    - '+0.00'
+    - '+0.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 30
+      - 0
+      - 0
+      angles:
+      - 50
+      - 0
+      - 0
+      dièdres:
+      - 38
+      - 28
+      - 0
+      impropres:
+      - 0
+      - 6
+      - 0
+      CMAP:
+      - 1
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres C CT1 CT2 CD
+    - dièdres C CT2 NH3 HC
+    - dièdres CD CT2 CT1 HB1
+    - dièdres CD CT2 CT1 NH1
+    - dièdres CT1 CT2 CD OB
+    - dièdres CT1 CT2 CD OH1
+    - dièdres CT2 CD OH1 H
+    - dièdres H OH1 CD OB
+    - dièdres HA2 CT2 CD OB
+    - dièdres HA2 CT2 CD OH1
+    - dièdres HB2 CT2 CD OB
+    - dièdres HB2 CT2 CD OH1
+    - dièdres HB2 CT2 NH3 HC
+    - dièdres NH1 CT2 CD OB
+    - dièdres NH1 CT2 CD OH1
+    - impropres C CT1 NH1 O
+    - impropres C CT2 NH1 O
+    - impropres CD CT2 OH1 OB
+    - impropres NH1 C CT1 H
+    - impropres NH1 C CT2 H
+    types_with_14:
+    - CT1
+    - CT2
+    - NH1
+    - O
+    - OB
+    nbfix: []
+- id: 7
+  sequence: Ac-GHG-NH2
+  ph: 5.0
+  imposed: {}
+  psf: cas07.psf
+  inventory:
+    residue_sequence:
+    - GLY
+    - HIS
+    - GLY
+    n_terminus: acetyl
+    c_terminus: amide
+    atom_counts:
+    - 13
+    - 18
+    - 10
+    backbone_bonds: 2
+    disulfides: []
+    net_charge: 1
+    cmap_terms: 2
+  script:
+    atom_count: 41
+    heavy_atom_count: 22
+    residue_charges:
+    - '+0.00'
+    - '+1.00'
+    - '+0.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 41
+      - 0
+      - 0
+      angles:
+      - 69
+      - 0
+      - 0
+      dièdres:
+      - 87
+      - 6
+      - 0
+      impropres:
+      - 6
+      - 8
+      - 0
+      CMAP:
+      - 2
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres HB2 CT2 CC NH2
+    - dièdres HB2 CT2 CC O
+    - dièdres NH1 CT2 CC NH2
+    - dièdres NH1 CT2 CC O
+    - impropres C CT1 NH1 O
+    - impropres C CT2 NH1 O
+    - impropres C CT3 NH1 O
+    - impropres NH1 C CT1 H
+    - impropres NH1 C CT2 H
+    - impropres NH2 CC H H
+    types_with_14:
+    - CT1
+    - CT2
+    - CT2A
+    - CT3
+    - NH1
+    - O
+    nbfix: []
+- id: 8
+  sequence: Ac-GHG-NH2
+  ph: 7.4
+  imposed:
+    '2': his_epsilon
+  psf: cas08.psf
+  inventory:
+    residue_sequence:
+    - GLY
+    - HIS
+    - GLY
+    n_terminus: acetyl
+    c_terminus: amide
+    atom_counts:
+    - 13
+    - 17
+    - 10
+    backbone_bonds: 2
+    disulfides: []
+    net_charge: 0
+    cmap_terms: 2
+  script:
+    atom_count: 40
+    heavy_atom_count: 22
+    residue_charges:
+    - '+0.00'
+    - '+0.00'
+    - '+0.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 40
+      - 0
+      - 0
+      angles:
+      - 67
+      - 0
+      - 0
+      dièdres:
+      - 83
+      - 6
+      - 0
+      impropres:
+      - 8
+      - 8
+      - 0
+      CMAP:
+      - 2
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres HB2 CT2 CC NH2
+    - dièdres HB2 CT2 CC O
+    - dièdres NH1 CT2 CC NH2
+    - dièdres NH1 CT2 CC O
+    - impropres C CT1 NH1 O
+    - impropres C CT2 NH1 O
+    - impropres C CT3 NH1 O
+    - impropres NH1 C CT1 H
+    - impropres NH1 C CT2 H
+    - impropres NH2 CC H H
+    types_with_14:
+    - CT1
+    - CT2
+    - CT3
+    - NH1
+    - O
+    nbfix: []
+- id: 9
+  sequence: H-CG-OH
+  ph: 7.4
+  imposed: {}
+  psf: cas09.psf
+  inventory:
+    residue_sequence:
+    - CYS
+    - GLY
+    n_terminus: free_amine
+    c_terminus: free_acid
+    atom_counts:
+    - 13
+    - 8
+    backbone_bonds: 1
+    disulfides: []
+    net_charge: 0
+    cmap_terms: 0
+  script:
+    atom_count: 21
+    heavy_atom_count: 11
+    residue_charges:
+    - '+1.00'
+    - '-1.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 20
+      - 0
+      - 0
+      angles:
+      - 34
+      - 0
+      - 0
+      dièdres:
+      - 25
+      - 18
+      - 0
+      impropres:
+      - 0
+      - 3
+      - 0
+      CMAP:
+      - 0
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres C CT1 NH3 HC
+    - dièdres CT2 CT1 NH3 HC
+    - dièdres HA2 CT2 CT1 NH3
+    - dièdres HB1 CT1 NH3 HC
+    - dièdres HB2 CT2 CC OC
+    - dièdres NH1 CT2 CC OC
+    - dièdres NH3 CT1 CT2 S
+    - impropres C CT1 NH1 O
+    - impropres CC CT2 OC OC
+    - impropres NH1 C CT2 H
+    types_with_14:
+    - CT1
+    - CT2
+    - NH1
+    - O
+    nbfix: []
+- id: 10
+  sequence: Ac-RGDS-NH2
+  ph: 7.4
+  imposed: {}
+  psf: cas10.psf
+  inventory:
+    residue_sequence:
+    - ARG
+    - GLY
+    - ASP
+    - SER
+    n_terminus: acetyl
+    c_terminus: amide
+    atom_counts:
+    - 30
+    - 7
+    - 12
+    - 14
+    backbone_bonds: 3
+    disulfides: []
+    net_charge: 0
+    cmap_terms: 3
+  script:
+    atom_count: 63
+    heavy_atom_count: 33
+    residue_charges:
+    - '+1.00'
+    - '+0.00'
+    - '-1.00'
+    - '+0.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 62
+      - 0
+      - 0
+      angles:
+      - 106
+      - 0
+      - 0
+      dièdres:
+      - 137
+      - 9
+      - 0
+      impropres:
+      - 4
+      - 12
+      - 0
+      CMAP:
+      - 3
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres CC CT1 CT2 HA2
+    - dièdres CC CT1 CT2 OH1
+    - dièdres CT2 CT1 CC NH2
+    - dièdres CT2 CT1 CC O
+    - dièdres HB1 CT1 CC NH2
+    - dièdres HB1 CT1 CC O
+    - dièdres NH1 CT1 CC NH2
+    - dièdres NH1 CT1 CC O
+    - impropres C CT1 NH1 O
+    - impropres C CT2 NH1 O
+    - impropres C CT3 NH1 O
+    - impropres C NC2 NC2 NC2
+    - impropres CC CT2A OC OC
+    - impropres NH1 C CT1 H
+    - impropres NH1 C CT2 H
+    - impropres NH2 CC H H
+    types_with_14:
+    - CT1
+    - CT2
+    - CT2A
+    - CT3
+    - NH1
+    - O
+    nbfix:
+    - NC2–OC
+- id: 11
+  sequence: H-RGDS-OH
+  ph: 7.4
+  imposed: {}
+  psf: cas11.psf
+  inventory:
+    residue_sequence:
+    - ARG
+    - GLY
+    - ASP
+    - SER
+    n_terminus: free_amine
+    c_terminus: free_acid
+    atom_counts:
+    - 26
+    - 7
+    - 12
+    - 12
+    backbone_bonds: 3
+    disulfides: []
+    net_charge: 0
+    cmap_terms: 2
+  script:
+    atom_count: 57
+    heavy_atom_count: 30
+    residue_charges:
+    - '+2.00'
+    - '+0.00'
+    - '-1.00'
+    - '-1.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 56
+      - 0
+      - 0
+      angles:
+      - 97
+      - 0
+      - 0
+      dièdres:
+      - 114
+      - 21
+      - 0
+      impropres:
+      - 2
+      - 9
+      - 0
+      CMAP:
+      - 2
+      - 0
+      - 0
+    wildcard_only:
+    - dièdres C CT1 NH3 HC
+    - dièdres CC CT1 CT2 HA2
+    - dièdres CC CT1 CT2 OH1
+    - dièdres CT2 CT1 CC OC
+    - dièdres CT2 CT1 NH3 HC
+    - dièdres CT2 CT2 CT1 NH3
+    - dièdres HA2 CT2 CT1 NH3
+    - dièdres HB1 CT1 CC OC
+    - dièdres HB1 CT1 NH3 HC
+    - dièdres NH1 CT1 CC OC
+    - impropres C CT1 NH1 O
+    - impropres C CT2 NH1 O
+    - impropres C NC2 NC2 NC2
+    - impropres CC CT1 OC OC
+    - impropres CC CT2A OC OC
+    - impropres NH1 C CT1 H
+    - impropres NH1 C CT2 H
+    types_with_14:
+    - CT1
+    - CT2
+    - CT2A
+    - NH1
+    - O
+    nbfix:
+    - NC2–OC
+- id: 12
+  sequence: Ac-GGG-NHMe
+  ph: 7.4
+  imposed: {}
+  psf: cas12.psf
+  inventory:
+    residue_sequence:
+    - GLY
+    - GLY
+    - GLY
+    n_terminus: acetyl
+    c_terminus: n_methylamide
+    atom_counts:
+    - 13
+    - 7
+    - 13
+    backbone_bonds: 2
+    disulfides: []
+    net_charge: 0
+    cmap_terms: 3
+  script:
+    atom_count: 33
+    heavy_atom_count: 17
+    residue_charges:
+    - '+0.00'
+    - '+0.00'
+    - '+0.00'
+  parameters:
+    coverage:
+      liaisons:
+      - 32
+      - 0
+      - 0
+      angles:
+      - 54
+      - 0
+      - 0
+      dièdres:
+      - 64
+      - 0
+      - 0
+      impropres:
+      - 0
+      - 8
+      - 0
+      CMAP:
+      - 3
+      - 0
+      - 0
+    wildcard_only:
+    - impropres C CT2 NH1 O
+    - impropres C CT3 NH1 O
+    - impropres NH1 C CT2 H
+    - impropres NH1 C CT3 H
+    types_with_14:
+    - CT2
+    - CT3
+    - NH1
+    - O
+    nbfix: []

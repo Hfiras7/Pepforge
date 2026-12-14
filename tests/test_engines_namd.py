@@ -176,7 +176,7 @@ def _rewrite_section(source: Path, target: Path, label: str, width: int, edit: o
 # ------------------------------------------------------------------ données
 
 
-@pytest.mark.parametrize(("folder", "count"), [(DATA, 55), (M7_1, 3)])
+@pytest.mark.parametrize(("folder", "count"), [(DATA, 73), (M7_1, 3)])
 def test_test_files_are_byte_identical(folder: Path, count: int) -> None:
     lines = (folder / "SHA256SUMS").read_text(encoding="ascii").splitlines()
     assert len(lines) == count
@@ -1105,6 +1105,22 @@ def test_reread_failure_raises_after_pass(tmp_path: Path, monkeypatch: pytest.Mo
         )
     assert caught.value.category == "reread"
     assert "reread.pdb_order" in str(caught.value)
+
+
+def test_produced_files_with_a_default_patch_are_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """I25 de M7.2b.1 (équivalence acceptée sous condition, 11 décembre 2026) : fichiers
+    **produits** portant une ligne `REMARKS defaultpatch` refusés par la relecture (E16) après
+    un passage psfgen conforme. Fichiers déclarés : `test_topology_checks.py`."""
+    passed = RunVerdict("psfgen", RunStatus.PASS, returncode=0)
+    _fake_run(monkeypatch, passed, (ERRORS / "out_defaut.psf", ERRORS / "gggnme_out.pdb"))
+    with pytest.raises(ExternalRunFailedError) as caught:
+        NamdWriter(_toolchain()).write_topology(
+            _structure("Ac-GGG-NHMe", "extended"), _parameters("Ac-GGG-NHMe"), tmp_path
+        )
+    assert caught.value.category == "reread"
+    assert "reread.default_patch" in str(caught.value)
 
 
 def test_conform_outputs_reread_charge_and_count(

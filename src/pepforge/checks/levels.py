@@ -126,17 +126,16 @@ décisions ne sont pas vérifiables, et l'audit rend un échec à partir du seui
 
 CONTROLS: tuple[Control, ...] = (
     # Niveau 0 : conformité des fichiers. Comparaisons de `checks.inventory.compare` entre
-    # l'inventaire attendu et l'inventaire relu dans les fichiers produits : aucune étape ne
-    # relit encore ces fichiers, d'où « pas encore implémenté (7) » (arbitrage de Firas du
-    # 3 décembre 2026, M4.4). Leur recouvrement avec les `script.*` se règle à l'étape 7.
-    # `checks.inventory.compare` produit déjà ces identifiants : il ne doit pas alimenter
-    # `audit` avant l'étape 7, qui décidera de leur disponibilité (revue de code de M4.4).
+    # l'inventaire attendu et l'inventaire relu dans le `.psf` produit, jugées par l'étape de
+    # topologie NAMD (`pipeline.topology_checks`, M7.2b). Recouvrement avec les `script.*`
+    # réglé par Firas le 10 décembre 2026 (Q-M7.2b.0-1, option A) : les deux familles sont
+    # gardées, faces attendues de sources distinctes ; un même défaut peut faire échouer
+    # plusieurs contrôles. Sans `.psf` relu : `FAIL` « non exécuté » (Q-M7.2b.0-2).
     Control(
         "inventory.residue_sequence",
         ValidationLevel.FILE_CONFORMITY,
         "séquence et ordre des résidus",
-        available=False,
-        pending_step="7",
+        available=True,
         checklist_item="structure.residue_count",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
@@ -148,21 +147,20 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.atom_counts",
         ValidationLevel.FILE_CONFORMITY,
         "nombre d'atomes par résidu",
-        available=False,
-        pending_step="7",
+        available=True,
         checklist_item="structure.missing_atoms",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "nombre d'atomes de chaque résidu d'après le `Peptide` et la bibliothèque de résidus"
+            "nombre d'atomes de chaque résidu d'après le `Peptide` et la topologie attendue du "
+            "`.rtf` (M7.1)"
         ),
     ),
     Control(
         "inventory.backbone_bonds",
         ValidationLevel.FILE_CONFORMITY,
         "liaisons du squelette, donc absence de rupture de chaîne",
-        available=False,
-        pending_step="7",
+        available=True,
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=("une liaison C(i)–N(i+1) par paire de résidus consécutifs du `Peptide`"),
@@ -171,32 +169,31 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.n_terminus",
         ValidationLevel.FILE_CONFORMITY,
         "extrémité N conforme au patch demandé",
-        available=False,
-        pending_step="7",
+        available=True,
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "extrémité N déclarée dans le `Peptide` (clé interne, pas un nom de champ de force)"
+            "extrémité N déclarée dans le `Peptide` (clé interne, pas un nom de champ de force), "
+            "comparée au patch relu sur la ligne REMARKS du `.psf`"
         ),
     ),
     Control(
         "inventory.c_terminus",
         ValidationLevel.FILE_CONFORMITY,
         "extrémité C conforme au patch demandé",
-        available=False,
-        pending_step="7",
+        available=True,
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "extrémité C déclarée dans le `Peptide` (clé interne, pas un nom de champ de force)"
+            "extrémité C déclarée dans le `Peptide` (clé interne, pas un nom de champ de force), "
+            "comparée au patch relu sur la ligne REMARKS du `.psf`"
         ),
     ),
     Control(
         "inventory.disulfides",
         ValidationLevel.FILE_CONFORMITY,
         "ponts disulfure effectivement présents",
-        available=False,
-        pending_step="7",
+        available=True,
         checklist_item="structure.links_and_modifications",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
@@ -206,8 +203,7 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.net_charge",
         ValidationLevel.FILE_CONFORMITY,
         "charge nette relue dans le fichier produit",
-        available=False,
-        pending_step="7",
+        available=True,
         checklist_item="parametrisation.net_charge",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
@@ -219,13 +215,12 @@ CONTROLS: tuple[Control, ...] = (
         "inventory.cmap_terms",
         ValidationLevel.FILE_CONFORMITY,
         "nombre de termes CMAP, aucun omis silencieusement",
-        available=False,
-        pending_step="7",
+        available=True,
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "termes CMAP attendus depuis le `Peptide` et le `ParameterSet` (aucun pour un résidu "
-            "aza-β³)"
+            "termes CMAP attendus depuis le `Peptide` et le `ParameterSet` (topologie attendue du "
+            "`.rtf`, M7.1 ; aucun pour un résidu aza-β³)"
         ),
     ),
     # Module 4, M4.4 (Q-M44-1 de Firas, 3 décembre 2026) : contrôles d'étape de l'entrée
@@ -488,15 +483,13 @@ CONTROLS: tuple[Control, ...] = (
         ),
     ),
     # Contrôles de fin de script (règle de travail 5 ; arbitrage Q-M4-6 de Firas). Inscrits
-    # au catalogue dès M4.1 avec leur face attendue ; la face produite ne peut être lue
-    # qu'avec la topologie écrite à l'étape 7 : d'ici là, l'audit les rapporte en échec
-    # « pas encore implémenté (7) », jamais en silence.
+    # au catalogue dès M4.1 avec leur face attendue ; face produite relue dans le `.psf` par
+    # l'étape de topologie NAMD depuis M7.2b (`pipeline.topology_checks`).
     Control(
         "script.net_charge",
         ValidationLevel.FILE_CONFORMITY,
         "charge nette relue dans les fichiers produits par le script",
-        available=False,
-        pending_step="7",
+        available=True,
         checklist_item="parametrisation.net_charge",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
@@ -509,38 +502,37 @@ CONTROLS: tuple[Control, ...] = (
         "script.atom_count",
         ValidationLevel.FILE_CONFORMITY,
         "nombre d'atomes relu dans les fichiers produits par le script",
-        available=False,
-        pending_step="7",
+        available=True,
         checklist_item="structure.missing_atoms",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
             "atomes lourds attendus depuis le `Peptide` et le CCD versionné : atomes lourds non "
             "partants de chaque résidu, atomes partants lourds de l'acide C-terminal libre (OXT), "
-            "atomes lourds du groupe terminal déclaré (ACE, NH2, NME) ; hydrogènes renvoyés à "
-            "l'étape 6"
+            "atomes lourds du groupe terminal déclaré (ACE, NH2, NME) ; nombre total d'atomes "
+            "depuis la topologie attendue du `.rtf` (M7.1)"
         ),
     ),
     Control(
         "script.missing_parameters",
         ValidationLevel.FILE_CONFORMITY,
-        "aucun paramètre manquant dans les fichiers produits ni dans le journal de l'outil",
-        available=False,
-        pending_step="7",
+        "aucun terme du fichier produit sans entrée dans le fichier de paramètres",
+        available=True,
         checklist_item="parametrisation.missing_parameters",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "aucun paramètre manquant (sans calcul) ; rattaché à `energy.single_point` et à la "
-            "relecture du journal de `psfgen`"
+            "aucun paramètre manquant : chaque terme du `.psf` a une entrée du `.prm` (exacte ou à "
+            "joker seulement ; l'entrée retenue par NAMD n'est pas jugée), chaque type une ligne "
+            "NONBONDED ; verdict de "
+            "NAMD ajouté en M7.2a (`energy.single_point`)"
         ),
     ),
     Control(
         "script.termini",
         ValidationLevel.FILE_CONFORMITY,
         "extrémités du système produit jugées par leurs atomes, pas par leur nom",
-        available=False,
-        pending_step="7",
+        available=True,
         checklist_item="structure.termini",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,

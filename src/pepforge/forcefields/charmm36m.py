@@ -236,6 +236,84 @@ def load_charmm36m() -> Charmm36mTable:
         ) from error
 
 
+# --------------------------------------------------------------- relecture d'un .psf (M7.2b)
+
+
+@dataclass(frozen=True)
+class TerminusPatch:
+    """Ce qu'un patch terminal de la table dit de l'extrémité qu'il pose."""
+
+    side: str
+    """`N` ou `C`."""
+
+    terminus: str
+    """Clé PepForge de l'extrémité (`acetyl`, `free_amine`…)."""
+
+    state: str | None
+    """État du module 2 (`nterm_protonated`…), `None` pour un groupe terminal non ionisable."""
+
+
+def terminus_patches(table: Charmm36mTable) -> dict[str, TerminusPatch]:
+    """Patch terminal de la table → extrémité qu'il pose (traduction inverse de l'étape 6).
+
+    Un même patch déclaré pour deux extrémités différentes rendrait la relecture ambiguë :
+    `ReferenceDataError`, jamais un choix.
+    """
+    found: dict[str, TerminusPatch] = {}
+    for side, rows in (("N", table.n_terminus), ("C", table.c_terminus)):
+        for row in rows:
+            if not row.patch:
+                continue
+            entry = TerminusPatch(side, row.terminus, row.state)
+            if found.setdefault(row.patch, entry) != entry:
+                raise ReferenceDataError(
+                    f"{NAMES_TABLE} : patch {row.patch} déclaré pour deux extrémités "
+                    f"({found[row.patch]} et {entry}) : relecture ambiguë"
+                )
+    return found
+
+
+def residue_codes(table: Charmm36mTable) -> dict[str, str]:
+    """`RESI` de la table → code PepForge du résidu (`HSP` → `HIS`), sans ambiguïté."""
+    found: dict[str, str] = {}
+    for row in table.residues:
+        if not row.resi:
+            continue
+        if found.setdefault(row.resi, row.code) != row.code:
+            raise ReferenceDataError(
+                f"{NAMES_TABLE} : RESI {row.resi} déclaré pour {found[row.resi]} et {row.code} : "
+                "relecture ambiguë"
+            )
+    return found
+
+
+@lru_cache(maxsize=1)
+def _mass_classification() -> tuple[dict[str, Decimal], Decimal, str]:
+    raw: Any = _read_yaml(DECLARATIONS).get("element_from_mass")
+    try:
+        masses = {str(e): Decimal(str(m)) for e, m in raw["masses"].items()}
+        tolerance = Decimal(str(raw["tolerance"]))
+        source = str(raw["source"])
+    except (KeyError, TypeError, AttributeError, InvalidOperation) as error:
+        raise ReferenceDataError(
+            f"{DECLARATIONS} : `element_from_mass` mal formé : {type(error).__name__} {error}"
+        ) from error
+    return masses, tolerance, source
+
+
+def element_from_mass(mass: Decimal) -> str:
+    """Élément d'un atome du toppar d'après sa masse (classement déclaré dans
+    `charmm36m.yaml`, `element_from_mass`) ; masse hors classement : `ReferenceDataError`."""
+    masses, tolerance, source = _mass_classification()
+    found = [element for element, value in masses.items() if abs(value - mass) <= tolerance]
+    if len(found) != 1:
+        raise ReferenceDataError(
+            f"masse {mass} : {'aucun élément' if not found else 'plusieurs éléments'} dans le "
+            f"classement `element_from_mass` de {DECLARATIONS} ({source})"
+        )
+    return found[0]
+
+
 class Charmm36mAdapter:
     """CHARMM36m pour NAMD, lu dans le toppar `toppar_c36_feb26` versionné."""
 

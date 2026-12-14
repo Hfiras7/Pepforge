@@ -40,27 +40,19 @@ def test_level_zero_is_entirely_about_file_conformity() -> None:
     assert "torsion.profile_vs_quantum" not in labels
 
 
-def test_level_zero_controls_are_available_except_script_inventory_and_interface() -> None:
-    """Depuis M4.2b, tout le niveau 0 est outillé, sauf les contrôles de fin de script et
-    `inventory.*` (étape 7) et le chevauchement à l'interface peptide–récepteur (étape 12,
-    complexe seul).
-    `structure.geometry` est retiré du catalogue (Q-M42b-7). Depuis M4.4 (arbitrage de Firas
-    du 3 décembre 2026), les huit comparaisons `inventory.*` attendent elles aussi l'étape 7,
-    qui relira les fichiers produits."""
+def test_level_zero_controls_are_available_except_the_interface() -> None:
+    """Depuis M7.2b (arbitrage de Firas du 10 décembre 2026, Q-M7.2b.0-9), tout le niveau 0 est
+    outillé, `script.*` et `inventory.*` compris (jugés sur le `.psf` relu), sauf le
+    chevauchement à l'interface peptide–récepteur (étape 12, complexe seul).
+    `structure.geometry` est retiré du catalogue (Q-M42b-7)."""
     assert "structure.geometry" not in {c.control_id for c in CONTROLS}
     free = {c.control_id for c in unavailable(ValidationLevel.FILE_CONFORMITY, goal=FREE)}
     missing = {c.control_id for c in unavailable(ValidationLevel.FILE_CONFORMITY)}
-    assert missing - free == {"structure.clashes_interface"}
-    inventory = {c.control_id for c in CONTROLS if c.control_id.startswith("inventory.")}
-    assert len(inventory) == 8
-    assert free == {
-        "script.net_charge",
-        "script.atom_count",
-        "script.missing_parameters",
-        "script.termini",
-        *inventory,
-    }
-    assert all(c.pending_step == "7" for c in CONTROLS if c.control_id in inventory)
+    assert missing == {"structure.clashes_interface"}
+    assert free == set()
+    twelve = [c for c in CONTROLS if c.control_id.startswith(("inventory.", "script."))]
+    assert len(twelve) == 12
+    assert all(c.available and c.pending_step is None for c in twelve)
 
 
 def test_a_requested_but_unexecuted_control_fails() -> None:

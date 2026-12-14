@@ -1,0 +1,1504 @@
+provenance:
+  python: 3.13.18
+  pyyaml: 6.0.3
+  commit: f4a35fe98f6e7e8b8aa1c0e45eb8a6acb5c572ef
+  working_tree_modified: []
+  expected_table: validation/data/module07_inventory_expected.yaml
+  expected_table_sha256: a0395e72123c9ef4eecc023dcfe74b6f0fa123f631cd857b7711eb234d5c4f4f
+  outil_externe: aucun (relevés réels de M7.0)
+cases:
+- id: 1
+  sequence: H-GGG-OH
+  psf: cas01.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT2, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 20 terme(s) à joker seulement, 7 type(s) distinct(s) (dièdres C CT2 NH3 HC;
+    dièdres HB2 CT2 CC OC; dièdres HB2 CT2 NH3 HC; dièdres NH1 CT2 CC OC; impropres C CT2 NH1 O; impropres
+    CC CT2 OC OC; impropres NH1 C CT2 H) ; joker seulement = entrée trouvée (convention CHARMM, source
+    à lire) ; quelle entrée NAMD retient : à déterminer (M7.2a)'
+- id: 2
+  sequence: Ac-GGG-NH2
+  psf: cas02.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT2, CT3, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 14 terme(s) à joker seulement, 8 type(s) distinct(s) (dièdres HB2 CT2 CC NH2;
+    dièdres HB2 CT2 CC O; dièdres NH1 CT2 CC NH2; dièdres NH1 CT2 CC O; impropres C CT2 NH1 O; impropres
+    C CT3 NH1 O; impropres NH1 C CT2 H; impropres NH2 CC H H) ; joker seulement = entrée trouvée (convention
+    CHARMM, source à lire) ; quelle entrée NAMD retient : à déterminer (M7.2a)'
+  - dernier résidu sans CMAP (CT2, toppar figé)
+- id: 3
+  sequence: Ac-GPG-NH2
+  psf: cas03.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CP1, CP2, CP3, CT2, CT3, N, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 40 terme(s) à joker seulement, 23 type(s) distinct(s) (dièdres C CP1 CP2 CP2;
+    dièdres C CP1 CP2 HA2; dièdres CP1 CP2 CP2 CP3; dièdres CP1 CP2 CP2 HA2; dièdres CP2 CP2 CP1 HB1;
+    dièdres CP2 CP2 CP1 N; dièdres CP2 CP2 CP3 HA2; dièdres CP2 CP2 CP3 N; dièdres CP3 CP2 CP2 HA2; dièdres
+    HA2 CP2 CP1 HB1; dièdres HA2 CP2 CP1 N; dièdres HA2 CP2 CP2 HA2; dièdres HA2 CP2 CP3 HA2; dièdres
+    HA2 CP2 CP3 N; dièdres HB2 CT2 CC NH2; dièdres HB2 CT2 CC O; dièdres NH1 CT2 CC NH2; dièdres NH1 CT2
+    CC O; impropres C CP1 NH1 O; impropres C CT2 N O; impropres C CT3 NH1 O; impropres NH1 C CT2 H; impropres
+    NH2 CC H H) ; joker seulement = entrée trouvée (convention CHARMM, source à lire) ; quelle entrée
+    NAMD retient : à déterminer (M7.2a)'
+  - dernier résidu sans CMAP (CT2, toppar figé)
+- id: 4
+  sequence: Ac-KDEY-NH2
+  psf: cas04.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT1, CT2, CT2A, CT3, HP, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 22 terme(s) à joker seulement, 14 type(s) distinct(s) (dièdres CC CT1 CT2 HA2;
+    dièdres CT2 CT1 CC NH2; dièdres CT2 CT1 CC O; dièdres CT2A CT2 CC OC; dièdres HB1 CT1 CC NH2; dièdres
+    HB1 CT1 CC O; dièdres NH1 CT1 CC NH2; dièdres NH1 CT1 CC O; impropres C CT1 NH1 O; impropres C CT3
+    NH1 O; impropres CC CT2 OC OC; impropres CC CT2A OC OC; impropres NH1 C CT1 H; impropres NH2 CC H
+    H) ; joker seulement = entrée trouvée (convention CHARMM, source à lire) ; quelle entrée NAMD retient
+    : à déterminer (M7.2a)'
+  - dernier résidu sans CMAP (CT2, toppar figé)
+- id: 5
+  sequence: Ac-EEEE-NH2
+  psf: cas05.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT1, CT2, CT2A, CT3, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 28 terme(s) à joker seulement, 12 type(s) distinct(s) (dièdres CT2A CT1 CC
+    NH2; dièdres CT2A CT1 CC O; dièdres CT2A CT2 CC OC; dièdres HB1 CT1 CC NH2; dièdres HB1 CT1 CC O;
+    dièdres NH1 CT1 CC NH2; dièdres NH1 CT1 CC O; impropres C CT1 NH1 O; impropres C CT3 NH1 O; impropres
+    CC CT2 OC OC; impropres NH1 C CT1 H; impropres NH2 CC H H) ; joker seulement = entrée trouvée (convention
+    CHARMM, source à lire) ; quelle entrée NAMD retient : à déterminer (M7.2a)'
+  - dernier résidu sans CMAP (CT2, toppar figé)
+- id: 6
+  sequence: H-GDG-OH
+  psf: cas06.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT1, CT2, NH1, O, OB'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 34 terme(s) à joker seulement, 20 type(s) distinct(s) (dièdres C CT1 CT2 CD;
+    dièdres C CT2 NH3 HC; dièdres CD CT2 CT1 HB1; dièdres CD CT2 CT1 NH1; dièdres CT1 CT2 CD OB; dièdres
+    CT1 CT2 CD OH1; dièdres CT2 CD OH1 H; dièdres H OH1 CD OB; dièdres HA2 CT2 CD OB; dièdres HA2 CT2
+    CD OH1; dièdres HB2 CT2 CD OB; dièdres HB2 CT2 CD OH1; dièdres HB2 CT2 NH3 HC; dièdres NH1 CT2 CD
+    OB; dièdres NH1 CT2 CD OH1; impropres C CT1 NH1 O; impropres C CT2 NH1 O; impropres CD CT2 OH1 OB;
+    impropres NH1 C CT1 H; impropres NH1 C CT2 H) ; joker seulement = entrée trouvée (convention CHARMM,
+    source à lire) ; quelle entrée NAMD retient : à déterminer (M7.2a)'
+- id: 7
+  sequence: Ac-GHG-NH2
+  psf: cas07.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT1, CT2, CT2A, CT3, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 14 terme(s) à joker seulement, 10 type(s) distinct(s) (dièdres HB2 CT2 CC NH2;
+    dièdres HB2 CT2 CC O; dièdres NH1 CT2 CC NH2; dièdres NH1 CT2 CC O; impropres C CT1 NH1 O; impropres
+    C CT2 NH1 O; impropres C CT3 NH1 O; impropres NH1 C CT1 H; impropres NH1 C CT2 H; impropres NH2 CC
+    H H) ; joker seulement = entrée trouvée (convention CHARMM, source à lire) ; quelle entrée NAMD retient
+    : à déterminer (M7.2a)'
+  - dernier résidu sans CMAP (CT2, toppar figé)
+- id: 8
+  sequence: Ac-GHG-NH2
+  psf: cas08.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT1, CT2, CT3, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 14 terme(s) à joker seulement, 10 type(s) distinct(s) (dièdres HB2 CT2 CC NH2;
+    dièdres HB2 CT2 CC O; dièdres NH1 CT2 CC NH2; dièdres NH1 CT2 CC O; impropres C CT1 NH1 O; impropres
+    C CT2 NH1 O; impropres C CT3 NH1 O; impropres NH1 C CT1 H; impropres NH1 C CT2 H; impropres NH2 CC
+    H H) ; joker seulement = entrée trouvée (convention CHARMM, source à lire) ; quelle entrée NAMD retient
+    : à déterminer (M7.2a)'
+  - dernier résidu sans CMAP (CT2, toppar figé)
+- id: 9
+  sequence: H-CG-OH
+  psf: cas09.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT1, CT2, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 21 terme(s) à joker seulement, 10 type(s) distinct(s) (dièdres C CT1 NH3 HC;
+    dièdres CT2 CT1 NH3 HC; dièdres HA2 CT2 CT1 NH3; dièdres HB1 CT1 NH3 HC; dièdres HB2 CT2 CC OC; dièdres
+    NH1 CT2 CC OC; dièdres NH3 CT1 CT2 S; impropres C CT1 NH1 O; impropres CC CT2 OC OC; impropres NH1
+    C CT2 H) ; joker seulement = entrée trouvée (convention CHARMM, source à lire) ; quelle entrée NAMD
+    retient : à déterminer (M7.2a)'
+- id: 10
+  sequence: Ac-RGDS-NH2
+  psf: cas10.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT1, CT2, CT2A, CT3, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : NC2–OC (.prm l. 3431)'
+  - 'relevé sans verdict : 21 terme(s) à joker seulement, 16 type(s) distinct(s) (dièdres CC CT1 CT2 HA2;
+    dièdres CC CT1 CT2 OH1; dièdres CT2 CT1 CC NH2; dièdres CT2 CT1 CC O; dièdres HB1 CT1 CC NH2; dièdres
+    HB1 CT1 CC O; dièdres NH1 CT1 CC NH2; dièdres NH1 CT1 CC O; impropres C CT1 NH1 O; impropres C CT2
+    NH1 O; impropres C CT3 NH1 O; impropres C NC2 NC2 NC2; impropres CC CT2A OC OC; impropres NH1 C CT1
+    H; impropres NH1 C CT2 H; impropres NH2 CC H H) ; joker seulement = entrée trouvée (convention CHARMM,
+    source à lire) ; quelle entrée NAMD retient : à déterminer (M7.2a)'
+  - dernier résidu sans CMAP (CT2, toppar figé)
+- id: 11
+  sequence: H-RGDS-OH
+  psf: cas11.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT1, CT2, CT2A, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : NC2–OC (.prm l. 3431)'
+  - 'relevé sans verdict : 30 terme(s) à joker seulement, 17 type(s) distinct(s) (dièdres C CT1 NH3 HC;
+    dièdres CC CT1 CT2 HA2; dièdres CC CT1 CT2 OH1; dièdres CT2 CT1 CC OC; dièdres CT2 CT1 NH3 HC; dièdres
+    CT2 CT2 CT1 NH3; dièdres HA2 CT2 CT1 NH3; dièdres HB1 CT1 CC OC; dièdres HB1 CT1 NH3 HC; dièdres NH1
+    CT1 CC OC; impropres C CT1 NH1 O; impropres C CT2 NH1 O; impropres C NC2 NC2 NC2; impropres CC CT1
+    OC OC; impropres CC CT2A OC OC; impropres NH1 C CT1 H; impropres NH1 C CT2 H) ; joker seulement =
+    entrée trouvée (convention CHARMM, source à lire) ; quelle entrée NAMD retient : à déterminer (M7.2a)'
+- id: 12
+  sequence: Ac-GGG-NHMe
+  psf: cas12.psf
+  verdicts:
+    inventory.residue_sequence: pass
+    inventory.atom_counts: pass
+    inventory.backbone_bonds: pass
+    inventory.n_terminus: pass
+    inventory.c_terminus: pass
+    inventory.disulfides: pass
+    inventory.net_charge: pass
+    inventory.cmap_terms: pass
+    script.net_charge: pass
+    script.atom_count: pass
+    script.missing_parameters: pass
+    script.termini: pass
+  notes:
+  - un même défaut peut faire échouer plusieurs contrôles
+  - 'relevé sans verdict : types à paramètres 1-4 explicites : CT2, CT3, NH1, O'
+  - 'relevé sans verdict : NBFIX applicables : aucune'
+  - 'relevé sans verdict : 8 terme(s) à joker seulement, 4 type(s) distinct(s) (impropres C CT2 NH1 O;
+    impropres C CT3 NH1 O; impropres NH1 C CT2 H; impropres NH1 C CT3 H) ; joker seulement = entrée trouvée
+    (convention CHARMM, source à lire) ; quelle entrée NAMD retient : à déterminer (M7.2a)'
+fail_example:
+  psf: cas02.psf
+  against: 12
+  failed: &id001
+  - inventory.atom_counts
+  - inventory.c_terminus
+  - inventory.cmap_terms
+  - script.atom_count
+  - script.termini
+summary:
+  checks: 219
+  passed: 219
+  failed: []
+  cases: 12
+checks:
+- check: SHA-256 du .rtf versionné = celui de la table
+  ok: true
+  detail: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+- check: SHA-256 du .prm versionné = SHA256SUMS du toppar figé
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'peptides/cas01.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: 86b9c32ec991de3b1332fa20cf65a9bb212d24aedb3761164f48430407a1281f
+- check: 'peptides/cas02.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: 9571f4f367b105ab8cc2debc537b5c65e0e2c1d60899949f269eb1107f4a1622
+- check: 'peptides/cas03.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: 12dcd5a940870a2d103061377e6eda2b54abc2de5d0adf9a91b6e7fb1ae30641
+- check: 'peptides/cas04.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: c8a8b4eb21f9619f7af2bf374c3056dfa45f179747000133e5c3f3de71a7019c
+- check: 'peptides/cas05.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: 309858c68554e3f277fd9bb1dbdd873d590b079383db576b505b87bda1e2dd6a
+- check: 'peptides/cas06.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: 8dccb2c70f489e48e0c5313f35ccdc08ea2b9332656f9989506b6a912ee2cc9b
+- check: 'peptides/cas07.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: c40c768b543d404d62a14579900955c5b9240603fe1dddbdfb0ba5732fdb49b2
+- check: 'peptides/cas08.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: cc6ad31d4864ad56a9bf0f5460e8f5cd1d9127ba96c6d58e10092cfc4cf3e59b
+- check: 'peptides/cas09.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: ebf157b038fba273c3306192eaef5612cecdeea999ef0bd88fc44abe3e669a72
+- check: 'peptides/cas10.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: bc8ed164613fa5c37ab9cfbc1c335776bb7910ef47ab25c6edb07a78e2d646af
+- check: 'peptides/cas11.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: 9ede6ad3bdeb6fce863e0349e73c1821ec2fb61d34677b586a42f58c290e9df2
+- check: 'peptides/cas12.psf : SHA-256 = SHA256SUMS'
+  ok: true
+  detail: 22b188957d3b68f23e518f78c97774d4ee389c8c3545872d37fbaacff1fef1e2
+- check: 'cas 1 H-GGG-OH : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 1 H-GGG-OH : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 24
+  - 13
+- check: 'cas 1 H-GGG-OH : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+1.00'
+  - '+0.00'
+  - '-1.00'
+- check: 'cas 1 H-GGG-OH : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +0 ; par résidu +1, +0, -1
+- check: 'cas 1 H-GGG-OH : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 23
+    - 0
+    - 0
+    angles:
+    - 39
+    - 0
+    - 0
+    dièdres:
+    - 32
+    - 15
+    - 0
+    impropres:
+    - 0
+    - 5
+    - 0
+    CMAP:
+    - 1
+    - 0
+    - 0
+- check: 'cas 1 H-GGG-OH : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 1 H-GGG-OH : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT2
+  - NH1
+  - O
+- check: 'cas 1 H-GGG-OH : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 1 H-GGG-OH : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 2 Ac-GGG-NH2 : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 2 Ac-GGG-NH2 : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 30
+  - 16
+- check: 'cas 2 Ac-GGG-NH2 : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+0.00'
+  - '+0.00'
+  - '+0.00'
+- check: 'cas 2 Ac-GGG-NH2 : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +0 ; par résidu +0, +0, +0
+- check: 'cas 2 Ac-GGG-NH2 : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 29
+    - 0
+    - 0
+    angles:
+    - 48
+    - 0
+    - 0
+    dièdres:
+    - 52
+    - 6
+    - 0
+    impropres:
+    - 2
+    - 8
+    - 0
+    CMAP:
+    - 2
+    - 0
+    - 0
+- check: 'cas 2 Ac-GGG-NH2 : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 2 Ac-GGG-NH2 : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT2
+  - CT3
+  - NH1
+  - O
+- check: 'cas 2 Ac-GGG-NH2 : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 2 Ac-GGG-NH2 : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 3 Ac-GPG-NH2 : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 3 Ac-GPG-NH2 : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 37
+  - 19
+- check: 'cas 3 Ac-GPG-NH2 : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+0.00'
+  - '+0.00'
+  - '+0.00'
+- check: 'cas 3 Ac-GPG-NH2 : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +0 ; par résidu +0, +0, +0
+- check: 'cas 3 Ac-GPG-NH2 : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 37
+    - 0
+    - 0
+    angles:
+    - 66
+    - 0
+    - 0
+    dièdres:
+    - 58
+    - 33
+    - 0
+    impropres:
+    - 3
+    - 7
+    - 0
+    CMAP:
+    - 2
+    - 0
+    - 0
+- check: 'cas 3 Ac-GPG-NH2 : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 3 Ac-GPG-NH2 : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CP1
+  - CP2
+  - CP3
+  - CT2
+  - CT3
+  - N
+  - NH1
+  - O
+- check: 'cas 3 Ac-GPG-NH2 : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 3 Ac-GPG-NH2 : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 4 Ac-KDEY-NH2 : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 4 Ac-KDEY-NH2 : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 79
+  - 42
+- check: 'cas 4 Ac-KDEY-NH2 : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+1.00'
+  - '-1.00'
+  - '-1.00'
+  - '+0.00'
+- check: 'cas 4 Ac-KDEY-NH2 : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: -1 ; par résidu +1, -1, -1, +0
+- check: 'cas 4 Ac-KDEY-NH2 : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 79
+    - 0
+    - 0
+    angles:
+    - 139
+    - 0
+    - 0
+    dièdres:
+    - 189
+    - 10
+    - 0
+    impropres:
+    - 2
+    - 12
+    - 0
+    CMAP:
+    - 3
+    - 0
+    - 0
+- check: 'cas 4 Ac-KDEY-NH2 : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 4 Ac-KDEY-NH2 : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT1
+  - CT2
+  - CT2A
+  - CT3
+  - HP
+  - NH1
+  - O
+- check: 'cas 4 Ac-KDEY-NH2 : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 4 Ac-KDEY-NH2 : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 5 Ac-EEEE-NH2 : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 5 Ac-EEEE-NH2 : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 69
+  - 40
+- check: 'cas 5 Ac-EEEE-NH2 : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '-1.00'
+  - '-1.00'
+  - '-1.00'
+  - '-1.00'
+- check: 'cas 5 Ac-EEEE-NH2 : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: -4 ; par résidu -1, -1, -1, -1
+- check: 'cas 5 Ac-EEEE-NH2 : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 68
+    - 0
+    - 0
+    angles:
+    - 120
+    - 0
+    - 0
+    dièdres:
+    - 156
+    - 14
+    - 0
+    impropres:
+    - 2
+    - 14
+    - 0
+    CMAP:
+    - 3
+    - 0
+    - 0
+- check: 'cas 5 Ac-EEEE-NH2 : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 5 Ac-EEEE-NH2 : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT1
+  - CT2
+  - CT2A
+  - CT3
+  - NH1
+  - O
+- check: 'cas 5 Ac-EEEE-NH2 : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 5 Ac-EEEE-NH2 : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 6 H-GDG-OH : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 6 H-GDG-OH : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 31
+  - 17
+- check: 'cas 6 H-GDG-OH : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+1.00'
+  - '+0.00'
+  - '+0.00'
+- check: 'cas 6 H-GDG-OH : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +1 ; par résidu +1, +0, +0
+- check: 'cas 6 H-GDG-OH : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 30
+    - 0
+    - 0
+    angles:
+    - 50
+    - 0
+    - 0
+    dièdres:
+    - 38
+    - 28
+    - 0
+    impropres:
+    - 0
+    - 6
+    - 0
+    CMAP:
+    - 1
+    - 0
+    - 0
+- check: 'cas 6 H-GDG-OH : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 6 H-GDG-OH : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT1
+  - CT2
+  - NH1
+  - O
+  - OB
+- check: 'cas 6 H-GDG-OH : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 6 H-GDG-OH : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 7 Ac-GHG-NH2 : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 7 Ac-GHG-NH2 : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 41
+  - 22
+- check: 'cas 7 Ac-GHG-NH2 : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+0.00'
+  - '+1.00'
+  - '+0.00'
+- check: 'cas 7 Ac-GHG-NH2 : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +1 ; par résidu +0, +1, +0
+- check: 'cas 7 Ac-GHG-NH2 : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 41
+    - 0
+    - 0
+    angles:
+    - 69
+    - 0
+    - 0
+    dièdres:
+    - 87
+    - 6
+    - 0
+    impropres:
+    - 6
+    - 8
+    - 0
+    CMAP:
+    - 2
+    - 0
+    - 0
+- check: 'cas 7 Ac-GHG-NH2 : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 7 Ac-GHG-NH2 : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT1
+  - CT2
+  - CT2A
+  - CT3
+  - NH1
+  - O
+- check: 'cas 7 Ac-GHG-NH2 : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 7 Ac-GHG-NH2 : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 8 Ac-GHG-NH2 : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 8 Ac-GHG-NH2 : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 40
+  - 22
+- check: 'cas 8 Ac-GHG-NH2 : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+0.00'
+  - '+0.00'
+  - '+0.00'
+- check: 'cas 8 Ac-GHG-NH2 : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +0 ; par résidu +0, +0, +0
+- check: 'cas 8 Ac-GHG-NH2 : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 40
+    - 0
+    - 0
+    angles:
+    - 67
+    - 0
+    - 0
+    dièdres:
+    - 83
+    - 6
+    - 0
+    impropres:
+    - 8
+    - 8
+    - 0
+    CMAP:
+    - 2
+    - 0
+    - 0
+- check: 'cas 8 Ac-GHG-NH2 : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 8 Ac-GHG-NH2 : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT1
+  - CT2
+  - CT3
+  - NH1
+  - O
+- check: 'cas 8 Ac-GHG-NH2 : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 8 Ac-GHG-NH2 : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 9 H-CG-OH : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 9 H-CG-OH : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 21
+  - 11
+- check: 'cas 9 H-CG-OH : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+1.00'
+  - '-1.00'
+- check: 'cas 9 H-CG-OH : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +0 ; par résidu +1, -1
+- check: 'cas 9 H-CG-OH : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 20
+    - 0
+    - 0
+    angles:
+    - 34
+    - 0
+    - 0
+    dièdres:
+    - 25
+    - 18
+    - 0
+    impropres:
+    - 0
+    - 3
+    - 0
+    CMAP:
+    - 0
+    - 0
+    - 0
+- check: 'cas 9 H-CG-OH : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 9 H-CG-OH : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT1
+  - CT2
+  - NH1
+  - O
+- check: 'cas 9 H-CG-OH : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 9 H-CG-OH : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 10 Ac-RGDS-NH2 : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 10 Ac-RGDS-NH2 : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 63
+  - 33
+- check: 'cas 10 Ac-RGDS-NH2 : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+1.00'
+  - '+0.00'
+  - '-1.00'
+  - '+0.00'
+- check: 'cas 10 Ac-RGDS-NH2 : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +0 ; par résidu +1, +0, -1, +0
+- check: 'cas 10 Ac-RGDS-NH2 : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 62
+    - 0
+    - 0
+    angles:
+    - 106
+    - 0
+    - 0
+    dièdres:
+    - 137
+    - 9
+    - 0
+    impropres:
+    - 4
+    - 12
+    - 0
+    CMAP:
+    - 3
+    - 0
+    - 0
+- check: 'cas 10 Ac-RGDS-NH2 : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 10 Ac-RGDS-NH2 : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT1
+  - CT2
+  - CT2A
+  - CT3
+  - NH1
+  - O
+- check: 'cas 10 Ac-RGDS-NH2 : NBFIX applicables = table'
+  ok: true
+  detail:
+  - NC2–OC
+- check: 'cas 10 Ac-RGDS-NH2 : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 11 H-RGDS-OH : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 11 H-RGDS-OH : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 57
+  - 30
+- check: 'cas 11 H-RGDS-OH : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+2.00'
+  - '+0.00'
+  - '-1.00'
+  - '-1.00'
+- check: 'cas 11 H-RGDS-OH : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +0 ; par résidu +2, +0, -1, -1
+- check: 'cas 11 H-RGDS-OH : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 56
+    - 0
+    - 0
+    angles:
+    - 97
+    - 0
+    - 0
+    dièdres:
+    - 114
+    - 21
+    - 0
+    impropres:
+    - 2
+    - 9
+    - 0
+    CMAP:
+    - 2
+    - 0
+    - 0
+- check: 'cas 11 H-RGDS-OH : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 11 H-RGDS-OH : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT1
+  - CT2
+  - CT2A
+  - NH1
+  - O
+- check: 'cas 11 H-RGDS-OH : NBFIX applicables = table'
+  ok: true
+  detail:
+  - NC2–OC
+- check: 'cas 11 H-RGDS-OH : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'cas 12 Ac-GGG-NHMe : douze contrôles, tous PASS'
+  ok: true
+  detail: 12 PASS
+- check: 'cas 12 Ac-GGG-NHMe : inventaire relu residue_sequence = table'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe : inventaire relu n_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe : inventaire relu c_terminus = table'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe : inventaire relu atom_counts = table'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe : inventaire relu backbone_bonds = table'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe : inventaire relu disulfides = table'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe : inventaire relu net_charge = table'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe : inventaire relu cmap_terms = table'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe : atomes et atomes lourds relus = table'
+  ok: true
+  detail:
+  - 33
+  - 17
+- check: 'cas 12 Ac-GGG-NHMe : charge par résidu relue = table'
+  ok: true
+  detail:
+  - '+0.00'
+  - '+0.00'
+  - '+0.00'
+- check: 'cas 12 Ac-GGG-NHMe : charge par résidu attendue (module 2, extrémités lues) = table'
+  ok: true
+  detail: +0 ; par résidu +0, +0, +0
+- check: 'cas 12 Ac-GGG-NHMe : couverture exact / joker seulement / absent = table'
+  ok: true
+  detail:
+    liaisons:
+    - 32
+    - 0
+    - 0
+    angles:
+    - 54
+    - 0
+    - 0
+    dièdres:
+    - 64
+    - 0
+    - 0
+    impropres:
+    - 0
+    - 8
+    - 0
+    CMAP:
+    - 3
+    - 0
+    - 0
+- check: 'cas 12 Ac-GGG-NHMe : types de termes à joker seulement = table (sens normalisé)'
+  ok: true
+  detail: null
+- check: 'cas 12 Ac-GGG-NHMe : types à 1-4 explicites = table'
+  ok: true
+  detail:
+  - CT2
+  - CT3
+  - NH1
+  - O
+- check: 'cas 12 Ac-GGG-NHMe : NBFIX applicables = table'
+  ok: true
+  detail: []
+- check: 'cas 12 Ac-GGG-NHMe : sans .psf, douze FAIL « non exécuté » au texte de Firas'
+  ok: true
+  detail:
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+  - fail
+- check: 'exemple FAIL : cas02.psf contre le cas 12, cinq contrôles'
+  ok: true
+  detail: *id001
