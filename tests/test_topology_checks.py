@@ -208,7 +208,7 @@ def test_net_charge_per_residue_rgds() -> None:
     result = _judge(10)["script.net_charge"]
     assert result.status is Status.PASS
     assert result.details["attendu_par_résidu"] == "+0 ; par résidu +1, +0, -1, +0"
-    assert "par résidu +1.00, +0.00, -1.00, +0.00" in result.details["face_produite"]
+    assert "par résidu +1.0000, +0.0000, -1.0000, +0.0000" in result.details["face_produite"]
 
 
 def test_free_ends_are_placed_on_the_residue_named_by_the_patch_line() -> None:
@@ -270,10 +270,12 @@ def test_charge_moved_between_residues_fails_per_residue_only(tmp_path: Path) ->
     result = results["script.net_charge"]
     assert result.status is Status.FAIL
     assert (
-        "résidu 1 : +1.1000 relu, +1.0000 attendu, écart +0.1000, tolérance 0.001" in result.message
+        "résidu 1 : +1.1000 relu, +1.0000 attendu, écart +0.100000, tolérance 0.001"
+        in result.message
     )
     assert (
-        "résidu 2 : -0.1000 relu, +0.0000 attendu, écart -0.1000, tolérance 0.001" in result.message
+        "résidu 2 : -0.1000 relu, +0.0000 attendu, écart -0.100000, tolérance 0.001"
+        in result.message
     )
 
 
@@ -787,7 +789,7 @@ def test_a_total_charge_drift_below_the_per_residue_tolerance_fails(tmp_path: Pa
     assert "résidu" not in result.message.split(" : ", 1)[1]
     # M7.2b.1-bis (Firas, 14 décembre 2026) : message figé pour un écart de 0,0027.
     assert result.message.endswith(
-        "total : +0.0027 relu, +0.0000 attendu (module 2), écart +0.0027, tolérance 0.001"
+        "total : +0.0027 relu, +0.0000 attendu (module 2), écart +0.002700, tolérance 0.001"
     ), result.message
 
 
@@ -941,11 +943,11 @@ def test_charge_gap_writes_four_decimals_expected_signed_gap_and_tolerance() -> 
     tolerance = Decimal("0.001")
     assert (
         charge_gap("résidu 3", Decimal("-0.9973"), -1, tolerance)
-        == "résidu 3 : -0.9973 relu, -1.0000 attendu, écart +0.0027, tolérance 0.001"
+        == "résidu 3 : -0.9973 relu, -1.0000 attendu, écart +0.002700, tolérance 0.001"
     )
     assert (
         charge_gap("total", Decimal("1.0"), 2, tolerance, " (module 2)")
-        == "total : +1.0000 relu, +2.0000 attendu (module 2), écart -1.0000, tolérance 0.001"
+        == "total : +1.0000 relu, +2.0000 attendu (module 2), écart -1.000000, tolérance 0.001"
     )
 
 
@@ -955,6 +957,20 @@ def test_total_charge_message_names_the_module_2_charge() -> None:
     result = _judge(8, _psf(8), against=7)["script.net_charge"]
     assert result.status is Status.FAIL
     assert (
-        "total : +0.0000 relu, +1.0000 attendu (module 2), écart -1.0000, tolérance 0.001"
+        "total : +0.0000 relu, +1.0000 attendu (module 2), écart -1.000000, tolérance 0.001"
         in result.message
     ), result.message
+
+
+def test_a_gap_just_above_the_tolerance_is_written_without_rounding(tmp_path: Path) -> None:
+    """Revue high de M7.2b.1-bis : un écart de 0,001003 (au-dessus de la tolérance) s'écrit
+    `+0.001003`, jamais `+0.0010` arrondi à la tolérance elle-même."""
+    psf = _edit(2, tmp_path, "HA1  HB2    0.090000", "HA1  HB2    0.091003")
+    result = _judge(2, psf)["script.net_charge"]
+    assert result.status is Status.FAIL
+    assert (
+        "total : +0.0010 relu, +0.0000 attendu (module 2), écart +0.001003, tolérance 0.001"
+        in result.message
+    ), result.message
+    # le résidu modifié dépasse aussi la tolérance par résidu, avec le même écart non arrondi
+    assert result.message.count("écart +0.001003, tolérance 0.001") == 2, result.message
