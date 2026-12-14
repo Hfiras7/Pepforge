@@ -249,6 +249,20 @@ def _signed(value: Decimal | int) -> str:
     return f"{Decimal(value):+.2f}"
 
 
+def charge_gap(
+    label: str, produced: Decimal, expected: Decimal | int, tolerance: Decimal, source: str = ""
+) -> str:
+    """Écart de charge d'un `FAIL` de `script.net_charge` (M7.2b.1-bis, Firas, 14 décembre
+    2026) : charge relue à 4 décimales, charge attendue, écart signé et tolérance, pour qu'un
+    écart sous 0,005 ne s'écrive jamais « +0.00 relu, +0 attendu ». Le verdict n'en dépend
+    pas."""
+    want = Decimal(expected)
+    return (
+        f"{label} : {produced:+.4f} relu, {want:+.4f} attendu{source}, "
+        f"écart {produced - want:+.4f}, tolérance {tolerance}"
+    )
+
+
 def _net_charge(
     original: CheckResult,
     protonation: ProtonationResult,
@@ -278,12 +292,12 @@ def _net_charge(
     problems = []
     if abs(produced_total - protonation.net_charge) > tolerance:
         problems.append(
-            f"total {_signed(produced_total)} relu, {protonation.net_charge:+d} attendu (module 2)"
+            charge_gap("total", produced_total, protonation.net_charge, tolerance, " (module 2)")
         )
     if len(produced) != count:
         problems.append(f"{len(produced)} résidus relus, {count} attendus")
     problems += [
-        f"résidu {p} : {_signed(q)} relu, {expected[p]:+d} attendu"
+        charge_gap(f"résidu {p}", q, expected[p], tolerance)
         for p, q in enumerate(produced, start=1)
         if p in expected and abs(q - expected[p]) > tolerance
     ]

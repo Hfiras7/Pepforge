@@ -269,8 +269,12 @@ def test_charge_moved_between_residues_fails_per_residue_only(tmp_path: Path) ->
     assert results["inventory.net_charge"].status is Status.PASS
     result = results["script.net_charge"]
     assert result.status is Status.FAIL
-    assert "résidu 1 : +1.10 relu, +1 attendu" in result.message
-    assert "résidu 2 : -0.10 relu, +0 attendu" in result.message
+    assert (
+        "résidu 1 : +1.1000 relu, +1.0000 attendu, écart +0.1000, tolérance 0.001" in result.message
+    )
+    assert (
+        "résidu 2 : -0.1000 relu, +0.0000 attendu, écart -0.1000, tolérance 0.001" in result.message
+    )
 
 
 # ------------------------------------------------------------------ script.missing_parameters
@@ -780,8 +784,11 @@ def test_a_total_charge_drift_below_the_per_residue_tolerance_fails(tmp_path: Pa
     psf = _edit(2, tmp_path, "HA1  HB2    0.090000", "HA1  HB2    0.090900", count=3)
     result = _judge(2, psf)["script.net_charge"]
     assert result.status is Status.FAIL
-    assert result.message.endswith("attendu (module 2)"), result.message
     assert "résidu" not in result.message.split(" : ", 1)[1]
+    # M7.2b.1-bis (Firas, 14 décembre 2026) : message figé pour un écart de 0,0027.
+    assert result.message.endswith(
+        "total : +0.0027 relu, +0.0000 attendu (module 2), écart +0.0027, tolérance 0.001"
+    ), result.message
 
 
 def test_a_psf_with_fewer_residues_fails_net_charge_by_its_count() -> None:
@@ -922,3 +929,32 @@ def test_declared_files_with_a_default_patch_are_refused(tmp_path: Path) -> None
     assert type(error) is ExternalRunFailedError, f"{type(error).__name__} {error}"
     assert error.category == "reread"
     assert "reread.default_patch" in str(error)
+
+
+# ------------------------------------- M7.2b.1-bis : message de script.net_charge (14/12/2026)
+
+
+def test_charge_gap_writes_four_decimals_expected_signed_gap_and_tolerance() -> None:
+    """Message d'écart : charge relue à 4 décimales, charge attendue, écart signé, tolérance."""
+    from pepforge.pipeline.topology_checks import charge_gap
+
+    tolerance = Decimal("0.001")
+    assert (
+        charge_gap("résidu 3", Decimal("-0.9973"), -1, tolerance)
+        == "résidu 3 : -0.9973 relu, -1.0000 attendu, écart +0.0027, tolérance 0.001"
+    )
+    assert (
+        charge_gap("total", Decimal("1.0"), 2, tolerance, " (module 2)")
+        == "total : +1.0000 relu, +2.0000 attendu (module 2), écart -1.0000, tolérance 0.001"
+    )
+
+
+def test_total_charge_message_names_the_module_2_charge() -> None:
+    """`cas08.psf` (His neutre, 0) jugé contre le cas 7 (His protonée, +1) : la ligne du total
+    donne la charge attendue du module 2 et un écart négatif."""
+    result = _judge(8, _psf(8), against=7)["script.net_charge"]
+    assert result.status is Status.FAIL
+    assert (
+        "total : +0.0000 relu, +1.0000 attendu (module 2), écart -1.0000, tolérance 0.001"
+        in result.message
+    ), result.message
