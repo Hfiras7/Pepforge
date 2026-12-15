@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: f1be6da63f057599cd8f42b115264e89cc285f1c
+  commit: 2c474ba2e22da41a6ace71c8c060ade59d878f25
   working_tree_modified: []
   expected_table: validation/data/module07_inventory_expected.yaml
   expected_table_sha256: a0395e72123c9ef4eecc023dcfe74b6f0fa123f631cd857b7711eb234d5c4f4f
