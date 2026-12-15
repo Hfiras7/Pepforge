@@ -1,0 +1,77 @@
+# Énergie en point unique de NAMD 3.0.3, peptide libre DANS LE VIDE (étape X1, M7.2a).
+# Table des réglages acceptée par Firas le 15 décembre 2026 (M7.2a.0, table des réglages,
+# section 3) ; temperature 0 retenue le même jour (option a). Aucun mot-clé n'est écrit sans
+# avoir été lu dans le guide de NAMD 3.0 ; « 1-4scaling » n'est jamais écrit (E18).
+# C'est un CONTRÔLE, pas une simulation : les énergies dans le vide ne sont pas des
+# observables (Q-M7.2-2).
+version: 1
+sources:
+  lee2016: >-
+    Lee et al., J. Chem. Theory Comput. 2016, 12, 405-413, DOI 10.1021/acs.jctc.5b00935,
+    version publiée déposée par Firas le 15 décembre 2026 (SHA-256
+    a220e2d9b4df4452c522220c1d69cb102b60dda67c921e97420e303d98b151a9) ; URL et date de
+    téléchargement non fournies
+  guide: >-
+    NAMD User's Guide, Version 3.0 (15 juin 2024), texte extrait déposé par Firas le
+    15 décembre 2026 (SHA-256 a1785db3f21f34a2f00ca3b80d397a4792bd8af87ca0d8b6d581f4eda16c3398) ;
+    écart : le binaire figé est NAMD 3.0.3
+  prm: par_all36m_prot.prm (toppar_c36_feb26), lignes 3311-3312
+# Réglages écrits dans la configuration, dans cet ordre.
+settings:
+  - keyword: paraTypeCharmm
+    value: "on"
+    source: "guide p. 26-27 (fichier de paramètres au format CHARMM)"
+  - keyword: exclude
+    value: scaled1-4
+    source: >-
+      Lee 2016 p. 406 (1-4 non réduits) ; guide p. 57 (scaled1-4 nécessaire aux paramètres
+      1-4 VdW de CHARMM) ; .prm nbxmod 5 : rapprochement de sens, non recoupé par une source lue
+  - keyword: oneFourScaling
+    value: "1.0"
+    source: "Lee 2016 p. 406 ; guide p. 57 ; .prm e14fac 1.0"
+  - keyword: switching
+    value: "on"
+    source: "Lee 2016 p. 406 et 408 ; guide p. 56 ; .prm vfswitch"
+  - keyword: vdwForceSwitching
+    value: "on"
+    source: "Lee 2016 p. 406 et 408 (commutation sur les forces) ; guide p. 56 ; .prm vfswitch"
+  - keyword: switchdist
+    value: "10.0"
+    source: "Lee 2016 p. 406 et 408 (10-12 Å) ; guide p. 56-57 ; .prm ctonnb 10.0"
+  - keyword: cutoff
+    value: "12.0"
+    source: "Lee 2016 p. 406 et 408 ; guide p. 55-56 ; .prm ctofnb 12.0"
+  - keyword: pairlistdist
+    value: "14.0"
+    source: "guide p. 197 (équivalent de CUTNb) ; .prm cutnb 14.0 ; Lee 2016 muet"
+  - keyword: dielectric
+    value: "1.0"
+    source: "guide p. 57 ; .prm eps 1.0"
+  - keyword: temperature
+    value: "0"
+    source: >-
+      décision de Firas (15 décembre 2026, option a) ; écart au guide p. 87 (valeur
+      positive demandée), NAMD 3.0.3 accepte 0 sans ligne signalée (relevé M7.2a.0) ;
+      KINETIC et TEMP rapportés, non interprétés
+# Lignes d'en-tête de la configuration (commentaires), écrites telles quelles.
+header:
+  - "Énergie en point unique, peptide libre dans le vide : CONTRÔLE, pas une simulation."
+  - "Écrit par PepForge (étape X1, M7.2a) ; réglages et sources : engines/data/namd_single_point.yaml."
+limitations:
+  - >-
+    Dans le vide, sans PME, NAMD ignore toute interaction électrostatique au-delà de cutoff
+    (12 Å) ; avec switching on, il applique au potentiel une fonction de décalage d'après
+    X-PLOR (guide de NAMD 3.0, § 5.2.2, p. 55). C'est un écart au traitement de la
+    paramétrisation de C36 (PME, Lee 2016, p. 406) : les énergies dans le vide sont des
+    contrôles, pas des observables. Quatre des 12 peptides de référence ont des paires
+    d'atomes au-delà de 12 Å (étendue maximale relevée en M7.2a.0) : Ac-KDEY-NH2 14,83 Å,
+    Ac-EEEE-NH2 12,21 Å, Ac-RGDS-NH2 et H-RGDS-OH 15,12 Å.
+  - "fshift du .prm : à déterminer (aucune source ne le rapproche du décalage X-PLOR de NAMD)."
+  - >-
+    temperature 0 : écart au guide (p. 87, valeur positive) ; NAMD 3.0.3 accepte 0 sans ligne
+    signalée (relevé M7.2a.0) ; l'énergie potentielle au pas 0 ne dépend pas des vitesses ;
+    KINETIC et TEMP valent 0, rapportés sans être interprétés.
+# Lignes du bloc « STRUCTURE SUMMARY » jugées par égalité exacte avec la topologie attendue
+# (Q-M7.2a-4) ; les autres lignes du bloc sont rapportées telles quelles.
+judged_counts: [ATOMS, BONDS, ANGLES, DIHEDRALS, IMPROPERS, CROSSTERMS]
+dihed_note: "DIHED comprend le CMAP (mergeCrossterms, défaut yes, guide p. 31)"

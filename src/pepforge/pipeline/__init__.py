@@ -25,16 +25,19 @@ from pepforge.pipeline.structure_checks import (
     assess_junctions,
 )
 from pepforge.pipeline.topology_checks import (
+    SINGLE_POINT_CHECK,
     TOPOLOGY_CHECKS,
     DeclaredFiles,
     TopologyInput,
     TopologyOutput,
     TopologyStage,
+    stage_checks,
 )
 
 __all__ = [
     "HYDROGEN_CHECKS",
     "JUNCTION_ASSESSMENT",
+    "SINGLE_POINT_CHECK",
     "STRUCTURE_INPUT_CHECKS",
     "STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS",
     "TOPOLOGY_CHECKS",
@@ -55,5 +58,6 @@ __all__ = [
     "hydrogen_sites",
     "retrieve_input_structure",
     "run_stage",
+    "stage_checks",
     "unassessed_junctions",
 ]

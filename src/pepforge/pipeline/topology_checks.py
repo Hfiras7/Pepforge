@@ -29,6 +29,11 @@ Arbitrage de Firas du 10 décembre 2026 (M7.2b.0, Q-M7.2b.0-1 à 9) :
   (`CT2`) ;
 - **un seul segment** : objectif complexe ou `.psf` à plusieurs segments refusés par
   `UnsupportedFeatureError` (Q-M7.2b.0-7).
+
+Depuis M7.2a, quand le niveau 1 est demandé (`PrepConfig.validation_level`), l'étape lance
+aussi NAMD en point unique (option `NamdToolchain` seulement) et juge `energy.single_point`
+(`pipeline.single_point_checks`) ; au niveau 0, NAMD n'est pas lancé et le contrôle n'est pas
+produit (`stage_checks`).
 """
 
 from __future__ import annotations
@@ -41,11 +46,12 @@ from pathlib import Path
 from pepforge.checks.base import Check, CheckResult, Status
 from pepforge.checks.inventory import CHARGE_TOLERANCE, Inventory, compare, expected_from_peptide
 from pepforge.checks.levels import CONTROLS
-from pepforge.config import PrepConfig, SimulationGoal
+from pepforge.config import PrepConfig, SimulationGoal, ValidationLevel
 from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, ProtonationResult
 from pepforge.core.structure import Structure
 from pepforge.engines.base import EngineFiles
 from pepforge.engines.namd import OUTPUT_MISSING, NamdWriter, verify_psfgen_outputs
+from pepforge.engines.namd_single_point import SinglePointRun
 from pepforge.engines.psf import PSF_FORMAT, PsfFile, read_psf
 from pepforge.engines.psf_inventory import (
     SINGLE_SEGMENT,
@@ -86,6 +92,15 @@ from pepforge.pipeline.script_expectations import (
     expected_end,
     script_expectations,
 )
+from pepforge.pipeline.single_point_checks import (
+    DECLARED_FILES_CAUSE,
+    ENERGY_SINGLE_POINT,
+    OPTION_DISABLED_CAUSE,
+    judge_single_point,
+    not_executed_reason,
+    single_point_not_executed,
+    with_namd_parameters,
+)
 from pepforge.pipeline.stage import StageContext
 from pepforge.residues.ccd import CcdTable, load_ccd_components
 from pepforge.residues.structure_components import (
@@ -115,6 +130,9 @@ WILDCARD_NOTE = (
 )
 CT2_NO_CMAP_NOTE = "dernier résidu sans CMAP (CT2, toppar figé)"
 UNREAD = "relevé sans verdict"
+NAMD_NOT_REQUESTED = (
+    "NAMD non lancé : niveau 0 demandé, energy.single_point est de niveau 1 (M7.2a)"
+)
 PSF_READ = ".psf relu"
 """Face produite d'un `script.*` dont la face attendue n'est pas calculable alors qu'un
 `.psf` a bien été relu : jamais « non exécuté » (revue du 10 décembre 2026)."""
@@ -509,6 +527,11 @@ class TopologyOutput:
     files: EngineFiles
     results: tuple[CheckResult, ...]
 
+    @property
+    def stage_results(self) -> tuple[CheckResult, ...]:
+        """Résultats que `run_stage` doit tous voir jugés (`JudgedOutput`, garde de M7.2a.1)."""
+        return self.results
+
 
 def _prm_path(parameters: ParameterSet) -> Path:
     found = [s.path for s in parameters.parameter_files if s.path and s.path.suffix == ".prm"]
@@ -564,14 +587,51 @@ class TopologyStage:
                 read_prm(_prm_path(data.parameters)),
             )
             results, notes = judgement.results, judgement.notes
+        if config.validation_level >= ValidationLevel.NUMERIC_COHERENCE:
+            energy, run = self._single_point(files, expected, psf_path, context)
+            results = (
+                *(
+                    with_namd_parameters(r, run) if r.check_id == MISSING_PARAMETERS else r
+                    for r in results
+                ),
+                energy,
+            )
+        elif self.writer.toolchain is not None and self.writer.toolchain.namd3 is not None:
+            notes = (*notes, NAMD_NOT_REQUESTED)
         context.journal.record(
             "topology_checks",
-            "douze contrôles inventory.* et script.* sur le .psf relu (M7.2b)",
+            f"{len(results)} contrôles sur le .psf relu (inventory.* et script.*, M7.2b ; "
+            "energy.single_point au niveau 1, M7.2a)",
             psf=str(psf_path) if psf_path else "aucun",
             failed=[r.check_id for r in results if r.status is not Status.PASS],
             notes=list(notes),
         )
         return TopologyOutput(replace(files, notes=(*files.notes, *notes)), results)
+
+    def _single_point(
+        self,
+        files: EngineFiles,
+        expected: ExpectedTopology,
+        psf_path: Path | None,
+        context: StageContext,
+    ) -> tuple[CheckResult, SinglePointRun | None]:
+        """NAMD en point unique sur le `.psf` de psfgen relu conforme ; sinon « non exécuté »."""
+        if self.declared is not None:
+            return single_point_not_executed(not_executed_reason(DECLARED_FILES_CAUSE)), None
+        if self.writer.toolchain is None:
+            return single_point_not_executed(not_executed_reason(OPTION_DISABLED_CAUSE)), None
+        if psf_path is None:
+            return single_point_not_executed(not_executed_reason(files.notes[0])), None
+        run = self.writer.single_point(context.workdir / "namd")
+        result = judge_single_point(run, expected, read_psf(psf_path).net_charge)
+        context.journal.record(
+            "namd_single_point",
+            "énergie en point unique par NAMD (M7.2a), aucun jugement d'une énergie",
+            verdict=run.verdict.describe(),
+            energy=run.log.energy_line if run.log else "aucune",
+            outputs=dict(run.outputs or {}),
+        )
+        return result, run
 
     def _declared(self, files: EngineFiles, expected: ExpectedTopology) -> EngineFiles:
         assert self.declared is not None
@@ -631,4 +691,17 @@ def _picker(control_id: str) -> Callable[[TopologyOutput], CheckResult]:
 TOPOLOGY_CHECKS: tuple[Check[TopologyOutput], ...] = tuple(
     Check(cid, f"{cid} sur le .psf relu", _picker(cid)) for cid in TOPOLOGY_CONTROLS
 )
-"""Contrôles de `run_stage` pour `TopologyStage` : un résultat par contrôle du catalogue."""
+"""Contrôles de `run_stage` pour `TopologyStage` au niveau 0 : les douze du catalogue. À
+partir du niveau 1, passer `stage_checks(level)`, qui juge aussi `energy.single_point`."""
+
+SINGLE_POINT_CHECK: Check[TopologyOutput] = Check(
+    ENERGY_SINGLE_POINT, f"{ENERGY_SINGLE_POINT} par NAMD", _picker(ENERGY_SINGLE_POINT)
+)
+
+
+def stage_checks(level: ValidationLevel) -> tuple[Check[TopologyOutput], ...]:
+    """Contrôles de `run_stage` pour le niveau demandé : `energy.single_point` à partir du
+    niveau 1 (M7.2a), jamais au niveau 0."""
+    if level >= ValidationLevel.NUMERIC_COHERENCE:
+        return (*TOPOLOGY_CHECKS, SINGLE_POINT_CHECK)
+    return TOPOLOGY_CHECKS

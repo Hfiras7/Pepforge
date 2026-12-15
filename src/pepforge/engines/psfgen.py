@@ -65,6 +65,20 @@ def topology_source(parameters: ParameterSet) -> Path:
     return found[0]
 
 
+def parameter_source(parameters: ParameterSet) -> Path:
+    """Le `.prm` du `ParameterSet` (un seul), copié pour NAMD (M7.2a)."""
+    found = [
+        source.path
+        for source in parameters.parameter_files
+        if source.path is not None and source.path.suffix == ".prm"
+    ]
+    if len(found) != 1:
+        raise ConfigurationError(
+            f"NAMD : {len(found)} fichier(s) .prm dans le ParameterSet, un attendu"
+        )
+    return found[0]
+
+
 def _charmm_name(
     structure_atom_residue: int, name: str, parameters: ParameterSet, first: int, last: int
 ) -> tuple[int, str]:

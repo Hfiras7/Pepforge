@@ -37,6 +37,15 @@ flag_pattern: "\\b(warning|error|fatal)\\b"
 # Liste versionnée des lignes signalées acceptées (Q-M7.0-4) : vide. Aucune ligne de passage
 # normal relevée en M7.0 ne contient « Warning », « ERROR » ni « FATAL ».
 accepted_flagged_lines: []
+# Lignes d'écho de l'environnement (M7.2a, revue high du 15 décembre 2026) : NAMD 3.0.3
+# imprime le dossier de travail, la machine et l'utilisateur (relevé M7.2a.0, cas01_a.log,
+# lignes 19 et 26). Ce ne sont pas des messages de l'outil : un mot « error » dans un chemin
+# ou un nom de machine ne doit pas faire échouer le passage. Exclues de la recherche des
+# lignes signalées seulement (les catégories restent cherchées sur toutes les lignes).
+echo_lines:
+  namd3:
+    - "^Info: Working in the current directory "
+    - "^Info: \\d+ NAMD +3\\.0\\.3 +\\S+ +\\d+ +\\S+ +\\S+$"
 # Lignes « Info » relevées sur chaque passage normal de psfgen 2.0 (Q-M7.0-4) : ce ne sont
 # pas des avertissements ; listées pour mémoire, aucune n'est signalée par flag_pattern.
 info_lines_recorded:

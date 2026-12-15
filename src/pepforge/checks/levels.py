@@ -87,6 +87,12 @@ class Control:
     configuration (`PrepConfig.goal`), jamais déduit ; pour un autre objectif, l'audit rend le
     contrôle « non applicable »."""
 
+    required_option: str | None = field(default=None, kw_only=True)
+    """Option de la préparation sans laquelle PepForge n'exécute pas ce contrôle (M7.2a,
+    arbitrage de Firas du 15 décembre 2026 : `energy.single_point` demande l'option psfgen et
+    NAMD). `unavailable` l'annonce tant que l'option n'est pas déclarée active ; l'audit la
+    nomme dans le `FAIL` « demandé mais non exécuté ». `None` : aucune option."""
+
     def __post_init__(self) -> None:
         if not self.routes or not all(isinstance(r, InputRoute) for r in self.routes):
             raise ValueError(
@@ -98,6 +104,10 @@ class Control:
                 f"contrôle {self.control_id!r} : `goals` doit nommer au moins un objectif "
                 "`SimulationGoal`"
             )
+
+    def needs(self, enabled_options: frozenset[str]) -> bool:
+        """Vrai si le contrôle demande une option absente de `enabled_options`."""
+        return self.required_option is not None and self.required_option not in enabled_options
 
     def applies_to(self, route: InputRoute, goal: SimulationGoal) -> bool:
         """Vrai si le contrôle s'applique à cette voie **et** à cet objectif."""
@@ -118,6 +128,10 @@ AWAITING_STEP_DETAIL = "en_attente_de_l_étape"
 """Clé des détails d'un résultat « non vérifié » qui ne peut être jugé qu'à une étape
 ultérieure du plan (valeur : le numéro de l'étape, par exemple « 5 »). Le message du verdict
 de niveau le dit explicitement (« non atteint avant l'étape 5, comportement attendu »)."""
+
+NAMD_OPTION = "option psfgen et NAMD"
+"""Option de `energy.single_point` (M7.2a) : NAMD n'est lancé qu'avec elle (`NamdToolchain`
+portant `namd3`, arbitrage de Firas du 9 décembre 2026, Q-M7.0-7), jamais par défaut."""
 
 UNDECIDED_DETAIL = "non_décidées"
 """Clé des détails d'un résultat « non vérifié » : éléments non jugés **sans** décision
@@ -547,12 +561,16 @@ CONTROLS: tuple[Control, ...] = (
         "energy.single_point",
         ValidationLevel.NUMERIC_COHERENCE,
         "énergie en point unique, chargement du système sans paramètre manquant",
-        available=False,
-        pending_step="7 (topologie pour NAMD)",
+        available=True,
+        required_option=NAMD_OPTION,
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "système chargé par le moteur sans paramètre manquant, énergie en point unique finie"
+            "NAMD 3.0.3 en point unique dans le vide (réglages de "
+            "`engines/data/namd_single_point.yaml`, M7.2a) sans échec classé ; six comptes du "
+            "bloc STRUCTURE SUMMARY égaux à la topologie attendue du `.rtf` (M7.1), TOTAL CHARGE "
+            "égale à la charge relue sur le `.psf` (tolérance CHARGE_TOLERANCE), colonnes de la "
+            "ligne ENERGY: finies ; aucune borne sur une énergie"
         ),
     ),
     Control(
@@ -672,21 +690,28 @@ def unavailable(
     level: ValidationLevel,
     route: InputRoute | None = None,
     goal: SimulationGoal | None = None,
+    *,
+    enabled_options: frozenset[str] = frozenset(),
 ) -> tuple[Control, ...]:
-    """Contrôles du niveau demandé que PepForge ne sait pas encore exécuter.
+    """Contrôles du niveau demandé que PepForge ne sait pas encore exécuter, ou qu'il
+    n'exécutera pas faute d'une option (`Control.required_option`).
 
     Permet d'avertir l'utilisateur **avant** de lancer une préparation longue,
     plutôt que de le découvrir dans le rapport final. Avec `route` (ou `goal`), seuls les
     contrôles applicables à cette voie (ou à cet objectif) sont rendus : ceux que l'audit
     rendra « non applicable » ne sont pas annoncés comme manquants. Sans eux, tout le
     catalogue du niveau.
+
+    `enabled_options` nomme les options déclarées actives (`NAMD_OPTION`). Sans elle,
+    `energy.single_point` est annoncé : il demande l'option psfgen et NAMD (arbitrage de Firas
+    du 15 décembre 2026), et l'audit le rendrait « demandé mais non exécuté ».
     """
     _check_route(route, allow_none=True)
     _check_goal(goal, allow_none=True)
     return tuple(
         c
         for c in requested(level)
-        if not c.available
+        if (not c.available or c.needs(enabled_options))
         and (route is None or route in c.routes)
         and (goal is None or goal in c.goals)
     )
@@ -788,6 +813,11 @@ def audit(
                 f"pas encore implémenté dans PepForge ({control.pending_step})"
                 if control.pending_step
                 else "pas encore implémenté dans PepForge"
+            )
+        elif control.required_option is not None:
+            reason = (
+                "demandé mais non exécuté par cette préparation "
+                f"(demande l'{control.required_option})"
             )
         else:
             reason = "demandé mais non exécuté par cette préparation"
