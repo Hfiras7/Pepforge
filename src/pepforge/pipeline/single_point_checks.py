@@ -193,6 +193,11 @@ def with_namd_parameters(result: CheckResult, run: SinglePointRun | None) -> Che
             result,
             status=Status.FAIL,
             message=f"{result.message} ; NAMD : ligne « {verdict.line} »",
-            details={**result.details, "verdict_NAMD": verdict.describe()},
+            details={
+                **result.details,
+                PRODUCED_DETAIL: f"{result.details.get(PRODUCED_DETAIL, '')} ; NAMD : "
+                f"{verdict.category}, ligne « {verdict.line} »",
+                "verdict_NAMD": verdict.describe(),
+            },
         )
     return replace(result, details={**result.details, "verdict_NAMD": verdict.describe()})

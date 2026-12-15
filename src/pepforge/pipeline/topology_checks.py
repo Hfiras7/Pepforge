@@ -595,7 +595,8 @@ class TopologyStage:
             notes = (*notes, NAMD_NOT_REQUESTED)
         context.journal.record(
             "topology_checks",
-            "douze contrôles inventory.* et script.* sur le .psf relu (M7.2b)",
+            f"{len(results)} contrôles sur le .psf relu (inventory.* et script.*, M7.2b ; "
+            "energy.single_point au niveau 1, M7.2a)",
             psf=str(psf_path) if psf_path else "aucun",
             failed=[r.check_id for r in results if r.status is not Status.PASS],
             notes=list(notes),
@@ -685,7 +686,8 @@ def _picker(control_id: str) -> Callable[[TopologyOutput], CheckResult]:
 TOPOLOGY_CHECKS: tuple[Check[TopologyOutput], ...] = tuple(
     Check(cid, f"{cid} sur le .psf relu", _picker(cid)) for cid in TOPOLOGY_CONTROLS
 )
-"""Contrôles de `run_stage` pour `TopologyStage` au niveau 0 : les douze du catalogue."""
+"""Contrôles de `run_stage` pour `TopologyStage` au niveau 0 : les douze du catalogue. À
+partir du niveau 1, passer `stage_checks(level)`, qui juge aussi `energy.single_point`."""
 
 SINGLE_POINT_CHECK: Check[TopologyOutput] = Check(
     ENERGY_SINGLE_POINT, f"{ENERGY_SINGLE_POINT} par NAMD", _picker(ENERGY_SINGLE_POINT)

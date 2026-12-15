@@ -60,6 +60,9 @@ class ToolsTable:
     tools: dict[str, dict[str, Any]]
     flag_pattern: re.Pattern[str]
     accepted_flagged_lines: tuple[str, ...]
+    echo_lines: dict[str, tuple[re.Pattern[str], ...]]
+    """Lignes d'écho de l'environnement (dossier, machine, utilisateur), par outil : exclues
+    de la recherche des lignes signalées seulement (revue high de M7.2a)."""
     categories: tuple[Category, ...]
     source: str
 
@@ -81,6 +84,10 @@ def load_tools_table() -> ToolsTable:
             tools=dict(raw["tools"]),
             flag_pattern=re.compile(str(raw["flag_pattern"]), re.IGNORECASE),
             accepted_flagged_lines=tuple(str(x) for x in raw["accepted_flagged_lines"] or ()),
+            echo_lines={
+                str(tool): tuple(re.compile(str(p)) for p in patterns)
+                for tool, patterns in (raw["echo_lines"] or {}).items()
+            },
             categories=categories,
             source=str(raw["source"]),
         )
@@ -130,10 +137,13 @@ def classify_output(tool: str, returncode: int, output: str, log: Path | None = 
     if tool not in table.tools:
         raise ConfigurationError(f"outil inconnu de {DATA_FILE.name} : {tool}")
     lines = output.splitlines()
+    echoes = table.echo_lines.get(tool, ())
     flagged = [
         line
         for line in lines
-        if table.flag_pattern.search(line) and line.strip() not in table.accepted_flagged_lines
+        if table.flag_pattern.search(line)
+        and line.strip() not in table.accepted_flagged_lines
+        and not any(echo.search(line) for echo in echoes)
     ]
     for category in table.categories:
         if category.tool != tool:

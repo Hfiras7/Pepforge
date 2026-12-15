@@ -49,6 +49,22 @@ COUNT_LINE = re.compile(r"^Info: (\d+) ([A-Z][A-Z ]*[A-Z])$")
 SUMMARY_END = "Info: *****************************"
 
 
+PARATYPE = "paratypecharmm"
+"""Réglage après lequel la ligne `parameters` est écrite ; exigé dans la table."""
+
+
+def _clear_previous(workdir: Path) -> None:
+    """Retire la configuration, la copie du `.prm`, le journal et les sorties de NAMD d'un
+    passage précédent."""
+    for name in (CONFIG_NAME, PRM_NAME, NAMD_LOG):
+        (workdir / name).unlink(missing_ok=True)
+    folder = workdir / OUTPUT_DIR
+    if folder.is_dir():
+        for old in folder.iterdir():
+            if old.is_file():
+                old.unlink()
+
+
 @dataclass(frozen=True)
 class Setting:
     keyword: str
@@ -88,6 +104,8 @@ def load_single_point_table() -> SinglePointTable:
         raise ReferenceDataError(f"{DATA_FILE.name} : mot-clé en double")
     if "1-4scaling" in keywords:
         raise ReferenceDataError(f"{DATA_FILE.name} : 1-4scaling n'est jamais écrit (E18)")
+    if PARATYPE not in keywords:
+        raise ReferenceDataError(f"{DATA_FILE.name} : paraTypeCharmm absent (ligne parameters)")
     if any(not s.source.strip() for s in table.settings):
         raise ReferenceDataError(f"{DATA_FILE.name} : réglage sans source")
     return table
@@ -113,9 +131,19 @@ def write_namd_config(
     table = load_single_point_table()
     workdir.mkdir(parents=True, exist_ok=True)
     prm = workdir / PRM_NAME
+    # Configuration, copie et sorties d'un passage précédent retirées d'abord : jamais
+    # laissées à côté des nouveaux fichiers ni lancées par erreur (revue high de M7.2a).
+    _clear_previous(workdir)
+    source_digest = hashlib.sha256(prm_source.read_bytes()).hexdigest()
+    if source_digest != prm_sha256:
+        raise ReferenceDataError(
+            f"{prm_source.name} : SHA-256 {source_digest} différent de la valeur figée "
+            f"{prm_sha256} ; aucune copie écrite"
+        )
     shutil.copyfile(prm_source, prm)
     digest = hashlib.sha256(prm.read_bytes()).hexdigest()
     if digest != prm_sha256:
+        prm.unlink()
         raise ReferenceDataError(
             f"copie de {PRM_NAME} : SHA-256 {digest} différent de la valeur figée {prm_sha256}"
         )
@@ -129,7 +157,7 @@ def write_namd_config(
         source = " ".join(setting.source.split())
         lines.append(f"# {setting.keyword} : {source}")
         lines.append(f"{setting.keyword:<18} {setting.value}")
-        if setting.keyword == "paraTypeCharmm":
+        if setting.keyword.lower() == PARATYPE:
             lines.append(f"parameters         {PRM_NAME}")
     lines += [f"outputName         {OUTPUT_PREFIX}", "run                0", ""]
     config = workdir / CONFIG_NAME

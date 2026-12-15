@@ -651,6 +651,18 @@ def _section(path: Path, start: str, end: str) -> list[str]:
     return lines[first:last]
 
 
+def _independent_log(path: Path) -> dict[str, str]:
+    """Lecture indépendante : lignes après « Info: STRUCTURE SUMMARY: », par expression."""
+    text = path.read_text(encoding="utf-8")
+    summary = text[text.index("Info: STRUCTURE SUMMARY:") :]
+    summary = summary[: summary.index("Info: *****")]
+    found = {m[1]: m[0] for m in re.findall(r"^Info: (\d+) ([A-Z]+)$", summary, re.M)}
+    found["TOTAL CHARGE"] = re.findall(r"^Info: TOTAL CHARGE = (\S+) e$", summary, re.M)[0]
+    found["ETITLE"] = re.findall(r"^ETITLE:.*$", text, re.M)[0]
+    found["ENERGY"] = re.findall(r"^ENERGY:.*$", text, re.M)[0]
+    return found
+
+
 def _coordinates(path: Path) -> list[tuple[Decimal, ...]]:
     return [
         tuple(Decimal(line[c : c + 8]) for c in (30, 38, 46))
@@ -699,13 +711,13 @@ def test_v_pepforge_equals_the_hand_written_scripts(
     run = writer.single_point(tmp_path)
     assert run.verdict.status is RunStatus.PASS, run.verdict.describe()
     assert run.log is not None
-    hand = read_namd_log((TEST_V / log).read_text(encoding="utf-8"))
-    assert run.log.energy_line == hand.energy_line
-    assert run.log.etitle_line == hand.etitle_line
-    assert run.log.total_charge == hand.total_charge
-    assert {k: run.log.counts[k] for k in expected_counts(_expected(sequence))} == {
-        k: hand.counts[k] for k in expected_counts(_expected(sequence))
-    }
+    # Journal écrit à la main lu par un lecteur indépendant de `read_namd_log` (revue high).
+    hand = _independent_log(TEST_V / log)
+    assert run.log.energy_line == hand["ENERGY"]
+    assert run.log.etitle_line == hand["ETITLE"]
+    assert run.log.total_charge == hand["TOTAL CHARGE"]
+    for key in expected_counts(_expected(sequence)):
+        assert str(run.log.counts[key]) == hand[key], key
     assert _section(tmp_path / OUTPUT_PSF, "!NATOM", "!NBOND") == _section(
         TEST_V / f"{reference}.psf", "!NATOM", "!NBOND"
     )
@@ -719,3 +731,122 @@ def test_v_pepforge_equals_the_hand_written_scripts(
         run, _expected(sequence), read_psf(tmp_path / OUTPUT_PSF).net_charge
     )
     assert result.status is Status.PASS, result.message
+
+
+# ------------------------------------------------------- revue high de M7.2a (15 décembre 2026)
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("/tmp/m72a0", "/home/me/error-analysis/warning"),
+        ("vm  root", "error-box  fatal"),
+    ],
+)
+def test_environment_echo_lines_are_never_flagged(old: str, new: str) -> None:
+    """Un mot « error », « warning » ou « fatal » dans le dossier de travail, la machine ou
+    l'utilisateur imprimés par NAMD ne fait pas échouer un passage normal."""
+    text = _text("cas01_a")
+    assert old in text
+    assert classify_output("namd3", 0, text.replace(old, new)).status is RunStatus.PASS
+
+
+def test_a_flagged_tool_line_is_still_flagged() -> None:
+    text = _text("cas01_a") + "Warning: ligne ajoutée\n"
+    verdict = classify_output("namd3", 0, text)
+    assert verdict.category == "unexpected_warning"
+    assert verdict.line == "Warning: ligne ajoutée"
+
+
+def test_another_parameter_file_writes_no_copy(tmp_path: Path) -> None:
+    changed = tmp_path / "autre.prm"
+    changed.write_bytes(PRM.read_bytes() + b"\n")
+    workdir = tmp_path / "w"
+    write_namd_config(workdir, OUTPUT_PSF, OUTPUT_PDB, PRM, frozen_file_sha256("parameters"))
+    _, error = _outcome(
+        lambda: write_namd_config(
+            workdir, OUTPUT_PSF, OUTPUT_PDB, changed, frozen_file_sha256("parameters")
+        )
+    )
+    assert type(error) is ReferenceDataError
+    assert "aucune copie écrite" in str(error)
+    assert not (workdir / PRM_NAME).exists()
+    assert not (workdir / CONFIG_NAME).exists()
+
+
+def test_a_new_pass_removes_the_previous_namd_outputs(tmp_path: Path) -> None:
+    write_namd_config(tmp_path, OUTPUT_PSF, OUTPUT_PDB, PRM, frozen_file_sha256("parameters"))
+    (tmp_path / NAMD_LOG).write_text("ancien", encoding="utf-8")
+    (tmp_path / OUTPUT_DIR / "point_unique.coor").write_bytes(b"ancien")
+    write_namd_config(tmp_path, OUTPUT_PSF, OUTPUT_PDB, PRM, frozen_file_sha256("parameters"))
+    assert not (tmp_path / NAMD_LOG).exists()
+    assert not any((tmp_path / OUTPUT_DIR).iterdir())
+
+
+@pytest.mark.parametrize("keyword", ["paratypecharmm", "PARATYPECHARMM"])
+def test_parameters_line_follows_paratypecharmm_whatever_its_case(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, keyword: str
+) -> None:
+    raw = yaml.safe_load(sp_module.DATA_FILE.read_text(encoding="utf-8"))
+    raw["settings"][0]["keyword"] = keyword
+    path = tmp_path / "table.yaml"
+    path.write_text(yaml.safe_dump(raw, allow_unicode=True), encoding="utf-8")
+    monkeypatch.setattr(sp_module, "DATA_FILE", path)
+    load_single_point_table.cache_clear()
+    try:
+        config = write_namd_config(
+            tmp_path / "w", OUTPUT_PSF, OUTPUT_PDB, PRM, frozen_file_sha256("parameters")
+        ).config
+    finally:
+        load_single_point_table.cache_clear()
+    lines = config.read_text(encoding="utf-8").splitlines()
+    index = next(i for i, line in enumerate(lines) if line.startswith(keyword))
+    assert lines[index + 1] == f"parameters         {PRM_NAME}"
+
+
+def test_table_without_paratypecharmm_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw = yaml.safe_load(sp_module.DATA_FILE.read_text(encoding="utf-8"))
+    raw["settings"] = [s for s in raw["settings"] if s["keyword"] != "paraTypeCharmm"]
+    path = tmp_path / "table.yaml"
+    path.write_text(yaml.safe_dump(raw, allow_unicode=True), encoding="utf-8")
+    monkeypatch.setattr(sp_module, "DATA_FILE", path)
+    load_single_point_table.cache_clear()
+    try:
+        _, error = _outcome(load_single_point_table)
+    finally:
+        load_single_point_table.cache_clear()
+    assert type(error) is ReferenceDataError
+    assert "paraTypeCharmm absent" in str(error)
+
+
+def test_namd_missing_parameters_also_rewrites_the_produced_face() -> None:
+    passed = CheckResult(
+        MISSING_PARAMETERS,
+        Status.PASS,
+        "aucun terme sans entrée",
+        details={"face_produite": "absents 0"},
+    )
+    run = _run("E13_liaison_sans_parametre")
+    result = with_namd_parameters(passed, run)
+    assert result.details["face_produite"] == (
+        f"absents 0 ; NAMD : missing_parameters, ligne « {run.verdict.line} »"
+    )
+
+
+def test_journal_names_the_controls_actually_judged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    toolchain = _fake_toolchain(monkeypatch, "cas10_a")
+    context = StageContext(config=_config(), workdir=tmp_path)
+    TopologyStage(NamdWriter(toolchain)).run(_data("Ac-RGDS-NH2"), context)
+    entry = next(e for e in context.journal.entries if e.action == "topology_checks")
+    assert entry.reason.startswith("13 contrôles sur le .psf relu")
+
+
+def test_stage_checks_is_exported_by_the_pipeline() -> None:
+    import pepforge.pipeline as pipeline
+
+    assert pipeline.stage_checks is stage_checks
+    assert pipeline.SINGLE_POINT_CHECK in stage_checks(LEVEL1)
