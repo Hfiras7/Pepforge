@@ -527,6 +527,11 @@ class TopologyOutput:
     files: EngineFiles
     results: tuple[CheckResult, ...]
 
+    @property
+    def stage_results(self) -> tuple[CheckResult, ...]:
+        """Résultats que `run_stage` doit tous voir jugés (`JudgedOutput`, garde de M7.2a.1)."""
+        return self.results
+
 
 def _prm_path(parameters: ParameterSet) -> Path:
     found = [s.path for s in parameters.parameter_files if s.path and s.path.suffix == ".prm"]

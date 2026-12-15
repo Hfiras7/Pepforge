@@ -224,6 +224,12 @@ def read_namd_log(text: str) -> NamdLog:
     energies = [line for line in lines if line.startswith("ENERGY:")]
     if not titles or not energies:
         raise StructureFormatError("journal NAMD : ligne ETITLE: ou ENERGY: absente")
+    if len(titles) != 1:
+        # Garde de la campagne M7.2a.1 (C08, arbitrage de Firas du 15 décembre 2026) : `run 0`
+        # n'imprime qu'une ligne ETITLE: ; deux titres ne sont jamais départagés en silence.
+        raise StructureFormatError(
+            f"journal NAMD : {len(titles)} lignes ETITLE: (une seule attendue pour run 0)"
+        )
     etitle = tuple(titles[0].split()[1:])
     first = energies[0].split()[1:]
     if not first or first[0] != "0":

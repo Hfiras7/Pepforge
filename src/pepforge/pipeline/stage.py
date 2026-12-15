@@ -13,6 +13,13 @@ même façon :
    « non applicable » (`Status.NOT_APPLICABLE`) rendu par un contrôle d'étape est refusé
    comme un échec : seul l'audit pose cet état, à partir de la voie d'entrée (M4.2a).
 
+Garde (M7.2a.1, arbitrage de Firas du 15 décembre 2026) : une sortie qui porte ses propres
+résultats (`JudgedOutput`, ainsi `TopologyOutput`) doit les voir **tous** jugés par les
+contrôles passés à `run_stage`. Un résultat produit sans contrôle correspondant (par exemple
+`energy.single_point` au niveau 1 avec les seuls `TOPOLOGY_CHECKS`) arrête l'étape par
+`ConfigurationError`, avant tout enregistrement : l'audit rend alors les contrôles de l'étape
+« demandé mais non exécuté », jamais un résultat produit puis perdu en silence.
+
 Une étape ne connaît ni l'étape précédente ni la suivante : seuls les types
 échangés les relient. C'est ce qui permet de modifier ou remplacer un module
 sans toucher aux autres.
@@ -48,6 +55,23 @@ class StageContext:
 
 
 @runtime_checkable
+class JudgedOutput(Protocol):
+    """Sortie d'étape qui porte elle-même ses résultats de contrôle (`TopologyOutput`),
+    déclarés par `stage_results` : un choix explicite, jamais déduit d'un attribut homonyme."""
+
+    @property
+    def stage_results(self) -> tuple[CheckResult, ...]: ...
+
+
+def unjudged_results(output: object, checks: Sequence[Check[Out]]) -> list[str]:
+    """Identifiants des résultats portés par la sortie et qu'aucun contrôle ne juge."""
+    if not isinstance(output, JudgedOutput):
+        return []
+    judged = {check.check_id for check in checks}
+    return [r.check_id for r in output.stage_results if r.check_id not in judged]
+
+
+@runtime_checkable
 class Stage(Protocol[InT, OutT]):
     """Étape du pipeline : une entrée typée, une sortie typée, aucun effet caché."""
 
@@ -77,6 +101,14 @@ def run_stage(
             "seraient remplacés en silence ; une chaîne par contexte"
         )
     output = stage.run(data, context)
+    unjudged = unjudged_results(output, checks)
+    if unjudged:
+        raise ConfigurationError(
+            f"étape {stage.name!r} : résultat(s) produit(s) sans contrôle passé à run_stage "
+            f"({', '.join(unjudged)}) ; aucun résultat retenu, l'audit les rendra « demandé "
+            "mais non exécuté » (contrôles du niveau demandé : `stage_checks(level)` pour la "
+            "topologie NAMD)"
+        )
     results = run_checks(checks, output)
     context.check_results[stage.name] = results
     warnings = [r.check_id for r in results if r.status is Status.WARN]

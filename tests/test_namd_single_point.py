@@ -29,7 +29,8 @@ import yaml
 import pepforge.engines.namd_single_point as sp_module
 from pepforge.build import PeptideBuilder, RotamerPolicy
 from pepforge.checks.base import CheckResult, Status
-from pepforge.config import PrepConfig, SimulationGoal, ValidationLevel
+from pepforge.checks.levels import CONTROLS, NAMD_OPTION, audit, unavailable
+from pepforge.config import InputRoute, PrepConfig, SimulationGoal, ValidationLevel
 from pepforge.core.protonation import ProtonationResult
 from pepforge.core.structure import Structure
 from pepforge.engines.namd import NamdWriter
@@ -47,7 +48,7 @@ from pepforge.engines.namd_single_point import (
 )
 from pepforge.engines.namd_tools import NamdToolchain, RunStatus, RunVerdict, classify_output
 from pepforge.engines.psf import read_psf
-from pepforge.engines.psfgen import OUTPUT_PDB, OUTPUT_PSF
+from pepforge.engines.psfgen import OUTPUT_PDB, OUTPUT_PSF, parameter_source
 from pepforge.exceptions import (
     ConfigurationError,
     QualityCheckError,
@@ -331,10 +332,23 @@ def test_non_finite_energy_column_is_named(value: str) -> None:
 
 
 def test_column_count_differing_from_etitle_is_named() -> None:
+    """Campagne M7.2a.1, C12 (arbitrage de Firas du 15 décembre 2026) : sans la garde, `zip`
+    strict lèverait une `ValueError` non nommée ; aucune exception n'est admise."""
     log = read_namd_log(_text("cas01_a"))
-    assert non_finite_columns(dataclasses.replace(log, energy=log.energy[:-1])) == [
-        "14 colonnes pour 15 titres"
-    ]
+    bad, error = _outcome(
+        lambda: non_finite_columns(dataclasses.replace(log, energy=log.energy[:-1]))
+    )
+    assert error is None, f"{type(error).__name__} : {error}"
+    assert bad == ["14 colonnes pour 15 titres"]
+
+
+def test_two_etitle_lines_are_refused_for_run_0() -> None:
+    """Campagne M7.2a.1, C08 : garde « une seule ligne ETITLE: », comme pour ENERGY:."""
+    text = _text("cas01_a")
+    line = next(x for x in text.splitlines() if x.startswith("ETITLE:"))
+    _, error = _outcome(lambda: read_namd_log(text.replace(line, f"{line}\n{line}")))
+    assert type(error) is StructureFormatError
+    assert "2 lignes ETITLE: (une seule attendue pour run 0)" in str(error)
 
 
 # ------------------------------------------------------------ verdict de energy.single_point
@@ -698,7 +712,8 @@ def test_v_pepforge_equals_the_hand_written_scripts(
     ligne ENERGY:, des six comptes, de TOTAL CHARGE et de la section des atomes du `.psf`
     (sans REMARKS, qui portent date et chemin). Une différence est un échec, jamais un
     ajustement. Coordonnées : celles du `.pdb` d'inspection du module 5, relues dans le `.pdb`
-    de psfgen (égalité numérique à 3 décimales : voir le commentaire plus bas)."""
+    de psfgen, en égalité numérique à 3 décimales (règle du zéro signé, décision de Firas du
+    15 décembre 2026, limitée aux coordonnées : voir le commentaire plus bas)."""
     psfgen, namd3 = os.environ.get("PEPFORGE_PSFGEN"), os.environ.get("PEPFORGE_NAMD3")
     if not psfgen or not namd3:
         pytest.skip("PEPFORGE_PSFGEN ou PEPFORGE_NAMD3 non déclaré : outils figés introuvables")
@@ -721,9 +736,12 @@ def test_v_pepforge_equals_the_hand_written_scripts(
     assert _section(tmp_path / OUTPUT_PSF, "!NATOM", "!NBOND") == _section(
         TEST_V / f"{reference}.psf", "!NATOM", "!NBOND"
     )
-    # Coordonnées : comparées comme nombres à 3 décimales. Fait relevé en M7.2a.1 : PepForge
-    # écrit « -0.000 » là où le .pdb d'inspection porte « 0.000 » (5 coordonnées pour
-    # Ac-GGG-NHMe, 1 pour Ac-RGDS-NH2) ; recommandation présentée à Firas, en attente.
+    # Règle du zéro signé (décision de Firas du 15 décembre 2026), limitée aux coordonnées :
+    # « -0.000 » et « 0.000 » sont la même coordonnée, donc les coordonnées sont comparées
+    # comme nombres à 3 décimales (Decimal). Fait relevé en M7.2a.1 : PepForge écrit « -0.000 »
+    # là où le .pdb d'inspection porte « 0.000 » (5 coordonnées pour Ac-GGG-NHMe, 1 pour
+    # Ac-RGDS-NH2). La ligne ENERGY:, les comptes, TOTAL CHARGE et la section des atomes du
+    # .psf restent comparés octet pour octet (assertions ci-dessus).
     ours = _coordinates(tmp_path / OUTPUT_PDB)
     assert ours == _coordinates(TEST_V / f"{reference}.pdb")
     assert sorted(ours) == sorted(_coordinates(TEST_V / inspection))
@@ -850,3 +868,144 @@ def test_stage_checks_is_exported_by_the_pipeline() -> None:
 
     assert pipeline.stage_checks is stage_checks
     assert pipeline.SINGLE_POINT_CHECK in stage_checks(LEVEL1)
+
+
+# ------------------------------------- arbitrage de Firas sur la campagne et la revue (15/12)
+
+
+def test_a_classified_namd_fail_never_reads_its_log(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D04 : le journal d'un `FAIL` classé n'est pas lu comme celui d'un passage réussi."""
+    write_namd_config(tmp_path, OUTPUT_PSF, OUTPUT_PDB, PRM, frozen_file_sha256("parameters"))
+    _fake_namd(monkeypatch, "E13_liaison_sans_parametre", outputs=False)
+    run = run_single_point(NamdToolchain(platform=LINUX, namd3=tmp_path / "namd3"), tmp_path)
+    assert run.verdict.status is RunStatus.FAIL
+    assert run.log is None
+    assert run.read_error is None
+
+
+def test_two_prm_files_in_the_parameter_set_are_refused() -> None:
+    """D08 : un seul `.prm` copié pour NAMD ; deux sont refusés par une erreur nommée."""
+    parameters = _parameters("GGG")
+    prm = next(f for f in parameters.parameter_files if f.path and f.path.suffix == ".prm")
+    doubled = dataclasses.replace(parameters, parameter_files=(*parameters.parameter_files, prm))
+    _, error = _outcome(lambda: parameter_source(doubled))
+    assert type(error) is ConfigurationError
+    assert "NAMD : 2 fichier(s) .prm dans le ParameterSet, un attendu" in str(error)
+
+
+def test_total_charge_exactly_at_the_tolerance_passes() -> None:
+    """E06 : écart d'exactement 0,001 accepté (`<=`, même règle que CHARGE_TOLERANCE)."""
+    run = _run("cas01_a")
+    assert run.log is not None
+    charge = Decimal(run.log.total_charge) + Decimal("0.001")
+    result = judge_single_point(run, _expected("H-GGG-OH"), charge)
+    assert result.status is Status.PASS, result.message
+
+
+def test_level_1_with_psfgen_skipped_names_psfgen_in_the_not_executed_fail(
+    tmp_path: Path,
+) -> None:
+    """F06 : psfgen `SKIPPED` au niveau 1 ; la raison nomme psfgen, pas l'option désactivée."""
+    toolchain = NamdToolchain(
+        platform=LINUX, psfgen=tmp_path / "psfgen-absent", namd3=tmp_path / "namd3-absent"
+    )
+    context = StageContext(config=_config(), workdir=tmp_path)
+    output = TopologyStage(NamdWriter(toolchain)).run(_data("Ac-RGDS-NH2"), context)
+    energy = next(r for r in output.results if r.check_id == ENERGY_SINGLE_POINT)
+    assert energy.status is Status.FAIL
+    assert "non exécuté : psfgen : SKIPPED ; " in energy.message
+    assert energy.message.endswith(": fichiers non vérifiés, aucun journal NAMD produit")
+    assert "option psfgen et NAMD désactivée" not in energy.message
+
+
+def test_namd_total_charge_is_compared_to_the_charge_read_on_the_psf(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F08 (règle de N04) : la charge comparée à TOTAL CHARGE est relue sur le `.psf`, jamais
+    tirée du `.rtf`. Relecture de M7.1 neutralisée, `.psf` dont une charge diffère de 1."""
+    toolchain = _fake_toolchain(monkeypatch, "cas10_a")
+    psf = (PEPTIDES / "cas10.psf").read_text(encoding="ascii")
+    old = "       1 P    1    ARG  CAY  CT3   -0.270000"
+    assert psf.count(old) == 1
+    changed = tmp_path / "cas10_charge.psf"
+    changed.write_text(psf.replace(old, old.replace("-0.270000", " 0.730000")), encoding="ascii")
+    run = NamdToolchain.run
+
+    def psfgen(self: NamdToolchain, tool: str, args: list[str], cwd: Path, name: str) -> RunVerdict:
+        verdict = run(self, tool, args, cwd, name)
+        if tool == "psfgen":
+            shutil.copyfile(changed, cwd / OUTPUT_PSF)
+        return verdict
+
+    monkeypatch.setattr(NamdToolchain, "run", psfgen)
+    monkeypatch.setattr("pepforge.engines.namd.verify_psfgen_outputs", lambda *a: [])
+    context = StageContext(config=_config(), workdir=tmp_path)
+    output = TopologyStage(NamdWriter(toolchain)).run(_data("Ac-RGDS-NH2"), context)
+    energy = next(r for r in output.results if r.check_id == ENERGY_SINGLE_POINT)
+    assert energy.status is Status.FAIL
+    assert "TOTAL CHARGE" in energy.message and "tolérance 0.001" in energy.message
+
+
+def test_energy_single_point_is_available_and_requires_the_namd_option() -> None:
+    """G01 et revue (arbitrage de Firas du 15 décembre 2026) : disponible depuis M7.2a, sans
+    étape en attente, mais `unavailable` l'annonce tant que l'option NAMD n'est pas active."""
+    control = next(c for c in CONTROLS if c.control_id == ENERGY_SINGLE_POINT)
+    assert control.available is True
+    assert control.pending_step is None
+    assert control.required_option == NAMD_OPTION == "option psfgen et NAMD"
+    without = {c.control_id for c in unavailable(LEVEL1, InputRoute.SEQUENCE, FREE)}
+    with_option = {
+        c.control_id
+        for c in unavailable(
+            LEVEL1, InputRoute.SEQUENCE, FREE, enabled_options=frozenset({NAMD_OPTION})
+        )
+    }
+    assert ENERGY_SINGLE_POINT in without
+    assert ENERGY_SINGLE_POINT not in with_option
+    assert without - with_option == {ENERGY_SINGLE_POINT}
+    other = {c.control_id for c in unavailable(LEVEL1, enabled_options=frozenset({"autre"}))}
+    assert ENERGY_SINGLE_POINT in other
+
+
+def test_audit_names_the_namd_option_for_a_missing_single_point() -> None:
+    results = {r.check_id: r for r in audit(LEVEL1, [], InputRoute.SEQUENCE, FREE)}
+    energy = results[ENERGY_SINGLE_POINT]
+    assert energy.status is Status.FAIL
+    assert energy.message.endswith(
+        "demandé mais non exécuté par cette préparation (demande l'option psfgen et NAMD)"
+    )
+    assert "demande l'option" not in results["energy.minimization"].message
+
+
+def test_level_1_without_the_single_point_check_is_refused_by_run_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Garde demandée par Firas (15 décembre 2026) : au niveau 1, `energy.single_point` est
+    jugé, ou rapporté `FAIL` « non exécuté » par l'audit. Avec les seuls `TOPOLOGY_CHECKS`,
+    `run_stage` refuse l'étape avant tout enregistrement ; l'audit ne voit rien de l'étape."""
+    toolchain = _fake_toolchain(monkeypatch, "cas10_a")
+    context = StageContext(config=_config(), workdir=tmp_path)
+    _, error = _outcome(
+        lambda: run_stage(
+            TopologyStage(NamdWriter(toolchain)), _data("Ac-RGDS-NH2"), context, TOPOLOGY_CHECKS
+        )
+    )
+    assert type(error) is ConfigurationError
+    assert "sans contrôle passé à run_stage (energy.single_point)" in str(error)
+    assert TopologyStage.name not in context.check_results
+    produced = [r for found in context.check_results.values() for r in found]
+    results = {r.check_id: r for r in audit(LEVEL1, produced, InputRoute.SEQUENCE, FREE)}
+    assert results[ENERGY_SINGLE_POINT].status is Status.FAIL
+    assert "demandé mais non exécuté" in results[ENERGY_SINGLE_POINT].message
+
+
+def test_the_topology_output_declares_all_its_results_to_run_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    toolchain = _fake_toolchain(monkeypatch, "cas10_a")
+    context = StageContext(config=_config(), workdir=tmp_path)
+    output = TopologyStage(NamdWriter(toolchain)).run(_data("Ac-RGDS-NH2"), context)
+    assert output.stage_results == output.results
+    assert ENERGY_SINGLE_POINT in {r.check_id for r in output.stage_results}
