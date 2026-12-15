@@ -54,10 +54,16 @@ PARATYPE = "paratypecharmm"
 
 
 def _clear_previous(workdir: Path) -> None:
-    """Retire la configuration, la copie du `.prm`, le journal et les sorties de NAMD d'un
-    passage précédent."""
-    for name in (CONFIG_NAME, PRM_NAME, NAMD_LOG):
+    """Retire la configuration et la copie du `.prm` d'un passage précédent, puis son journal
+    et ses sorties de NAMD."""
+    for name in (CONFIG_NAME, PRM_NAME):
         (workdir / name).unlink(missing_ok=True)
+    _clear_outputs(workdir)
+
+
+def _clear_outputs(workdir: Path) -> None:
+    """Retire le journal et les sorties de NAMD d'un passage précédent."""
+    (workdir / NAMD_LOG).unlink(missing_ok=True)
     folder = workdir / OUTPUT_DIR
     if folder.is_dir():
         for old in folder.iterdir():
@@ -125,8 +131,9 @@ def write_namd_config(
 ) -> NamdConfig:
     """Écrit `point_unique.namd` et la copie du `.prm` dans `workdir`.
 
-    Le SHA-256 de la copie est recalculé et comparé à la valeur figée du toppar : une copie
-    différente lève `ReferenceDataError`, jamais un lancement sur un autre fichier.
+    Le SHA-256 du `.prm` source est comparé à la valeur figée du toppar avant toute copie :
+    un autre fichier lève `ReferenceDataError` sans rien écrire, jamais un lancement sur un
+    autre fichier.
     """
     table = load_single_point_table()
     workdir.mkdir(parents=True, exist_ok=True)
@@ -141,12 +148,6 @@ def write_namd_config(
             f"{prm_sha256} ; aucune copie écrite"
         )
     shutil.copyfile(prm_source, prm)
-    digest = hashlib.sha256(prm.read_bytes()).hexdigest()
-    if digest != prm_sha256:
-        prm.unlink()
-        raise ReferenceDataError(
-            f"copie de {PRM_NAME} : SHA-256 {digest} différent de la valeur figée {prm_sha256}"
-        )
     lines = [f"# {line}" for line in table.header]
     lines += [f"# limitation : {' '.join(text.split())}" for text in table.limitations]
     lines += [
@@ -163,7 +164,7 @@ def write_namd_config(
     config = workdir / CONFIG_NAME
     config.write_text("\n".join(lines), encoding="utf-8")
     (workdir / OUTPUT_DIR).mkdir(exist_ok=True)
-    return NamdConfig(config, prm, digest)
+    return NamdConfig(config, prm, source_digest)
 
 
 @dataclass(frozen=True)
@@ -298,12 +299,7 @@ def run_single_point(toolchain: NamdToolchain, workdir: Path) -> SinglePointRun:
     Le journal et les sorties d'un passage précédent sont retirés avant : jamais relus à la
     place des nouveaux. Un journal `PASS` illisible n'est jamais réparé : `read_error`.
     """
-    (workdir / NAMD_LOG).unlink(missing_ok=True)
-    folder = workdir / OUTPUT_DIR
-    if folder.is_dir():
-        for old in folder.iterdir():
-            if old.is_file():
-                old.unlink()
+    _clear_outputs(workdir)
     verdict = toolchain.run("namd3", ["+p1", CONFIG_NAME], workdir, NAMD_LOG)
     outputs = output_files(workdir)
     if verdict.status is not RunStatus.PASS or verdict.log is None:
