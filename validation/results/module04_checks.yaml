@@ -2,7 +2,7 @@ provenance:
   python: 3.13.18
   gemmi: 0.7.5
   pyyaml: 6.0.3
-  commit: 51f85eff3819aa53f1080db636e64e27bc8582fa
+  commit: cd6f408e9fe8240ec33cb6a1d36f6d16a49c3590
   working_tree_modified: []
   expected_table: validation/data/module04_checks_expected.yaml
   expected_table_sha256: 8dc403d316f2440526b67503803444ca0d279bc8d4934a54ba1399f9f3337671
