@@ -644,12 +644,18 @@ def test_level_0_with_namd_declared_does_not_launch_it(
 ) -> None:
     toolchain = _fake_toolchain(monkeypatch, "cas10_a")
     context = StageContext(config=_config(ValidationLevel.FILE_CONFORMITY), workdir=tmp_path)
-    output = run_stage(
-        TopologyStage(NamdWriter(toolchain)),
-        _data("Ac-RGDS-NH2"),
-        context,
-        stage_checks(ValidationLevel.FILE_CONFORMITY),
+    # Passage 4 de la campagne (F02) : au niveau 0, aucune erreur n'est admise, pas même la
+    # garde de `run_stage` contre un `energy.single_point` produit sans contrôle.
+    output, error = _outcome(
+        lambda: run_stage(
+            TopologyStage(NamdWriter(toolchain)),
+            _data("Ac-RGDS-NH2"),
+            context,
+            stage_checks(ValidationLevel.FILE_CONFORMITY),
+        )
     )
+    assert error is None, f"{type(error).__name__} : {error}"
+    assert output is not None
     assert ENERGY_SINGLE_POINT not in {r.check_id for r in output.results}
     assert NAMD_NOT_REQUESTED in output.files.notes
     assert not (tmp_path / "namd" / NAMD_LOG).exists()
