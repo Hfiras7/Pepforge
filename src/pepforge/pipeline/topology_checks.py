@@ -246,7 +246,29 @@ def terminus_positions(
 
 
 def _signed(value: Decimal | int) -> str:
-    return f"{Decimal(value):+.2f}"
+    """Charge relue à 4 décimales (M7.2b.1-bis, Firas, 14 décembre 2026)."""
+    return f"{Decimal(value):+.4f}"
+
+
+GAP_DECIMALS = 6
+"""Décimales de l'écart de charge : celles des charges écrites par psfgen dans le `.psf`
+X-PLOR (colonne de charge à 6 décimales, relevés de M7.0)."""
+
+
+def charge_gap(
+    label: str, produced: Decimal, expected: Decimal | int, tolerance: Decimal, source: str = ""
+) -> str:
+    """Écart de charge d'un `FAIL` de `script.net_charge` (M7.2b.1-bis, Firas, 14 décembre
+    2026) : charge relue à 4 décimales, charge attendue, écart signé et tolérance, pour qu'un
+    écart sous 0,005 ne s'écrive jamais « +0.00 relu, +0 attendu ». L'écart est écrit à
+    `GAP_DECIMALS` décimales (celles des charges du `.psf`) : arrondi à 4, un écart de
+    0,001003 s'écrirait « +0.0010 », égal à la tolérance, sous un `FAIL` (revue high). Le
+    verdict n'en dépend pas."""
+    want = Decimal(expected)
+    return (
+        f"{label} : {_signed(produced)} relu, {_signed(want)} attendu{source}, "
+        f"écart {produced - want:+.{GAP_DECIMALS}f}, tolérance {tolerance}"
+    )
 
 
 def _net_charge(
@@ -278,12 +300,12 @@ def _net_charge(
     problems = []
     if abs(produced_total - protonation.net_charge) > tolerance:
         problems.append(
-            f"total {_signed(produced_total)} relu, {protonation.net_charge:+d} attendu (module 2)"
+            charge_gap("total", produced_total, protonation.net_charge, tolerance, " (module 2)")
         )
     if len(produced) != count:
         problems.append(f"{len(produced)} résidus relus, {count} attendus")
     problems += [
-        f"résidu {p} : {_signed(q)} relu, {expected[p]:+d} attendu"
+        charge_gap(f"résidu {p}", q, expected[p], tolerance)
         for p, q in enumerate(produced, start=1)
         if p in expected and abs(q - expected[p]) > tolerance
     ]
