@@ -18,7 +18,10 @@ Issue d'un passage :
 - tout conforme : `EngineFiles` dont la charge et le nombre d'atomes sont **relus** dans le
   `.psf`, versions et SHA-256 dans `tool_versions`.
 
-NAMD lui-même (énergie en point unique, minimisation) est l'objet de M7.2.
+Depuis M7.2a, la configuration de NAMD en point unique (`point_unique.namd`) et la copie
+contrôlée du `.prm` sont écrites à chaque passage, option désactivée comprise (Q-M7.2-5) ;
+`run_single_point` lance NAMD une fois sur le `.psf` et le `.pdb` de psfgen relus conformes,
+sans jugement (`pipeline.topology_checks` porte `energy.single_point`). Minimisation : étape 9.
 """
 
 from __future__ import annotations
@@ -29,6 +32,12 @@ from typing import NoReturn
 from pepforge.config import Engine, SolvationSpec
 from pepforge.core.structure import Structure
 from pepforge.engines.base import EngineFiles
+from pepforge.engines.namd_single_point import (
+    PRM_NAME,
+    SinglePointRun,
+    run_single_point,
+    write_namd_config,
+)
 from pepforge.engines.namd_tools import NamdToolchain, RunStatus
 from pepforge.engines.psf import PSF_FORMAT, read_psf, read_psfgen_pdb
 from pepforge.engines.psfgen import (
@@ -38,10 +47,12 @@ from pepforge.engines.psfgen import (
     PSFGEN_LOG,
     SCRIPT_NAME,
     PsfgenInputs,
+    parameter_source,
     write_psfgen_inputs,
 )
 from pepforge.engines.reread import Finding, reread
 from pepforge.exceptions import (
+    ConfigurationError,
     ExternalRunFailedError,
     MissingParameterError,
     StructureError,
@@ -49,6 +60,7 @@ from pepforge.exceptions import (
     UnsupportedFeatureError,
 )
 from pepforge.forcefields.base import ParameterSet
+from pepforge.forcefields.charmm36m import frozen_file_sha256
 from pepforge.forcefields.charmm_rtf import ExpectedTopology, expected_topology, read_rtf
 from pepforge.report.journal import Journal
 
@@ -96,12 +108,24 @@ class NamdWriter:
                 f"NAMD : {INPUT_PDB} ne porte pas les atomes de la topologie attendue (.rtf) : "
                 f"manquants {_keys(wanted - written)}, en trop {_keys(written - wanted)}"
             )
+        namd = write_namd_config(
+            outdir,
+            OUTPUT_PSF,
+            OUTPUT_PDB,
+            parameter_source(parameters),
+            frozen_file_sha256("parameters"),
+        )
         files = {
             "psfgen_script": inputs.script,
             "psfgen_input_pdb": inputs.input_pdb,
             "topology_rtf": inputs.topology,
+            "namd_config": namd.config,
+            "parameters_prm": namd.parameters,
         }
-        versions = {"top_all36_prot.rtf_sha256": inputs.topology_sha256}
+        versions = {
+            "top_all36_prot.rtf_sha256": inputs.topology_sha256,
+            f"{PRM_NAME}_sha256": namd.parameters_sha256,
+        }
         if self.toolchain is None:
             return EngineFiles(
                 engine=self.engine, files=files, tool_versions=versions, notes=(OPTION_DISABLED,)
@@ -161,6 +185,16 @@ class NamdWriter:
             tool_versions=versions,
             notes=(f"relecture : {len(findings)} contrôles conformes",),
         )
+
+    def single_point(self, outdir: Path) -> SinglePointRun:
+        """Énergie en point unique par NAMD (M7.2a) sur les fichiers de `write_topology`.
+
+        À n'appeler qu'après un `write_topology` dont le `.psf` a été relu conforme ; jamais
+        sans l'option (aucun outil externe lancé sans elle).
+        """
+        if self.toolchain is None:
+            raise ConfigurationError("NAMD : option désactivée, aucun outil externe lancé")
+        return run_single_point(self.toolchain, outdir)
 
     @staticmethod
     def _fail(

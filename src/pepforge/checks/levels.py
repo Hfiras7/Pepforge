@@ -547,12 +547,15 @@ CONTROLS: tuple[Control, ...] = (
         "energy.single_point",
         ValidationLevel.NUMERIC_COHERENCE,
         "énergie en point unique, chargement du système sans paramètre manquant",
-        available=False,
-        pending_step="7 (topologie pour NAMD)",
+        available=True,
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "système chargé par le moteur sans paramètre manquant, énergie en point unique finie"
+            "NAMD 3.0.3 en point unique dans le vide (réglages de "
+            "`engines/data/namd_single_point.yaml`, M7.2a) sans échec classé ; six comptes du "
+            "bloc STRUCTURE SUMMARY égaux à la topologie attendue du `.rtf` (M7.1), TOTAL CHARGE "
+            "égale à la charge relue sur le `.psf` (tolérance CHARGE_TOLERANCE), colonnes de la "
+            "ligne ENERGY: finies ; aucune borne sur une énergie"
         ),
     ),
     Control(

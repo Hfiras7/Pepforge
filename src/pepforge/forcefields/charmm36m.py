@@ -165,6 +165,18 @@ def _terminus_row(raw: Mapping[str, Any]) -> _TerminusRow:
     )
 
 
+def frozen_file_sha256(role: str) -> str:
+    """SHA-256 figé d'un fichier du toppar (`topology`, `parameters`, `water_ions`), lu dans
+    les déclarations : la valeur contre laquelle une copie se contrôle (M7.2a, Q-M7.2-5)."""
+    decl = _read_yaml(DECLARATIONS)
+    try:
+        return str(decl["toppar"]["files"][role]["sha256"])
+    except (KeyError, TypeError):
+        raise ReferenceDataError(
+            f"{DECLARATIONS} : fichier du toppar {role!r} non déclaré"
+        ) from None
+
+
 @lru_cache(maxsize=1)
 def load_charmm36m() -> Charmm36mTable:
     """Charge les déclarations et la table dérivée ; `ReferenceDataError` au moindre écart.

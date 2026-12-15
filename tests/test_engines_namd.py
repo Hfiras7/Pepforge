@@ -1048,7 +1048,13 @@ def test_option_disabled_by_default_launches_nothing(
     )
     assert files.notes == (OPTION_DISABLED,)
     assert files.net_charge is None and files.atom_count is None
-    assert set(files.files) == {"psfgen_script", "psfgen_input_pdb", "topology_rtf"}
+    assert set(files.files) == {
+        "psfgen_script",
+        "psfgen_input_pdb",
+        "topology_rtf",
+        "namd_config",
+        "parameters_prm",
+    }
     assert not (tmp_path / OUTPUT_PSF).exists()
 
 
