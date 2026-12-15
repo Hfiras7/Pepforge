@@ -1,0 +1,1016 @@
+provenance:
+  python: 3.13.18
+  pyyaml: 6.0.3
+  commit: 2b31bdb77a0946285f9e02811af379899f877762
+  working_tree_modified: []
+  expected_table: validation/data/module07_namd_expected.yaml
+  expected_table_sha256: c8b8f1af91298a19a618b7668b872678a93d6dbeb4b1c25f29cb6d7688607a43
+  namd_option: activée
+  platform: Linux-x86_64-multicore
+cases:
+- id: 1
+  sequence: H-GGG-OH
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '7.0363'
+    ANGLE: '4.5629'
+    DIHED: '1.4382'
+    IMPRP: '0.0001'
+    ELECT: '56.0478'
+    VDW: '1.4507'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '70.5359'
+    TEMP: '0.0000'
+    POTENTIAL: '70.5359'
+    TOTAL3: '70.6404'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '2.23517e-08'
+  sorties:
+    namd_point_unique/point_unique.coor: 7dfc60306650f5cd7664330d358afeffb0bc86525f155dedf8419bbf29c021c0
+    namd_point_unique/point_unique.vel: ce676328e34eeb4bde4f9773a6070ab6c617f33d509a2ccfc0739647192c2206
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 2
+  sequence: Ac-GGG-NH2
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '3.6659'
+    ANGLE: '5.1063'
+    DIHED: '-2.1156'
+    IMPRP: '0.0000'
+    ELECT: '-39.6248'
+    VDW: '1.1722'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '-31.7960'
+    TEMP: '0.0000'
+    POTENTIAL: '-31.7960'
+    TOTAL3: '-31.7102'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '3.35276e-08'
+  sorties:
+    namd_point_unique/point_unique.coor: b541673bd1de3d77acb6edfca5edc53ef70e09ffc63c2bea7c69864554b1df80
+    namd_point_unique/point_unique.vel: 2db3bd1ce1acd5b395805cdcbf258c65bdfb2fae0dd010a7123ea27e4b577d9f
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 3
+  sequence: Ac-GPG-NH2
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '5.1703'
+    ANGLE: '12.7545'
+    DIHED: '17.8545'
+    IMPRP: '0.0001'
+    ELECT: '-24.3200'
+    VDW: '11.8136'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '23.2730'
+    TEMP: '0.0000'
+    POTENTIAL: '23.2730'
+    TOTAL3: '23.3787'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '4.09782e-08'
+  sorties:
+    namd_point_unique/point_unique.coor: d4158cccb9a479289ec9993ff24d2075bfd6cdba94a1ca87876c4c4e8adc5077
+    namd_point_unique/point_unique.vel: 6598780ae8af2332b82cff7d328244cd681862798d51771e159b68b060965bc9
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 4
+  sequence: Ac-KDEY-NH2
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '18.0070'
+    ANGLE: '9.2588'
+    DIHED: '36.9597'
+    IMPRP: '0.0004'
+    ELECT: '-81.7850'
+    VDW: '15.0091'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '-2.5499'
+    TEMP: '0.0000'
+    POTENTIAL: '-2.5499'
+    TOTAL3: '-2.2770'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '-1'
+  sorties:
+    namd_point_unique/point_unique.coor: 30c96de89de3698783799f0020d7f4e3388d8e9f7cc087bccb6f0e8ea23d8b5f
+    namd_point_unique/point_unique.vel: 878d80b4026ce91870cfcb2a9caf816e02acf8a82bb1e5b3de7d8b5db124d013
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 5
+  sequence: Ac-EEEE-NH2
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '26.6436'
+    ANGLE: '10.7630'
+    DIHED: '25.9602'
+    IMPRP: '0.0005'
+    ELECT: '-54.8637'
+    VDW: '2.8384'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '11.3422'
+    TEMP: '0.0000'
+    POTENTIAL: '11.3422'
+    TOTAL3: '11.6665'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '-4'
+  sorties:
+    namd_point_unique/point_unique.coor: 2a53a33ca549c8acd72a5d90108affac599c77cda3b757d9835992b6679f3c54
+    namd_point_unique/point_unique.vel: 93f0c7a9790b8c6f8e1a7c50dd929cd8e638fdc4119f394d05f7a88a2cbbae58
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 6
+  sequence: H-GDG-OH
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '4.5644'
+    ANGLE: '9.0538'
+    DIHED: '4.7280'
+    IMPRP: '0.0002'
+    ELECT: '-3.1774'
+    VDW: '1.9203'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '17.0894'
+    TEMP: '0.0000'
+    POTENTIAL: '17.0894'
+    TOTAL3: '17.2044'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '1'
+  sorties:
+    namd_point_unique/point_unique.coor: cf43ce1271335b26dec39339ae40979373bd092776fc78a301ea31243970e83a
+    namd_point_unique/point_unique.vel: f453c8fcafe771aa128be38474aabe36bf22617ab3e30c3a3fb41fbc54fa1bda
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 7
+  sequence: Ac-GHG-NH2
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '4.8761'
+    ANGLE: '5.9875'
+    DIHED: '13.3053'
+    IMPRP: '0.0000'
+    ELECT: '-3.2659'
+    VDW: '-0.0712'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '20.8318'
+    TEMP: '0.0000'
+    POTENTIAL: '20.8318'
+    TOTAL3: '20.9461'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '1'
+  sorties:
+    namd_point_unique/point_unique.coor: a6cde40f94c500f3d51b44590bb2dc93849d1e6de9362f7f374af4f71689921a
+    namd_point_unique/point_unique.vel: 998ab5b6bdfd9c1ffe540e11a3cf70e31d83474c49a17331a7e36839d836a3e0
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 8
+  sequence: Ac-GHG-NH2
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '4.9972'
+    ANGLE: '7.5269'
+    DIHED: '7.8070'
+    IMPRP: '0.0000'
+    ELECT: '-56.5502'
+    VDW: '-0.0255'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '-36.2446'
+    TEMP: '0.0000'
+    POTENTIAL: '-36.2446'
+    TOTAL3: '-36.1266'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '2.6077e-08'
+  sorties:
+    namd_point_unique/point_unique.coor: 4d3b83210c5c02aa9470bc88c9a7ca6f431818f23240a6714c980ac9ec96b6cd
+    namd_point_unique/point_unique.vel: 0efd4fb258207d15688f9a91dc8a3c871ec4124b15d8cc686ca0e754a03a8b35
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 9
+  sequence: H-CG-OH
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '6.4620'
+    ANGLE: '3.1973'
+    DIHED: '8.1643'
+    IMPRP: '0.0001'
+    ELECT: '16.4455'
+    VDW: '3.0023'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '37.2715'
+    TEMP: '0.0000'
+    POTENTIAL: '37.2715'
+    TOTAL3: '37.3608'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '3.72529e-09'
+  sorties:
+    namd_point_unique/point_unique.coor: 10365a5c893bdf97166f82e869d8804b818d858250fb1f752ecaf8c6b2bc79e6
+    namd_point_unique/point_unique.vel: 58d1c011de75f12fc720758dd4df9e41964adffa55ceb170c1bca749d1f18837
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 10
+  sequence: Ac-RGDS-NH2
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '14.0677'
+    ANGLE: '10.1301'
+    DIHED: '21.3673'
+    IMPRP: '0.0002'
+    ELECT: '-229.2272'
+    VDW: '11.9502'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '-171.7117'
+    TEMP: '0.0000'
+    POTENTIAL: '-171.7117'
+    TOTAL3: '-171.4172'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '6.70552e-08'
+  sorties:
+    namd_point_unique/point_unique.coor: 5ef472be5f4631afebf62da2bdd6f246a0d9eec724d9985ef458fed182b7e3b9
+    namd_point_unique/point_unique.vel: 94217d57889d63806e00a9d91e33a90e5dc176d945a19bf16c921ca078354a11
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 11
+  sequence: H-RGDS-OH
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '17.5974'
+    ANGLE: '9.7440'
+    DIHED: '21.2191'
+    IMPRP: '0.0002'
+    ELECT: '-70.5666'
+    VDW: '12.0365'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '-9.9693'
+    TEMP: '0.0000'
+    POTENTIAL: '-9.9693'
+    TOTAL3: '-9.6255'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '5.21541e-08'
+  sorties:
+    namd_point_unique/point_unique.coor: 5c2e1b98439869cb00430006d4896ad02b856bb89f30d796f8b8ca21444de86d
+    namd_point_unique/point_unique.vel: 777c43b9c0acf3db7b6b68fa06e21bb481af688551d602c7ec71f2533588623e
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+- id: 12
+  sequence: Ac-GGG-NHMe
+  namd: 'namd3 : PASS ; code 0 ; journal <travail>/namd.log'
+  ENERGY:
+    TS: '0'
+    BOND: '4.4851'
+    ANGLE: '4.5805'
+    DIHED: '1.9061'
+    IMPRP: '0.0000'
+    ELECT: '-10.6673'
+    VDW: '-2.4374'
+    BOUNDARY: '0.0000'
+    MISC: '0.0000'
+    KINETIC: '0.0000'
+    TOTAL: '-2.1330'
+    TEMP: '0.0000'
+    POTENTIAL: '-2.1330'
+    TOTAL3: '-2.0591'
+    TEMPAVG: '0.0000'
+  TOTAL_CHARGE: '4.84288e-08'
+  sorties:
+    namd_point_unique/point_unique.coor: 217a94df0cc3fa9d6d0cb5deb61a60e2fee768fd76602a35f8b05d53e7dd2c72
+    namd_point_unique/point_unique.vel: 22c75d32624be9278c6af5583919ee9e427587480bdf33175c912de5a6fa68a8
+    namd_point_unique/point_unique.xsc: 47add92646c76cd535a7a8ce2793ee563151cccdaeb266ff49f891ca4eeb9a18
+summary:
+  checks: 85
+  passed: 85
+  failed: []
+  skipped: []
+  cases: 12
+checks:
+- check: table de M7.1 versionnée = celle dont la table attendue est tirée (SHA-256)
+  ok: true
+  detail: 127f3ee106d9855632c7c1461d3b94591130565b1bd8ed3258500cdf84404181
+- check: 'cas 1 H-GGG-OH (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 1 H-GGG-OH (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 1 H-GGG-OH (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas01_namd/namd.log'
+- check: 'cas 1 H-GGG-OH (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 24
+    BONDS: 23
+    ANGLES: 39
+    DIHEDRALS: 47
+    IMPROPERS: 5
+    CROSSTERMS: 1
+- check: 'cas 1 H-GGG-OH (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '2.23517e-08'
+- check: 'cas 1 H-GGG-OH (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '7.0363'
+    - '4.5629'
+    - '1.4382'
+    - '0.0001'
+    - '56.0478'
+    - '1.4507'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '70.5359'
+    - '0.0000'
+    - '70.5359'
+    - '70.6404'
+    - '0.0000'
+- check: 'cas 1 H-GGG-OH (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 24, BONDS 23, ANGLES 39, DIHEDRALS 47, IMPROPERS 5, CROSSTERMS 1 ; TOTAL CHARGE 2.23517e-08)'
+- check: 'cas 2 Ac-GGG-NH2 (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 2 Ac-GGG-NH2 (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 2 Ac-GGG-NH2 (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas02_namd/namd.log'
+- check: 'cas 2 Ac-GGG-NH2 (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 30
+    BONDS: 29
+    ANGLES: 48
+    DIHEDRALS: 58
+    IMPROPERS: 10
+    CROSSTERMS: 2
+- check: 'cas 2 Ac-GGG-NH2 (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '3.35276e-08'
+- check: 'cas 2 Ac-GGG-NH2 (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '3.6659'
+    - '5.1063'
+    - '-2.1156'
+    - '0.0000'
+    - '-39.6248'
+    - '1.1722'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '-31.7960'
+    - '0.0000'
+    - '-31.7960'
+    - '-31.7102'
+    - '0.0000'
+- check: 'cas 2 Ac-GGG-NH2 (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 30, BONDS 29, ANGLES 48, DIHEDRALS 58, IMPROPERS 10, CROSSTERMS 2 ; TOTAL CHARGE 3.35276e-08)'
+- check: 'cas 3 Ac-GPG-NH2 (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 3 Ac-GPG-NH2 (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 3 Ac-GPG-NH2 (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas03_namd/namd.log'
+- check: 'cas 3 Ac-GPG-NH2 (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 37
+    BONDS: 37
+    ANGLES: 66
+    DIHEDRALS: 91
+    IMPROPERS: 10
+    CROSSTERMS: 2
+- check: 'cas 3 Ac-GPG-NH2 (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '4.09782e-08'
+- check: 'cas 3 Ac-GPG-NH2 (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '5.1703'
+    - '12.7545'
+    - '17.8545'
+    - '0.0001'
+    - '-24.3200'
+    - '11.8136'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '23.2730'
+    - '0.0000'
+    - '23.2730'
+    - '23.3787'
+    - '0.0000'
+- check: 'cas 3 Ac-GPG-NH2 (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 37, BONDS 37, ANGLES 66, DIHEDRALS 91, IMPROPERS 10, CROSSTERMS 2 ; TOTAL CHARGE 4.09782e-08)'
+- check: 'cas 4 Ac-KDEY-NH2 (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 4 Ac-KDEY-NH2 (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 4 Ac-KDEY-NH2 (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas04_namd/namd.log'
+- check: 'cas 4 Ac-KDEY-NH2 (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 79
+    BONDS: 79
+    ANGLES: 139
+    DIHEDRALS: 199
+    IMPROPERS: 14
+    CROSSTERMS: 3
+- check: 'cas 4 Ac-KDEY-NH2 (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '-1'
+- check: 'cas 4 Ac-KDEY-NH2 (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '18.0070'
+    - '9.2588'
+    - '36.9597'
+    - '0.0004'
+    - '-81.7850'
+    - '15.0091'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '-2.5499'
+    - '0.0000'
+    - '-2.5499'
+    - '-2.2770'
+    - '0.0000'
+- check: 'cas 4 Ac-KDEY-NH2 (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 79, BONDS 79, ANGLES 139, DIHEDRALS 199, IMPROPERS 14, CROSSTERMS 3 ; TOTAL CHARGE -1)'
+- check: 'cas 5 Ac-EEEE-NH2 (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 5 Ac-EEEE-NH2 (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 5 Ac-EEEE-NH2 (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas05_namd/namd.log'
+- check: 'cas 5 Ac-EEEE-NH2 (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 69
+    BONDS: 68
+    ANGLES: 120
+    DIHEDRALS: 170
+    IMPROPERS: 16
+    CROSSTERMS: 3
+- check: 'cas 5 Ac-EEEE-NH2 (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '-4'
+- check: 'cas 5 Ac-EEEE-NH2 (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '26.6436'
+    - '10.7630'
+    - '25.9602'
+    - '0.0005'
+    - '-54.8637'
+    - '2.8384'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '11.3422'
+    - '0.0000'
+    - '11.3422'
+    - '11.6665'
+    - '0.0000'
+- check: 'cas 5 Ac-EEEE-NH2 (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 69, BONDS 68, ANGLES 120, DIHEDRALS 170, IMPROPERS 16, CROSSTERMS 3 ; TOTAL CHARGE -4)'
+- check: 'cas 6 H-GDG-OH (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 6 H-GDG-OH (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 6 H-GDG-OH (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas06_namd/namd.log'
+- check: 'cas 6 H-GDG-OH (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 31
+    BONDS: 30
+    ANGLES: 50
+    DIHEDRALS: 66
+    IMPROPERS: 6
+    CROSSTERMS: 1
+- check: 'cas 6 H-GDG-OH (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '1'
+- check: 'cas 6 H-GDG-OH (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '4.5644'
+    - '9.0538'
+    - '4.7280'
+    - '0.0002'
+    - '-3.1774'
+    - '1.9203'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '17.0894'
+    - '0.0000'
+    - '17.0894'
+    - '17.2044'
+    - '0.0000'
+- check: 'cas 6 H-GDG-OH (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 31, BONDS 30, ANGLES 50, DIHEDRALS 66, IMPROPERS 6, CROSSTERMS 1 ; TOTAL CHARGE 1)'
+- check: 'cas 7 Ac-GHG-NH2 (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 7 Ac-GHG-NH2 (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 7 Ac-GHG-NH2 (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas07_namd/namd.log'
+- check: 'cas 7 Ac-GHG-NH2 (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 41
+    BONDS: 41
+    ANGLES: 69
+    DIHEDRALS: 93
+    IMPROPERS: 14
+    CROSSTERMS: 2
+- check: 'cas 7 Ac-GHG-NH2 (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '1'
+- check: 'cas 7 Ac-GHG-NH2 (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '4.8761'
+    - '5.9875'
+    - '13.3053'
+    - '0.0000'
+    - '-3.2659'
+    - '-0.0712'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '20.8318'
+    - '0.0000'
+    - '20.8318'
+    - '20.9461'
+    - '0.0000'
+- check: 'cas 7 Ac-GHG-NH2 (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 41, BONDS 41, ANGLES 69, DIHEDRALS 93, IMPROPERS 14, CROSSTERMS 2 ; TOTAL CHARGE 1)'
+- check: 'cas 8 Ac-GHG-NH2 (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 8 Ac-GHG-NH2 (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 8 Ac-GHG-NH2 (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas08_namd/namd.log'
+- check: 'cas 8 Ac-GHG-NH2 (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 40
+    BONDS: 40
+    ANGLES: 67
+    DIHEDRALS: 89
+    IMPROPERS: 16
+    CROSSTERMS: 2
+- check: 'cas 8 Ac-GHG-NH2 (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '2.6077e-08'
+- check: 'cas 8 Ac-GHG-NH2 (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '4.9972'
+    - '7.5269'
+    - '7.8070'
+    - '0.0000'
+    - '-56.5502'
+    - '-0.0255'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '-36.2446'
+    - '0.0000'
+    - '-36.2446'
+    - '-36.1266'
+    - '0.0000'
+- check: 'cas 8 Ac-GHG-NH2 (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 40, BONDS 40, ANGLES 67, DIHEDRALS 89, IMPROPERS 16, CROSSTERMS 2 ; TOTAL CHARGE 2.6077e-08)'
+- check: 'cas 9 H-CG-OH (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 9 H-CG-OH (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 9 H-CG-OH (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas09_namd/namd.log'
+- check: 'cas 9 H-CG-OH (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 21
+    BONDS: 20
+    ANGLES: 34
+    DIHEDRALS: 43
+    IMPROPERS: 3
+    CROSSTERMS: 0
+- check: 'cas 9 H-CG-OH (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '3.72529e-09'
+- check: 'cas 9 H-CG-OH (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '6.4620'
+    - '3.1973'
+    - '8.1643'
+    - '0.0001'
+    - '16.4455'
+    - '3.0023'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '37.2715'
+    - '0.0000'
+    - '37.2715'
+    - '37.3608'
+    - '0.0000'
+- check: 'cas 9 H-CG-OH (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 21, BONDS 20, ANGLES 34, DIHEDRALS 43, IMPROPERS 3, CROSSTERMS 0 ; TOTAL CHARGE 3.72529e-09)'
+- check: 'cas 10 Ac-RGDS-NH2 (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 10 Ac-RGDS-NH2 (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 10 Ac-RGDS-NH2 (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas10_namd/namd.log'
+- check: 'cas 10 Ac-RGDS-NH2 (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 63
+    BONDS: 62
+    ANGLES: 106
+    DIHEDRALS: 146
+    IMPROPERS: 16
+    CROSSTERMS: 3
+- check: 'cas 10 Ac-RGDS-NH2 (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '6.70552e-08'
+- check: 'cas 10 Ac-RGDS-NH2 (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '14.0677'
+    - '10.1301'
+    - '21.3673'
+    - '0.0002'
+    - '-229.2272'
+    - '11.9502'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '-171.7117'
+    - '0.0000'
+    - '-171.7117'
+    - '-171.4172'
+    - '0.0000'
+- check: 'cas 10 Ac-RGDS-NH2 (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 63, BONDS 62, ANGLES 106, DIHEDRALS 146, IMPROPERS 16, CROSSTERMS 3 ; TOTAL CHARGE 6.70552e-08)'
+- check: 'cas 11 H-RGDS-OH (alpha_helix) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 11 H-RGDS-OH (alpha_helix) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 11 H-RGDS-OH (alpha_helix) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas11_namd/namd.log'
+- check: 'cas 11 H-RGDS-OH (alpha_helix) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 57
+    BONDS: 56
+    ANGLES: 97
+    DIHEDRALS: 135
+    IMPROPERS: 11
+    CROSSTERMS: 2
+- check: 'cas 11 H-RGDS-OH (alpha_helix) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '5.21541e-08'
+- check: 'cas 11 H-RGDS-OH (alpha_helix) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '17.5974'
+    - '9.7440'
+    - '21.2191'
+    - '0.0002'
+    - '-70.5666'
+    - '12.0365'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '-9.9693'
+    - '0.0000'
+    - '-9.9693'
+    - '-9.6255'
+    - '0.0000'
+- check: 'cas 11 H-RGDS-OH (alpha_helix) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 57, BONDS 56, ANGLES 97, DIHEDRALS 135, IMPROPERS 11, CROSSTERMS 2 ; TOTAL CHARGE 5.21541e-08)'
+- check: 'cas 12 Ac-GGG-NHMe (extended) : réglages écrits dans l''ordre de la table, jamais 1-4scaling'
+  ok: true
+  detail:
+  - structure
+  - coordinates
+  - paraTypeCharmm
+  - parameters
+  - exclude
+  - oneFourScaling
+  - switching
+  - vdwForceSwitching
+  - switchdist
+  - cutoff
+  - pairlistdist
+  - dielectric
+  - temperature
+  - outputName
+  - run
+- check: 'cas 12 Ac-GGG-NHMe (extended) : copie du .prm au SHA-256 du .prm versionné'
+  ok: true
+  detail: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+- check: 'cas 12 Ac-GGG-NHMe (extended) : NAMD PASS'
+  ok: true
+  detail: 'namd3 : PASS ; code 0 ; journal /tmp/m72a-1tqn62y9/cas12_namd/namd.log'
+- check: 'cas 12 Ac-GGG-NHMe (extended) : six comptes du bloc STRUCTURE SUMMARY = table'
+  ok: true
+  detail:
+    ATOMS: 33
+    BONDS: 32
+    ANGLES: 54
+    DIHEDRALS: 64
+    IMPROPERS: 8
+    CROSSTERMS: 3
+- check: 'cas 12 Ac-GGG-NHMe (extended) : TOTAL CHARGE à 0.001 près de la charge de la table'
+  ok: true
+  detail: '4.84288e-08'
+- check: 'cas 12 Ac-GGG-NHMe (extended) : une ligne ENERGY: au pas 0, colonnes finies'
+  ok: true
+  detail:
+  - - '0'
+    - '4.4851'
+    - '4.5805'
+    - '1.9061'
+    - '0.0000'
+    - '-10.6673'
+    - '-2.4374'
+    - '0.0000'
+    - '0.0000'
+    - '0.0000'
+    - '-2.1330'
+    - '0.0000'
+    - '-2.1330'
+    - '-2.0591'
+    - '0.0000'
+- check: 'cas 12 Ac-GGG-NHMe (extended) : energy.single_point de PepForge PASS'
+  ok: true
+  detail: 'niveau 1 — énergie en point unique, chargement du système sans paramètre manquant : six comptes
+    égaux à la topologie attendue (.rtf), TOTAL CHARGE dans la tolérance 0.001 du .psf, colonnes ENERGY:
+    finies (ATOMS 33, BONDS 32, ANGLES 54, DIHEDRALS 64, IMPROPERS 8, CROSSTERMS 3 ; TOTAL CHARGE 4.84288e-08)'
