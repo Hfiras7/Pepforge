@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 6c3a9a7851dca5be42d3656dea554f559ca37386
+  commit: 3d423f4a79d8566acf9165757710c24a594ddad5
   working_tree_modified: []
   expected_table: validation/data/module07_psfgen_expected.yaml
   expected_table_sha256: 127f3ee106d9855632c7c1461d3b94591130565b1bd8ed3258500cdf84404181
@@ -22,6 +22,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -40,6 +41,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -58,6 +60,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -76,6 +79,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -94,6 +98,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -112,6 +117,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -130,6 +136,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -148,6 +155,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -166,6 +174,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -184,6 +193,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -202,6 +212,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
@@ -220,6 +231,7 @@ cases:
   psfgen: 'relecture : 15 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+    par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
     psfgen: PSFGEN 2.0 from NAMD 3.0.3
     psfgen_platform: Linux-x86_64-multicore
     psfgen_sha256: 46c99e1791359105f63f87327759aee8b179a06974d238d437315d02d25323a4
