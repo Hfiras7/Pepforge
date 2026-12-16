@@ -798,7 +798,9 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 **Objectif** : boîte, eau, contre-ions et sel selon `SolvationSpec`.
 
-**Modules** : `engines` (`solvate`), `checks`, `config`.
+**Statut** : EN COURS. Cadrage accepté par Firas le 16 décembre 2026 (Q-M8-1 à 12), M8.0 (relevés, table attendue, boîte d'eau, pavage) arbitrée (Q-M8.0-1 à 15) ; **M8.1** (code, tests, validation, peptide libre seul) en PR, non fusionnée ([document M8.1](etape-08/m8.1/M8.1-solvatation.md)). M8.2 (bilan) à venir.
+
+**Modules** : `engines` (`solvate`, `namd_solvation`), `build` (`solvation`), `residues` (`solvation.yaml`, `water_boxes.yaml`), `forcefields` (fichiers dérivés de l'eau et des ions), `pipeline` (`SolvationStage`), `checks`, `config`.
 
 **Critères d'acceptation**
 
@@ -822,6 +824,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 - [ ] Durées de production et nombre de répliques choisis en fonction du **débit réel du matériel disponible** ([section 16.5](ARCHITECTURE.md#165-le-vrai-poste-de-calcul-cest-la-dynamique)), et non recopiés d'articles utilisant des calculateurs. Le matériel est consigné dans le rapport.
 - [ ] Contrôles de la section « Protocole de simulation » de la checklist 04 (pas d'intégration cohérent avec les contraintes sur les liaisons hydrogène, électrostatique longue portée déclarée, plusieurs répliques).
 - [ ] Les scripts produits se terminent par leurs propres contrôles (règle 5 de `CLAUDE.md`).
+- [ ] **Système solvaté de l'étape 8** (décisions de Firas du 16 décembre 2026, Q-M8-8, Q-M8.0-1, Q-M8.0-13, Q-M8.0-15) : point unique NAMD avec PME ; marge de boîte revérifiée sur la trajectoire ; densité vérifiée après l'équilibration NPT ; effacement de l'ordre artificiel du pavage (une même configuration tous les 18,856 Å) vérifié après l'équilibration ; exception des deux lignes de l'eau TIP3 (`namd_water_exception.yaml`) appliquée avec ses deux contrôles ; non-neutralité (`neutralize: false`) refusée jusqu'ici, à décider.
 - [ ] Marge de `pairlistdist` revue pour la dynamique (14 Å n'est sourcé que pour le point unique de M7.2a) ; tout avertissement de liste de paires de NAMD est un échec (décision de Firas du 15 décembre 2026).
 - [ ] **Minimisation courte qui doit converger** (contrôle de dernier recours de la section 17.4), **déplacée depuis l'étape X1** (arbitrage de Firas du 10 décembre 2026, Q-M7.2-4 ; Q-M7.3-2 ; [bilan de l'étape X1](bilans/etape-07-topologie-namd.md)) : critère de convergence sourcé, jamais choisi par défaut ; valeur consignée dans le rapport.
 
