@@ -321,13 +321,25 @@ def reconstruct_motif(
     nombre d'eaux déclarés (`tiling_reconstruction`)."""
     period = tiling.period_angstrom
     shift_tol, vector_tol = _shift_tolerances(box.decimals)
-    scale = 10**4
-    wrap = round(period * scale)
-    groups: dict[tuple[int, int, int], list[int]] = {}
+    # Regroupement sans échelle codée en dur : une eau rejoint le premier représentant dont
+    # l'oxygène, ramené modulo la période, est plus proche que la distance O–O de chevauchement
+    # sérieux de M5.3 (deux eaux distinctes du motif plus proches se chevaucheraient : le
+    # contrôle du motif les refuserait) ; l'écart à la translation exacte est ensuite jugé
+    # contre la tolérance déduite de la précision du fichier.
+    oxygen = steric.radius(WATER_CLASSES[0])
+    radius = 2 * oxygen - steric.serious_overlap
+    heads: list[int] = []
+    members_of: list[list[int]] = []
     for index, water in enumerate(box.waters):
         o = water[0]
-        key = tuple(round((c % period) * scale) % wrap for c in o)
-        groups.setdefault((key[0], key[1], key[2]), []).append(index)
+        for slot, head in enumerate(heads):
+            if periodic_distance(o, box.waters[head][0], period) < radius:
+                members_of[slot].append(index)
+                break
+        else:
+            heads.append(index)
+            members_of.append([index])
+    groups = dict(enumerate(members_of))
     if len(groups) != tiling.motif_waters:
         raise SolvationRefusedError(
             f"pavage refusé : {len(groups)} groupes d'oxygènes modulo {period} Å, "

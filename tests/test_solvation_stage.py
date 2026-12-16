@@ -546,6 +546,17 @@ def test_water_exception_fails_when_a_control_fails(lines, psf, text: str) -> No
     assert any(text in problem for problem in outcome.problems), outcome.problems
 
 
+def test_water_exception_refuses_the_rigid_line_without_the_ignored_line() -> None:
+    """Revue M8.1 : la seconde ligne seule ne passe jamais sans les contrôles de Q-M8.0-12."""
+    lines = tuple(line for line in R5_LINES if "Ignored" not in line)
+    verdict, outcome = classify_namd_with_water(
+        0, "\n".join(lines), _water_psf(1698, 5156 - 3 * 1698)
+    )
+    assert verdict.status.name == "FAIL" and verdict.category == WATER_EXCEPTION
+    assert any("contrôles de Q-M8.0-12 impossibles" in p for p in outcome.problems)
+    assert outcome.accepted == ()
+
+
 def test_water_exception_is_tied_to_the_frozen_toppar(tmp_path: Path) -> None:
     other = tmp_path / "toppar_water_ions.str"
     other.write_text("modifié\n")

@@ -121,6 +121,13 @@ def apply_water_exception(
     bonds = len(psf.terms["NBOND"])
     if len(ignored) > 1 or len(rigid) > 1:
         problems.append("ligne de l'exception répétée")
+    if rigid and not ignored:
+        # Les deux contrôles de Q-M8.0-12 portent sur la ligne « Ignored N bonds » : sans elle,
+        # la seconde ligne ne peut être rattachée à l'eau TIP3 du toppar figé.
+        problems.append(
+            f"« {rule.rigid_line} » sans la ligne « Ignored N bonds with zero force constants. » :"
+            " contrôles de Q-M8.0-12 impossibles"
+        )
     if ignored:
         found = rule.ignored_pattern.match(ignored[0].strip())
         count = int(found.group(1)) if found else -1

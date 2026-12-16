@@ -172,6 +172,21 @@ def test_tiling_refused_when_a_copy_moves_beyond_the_file_precision(synthetic) -
     assert info.value.refusal == "tiling_reconstruction"
 
 
+def test_tiling_groups_copies_within_the_precision_of_a_coarser_file(synthetic) -> None:  # type: ignore[no-untyped-def]
+    """Revue M8.1 : le regroupement ne dépend d'aucune échelle codée en dur ; à 3 décimales
+    (tolérance déduite 10⁻³), une copie décalée de 4 × 10⁻⁴ Å reste dans son groupe."""
+    _, box, tiling = synthetic
+    waters = list(box.waters)
+    o, h1, h2 = waters[100]
+    shift = 4e-4
+    waters[100] = tuple((p[0] + shift, p[1], p[2]) for p in (o, h1, h2))  # type: ignore[assignment]
+    coarse = replace(box, waters=tuple(waters), decimals=3)
+    motif = reconstruct_motif(coarse, tiling, STERIC)
+    assert len(motif.waters) == tiling.motif_waters
+    assert motif.max_shift_deviation == pytest.approx(shift, abs=1e-9)
+    assert motif.shift_tolerance == pytest.approx(1e-3)
+
+
 def test_tiling_refused_when_the_motif_overlaps_its_own_image(synthetic) -> None:  # type: ignore[no-untyped-def]
     """Un motif qui chevauche son image sous sa période est refusé, jamais pavé."""
     _, box, tiling = synthetic
@@ -179,8 +194,10 @@ def test_tiling_refused_when_the_motif_overlaps_its_own_image(synthetic) -> None
     first = box.waters[0]
     near = tuple((p[0] + period - 1.0, p[1], p[2]) for p in first)
     crowded = replace(box, waters=(*box.waters[:8], near))  # type: ignore[arg-type]
-    with pytest.raises(SolvationRefusedError, match="chevauchement") as info:
-        reconstruct_motif(crowded, replace(tiling, motif_waters=9), STERIC)
+    # Depuis la revue M8.1, une eau à moins de la distance O–O de chevauchement d'une autre
+    # (modulo la période) rejoint son groupe : son écart à la translation exacte la refuse.
+    with pytest.raises(SolvationRefusedError, match="tolérance déduite") as info:
+        reconstruct_motif(crowded, replace(tiling, motif_waters=8), STERIC)
     assert info.value.refusal == "tiling_reconstruction"
 
 
