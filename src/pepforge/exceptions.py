@@ -125,6 +125,27 @@ class ConfigurationError(PepForgeError):
     """La configuration de préparation est incomplète ou incohérente."""
 
 
+class WaterBoxError(ConfigurationError):
+    """Boîte d'eau déclarée illisible, d'empreinte différente ou de contenu non conforme
+    (étape 8) : la boîte est refusée, jamais remplacée."""
+
+
+class SolvationRefusedError(PepForgeError):
+    """L'étape de solvatation refuse un système qu'elle ne sait pas construire sans inventer
+    (étape 8, M8.1).
+
+    `refusal` est un identifiant stable du motif (`not_neutralized`, `box_not_contained`,
+    `not_enough_ion_sites`...) ; le message commence par son libellé nommé.
+    """
+
+    def __init__(self, message: str, refusal: str) -> None:
+        super().__init__(message)
+        self.refusal = refusal
+
+    def __reduce__(self) -> tuple[object, ...]:
+        return (type(self), (str(self), self.refusal))
+
+
 class ExternalToolError(PepForgeError):
     """Un exécutable externe (tleap, antechamber, gmx, psfgen...) a échoué."""
 

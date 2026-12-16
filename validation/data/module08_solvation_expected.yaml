@@ -1,0 +1,271 @@
+# Écrit par transcrire_table_M8_1.py : ne pas modifier à la main.
+version: 1
+description: 'Table attendue de M8.1 : 12 cas de M8.0 à la marge de 12 Å, NaCl 0,15
+  M, ions à 5,0 Å, lecture V2, ordre canonique des eaux (z, y, x à 6 décimales)'
+sources:
+  table_m8_0:
+    file: table_attendue_M8_0_complete.yaml
+    sha256: 8842ff13c954163c98facfac8a0a5157e18733eda7983b9ca8de38596d492507
+  canonical_counts:
+    file: comptes_ordre_canonique.yaml
+    sha256: b74edfc1e0f62dd5dd94cfd49059c157882a06a8071090ed464bd7d481253ab6
+  transcription: etape-08/m8.1/scripts/transcrire_table_M8_1.py (hors dépôt)
+box: charmm_gui_9743015367
+margin: 12.0
+salt_molar: 0.15
+ion_solute_min: 5.0
+ion_ion_min: 5.0
+seed: 1
+cases:
+- id: 1
+  peptide: H-GGG-OH, alpha_helix, pH 7.4
+  atoms: 24
+  net_charge: 0
+  extent: 7.9867
+  side: 31.9867
+  solute_volume: 147.1
+  salt_pairs_exact: 2.943
+  salt_pairs: 3
+  sodium: 3
+  chloride: 3
+  candidates: 1063
+  removed_overlap_solute: 11
+  removed_overlap_water_or_image: 78
+  kept_waters: 974
+  ion_sites_admissible: 925
+  final_waters: 968
+  file_order_m8_0:
+    kept_waters: 972
+    removed_overlap_water_or_image: 80
+    ion_sites_admissible: 923
+- id: 2
+  peptide: Ac-GGG-NH2, alpha_helix, pH 7.4
+  atoms: 30
+  net_charge: 0
+  extent: 8.2802
+  side: 32.2802
+  solute_volume: 185.23
+  salt_pairs_exact: 3.0217
+  salt_pairs: 3
+  sodium: 3
+  chloride: 3
+  candidates: 1093
+  removed_overlap_solute: 16
+  removed_overlap_water_or_image: 91
+  kept_waters: 986
+  ion_sites_admissible: 940
+  final_waters: 980
+  file_order_m8_0:
+    kept_waters: 986
+    removed_overlap_water_or_image: 91
+    ion_sites_admissible: 940
+- id: 3
+  peptide: Ac-GPG-NH2, alpha_helix, pH 7.4
+  atoms: 37
+  net_charge: 0
+  extent: 8.1987
+  side: 32.1987
+  solute_volume: 224.52
+  salt_pairs_exact: 2.9952
+  salt_pairs: 3
+  sodium: 3
+  chloride: 3
+  candidates: 1085
+  removed_overlap_solute: 17
+  removed_overlap_water_or_image: 89
+  kept_waters: 979
+  ion_sites_admissible: 923
+  final_waters: 973
+  file_order_m8_0:
+    kept_waters: 977
+    removed_overlap_water_or_image: 91
+    ion_sites_admissible: 921
+- id: 4
+  peptide: Ac-KDEY-NH2, alpha_helix, pH 7.4
+  atoms: 79
+  net_charge: -1
+  extent: 14.8328
+  side: 38.8328
+  solute_volume: 486.04
+  salt_pairs_exact: 5.2459
+  salt_pairs: 5
+  sodium: 6
+  chloride: 5
+  candidates: 1916
+  removed_overlap_solute: 41
+  removed_overlap_water_or_image: 188
+  kept_waters: 1687
+  ion_sites_admissible: 1599
+  final_waters: 1676
+  file_order_m8_0:
+    kept_waters: 1687
+    removed_overlap_water_or_image: 188
+    ion_sites_admissible: 1599
+- id: 5
+  peptide: Ac-EEEE-NH2, alpha_helix, pH 7.4
+  atoms: 69
+  net_charge: -4
+  extent: 12.2103
+  side: 36.2103
+  solute_volume: 443.47
+  salt_pairs_exact: 4.2488
+  salt_pairs: 4
+  sodium: 8
+  chloride: 4
+  candidates: 1518
+  removed_overlap_solute: 38
+  removed_overlap_water_or_image: 97
+  kept_waters: 1383
+  ion_sites_admissible: 1308
+  final_waters: 1371
+  file_order_m8_0:
+    kept_waters: 1383
+    removed_overlap_water_or_image: 97
+    ion_sites_admissible: 1308
+- id: 6
+  peptide: H-GDG-OH, alpha_helix, pH 2.0
+  atoms: 31
+  net_charge: 1
+  extent: 9.6211
+  side: 33.6211
+  solute_volume: 187.25
+  salt_pairs_exact: 3.4161
+  salt_pairs: 3
+  sodium: 3
+  chloride: 4
+  candidates: 1256
+  removed_overlap_solute: 18
+  removed_overlap_water_or_image: 93
+  kept_waters: 1145
+  ion_sites_admissible: 1097
+  final_waters: 1138
+  file_order_m8_0:
+    kept_waters: 1139
+    removed_overlap_water_or_image: 99
+    ion_sites_admissible: 1091
+- id: 7
+  peptide: Ac-GHG-NH2, alpha_helix, pH 5.0
+  atoms: 41
+  net_charge: 1
+  extent: 10.7885
+  side: 34.7885
+  solute_volume: 252.54
+  salt_pairs_exact: 3.7804
+  salt_pairs: 4
+  sodium: 4
+  chloride: 5
+  candidates: 1357
+  removed_overlap_solute: 21
+  removed_overlap_water_or_image: 85
+  kept_waters: 1251
+  ion_sites_admissible: 1189
+  final_waters: 1242
+  file_order_m8_0:
+    kept_waters: 1244
+    removed_overlap_water_or_image: 92
+    ion_sites_admissible: 1182
+- id: 8
+  peptide: Ac-GHG-NH2, alpha_helix, pH 7.4
+  atoms: 40
+  net_charge: 0
+  extent: 10.7885
+  side: 34.7885
+  solute_volume: 251.55
+  salt_pairs_exact: 3.7805
+  salt_pairs: 4
+  sodium: 4
+  chloride: 4
+  candidates: 1357
+  removed_overlap_solute: 21
+  removed_overlap_water_or_image: 85
+  kept_waters: 1251
+  ion_sites_admissible: 1189
+  final_waters: 1243
+  file_order_m8_0:
+    kept_waters: 1244
+    removed_overlap_water_or_image: 92
+    ion_sites_admissible: 1182
+- id: 9
+  peptide: H-CG-OH, alpha_helix, pH 7.4
+  atoms: 21
+  net_charge: 0
+  extent: 8.6784
+  side: 32.6784
+  solute_volume: 136.27
+  salt_pairs_exact: 3.14
+  salt_pairs: 3
+  sodium: 3
+  chloride: 3
+  candidates: 1137
+  removed_overlap_solute: 13
+  removed_overlap_water_or_image: 86
+  kept_waters: 1038
+  ion_sites_admissible: 994
+  final_waters: 1032
+  file_order_m8_0:
+    kept_waters: 1040
+    removed_overlap_water_or_image: 84
+    ion_sites_admissible: 996
+- id: 10
+  peptide: Ac-RGDS-NH2, alpha_helix, pH 7.4
+  atoms: 63
+  net_charge: 0
+  extent: 15.1241
+  side: 39.1241
+  solute_volume: 379.47
+  salt_pairs_exact: 5.3754
+  salt_pairs: 5
+  sodium: 5
+  chloride: 5
+  candidates: 1956
+  removed_overlap_solute: 30
+  removed_overlap_water_or_image: 228
+  kept_waters: 1698
+  ion_sites_admissible: 1617
+  final_waters: 1688
+  file_order_m8_0:
+    kept_waters: 1698
+    removed_overlap_water_or_image: 228
+    ion_sites_admissible: 1617
+- id: 11
+  peptide: H-RGDS-OH, alpha_helix, pH 7.4
+  atoms: 57
+  net_charge: 0
+  extent: 15.1243
+  side: 39.1243
+  solute_volume: 341.22
+  salt_pairs_exact: 5.379
+  salt_pairs: 5
+  sodium: 5
+  chloride: 5
+  candidates: 1956
+  removed_overlap_solute: 25
+  removed_overlap_water_or_image: 228
+  kept_waters: 1703
+  ion_sites_admissible: 1622
+  final_waters: 1693
+  file_order_m8_0:
+    kept_waters: 1703
+    removed_overlap_water_or_image: 228
+    ion_sites_admissible: 1622
+- id: 12
+  peptide: Ac-GGG-NHMe, extended, pH 7.4
+  atoms: 33
+  net_charge: 0
+  extent: 16.1177
+  side: 40.1177
+  solute_volume: 203.27
+  salt_pairs_exact: 5.8141
+  salt_pairs: 6
+  sodium: 6
+  chloride: 6
+  candidates: 2095
+  removed_overlap_solute: 18
+  removed_overlap_water_or_image: 125
+  kept_waters: 1952
+  ion_sites_admissible: 1893
+  final_waters: 1940
+  file_order_m8_0:
+    kept_waters: 1952
+    removed_overlap_water_or_image: 125
+    ion_sites_admissible: 1893

@@ -19,6 +19,7 @@ from contracts import (
 from pepforge.config import Engine, PrepConfig, SolvationSpec
 from pepforge.core import Atom, Peptide, Structure
 from pepforge.core.protonation import ProtonationResult
+from pepforge.core.solvent import SolventSystem
 from pepforge.engines import EngineFiles
 from pepforge.exceptions import MissingParameterError
 from pepforge.forcefields import ParameterSet
@@ -62,7 +63,12 @@ class _DummyWriter:
         return EngineFiles(engine=self.engine, files={}, atom_count=len(structure))
 
     def solvate(
-        self, files: EngineFiles, spec: SolvationSpec, outdir: Path, journal: Journal
+        self,
+        files: EngineFiles,
+        spec: SolvationSpec,
+        system: SolventSystem,
+        outdir: Path,
+        journal: Journal,
     ) -> EngineFiles:
         journal.record("solvate", "test", box_shape=spec.box_shape)
         return EngineFiles(engine=self.engine, files=files.files, solvated=True)

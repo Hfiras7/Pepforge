@@ -1,0 +1,6 @@
+# Cellule periodique cubique (PepForge, etape 8, M8.1) : cote = etendue + 2 x marge,
+# centre = centre de la boite englobante du solute (Q-M8-3, Q-M8.0-14).
+cellBasisVector1 28.6784 0.0 0.0
+cellBasisVector2 0.0 28.6784 0.0
+cellBasisVector3 0.0 0.0 28.6784
+cellOrigin 1.3540 -1.1605 0.5245

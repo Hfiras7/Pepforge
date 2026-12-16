@@ -1,0 +1,16 @@
+# Écriture du système solvaté pour psfgen et NAMD (étape 8, M8.1) : bornes de numérotation,
+# propres au format des fichiers de psfgen, jamais des règles de construction.
+version: 1
+segments:
+  max_waters: 9999
+  source: >-
+    Q-M8.0-9 : 9 999 eaux au plus par segment, numérotation redémarrée à chaque segment ;
+    relevé R7 : au-delà, psfgen écrit 10000 → 0 dans le .pdb sans message ; PSF EXT refusé
+  water_prefix: W
+  water_digits: 3
+  # Format du .pdb : 5 colonnes pour le numéro d'atome (colonnes 7 à 11).
+  max_atoms: 99999
+  max_atoms_source: format PDB (numéro d'atome sur 5 colonnes), non relevé sur psfgen
+  # Segments d'ions : un par espèce, nommé par le RESI de l'ion (SOD, CLA : 4 caractères au
+  # plus), numérotation à partir de 1. Convention d'écriture sans source.
+  ion_segment_rule: segment nommé par le RESI de l'ion

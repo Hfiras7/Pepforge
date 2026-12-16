@@ -1,0 +1,326 @@
+"""Placement de l'eau et des ions (étape 8, M8.1) : `build.solvation`, sur la boîte synthétique.
+
+La boîte de CHARMM-GUI n'est jamais versionnée : ces tests tournent en CI sur la boîte construite
+par `solvation_synthetic.py` ; ceux qui demandent la vraie boîte sont dans
+`test_solvation_stage.py`, facultatifs.
+"""
+
+from __future__ import annotations
+
+import math
+import pickle
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from pepforge.build.solvation import (
+    IonRequest,
+    OverlapAtom,
+    bounding_center,
+    box_center,
+    canonical_order,
+    direct_candidates,
+    max_extent,
+    nearest_integer,
+    pair_overlap_fails,
+    periodic_distance,
+    place_ions,
+    reconstruct_motif,
+    retain_waters,
+    salt_pairs,
+    solute_volume,
+    solvate_solute,
+    tiled_candidates,
+    water_water_fails,
+)
+from pepforge.core.solvent import SoluteAtom, WaterBox
+from pepforge.exceptions import ConfigurationError, SolvationRefusedError, WaterBoxError
+from pepforge.io.water_box import read_water_box
+from pepforge.residues.solvation_rules import (
+    TilingDeclaration,
+    load_solvation_rules,
+    load_water_boxes,
+)
+from pepforge.residues.steric import load_steric_overlap
+from solvation_synthetic import SPACING, write_box
+
+STERIC = load_steric_overlap()
+RULES = load_solvation_rules()
+REQUEST = IonRequest(0.15, "SOD", "CLA", 1, -1, 5.0, 5.0, 1)
+
+
+@pytest.fixture(scope="module")
+def synthetic(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, WaterBox, TilingDeclaration]:
+    path, reference = write_box(tmp_path_factory.mktemp("boite") / "boite.crd")
+    assert reference.tiling is not None
+    return path, read_water_box(path, reference), reference.tiling
+
+
+def _solute(*positions: tuple[float, float, float]) -> tuple[SoluteAtom, ...]:
+    return tuple(
+        SoluteAtom(i + 1, f"1:C{i}", "C", False, False, p) for i, p in enumerate(positions)
+    )
+
+
+# ------------------------------------------------------------------ géométrie et comptes
+
+
+def test_extent_center_and_periodic_distance() -> None:
+    points = [(0.0, 0.0, 0.0), (3.0, 4.0, 0.0), (1.0, -2.0, 6.0)]
+    assert max_extent(points) == pytest.approx(math.dist(points[1], points[2]))
+    assert bounding_center(points) == (1.5, 1.0, 3.0)
+    assert periodic_distance((0.5, 0.0, 0.0), (9.5, 0.0, 0.0), 10.0) == pytest.approx(1.0)
+    with pytest.raises(ConfigurationError, match="moins de deux atomes"):
+        max_extent([(0.0, 0.0, 0.0)])
+
+
+def test_nearest_integer_rounds_half_up() -> None:
+    """Q-M8-6 : arrondi au plus proche, demi-unité vers le haut (jamais l'arrondi du banquier)."""
+    assert [nearest_integer(x) for x in (2.5, 3.5, 2.4999, 5.3754, 0.5)] == [3, 4, 2, 5, 1]
+
+
+def test_salt_pairs_case_12_by_hand() -> None:
+    """Test V : cas 12 de la table M8.0 (côté 40,1177 Å, V_soluté 203,27 Å³) → n = 5,8141, 6."""
+    exact, pairs = salt_pairs(40.1177, 203.27, 0.15, RULES)
+    by_hand = 0.15 * 6.02214076e23 * (40.1177**3 - 203.27) * 1e-27
+    assert exact == pytest.approx(by_hand, rel=1e-12)
+    assert round(exact, 4) == 5.8141 and pairs == 6
+
+
+def test_solute_volume_of_one_sphere_is_the_sphere() -> None:
+    """Union des sphères sur la grille de 0,1 Å : une sphère seule ≈ 4/3 π r³."""
+    r = STERIC.radius("C")
+    volume = solute_volume(_solute((0.0, 0.0, 0.0)), STERIC, 0.1)
+    assert volume == pytest.approx(4 / 3 * math.pi * r**3, rel=1e-2)
+    # Deux sphères confondues : le volume ne double pas (union).
+    assert solute_volume(_solute((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)), STERIC, 0.1) == volume
+
+
+# ------------------------------------------------------------------ règle de M5.3
+
+
+def _atom(
+    p: tuple[float, float, float],
+    radius: float,
+    *,
+    donor: bool = False,
+    acceptor: bool = False,
+    owner: int = 0,
+    hydrogen: bool = False,
+) -> OverlapAtom:
+    return OverlapAtom(p, radius, donor, acceptor, owner, hydrogen)
+
+
+def test_pair_rule_serious_overlap_and_hydrogen_bond_limit() -> None:
+    o = STERIC.radius("O")
+    h = STERIC.radius("H_polar")
+    a, b = _atom((0, 0, 0), o, acceptor=True), _atom((0, 0, 0), o, acceptor=True, owner=1)
+    assert pair_overlap_fails(a, b, 2 * o - STERIC.serious_overlap - 0.01, STERIC)
+    assert not pair_overlap_fails(a, b, 2 * o - STERIC.serious_overlap + 0.01, STERIC)
+    donor = _atom((0, 0, 0), h, donor=True, owner=1, hydrogen=True)
+    # Paire liaison H : jugée seulement au-delà de 0,6 Å (Word 1999a p. 1715).
+    assert not pair_overlap_fails(a, donor, o + h - 0.5, STERIC)
+    assert pair_overlap_fails(a, donor, o + h - 0.61, STERIC)
+
+
+def test_water_water_hydrogen_acceptor_pairs_are_not_judged_in_v2() -> None:
+    """Q-M8.0-11, lecture V2 : H…O entre eaux non jugée ; O–O et H–H jugées."""
+    assert RULES.water_water_hydrogen_acceptor_judged is False
+    o = _atom((0, 0, 0), STERIC.radius("O"), acceptor=True)
+    h = _atom((0, 0, 0), STERIC.radius("H_polar"), donor=True, owner=1, hydrogen=True)
+    assert not water_water_fails(o, h, 0.5, STERIC, RULES)
+    judged = replace(RULES, water_water_hydrogen_acceptor_judged=True)
+    assert water_water_fails(o, h, 0.5, STERIC, judged)
+    o2 = _atom((0, 0, 0), STERIC.radius("O"), acceptor=True, owner=1)
+    assert water_water_fails(o, o2, 2.0, STERIC, RULES)
+
+
+# ------------------------------------------------------------------ motif et pavage
+
+
+def test_motif_is_reconstructed_with_deduced_tolerances(synthetic) -> None:  # type: ignore[no-untyped-def]
+    _, box, tiling = synthetic
+    motif = reconstruct_motif(box, tiling, STERIC)
+    assert len(motif.waters) == tiling.motif_waters == 8
+    assert motif.period == tiling.period_angstrom
+    # Tolérances déduites des 10 décimales (Q-M8.0-15, précision 1), non choisies.
+    assert motif.shift_tolerance == pytest.approx(1e-10)
+    assert motif.vector_tolerance == pytest.approx(2e-10)
+    assert motif.max_shift_deviation <= motif.shift_tolerance
+
+
+def test_tiling_refused_when_the_declared_count_is_not_found(synthetic) -> None:  # type: ignore[no-untyped-def]
+    """Q-M8.0-15, précision 2 : 216 (ici 8) jamais codé en dur, refus si non redonné."""
+    _, box, tiling = synthetic
+    with pytest.raises(SolvationRefusedError, match="9 eaux déclarées") as info:
+        reconstruct_motif(box, replace(tiling, motif_waters=9), STERIC)
+    assert info.value.refusal == "tiling_reconstruction"
+    with pytest.raises(SolvationRefusedError) as wrong_period:
+        reconstruct_motif(box, replace(tiling, period_angstrom=2 * SPACING + 0.01), STERIC)
+    assert wrong_period.value.refusal == "tiling_reconstruction"
+
+
+def test_tiling_refused_when_a_copy_moves_beyond_the_file_precision(synthetic) -> None:  # type: ignore[no-untyped-def]
+    _, box, tiling = synthetic
+    waters = list(box.waters)
+    o, h1, h2 = waters[100]
+    waters[100] = ((o[0] + 3e-10, o[1], o[2]), h1, h2)
+    moved = replace(box, waters=tuple(waters))
+    with pytest.raises(SolvationRefusedError, match="tolérance déduite") as info:
+        reconstruct_motif(moved, tiling, STERIC)
+    assert info.value.refusal == "tiling_reconstruction"
+
+
+def test_tiling_refused_when_the_motif_overlaps_its_own_image(synthetic) -> None:  # type: ignore[no-untyped-def]
+    """Un motif qui chevauche son image sous sa période est refusé, jamais pavé."""
+    _, box, tiling = synthetic
+    period = tiling.period_angstrom
+    first = box.waters[0]
+    near = tuple((p[0] + period - 1.0, p[1], p[2]) for p in first)
+    crowded = replace(box, waters=(*box.waters[:8], near))  # type: ignore[arg-type]
+    with pytest.raises(SolvationRefusedError, match="chevauchement") as info:
+        reconstruct_motif(crowded, replace(tiling, motif_waters=9), STERIC)
+    assert info.value.refusal == "tiling_reconstruction"
+
+
+def test_tiled_and_direct_candidates_are_identical(synthetic) -> None:  # type: ignore[no-untyped-def]
+    """Test V (Q-M8.0-15, précision 3) sur la boîte synthétique : mêmes eaux, coordonnée par
+    coordonnée, dans l'ordre canonique."""
+    _, box, tiling = synthetic
+    motif = reconstruct_motif(box, tiling, STERIC)
+    center, side = (1.234, -0.5, 2.0), 30.0
+    direct = canonical_order(direct_candidates(box, center, side), RULES.order_decimals)
+    tiled, tiles = tiled_candidates(box, motif, center, side)
+    assert canonical_order(tiled, RULES.order_decimals) == direct
+    assert tiles > 0 and len(direct) > 0
+
+
+def test_direct_cut_refuses_a_cube_the_box_does_not_contain(synthetic) -> None:  # type: ignore[no-untyped-def]
+    _, box, _ = synthetic
+    with pytest.raises(SolvationRefusedError, match="non contenu") as info:
+        direct_candidates(box, (0.0, 0.0, 0.0), 40.0)
+    assert info.value.refusal == "box_not_contained"
+
+
+def test_tiling_fills_a_cube_larger_than_the_box(synthetic) -> None:  # type: ignore[no-untyped-def]
+    """Cube de 45 Å, plus grand que la boîte de 37,2 Å : le pavage pose chaque nœud du réseau
+    synthétique (pas de 3,1 Å) dont l'oxygène tombe dans le cube, et lui seul."""
+    _, box, tiling = synthetic
+    motif = reconstruct_motif(box, tiling, STERIC)
+    side = 45.0
+    tiled, _ = tiled_candidates(box, motif, (0.0, 0.0, 0.0), side)
+    first = min(w[0][0] for w in box.waters) - box_center(box)[0]
+    nodes = [
+        first + k * SPACING for k in range(-30, 30) if -side / 2 <= first + k * SPACING < side / 2
+    ]
+    assert len(tiled) == len(nodes) ** 3
+    assert all(-side / 2 <= w[0][k] < side / 2 for w in tiled for k in range(3))
+
+
+# ------------------------------------------------------------------ retrait et ions
+
+
+def test_waters_touching_the_solute_or_a_kept_water_are_removed() -> None:
+    o = (0.0, 0.0, 0.0)
+    far = (10.0, 0.0, 0.0)
+    water_a = (o, (0.9572, 0.0, 0.0), (-0.24, 0.93, 0.0))
+    water_b = ((1.5, 0.0, 0.0), (2.4, 0.3, 0.0), (1.3, 0.9, 0.0))  # O–O 1,5 Å : retirée
+    water_c = (far, (10.9572, 0.0, 0.0), (9.76, 0.93, 0.0))
+    solute = _solute((10.5, 0.0, 0.0))  # chevauche water_c
+    kept = retain_waters([water_a, water_b, water_c], solute, 30.0, (0.0, 0.0, 0.0), STERIC, RULES)
+    assert kept.kept == (water_a,)
+    assert kept.removed_water == 1 and kept.removed_solute == 1
+
+
+def test_overlap_through_the_cube_image_is_judged() -> None:
+    side = 20.0
+    a = ((-9.6, 0.0, 0.0), (-9.6, 0.9572, 0.0), (-9.6, -0.24, 0.93))
+    b = ((9.6, 0.0, 0.0), (9.6, 0.9572, 0.0), (9.6, -0.24, 0.93))  # 0,8 Å par l'image
+    kept = retain_waters([a, b], _solute((0.0, 0.0, 0.0)), side, (0.0, 0.0, 0.0), STERIC, RULES)
+    assert kept.kept == (a,) and kept.removed_water == 1
+
+
+def test_ion_placement_is_reproducible_and_never_relaxed() -> None:
+    waters = tuple(
+        ((x, y, 0.0), (x + 0.9572, y, 0.0), (x - 0.24, y + 0.93, 0.0))
+        for x in (-12.0, -6.0, 6.0, 12.0)
+        for y in (-12.0, 12.0)
+    )
+    solute = _solute((0.0, 0.0, 0.0))
+    first = place_ions(waters, solute, 40.0, 2, 2, REQUEST)
+    assert first == place_ions(waters, solute, 40.0, 2, 2, REQUEST)
+    other = place_ions(waters, solute, 40.0, 2, 2, replace(REQUEST, seed=2))
+    assert [i.position for i in first[0]] != [i.position for i in other[0]]
+    ions, remaining, sites = first
+    assert [i.residue for i in ions] == ["SOD", "SOD", "CLA", "CLA"]
+    assert len(remaining) == len(waters) - 4 and sites == len(waters)
+    with pytest.raises(SolvationRefusedError, match="jamais relâchée") as info:
+        place_ions(waters, solute, 40.0, 5, 5, REQUEST)
+    assert info.value.refusal == "not_enough_ion_sites"
+    assert pickle.loads(pickle.dumps(info.value)).refusal == "not_enough_ion_sites"
+
+
+def test_ion_sites_respect_the_solute_distance() -> None:
+    waters = (((3.0, 0.0, 0.0), (3.9, 0.0, 0.0), (2.8, 0.9, 0.0)),)
+    with pytest.raises(SolvationRefusedError, match="0 sites"):
+        place_ions(waters, _solute((0.0, 0.0, 0.0)), 40.0, 1, 0, REQUEST)
+
+
+# ------------------------------------------------------------------ ensemble
+
+
+def test_solvate_solute_end_to_end_on_the_synthetic_box(synthetic) -> None:  # type: ignore[no-untyped-def]
+    _, box, tiling = synthetic
+    solute = _solute((0.0, 0.0, 0.0), (4.0, 0.0, 0.0), (4.0, 4.0, 0.0))
+    system = solvate_solute(solute, -1, box, 12.0, 14.0, tiling, REQUEST, STERIC, RULES)
+    assert system.side == pytest.approx(max_extent([a.position for a in solute]) + 24.0)
+    assert system.tiled and system.tiles > 0
+    # Charge −1 : un cation de plus que d'anions.
+    assert system.counts["cations"] == system.salt_pairs + 1
+    assert system.counts["anions"] == system.salt_pairs
+    assert len(system.ions) == system.counts["cations"] + system.counts["anions"]
+    assert system.counts["final_waters"] == system.counts["kept_waters"] - len(system.ions)
+    again = solvate_solute(solute, -1, box, 12.0, 14.0, tiling, REQUEST, STERIC, RULES)
+    assert again == system
+
+
+def test_cell_below_twice_pairlistdist_is_refused(synthetic) -> None:  # type: ignore[no-untyped-def]
+    _, box, tiling = synthetic
+    solute = _solute((0.0, 0.0, 0.0), (4.0, 0.0, 0.0))
+    with pytest.raises(SolvationRefusedError, match="pairlistdist") as info:
+        solvate_solute(solute, 0, box, 12.0, 14.0001, tiling, REQUEST, STERIC, RULES)
+    assert info.value.refusal == "cell_below_pairlist"
+
+
+def test_only_a_1_1_salt_is_supported(synthetic) -> None:  # type: ignore[no-untyped-def]
+    _, box, tiling = synthetic
+    solute = _solute((0.0, 0.0, 0.0), (6.0, 0.0, 0.0))
+    with pytest.raises(ConfigurationError, match="sel 1:1"):
+        solvate_solute(
+            solute, 0, box, 12.0, 14.0, tiling, replace(REQUEST, cation_charge=2), STERIC, RULES
+        )
+
+
+# ------------------------------------------------------------------ boîte déclarée
+
+
+def test_declared_box_has_its_tiling_and_limitations() -> None:
+    box = load_water_boxes()["charmm_gui_9743015367"]
+    assert box.tiling is not None
+    assert box.tiling.period_angstrom == 18.856 and box.tiling.motif_waters == 216
+    assert "step2.1_waterbox.inp" in box.tiling.period_source
+    assert box.waters == 3916 and box.decimals == 10
+    assert any("redistribution" in text for text in box.limitations)
+    assert any("tip216.crd" in text for text in box.limitations)
+
+
+def test_water_box_with_another_fingerprint_is_refused(synthetic, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    path, _, _ = synthetic
+    _, reference = write_box(tmp_path / "copie.crd")
+    altered = tmp_path / "modifiee.crd"
+    altered.write_bytes(path.read_bytes().replace(b"BOITE", b"BOITX"))
+    with pytest.raises(WaterBoxError, match="fichier refusé"):
+        read_water_box(altered, reference)
+    with pytest.raises(WaterBoxError, match="illisible"):
+        read_water_box(tmp_path / "absente.crd", reference)

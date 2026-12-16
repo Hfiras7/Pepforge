@@ -1,0 +1,30 @@
+# Exception versionnée : deux lignes « Warning: » de NAMD 3.0.3 avec l'eau TIP3 du toppar figé
+# (étape 8, M8.1). Relevé R5 de M8.0 (etape-08/m8.0/releves/r5-r7/systeme_namd.log, l. 94 et
+# 95) : elles apparaissent pour toute eau TIP3 du toppar figé.
+version: 1
+decision: >-
+  Firas, 16 décembre 2026, 14 h 40 UTC (présentation M8.0, section 10), mot pour mot :
+  « Q-M8.0-12 : exception versionnée pour les deux lignes exactes, liée à NAMD 3.0.3 et au
+  SHA-256 du toppar figé, avec les deux contrôles : le nombre de la première ligne égale le
+  nombre d'eaux du .psf relu, et BONDS de NAMD = liaisons du .psf − eaux, sinon FAIL. Écris que
+  la seconde ligne est sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la
+  distance H–H du toppar (l. 240). »
+# Liée à NAMD 3.0.3 : la bannière relevée doit figurer dans la sortie (namd_tools.yaml,
+# banner_read de la plateforme).
+namd_banner: "NAMD 3.0.3"
+# Liée au toppar figé : SHA-256 de toppar_water_ions.str versionné (forcefields/data/charmm36m/).
+toppar_file: toppar_water_ions.str
+toppar_sha256: 54d5acdc55fd0b0b5f1969caca0cc178a5478968e3e510d01038bebf2be05804
+water_residue: TIP3
+ignored_bonds:
+  # Ligne exacte au nombre près ; le nombre doit égaler le nombre d'eaux TIP3 du .psf relu, et
+  # BONDS du bloc STRUCTURE SUMMARY = liaisons du .psf − eaux.
+  pattern: "^Warning: Ignored (\\d+) bonds with zero force constants\\.$"
+  reason: >-
+    liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de constante nulle dans le .str figé
+    (HT HT 0.0 1.5139, l. 240) : NAMD l'écarte
+rigid_water:
+  line: "Warning: Will get H-H distance in rigid H2O from H-O-H angle."
+  reason: >-
+    sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H du toppar
+    (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)

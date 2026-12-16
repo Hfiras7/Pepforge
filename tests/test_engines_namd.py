@@ -27,6 +27,7 @@ import pytest
 import pepforge.engines.namd as namd_module
 from pepforge.build import PeptideBuilder, RotamerPolicy
 from pepforge.config import PrepConfig, SolvationSpec
+from pepforge.core.solvent import SolventSystem
 from pepforge.core.structure import Structure
 from pepforge.engines.base import EngineFiles
 from pepforge.engines.namd import NOT_VERIFIED, OPTION_DISABLED, NamdWriter, verify_psfgen_outputs
@@ -1209,10 +1210,24 @@ def test_reported_charge_is_read_from_psf(tmp_path: Path, monkeypatch: pytest.Mo
     assert files.net_charge == pytest.approx(0.01)
 
 
-def test_solvate_is_step_8(tmp_path: Path) -> None:
+def test_solvate_needs_the_solute_psf(tmp_path: Path) -> None:
+    """Étape 8 : `solvate` sérialise un `SolventSystem` placé ; sans `.psf` ni `.pdb` du soluté
+    relus, rien à solvater (`ConfigurationError`), aucun fichier écrit."""
     files = EngineFiles(engine=NamdWriter.engine, files={})
-    with pytest.raises(UnsupportedFeatureError, match="étape 8"):
-        NamdWriter().solvate(files, SolvationSpec(), tmp_path, Journal())
+    system = SolventSystem(
+        side=30.0,
+        center=(0.0, 0.0, 0.0),
+        extent=6.0,
+        waters=(),
+        ions=(),
+        solute_volume=0.0,
+        salt_pairs_exact=0.0,
+        salt_pairs=0,
+        net_charge=0,
+    )
+    with pytest.raises(ConfigurationError, match=r"sans \.psf ni \.pdb du soluté"):
+        NamdWriter().solvate(files, SolvationSpec(), system, tmp_path / "s", Journal())
+    assert not (tmp_path / "s").exists()
 
 
 # ------------------------------------------------------------------ psfgen réel (external)

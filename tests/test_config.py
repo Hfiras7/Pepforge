@@ -62,11 +62,12 @@ def test_unknown_keys_and_values_are_rejected() -> None:
 
 def test_solvation_has_no_default_and_round_trips(tmp_path: Path) -> None:
     config = PrepConfig()
-    assert len(config.solvation.missing_decisions()) == 4
+    assert len(config.solvation.missing_decisions()) == 12
     config = PrepConfig.from_dict(
         {"solvation": {"box_shape": "truncated_octahedron", "margin_angstrom": 12.0}}
     )
-    assert config.solvation.missing_decisions() == ["concentration en sel", "neutralisation"]
+    assert config.solvation.missing_decisions()[:2] == ["concentration en sel", "neutralisation"]
+    assert len(config.solvation.missing_decisions()) == 10
     path = tmp_path / "prep.yaml"
     config.to_yaml(path)
     assert PrepConfig.from_yaml(path) == config

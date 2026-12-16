@@ -1,0 +1,49 @@
+PSFGEN 2.0 from NAMD 3.0.3 for Linux-x86_64-multicore
+psfgen) reading topology file eau_ions_topologie.rtf
+
+psfgen) 
+psfgen) Created by CHARMM version 31 1
+psfgen) reading structure from psf file peptide.psf
+psfgen) reading coordinates, insertion codes, and element symbols from pdb file peptide.pdb
+psfgen) psf file does not contain cross-terms
+psfgen) building segment W001
+psfgen) disabling angle autogeneration
+psfgen) disabling dihedral autogeneration
+psfgen) setting patch for first residue to NONE
+psfgen) setting patch for last residue to NONE
+psfgen) reading residues from pdb file W001.pdb
+psfgen) extracted 711 residues from pdb file
+Info: generating structure...
+segment complete.
+psfgen) reading coordinates from pdb file W001.pdb for segment W001
+psfgen) building segment SOD
+psfgen) disabling angle autogeneration
+psfgen) disabling dihedral autogeneration
+psfgen) setting patch for first residue to NONE
+psfgen) setting patch for last residue to NONE
+psfgen) reading residues from pdb file SOD.pdb
+psfgen) extracted 2 residues from pdb file
+Info: generating structure...
+segment complete.
+psfgen) reading coordinates from pdb file SOD.pdb for segment SOD
+psfgen) building segment CLA
+psfgen) disabling angle autogeneration
+psfgen) disabling dihedral autogeneration
+psfgen) setting patch for first residue to NONE
+psfgen) setting patch for last residue to NONE
+psfgen) reading residues from pdb file CLA.pdb
+psfgen) extracted 2 residues from pdb file
+Info: generating structure...
+segment complete.
+psfgen) reading coordinates from pdb file CLA.pdb for segment CLA
+psfgen) Info: writing psf file systeme.psf
+psfgen) total of 2158 atoms
+psfgen) total of 2153 bonds
+psfgen) total of 745 angles
+psfgen) total of 43 dihedrals
+psfgen) total of 3 impropers
+psfgen) total of 0 explicit exclusions
+psfgen) total of 0 cross-terms
+psfgen) Info: psf file complete.
+psfgen) Info: writing pdb file systeme.pdb
+psfgen) Info: pdb file complete.

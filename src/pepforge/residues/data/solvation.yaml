@@ -1,0 +1,86 @@
+# Règles de construction du système solvaté (étape 8, M8.1), chacune avec sa décision ou sa
+# source. Aucune valeur de ce fichier n'est un paramètre de champ de force.
+#
+# Décisions de Firas : cadrage de l'étape 8 (Q-M8-1 à 12, 16 décembre 2026, 13 h 10 UTC),
+# présentation M8.0 (Q-M8.0-1 à 9, 13 h 43 UTC ; Q-M8.0-10 à 14, 14 h 40 UTC ; Q-M8.0-15,
+# 14 h 51 UTC).
+version: 1
+
+box:
+  shapes: [cube]
+  shape_source: Q-M8-3 (cube, côté = étendue maximale + 2 × marge)
+  extent: >-
+    plus grande distance interatomique du .pdb de psfgen, hydrogènes compris (Q-M8-4)
+  center: >-
+    centre de la boîte englobante du soluté (milieu des minima et maxima par axe), orientation
+    du .pdb de psfgen gardée (Q-M8.0-14)
+  margin_rule: >-
+    règle de construction provisoire, valeur à sourcer avant toute dynamique (Q-M8-4,
+    Q-M8.0-1) ; l'argument géométrique (écart soluté–image ≥ 2 × marge) est une raison de
+    construction, jamais une source, et ne vaut que pour la configuration de départ
+  # Garde nommée (Q-M8.0-3) : côté > 2 × pairlistdist, déduite de la convention de l'image
+  # minimale (guide NAMD 3.0, p. 83 et 195), non écrite par le guide ; pairlistdist relu dans
+  # engines/data/namd_single_point.yaml.
+  pairlist_guard_factor: 2
+  pairlist_guard_source: >-
+    déduite de l'image minimale (guide NAMD 3.0, p. 83 « minimum-image convention », p. 195
+    « minimum patch size »), non écrite par le guide ; relevé R1 de M8.0 : à 20 et 16 Å de côté,
+    code 0 et énergie changée sans ligne signalée
+
+water_removal:
+  rule: >-
+    règle de M5.3 (Williams 2018, tableau II, colonne noyau ; chevauchement sérieux ≥ 0,4 Å,
+    Word 1999a p. 1718 ; exceptions de liaison hydrogène, Word 1999a p. 1715), parcours dans
+    l'ordre canonique, contre le soluté et les eaux déjà retenues, images du cube comprises
+    (Q-M8.0-7)
+  # Lecture V2 (Q-M8.0-11) : paires H…O entre eaux non jugées ; O–O et H–H jugées ;
+  # soluté–eau jugées par M5.3 telle quelle.
+  water_water_hydrogen_acceptor_judged: false
+  water_water_source: >-
+    Q-M8.0-11, lecture V2 ; limitation : la limite de 0,6 Å de Word 1999a a été établie pour les
+    protéines, aucune source lue ne la fixe pour l'eau ; le contrôle O–O garantit seulement
+    H…O > 2,4 − 0,9572 = 1,4428 Å entre eaux
+  # H de l'eau = H polaire, OH2 = accepteur (RESI TIP3, l. 76-78 : DONOR H1 OH2, DONOR H2 OH2,
+  # ACCEPTOR OH2).
+  water_roles_source: toppar_water_ions.str, l. 76 à 78 (DONOR, ACCEPTOR du RESI TIP3)
+  # Ordre canonique des eaux candidates : oxygènes triés par z, puis y, puis x, arrondis à
+  # `order_decimals` décimales. Convention de construction sans source : elle rend le parcours
+  # (retrait, tirage des ions) indépendant de l'origine des coordonnées (boîte découpée ou
+  # pavée, test V de Q-M8.0-15).
+  order_decimals: 6
+
+solute_volume:
+  rule: >-
+    union des sphères centrées sur les atomes du soluté, rayons de M5.3 (Williams 2018, tableau
+    II, colonne noyau) ; définition déclarée, non sourcée (Q-M8.0-2) ; elle ne change aucun
+    compte des 12 cas de référence à aucune des quatre marges relevées en M8.0
+  # Grille cubique, points au centre des cellules : le volume vaut le nombre de points dans
+  # l'union multiplié par le cube du pas.
+  grid_step_angstrom: 0.1
+
+ions:
+  count_method: cell_minus_solute_volume
+  count_rule: >-
+    n = c × N_A × (V_cellule − V_soluté) × 10⁻²⁷ L/Å³, arrondi au plus proche, demi-unité vers
+    le haut ; sel ajouté après neutralisation (Q-M8-6 (a)) ; constante 0,0187 d'autoionize
+    refusée
+  avogadro_per_mol: 6.02214076e+23
+  avogadro_source: >-
+    définition du SI de 2019 (valeur exacte), citée de mémoire, non lue : à sourcer
+  litres_per_cubic_angstrom: 1.0e-27
+  litres_per_cubic_angstrom_source: définition des unités (1 Å = 10⁻¹⁰ m, 1 L = 10⁻³ m³)
+  placement: >-
+    remplacement d'eaux retenues tirées avec la graine déclarée, parmi celles dont l'oxygène est
+    à la distance minimale ion–soluté au moins de tout atome du soluté et à la distance minimale
+    ion–ion de tout ion déjà posé (images comprises) ; pas assez d'eaux admissibles = refus
+    nommé, jamais de relâchement (Q-M8.0-8)
+  distances_rule: >-
+    règles de construction provisoires (Q-M8.0-8) ; la valeur de 5,0 Å est égale à la valeur
+    par défaut d'autoionize, qui n'est pas une source : elle est reprise comme convention de
+    construction, sans être sourcée
+  judged_by: >-
+    ions jugés par les seules distances de placement (Q-M8.0-6 (c)) ; limitation sans effet à
+    la construction, les ions étant à la distance minimale de tout le soluté et des autres ions
+  # Tirage : random.Random(graine).random() de la bibliothèque standard (suite garantie
+  # reproductible pour une graine entière, documentation de Python, module random).
+  draw: random.Random(seed).random(), index = partie entière de (tirage × nombre de sites)
