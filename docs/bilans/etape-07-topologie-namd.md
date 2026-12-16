@@ -31,7 +31,7 @@ Les 16 limitations de la conception de M7.3 (acceptées comme base par Firas, Q-
 | 15 | **Peptide libre, un seul segment, dans le vide** : second segment refusé (`UnsupportedFeatureError`) | étapes 8 et 12 |
 | 16 | **Aucun cas déclaré prêt pour une dynamique moléculaire** | étape 10 et suivantes |
 | 17 | **Trois lignes du catalogue 17.2** (jokers, paramètres 1-4, NBFIX) **sans verdict jusqu'à l'étape 11** : comptées à part, ni réussies ni échouées (Q-M7.3-3) | étape 11D |
-| 18 | **Coordonnées devinées, partie « distances de liaison dans une plage sourcée »** de la ligne 17.2 : non faite, mise à part, ni réussie ni échouée (C2, Firas, 16 décembre 2026). La partie occupation (`-1.00` et `0.00`) est faite | étape qui définira la coordonnée aberrante avec une source (critère inscrit à l'étape 4) |
+| 18 | **Coordonnées devinées, partie « distances de liaison dans une plage sourcée »** de la ligne 17.2 : non faite, mise à part, ni réussie ni échouée (C2, Firas, 16 décembre 2026). La partie occupation (`-1.00` et `0.00`) est faite | étape qui définira la coordonnée aberrante avec une source (plan, section « Critères en attente d'une étape ») |
 
 ## 1. Nom et numéro
 
@@ -83,7 +83,7 @@ Choix de Firas sur la conception de M7.3 (15 décembre 2026, 11 h 59 UTC) et sur
 | psfgen : coordonnées devinées, **partie occupation** | occupation `-1.00` (non posé) et `0.00` (`guesscoord`) | `test_reread_conform_on_m7_0_outputs` | `test_e19_guessed_coordinate_caught_by_occupancy` | fait |
 | psfgen : coordonnées devinées, **partie distances de liaison dans une plage sourcée** | aucun (coordonnée aberrante sans source) | — | — | **à part** (limitation 18) |
 | psfgen : patch absent ou mal placé | `script.termini`, ligne `REMARKS patch`, atomes par résidu | `test_terminus_read_on_the_remarks_patch_line` | `test_e5_patch_on_wrong_residue_caught_by_atoms_per_residue`, `test_default_patch_caught`, `test_terminus_patch_on_another_residue_is_a_named_error` | fait |
-| psfgen : pont disulfure | refus nommé (aucun pont construit à X1) | — | `test_disulfide_is_refused_by_name` | **fait par refus nommé** (C3) ; inventaire `S–S` à l'étape qui acceptera un pont |
+| psfgen : pont disulfure | refus nommé (aucun pont construit à X1) | — | `test_disulfide_is_refused_by_name` | **fait par refus nommé** (C3) ; inventaire `S–S` à l'étape qui acceptera un pont (plan, section « Critères en attente d'une étape ») |
 | psfgen : CMAP absent | comptage CMAP contre la topologie attendue | `test_ct2_last_residue_has_no_cmap`, `test_reread_conform_without_cmap` | `test_cmap_omitted_caught` | fait |
 | Charges | charge relue sur le `.psf`, tolérance 0,001 ; `TOTAL CHARGE` de NAMD | `test_conform_outputs_reread_charge_and_count`, `test_total_charge_exactly_at_the_tolerance_passes` | `test_changed_charge_caught`, `test_a_gap_just_above_the_tolerance_is_written_without_rounding` | fait |
 | Protonation | état relu contre l'étape 2, charge par résidu | `test_net_charge_per_residue_rgds` | `test_charge_moved_between_residues_fails_per_residue_only`, `test_nneu_instead_of_nter_is_seen_by_the_charge_only` | fait (limitation 7) |
@@ -127,7 +127,11 @@ Rapports : `rapport-campagne-M7.1.md` (`8ab15be8…`), `rapport-campagne-M7.2b.1
 
 Hors dépôt, `etape-07/m7.3/m7.3.0/inspection/` (209 fichiers, `SHA256SUMS`) et archive `inspection-M7.3.0.zip` (SHA-256 `0d50b775148d0c74b6a539abb32399d90f7b30380c39c4033f03c3dae9bc993b`) : pour les 12 cas, `peptide.psf`, `peptide.pdb`, configuration et journal NAMD, journal psfgen, copies du `.rtf` et du `.prm` ; tableau des cas ; script `ouvrir_dans_vmd.tcl` ; liste de contrôle (8 points) ; trame de section 9. Généré par `validation/module07_namd.py` de `5184bac` sans modification (dossiers de travail gardés), même passage 85/85 et mêmes énergies que le YAML versionné.
 
-**Liste de contrôle corrigée par Firas** (16 décembre 2026, 10 h 51 UTC) : « le point 4 remplace le critère « 0 atome à l'origine » par « un seul atome à l'origine, le premier de la chaîne, occupation 1,00 » ». Le premier atome de chaque `peptide.pdb` (N ou CAY) est bien à (0, 0, 0), occupation `1.00`, et c'est le seul (vérifié sur les 12 cas). **La liste corrigée ne correspond plus au `SHA256SUMS` du paquet ni à l'archive** : la liste livrée (`liste-controle-inspection.md`, SHA-256 `b3a840ab54e206815de77ba6e3a6d1cbe11877ba98f999bd5a39d48c827749e4`) porte l'ancien point 4 ; la liste corrigée n'a pas été déposée, son SHA-256 n'est pas relevé.
+**Liste de contrôle corrigée par Firas** (16 décembre 2026), déposée le 16 décembre 2026 à 11 h 10 UTC et copiée hors dépôt (`etape-07/m7.3/m7.3.0/liste-corrigee/liste-controle-inspection-corrigee-16-12.md`), SHA-256 `37227981f9edb4db6ea07f56ac9e57a89c546fdac077ec3b9150eb536dd6687e` (vérifié, égal à celui donné par Firas). Point 4 approuvé, cité mot pour mot :
+
+> au plus un atome à (0,0,0), le premier atome de la chaîne, avec occupation 1,00 et distances de liaison normales. Aucun atome d'occupation -1,00 (atome non posé de psfgen).
+
+Le premier atome de chaque `peptide.pdb` (N ou CAY) est à (0, 0, 0), occupation `1.00`, et c'est le seul (vérifié sur les 12 cas). **La liste corrigée ne correspond plus au `SHA256SUMS` du paquet ni à l'archive** : la liste livrée dans le paquet (`liste-controle-inspection.md`, SHA-256 `b3a840ab54e206815de77ba6e3a6d1cbe11877ba98f999bd5a39d48c827749e4`) porte l'ancien point 4 ; le paquet et l'archive ne sont pas modifiés.
 
 ## 7. Références
 
