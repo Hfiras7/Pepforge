@@ -4,7 +4,7 @@
 
 Validé porte sur les douze peptides de référence de M7.0 (onze de l'étape 6 et Ac-GGG-NHMe), peptide libre, un seul segment, dans le vide : topologie par psfgen relue et jugée, douze contrôles `inventory.*` et `script.*`, énergie en point unique de NAMD jugée par `energy.single_point` au niveau 1. Aucun cas n'est déclaré prêt pour une dynamique moléculaire.
 
-**Statut en vigueur : TERMINÉ MAIS NON VALIDÉ.** Statut proposé (Q-M7.3-6) : TERMINÉ ET VALIDÉ, avec limitations, écrit seulement après le texte de Firas en section 9.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (accepté par Firas le 16 décembre 2026 après son inspection visuelle dans VMD, section 9 ; Q-M7.3-6). *Historique : jusqu'à cette inspection, le statut en vigueur était TERMINÉ MAIS NON VALIDÉ.*
 
 Périmètre : peptide libre seul, dans le vide. La solvatation est l'étape 8, le protocole (minimisation comprise) l'étape 9, le complexe l'étape 12. PepForge reste un outil de préparation : seuls des contrôles NAMD courts sont lancés (Firas, 7 décembre 2026).
 
@@ -145,8 +145,20 @@ Le premier atome de chaque `peptide.pdb` (N ou CAY) est à (0, 0, 0), occupation
 
 ## 8. Statut final
 
-Statut proposé : **TERMINÉ ET VALIDÉ, avec limitations** (Q-M7.3-6). **Statut en vigueur : TERMINÉ MAIS NON VALIDÉ**, jusqu'au texte de Firas en section 9.
+**TERMINÉ ET VALIDÉ, avec limitations** (Firas, 16 décembre 2026, texte de la section 9 reçu à 11 h 27 UTC ; Q-M7.3-6). Validé porte sur les douze peptides de référence de M7.0, peptide libre, un seul segment, dans le vide ; les 18 limitations en tête sont acceptées ; aucun cas n'est déclaré prêt pour une dynamique moléculaire.
 
 ## 9. Revue de Firas
 
-*En attente de la revue de Firas.*
+Texte de Firas (16 décembre 2026, 11 h 27 UTC), repris mot pour mot :
+
+> Date et heure de l'inspection : 16 décembre 2026, 11 h 20 UTC.
+> Logiciel et version : VMD 1.9.4a53, version Windows 64 bits, sur mon poste.
+> Cas ouverts : les 12 cas du paquet, chargés par ouvrir_dans_vmd.tcl.
+> Points 1 à 8 de la liste de contrôle :
+> - 1 (ouverture) : conforme, 12 cas.
+> - 2 (liaisons) : conforme, inspection visuelle des 12 cas, molécule entière.
+> - 3 (extrémités) : conforme ; N-terminaux relus dans la Tk Console pour les cas 01 à 04 et 12, C-terminaux vus pour les cas 01 et 12.
+> - 4 (hydrogènes, atomes mal posés) : conforme au point 4 corrigé ; un seul atome à l'origine par cas (N ou CAY, occupation 1,00) ; histidine du cas 07 avec HD1 et HE2 (pH 5,0), du cas 08 avec HE2 seul (pH 7,4).
+> - 5 à 8 (charge, journal, configuration, SHA-256) : conformes, vérifiés par script, non refaits à la main.
+> Limitations (18) : acceptées.
+> Statut : TERMINÉ ET VALIDÉ, avec limitations.
