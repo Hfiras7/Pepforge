@@ -1,6 +1,6 @@
 # Bilan de l'étape X1 (ex-étape 7) : topologie et énergie en point unique pour NAMD, peptide libre dans le vide
 
-> Bilan ouvert à la sous-étape M7.3.1 (16 décembre 2026, branche `m7.3-bilan`, partie de `main` à `5184bac`). Cadrage de l'étape accepté par Firas le 7 décembre 2026 (Q-M7-1 à 13) ; étape suspendue le 7 décembre (renommée X1), reprise le 8 décembre 2026 à 14 h 44 UTC ; M7.0 arbitrée le 9 décembre (Q-M7.0-1 à 9) ; cadrage M7.2 le 10 décembre (Q-M7.2-1 à 12) ; M7.2b.0 le 10 décembre (Q-M7.2b.0-1 à 9) ; cadrage M7.2a le 15 décembre (Q-M7.2a-1 à 8) ; conception de M7.3 le 15 décembre 2026 à 11 h 59 UTC (Q-M7.3-1 à 7) ; M7.3.0 le 16 décembre 2026 à 10 h 51 UTC (constats C1 à C4). Méthode imposée par Firas le 27 novembre 2026 : cycle de sept étapes, bilan, puis arrêt.
+> Bilan ouvert à la sous-étape M7.3.1 (16 décembre 2026, branche `m7.3-bilan`, partie de `main` à `5184bac` ; PR #49 fusionnée le 16 décembre 2026, commit `e24ee257ccaebf77bd58fa14cd7c84d245b6d054`, parents `5184bac` et `ac45f12`, arbre identique à `ac45f12`). Cadrage de l'étape accepté par Firas le 7 décembre 2026 (Q-M7-1 à 13) ; étape suspendue le 7 décembre (renommée X1), reprise le 8 décembre 2026 à 14 h 44 UTC ; M7.0 arbitrée le 9 décembre (Q-M7.0-1 à 9) ; cadrage M7.2 le 10 décembre (Q-M7.2-1 à 12) ; M7.2b.0 le 10 décembre (Q-M7.2b.0-1 à 9) ; cadrage M7.2a le 15 décembre (Q-M7.2a-1 à 8) ; conception de M7.3 le 15 décembre 2026 à 11 h 59 UTC (Q-M7.3-1 à 7) ; M7.3.0 le 16 décembre 2026 à 10 h 51 UTC (constats C1 à C4). Méthode imposée par Firas le 27 novembre 2026 : cycle de sept étapes, bilan, puis arrêt.
 
 Validé porte sur les douze peptides de référence de M7.0 (onze de l'étape 6 et Ac-GGG-NHMe), peptide libre, un seul segment, dans le vide : topologie par psfgen relue et jugée, douze contrôles `inventory.*` et `script.*`, énergie en point unique de NAMD jugée par `energy.single_point` au niveau 1. Aucun cas n'est déclaré prêt pour une dynamique moléculaire.
 
@@ -47,7 +47,7 @@ Les 16 limitations de la conception de M7.3 (acceptées comme base par Firas, Q-
 | M7.2a.1 | configuration NAMD, lecture du journal, `energy.single_point` au niveau 1, test V | #46 | `c077d32` (15 décembre 2026) |
 | M7.2a.1 clôture | SHA de fusion | #47 | `1f5e5ee` |
 | M7.2a supplément | supplément de Huang 2017 comparé, point fermé, écart `pairlistdist` | #48 | `5184bac` (15 décembre 2026) |
-| M7.3 | conception, M7.3.0 (validations rejouées, paquet d'inspection), ce bilan | ce bilan | — |
+| M7.3 | conception, M7.3.0 (validations rejouées, paquet d'inspection), ce bilan | #49 | `e24ee25` (16 décembre 2026) |
 
 ## 2. Fonctionnalités
 
