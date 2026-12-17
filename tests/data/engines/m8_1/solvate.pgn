@@ -1,0 +1,12 @@
+# Assemblage du peptide libre solvate (PepForge, etape 8, M8.1).
+# Topologie eau et ions : extrait ligne a ligne du .str fige (Q-M8.0-4 (b)).
+topology eau_ions_topologie.rtf
+readpsf peptide.psf pdb peptide.pdb
+segment W001 { auto none; first NONE; last NONE; pdb W001.pdb }
+coordpdb W001.pdb W001
+segment SOD { auto none; first NONE; last NONE; pdb SOD.pdb }
+coordpdb SOD.pdb SOD
+segment CLA { auto none; first NONE; last NONE; pdb CLA.pdb }
+coordpdb CLA.pdb CLA
+writepsf x-plor systeme.psf
+writepdb systeme.pdb

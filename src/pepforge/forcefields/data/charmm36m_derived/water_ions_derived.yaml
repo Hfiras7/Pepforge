@@ -1,0 +1,211 @@
+# Eau et ions de CHARMM36m pour psfgen et NAMD : fichiers DÉRIVÉS du toppar figé (étape 8, M8.1).
+#
+# Décisions de Firas du 16 décembre 2026, 13 h 43 UTC (présentation M8.0, section 6) :
+#   Q-M8.0-4 (b) : « Fichier dérivé du .str figé, extrait ligne à ligne, avec numéros de ligne et
+#   SHA-256, et un script de validation qui recompare au .str versionné et échoue si l'un des deux
+#   change. Aucune exception versionnée, aucune ligne ERROR! tolérée. »
+#   Q-M8.0-5 (b), avec une réserve : le partage gardées / écartées ne vaut que pour
+#   par_all36m_prot.prm + bloc 1 ; il n'est pas figé comme liste définitive. Il est CALCULÉ par
+#   validation/charmm_water_ions.py (règle `parameters.rule`) et recomparé ici ; le contrôle
+#   solvation.nbfix juge chaque système produit.
+#
+# Les parties `topology.sha256`, `parameters.sha256`, `parameters.kept` et `parameters.excluded`
+# sont écrites par `python validation/charmm_water_ions.py --write` ; le reste est déclaré à la
+# main. Aucun paramètre n'est recopié à la main : les fichiers dérivés sont des extraits.
+version: 1
+decision: 'Firas, 16 décembre 2026, 13 h 43 UTC : Q-M8.0-4 (b) et Q-M8.0-5 (b) (présentation M8.0, section
+  6)'
+source:
+  path: charmm36m/toppar_water_ions.str
+  sha256: 54d5acdc55fd0b0b5f1969caca0cc178a5478968e3e510d01038bebf2be05804
+protein_parameters:
+  path: charmm36m/par_all36m_prot.prm
+  sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
+# Clés de SolvationSpec.cation et .anion → RESI de la topologie dérivée (ligne du .str).
+# NaCl seul : décision de Firas Q-M8-5 (NaCl 150 mM, convention de Huang 2017, p. 9 et 22).
+ions:
+  sodium: {resi: SOD, line: 154}
+  chloride: {resi: CLA, line: 199}
+topology:
+  file: charmm36m_derived/water_ions_topology.rtf
+  sha256: 3f045358810cd5ba26f00a763a12b4ddf16274335bc3425e45bade234d68a435
+  lines:
+  - 44
+  - 45
+  - 46
+  - 47
+  - 49
+  - 55
+  - 64
+  - 69
+  - 70
+  - 71
+  - 72
+  - 73
+  - 74
+  - 75
+  - 76
+  - 77
+  - 78
+  - 79
+  - 80
+  - 154
+  - 155
+  - 156
+  - 157
+  - 158
+  - 199
+  - 200
+  - 201
+  - 202
+  - 203
+  - 205
+parameters:
+  file: charmm36m_derived/water_ions_parameters.prm
+  sha256: 5cac720297de2b358fdf54267ea9d20ea87df33646a5b711b8210db80fa7189f
+  block1:
+  - 208
+  - 337
+  block2_nbfix:
+  - 364
+  - 413
+  rule: 'une entrée NBFIX du bloc 2 est gardée si ses deux types ont une ligne NONBONDED dans par_all36m_prot.prm
+    ou dans le bloc 1 ; sinon NAMD 3.0.3 s''arrête (relevé R2 : FATAL ERROR DIDN''T FIND vdW PARAMETER
+    FOR ATOM TYPE ON3) ; le fichier dérivé est le bloc 1, puis « NBFIX », les entrées gardées recopiées
+    telles quelles, puis « END » (forme v4 du relevé R4)'
+  kept:
+  - line: 373
+    types:
+    - SOD
+    - OC
+  - line: 374
+    types:
+    - SOD
+    - OS
+  - line: 391
+    types:
+    - CLA
+    - LIT
+  - line: 392
+    types:
+    - CLA
+    - SOD
+  - line: 393
+    types:
+    - CLA
+    - POT
+  - line: 397
+    types:
+    - POT
+    - OC
+  - line: 403
+    types:
+    - CAL
+    - CLA
+  - line: 409
+    types:
+    - CAL
+    - OC
+  excluded:
+  - line: 377
+    types:
+    - LIT
+    - ON3
+    reason: 'type(s) ON3 sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 379
+    types:
+    - SOD
+    - OCL
+    reason: 'type(s) OCL sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 380
+    types:
+    - SOD
+    - OBL
+    reason: 'type(s) OBL sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 381
+    types:
+    - SOD
+    - O2L
+    reason: 'type(s) O2L sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 383
+    types:
+    - SOD
+    - OC2D2
+    reason: 'type(s) OC2D2 sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 384
+    types:
+    - SOD
+    - OC2DP
+    reason: 'type(s) OC2DP sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 386
+    types:
+    - SOD
+    - OG2D2
+    reason: 'type(s) OG2D2 sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 389
+    types:
+    - SOD
+    - OG2P1
+    reason: 'type(s) OG2P1 sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 398
+    types:
+    - POT
+    - OCL
+    reason: 'type(s) OCL sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 399
+    types:
+    - POT
+    - OC2D2
+    reason: 'type(s) OC2D2 sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 400
+    types:
+    - POT
+    - OG2D2
+    reason: 'type(s) OG2D2 sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 404
+    types:
+    - CAL
+    - O2L
+    reason: 'type(s) O2L sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 405
+    types:
+    - CAL
+    - OC2DP
+    reason: 'type(s) OC2DP sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 406
+    types:
+    - CAL
+    - OG2P1
+    reason: 'type(s) OG2P1 sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 408
+    types:
+    - CAL
+    - OCL
+    reason: 'type(s) OCL sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 410
+    types:
+    - CAL
+    - OC2D2
+    reason: 'type(s) OC2D2 sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'
+  - line: 411
+    types:
+    - CAL
+    - OG2D2
+    reason: 'type(s) OG2D2 sans ligne NONBONDED dans par_all36m_prot.prm ni dans le bloc 1 (NAMD : FATAL
+      ERROR DIDN''T FIND vdW PARAMETER, relevé R2)'

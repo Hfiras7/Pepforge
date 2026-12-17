@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 from pepforge.config import Engine, SolvationSpec
+from pepforge.core.solvent import SolventSystem
 from pepforge.core.structure import Structure
 from pepforge.forcefields.base import ParameterSet
 from pepforge.report.journal import Journal
@@ -62,7 +63,14 @@ class EngineWriter(Protocol):
         ...
 
     def solvate(
-        self, files: EngineFiles, spec: SolvationSpec, outdir: Path, journal: Journal
+        self,
+        files: EngineFiles,
+        spec: SolvationSpec,
+        system: SolventSystem,
+        outdir: Path,
+        journal: Journal,
     ) -> EngineFiles:
-        """Solvate, neutralise et ajoute le sel selon `spec`, puis journalise."""
+        """Écrit le système solvaté, neutralisé et salé placé selon `spec` (`SolventSystem`,
+        construit par `pepforge.build.solvation`, étape 8), puis journalise. L'écrivain ne
+        place rien : il sérialise ce qui a été placé."""
         ...

@@ -126,10 +126,16 @@ class SolvationSpec:
     Aucune valeur par défaut : la marge de boîte et la concentration en sel
     dépendent de l'objectif (peptide libre ou complexe) et doivent être
     justifiées dans la configuration (`PrepConfig.notes`).
+
+    Champs ajoutés à l'étape 8 (décision de Firas Q-M8-11 du 16 décembre 2026 : « tous les champs
+    sans défaut et listés par missing_decisions() ») : nature des ions, méthode de calcul de leur
+    nombre, boîte d'eau et pavage, distances minimales de placement des ions (deux champs, pour
+    `min_distances`) et graine. Les valeurs admises sont vérifiées par l'étape de solvatation
+    (`pipeline.solvation`), jamais complétées.
     """
 
     box_shape: str | None = None
-    """Forme de la boîte périodique (ex. octaèdre tronqué, cube)."""
+    """Forme de la boîte périodique ; seule `cube` est prise en charge (Q-M8-3)."""
 
     margin_angstrom: float | None = None
     """Distance minimale soluté–bord de boîte, en angströms."""
@@ -138,6 +144,33 @@ class SolvationSpec:
     """Concentration en sel visée, en mol/L."""
 
     neutralize: bool | None = None
+    """Neutralisation par contre-ions ; `False` est refusé jusqu'à l'étape 9 (Q-M8-10)."""
+
+    cation: str | None = None
+    """Clé du cation du sel et des contre-ions (`sodium`), traduite en `RESI` par le manifeste
+    des fichiers dérivés de l'eau et des ions."""
+
+    anion: str | None = None
+    """Clé de l'anion (`chloride`)."""
+
+    ion_count_method: str | None = None
+    """Méthode du nombre de paires de sel ; seule `cell_minus_solute_volume` (Q-M8-6 (a))."""
+
+    water_box: str | None = None
+    """Clé de la boîte d'eau déclarée dans `residues/data/water_boxes.yaml` ; le fichier est
+    désigné au lancement par son chemin, refusé si son SHA-256 diffère."""
+
+    water_box_tiling: bool | None = None
+    """Pavage déclaré de la boîte par son motif (Q-M8.0-15 (b)) ; jamais implicite."""
+
+    ion_solute_min_angstrom: float | None = None
+    """Distance minimale ion–soluté au placement (règle de construction provisoire)."""
+
+    ion_ion_min_angstrom: float | None = None
+    """Distance minimale ion–ion au placement (règle de construction provisoire)."""
+
+    seed: int | None = None
+    """Graine du tirage des eaux remplacées par des ions (Q-M8-7)."""
 
     def missing_decisions(self) -> list[str]:
         labels = {
@@ -145,6 +178,14 @@ class SolvationSpec:
             "margin_angstrom": "marge de la boîte",
             "salt_concentration_molar": "concentration en sel",
             "neutralize": "neutralisation",
+            "cation": "cation",
+            "anion": "anion",
+            "ion_count_method": "méthode du nombre d'ions",
+            "water_box": "boîte d'eau",
+            "water_box_tiling": "pavage de la boîte d'eau",
+            "ion_solute_min_angstrom": "distance minimale ion–soluté",
+            "ion_ion_min_angstrom": "distance minimale ion–ion",
+            "seed": "graine du placement des ions",
         }
         return [label for key, label in labels.items() if getattr(self, key) is None]
 

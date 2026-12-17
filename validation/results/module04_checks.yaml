@@ -2,7 +2,7 @@ provenance:
   python: 3.13.18
   gemmi: 0.7.5
   pyyaml: 6.0.3
-  commit: 6c5d5b707f3fcc0cd9f89cb87e9d3789f8c69c19
+  commit: 4c98eeee6180eea78bd225c1bc40067e10c1d1cf
   working_tree_modified: []
   expected_table: validation/data/module04_checks_expected.yaml
   expected_table_sha256: 8dc403d316f2440526b67503803444ca0d279bc8d4934a54ba1399f9f3337671
@@ -310,8 +310,15 @@ end_to_end:
     script.atom_count: fail
     script.missing_parameters: fail
     script.termini: fail
-  verdict: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
-    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 12 échec(s) ; 1
+    solvation.inventory: fail
+    solvation.net_charge: fail
+    solvation.ion_count: fail
+    solvation.box_margin: fail
+    solvation.clashes: fail
+    solvation.coordinates: fail
+    solvation.nbfix: fail
+  verdict: 'niveau 0 non atteint, audit bloqué par 19 échec(s) (voie structure 3D, peptide libre) : 36
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 19 échec(s) ; 1
     non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
     non réussi(s)'
 - fichier: capped_l_peptide.cif
@@ -346,8 +353,15 @@ end_to_end:
     script.atom_count: fail
     script.missing_parameters: fail
     script.termini: fail
-  verdict: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
-    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 12 échec(s) ; 1
+    solvation.inventory: fail
+    solvation.net_charge: fail
+    solvation.ion_count: fail
+    solvation.box_margin: fail
+    solvation.clashes: fail
+    solvation.coordinates: fail
+    solvation.nbfix: fail
+  verdict: 'niveau 0 non atteint, audit bloqué par 19 échec(s) (voie structure 3D, peptide libre) : 36
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 19 échec(s) ; 1
     non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
     non réussi(s)'
 summary:
@@ -1225,13 +1239,13 @@ checks:
     calculée) : non exécuté : aucun .psf produit ni déclaré'
 - check: 'capped_l_peptide.pdb : niveau 0 non atteint, audit bloqué, rien hors catalogue'
   ok: true
-  detail: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
-    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 12 échec(s) ; 1
+  detail: 'niveau 0 non atteint, audit bloqué par 19 échec(s) (voie structure 3D, peptide libre) : 36
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 19 échec(s) ; 1
     non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
     non réussi(s)'
 - check: 'capped_l_peptide.pdb : chaque contrôle du niveau 0 jugé une fois'
   ok: true
-  detail: 30
+  detail: 37
 - check: 'capped_l_peptide.pdb : face attendue de script.atom_count = 34 = atomes lourds lus'
   ok: true
   detail:
@@ -1354,13 +1368,13 @@ checks:
     calculée) : non exécuté : aucun .psf produit ni déclaré'
 - check: 'capped_l_peptide.cif : niveau 0 non atteint, audit bloqué, rien hors catalogue'
   ok: true
-  detail: 'niveau 0 non atteint, audit bloqué par 12 échec(s) (voie structure 3D, peptide libre) : 29
-    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 12 échec(s) ; 1
+  detail: 'niveau 0 non atteint, audit bloqué par 19 échec(s) (voie structure 3D, peptide libre) : 36
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 19 échec(s) ; 1
     non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
     non réussi(s)'
 - check: 'capped_l_peptide.cif : chaque contrôle du niveau 0 jugé une fois'
   ok: true
-  detail: 30
+  detail: 37
 - check: 'capped_l_peptide.cif : face attendue de script.atom_count = 34 = atomes lourds lus'
   ok: true
   detail:

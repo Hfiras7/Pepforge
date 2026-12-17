@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import NoReturn
 
 from pepforge.config import Engine, SolvationSpec
+from pepforge.core.solvent import SolventSystem
 from pepforge.core.structure import Structure
 from pepforge.engines.base import EngineFiles
 from pepforge.engines.namd_single_point import (
@@ -37,6 +38,17 @@ from pepforge.engines.namd_single_point import (
     SinglePointRun,
     run_single_point,
     write_namd_config,
+)
+from pepforge.engines.namd_solvation import OUTPUT_PDB as SOLVATED_PDB
+from pepforge.engines.namd_solvation import OUTPUT_PSF as SOLVATED_PSF
+from pepforge.engines.namd_solvation import PARAMETERS_NAME as SOLVATED_PARAMETERS
+from pepforge.engines.namd_solvation import PSFGEN_LOG as SOLVATION_LOG
+from pepforge.engines.namd_solvation import SCRIPT_NAME as SOLVATION_SCRIPT
+from pepforge.engines.namd_solvation import TOPOLOGY_NAME as SOLVATED_TOPOLOGY
+from pepforge.engines.namd_solvation import (
+    load_segment_limits,
+    psf_is_extended,
+    write_solvated_inputs,
 )
 from pepforge.engines.namd_tools import NamdToolchain, RunStatus
 from pepforge.engines.psf import PSF_FORMAT, read_psf, read_psfgen_pdb
@@ -57,14 +69,19 @@ from pepforge.exceptions import (
     MissingParameterError,
     StructureError,
     StructureFormatError,
-    UnsupportedFeatureError,
 )
 from pepforge.forcefields.base import ParameterSet
 from pepforge.forcefields.charmm36m import frozen_file_sha256
 from pepforge.forcefields.charmm_rtf import ExpectedTopology, expected_topology, read_rtf
+from pepforge.forcefields.charmm_water_ions import load_water_ions
 from pepforge.report.journal import Journal
 
 STAGE = "topologie NAMD (psfgen)"
+SOLVATION_STAGE = "solvatation NAMD (psfgen)"
+SOLVATION_OPTION_DISABLED = (
+    "psfgen non lancé (option désactivée) : entrées du système solvaté écrites, aucun .psf "
+    "solvaté produit"
+)
 OPTION_DISABLED = "psfgen non lancé (option désactivée) : fichiers non vérifiés"
 NOT_VERIFIED = "fichiers conservés, non vérifiés par psfgen ni NAMD"
 OUTPUT_MISSING = "output_missing"
@@ -204,9 +221,10 @@ class NamdWriter:
         line: str | None,
         log: Path | None,
         files: dict[str, Path],
+        stage: str = STAGE,
     ) -> NoReturn:
         raise ExternalRunFailedError(
-            STAGE,
+            stage,
             [*failures, NOT_VERIFIED],
             category=category,
             returncode=returncode,
@@ -216,6 +234,133 @@ class NamdWriter:
         )
 
     def solvate(
-        self, files: EngineFiles, spec: SolvationSpec, outdir: Path, journal: Journal
+        self,
+        files: EngineFiles,
+        spec: SolvationSpec,
+        system: SolventSystem,
+        outdir: Path,
+        journal: Journal,
     ) -> EngineFiles:
-        raise UnsupportedFeatureError("NAMD : solvatation non implémentée (étape 8)")
+        """Écrit le système placé (`SolventSystem`, étape 8) pour psfgen, puis l'assemble avec
+        l'option. `files` : sortie de `write_topology` dont le `.psf` et le `.pdb` ont été relus
+        conformes ; sans eux, `ConfigurationError` (rien à solvater)."""
+        solute_psf = files.files.get("topology")
+        solute_pdb = files.files.get("coordinates")
+        if solute_psf is None or solute_pdb is None:
+            raise ConfigurationError(
+                "NAMD : solvatation sans .psf ni .pdb du soluté relus (write_topology)"
+            )
+        derived = load_water_ions()
+        inputs = write_solvated_inputs(
+            solute_psf,
+            solute_pdb,
+            system,
+            {ion.residue: ion.residue for ion in system.ions},
+            derived.topology,
+            derived.topology_sha256,
+            derived.parameters,
+            derived.parameters_sha256,
+            load_segment_limits(),
+            outdir,
+        )
+        versions = {
+            f"{SOLVATED_TOPOLOGY}_sha256": derived.topology_sha256,
+            f"{SOLVATED_PARAMETERS}_sha256": derived.parameters_sha256,
+        }
+        journal.record(
+            "solvation_files",
+            "entrées de psfgen du système solvaté (étape 8)",
+            box_shape=spec.box_shape,
+            water_segments=list(inputs.water_segments),
+            ion_segments=list(inputs.ion_segments),
+            waters=len(system.waters),
+            ions=len(system.ions),
+            side=f"{system.side:.4f}",
+        )
+        out = dict(inputs.files)
+        if self.toolchain is None:
+            return EngineFiles(
+                engine=self.engine,
+                files=out,
+                solvated=True,
+                tool_versions=versions,
+                notes=(SOLVATION_OPTION_DISABLED,),
+            )
+        for name in (SOLVATED_PSF, SOLVATED_PDB, SOLVATION_LOG):
+            (outdir / name).unlink(missing_ok=True)
+        verdict = self.toolchain.run("psfgen", [SOLVATION_SCRIPT], outdir, SOLVATION_LOG)
+        versions.update(verdict.versions)
+        if verdict.status is RunStatus.SKIPPED:
+            return EngineFiles(
+                engine=self.engine,
+                files=out,
+                solvated=True,
+                tool_versions=versions,
+                notes=(f"{verdict.describe()} : fichiers non vérifiés",),
+            )
+        if verdict.log is not None:
+            out["solvation_log"] = verdict.log
+        if verdict.status is RunStatus.FAIL:
+            self._fail(
+                [verdict.describe()],
+                verdict.category,
+                verdict.returncode,
+                verdict.line,
+                verdict.log,
+                out,
+                SOLVATION_STAGE,
+            )
+        psf_path, pdb_path = outdir / SOLVATED_PSF, outdir / SOLVATED_PDB
+        out["topology"], out["coordinates"] = psf_path, pdb_path
+        try:
+            if psf_is_extended(psf_path):
+                self._fail(
+                    [f"{SOLVATED_PSF} au format EXT, refusé (Q-M8.0-9)"],
+                    PSF_FORMAT,
+                    0,
+                    None,
+                    verdict.log,
+                    out,
+                    SOLVATION_STAGE,
+                )
+            psf = read_psf(psf_path)
+            pdb = read_psfgen_pdb(pdb_path)
+        except (StructureFormatError, UnicodeDecodeError) as error:
+            self._fail(
+                [f"relecture impossible : {error}"],
+                PSF_FORMAT,
+                0,
+                None,
+                verdict.log,
+                out,
+                SOLVATION_STAGE,
+            )
+        except OSError as error:
+            self._fail(
+                [f"fichier produit absent : {error}"],
+                OUTPUT_MISSING,
+                0,
+                None,
+                verdict.log,
+                out,
+                SOLVATION_STAGE,
+            )
+        if len(pdb) != len(psf.atoms):
+            self._fail(
+                [f"{len(psf.atoms)} atomes dans le .psf, {len(pdb)} dans le .pdb"],
+                "reread",
+                0,
+                None,
+                verdict.log,
+                out,
+                SOLVATION_STAGE,
+            )
+        return EngineFiles(
+            engine=self.engine,
+            files=out,
+            solvated=True,
+            net_charge=float(psf.net_charge),
+            atom_count=len(psf.atoms),
+            tool_versions=versions,
+            notes=("système solvaté assemblé par psfgen, à juger (solvation.*)",),
+        )

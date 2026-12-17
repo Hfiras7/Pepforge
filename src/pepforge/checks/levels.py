@@ -556,6 +556,106 @@ CONTROLS: tuple[Control, ...] = (
             "résidu ; noms propres au moteur fixés à l'étape 6"
         ),
     ),
+    # Niveau 0 : système solvaté (étape 8, M8.1 ; Q-M8-9 de Firas, 16 décembre 2026 :
+    # « solvation.* niveau 0 »). Jugés par `pipeline.solvation_checks` sur le `.psf`, le `.pdb`
+    # et `cellule.namd` relus. Sans `.psf` solvaté (option psfgen désactivée, boîte d'eau non
+    # désignée) : `FAIL` « non exécuté », jamais `NOT_VERIFIED`.
+    Control(
+        "solvation.inventory",
+        ValidationLevel.FILE_CONFORMITY,
+        "inventaire du système solvaté : soluté inchangé, eaux, ions, segments, termes",
+        available=True,
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "section du soluté identique au .psf du soluté relu ; une eau TIP3 (OH2, H1, H2, "
+            "types et charges du RESI TIP3 dérivé du .str figé) par eau placée, 3 liaisons et 1 "
+            "angle chacune ; ions placés, RESI dérivés ; segments W001… de 9 999 eaux au plus, "
+            "numérotation redémarrée (Q-M8.0-9), PSF EXT refusé"
+        ),
+    ),
+    Control(
+        "solvation.net_charge",
+        ValidationLevel.FILE_CONFORMITY,
+        "système solvaté neutre",
+        available=True,
+        checklist_item="solvated.neutral",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "charge nette 0 relue sur le .psf solvaté (tolérance CHARGE_TOLERANCE) ; non "
+            "neutralisé refusé jusqu'à l'étape 9 (Q-M8-10)"
+        ),
+    ),
+    Control(
+        "solvation.ion_count",
+        ValidationLevel.FILE_CONFORMITY,
+        "nombre d'ions conforme à la concentration visée et à la neutralisation",
+        available=True,
+        checklist_item="solvated.salt",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "n = c × N_A × (V_cellule − V_soluté) arrondi au plus proche, V_cellule du côté relu "
+            "dans cellule.namd, sel ajouté après neutralisation par la charge du soluté relue "
+            "(Q-M8-6 (a), Q-M8.0-2)"
+        ),
+    ),
+    Control(
+        "solvation.box_margin",
+        ValidationLevel.FILE_CONFORMITY,
+        "cellule cubique à la marge déclarée, plus grande que deux fois pairlistdist",
+        available=True,
+        checklist_item="solvated.margin",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "côté relu = étendue du soluté + 2 × marge (règle provisoire, Q-M8.0-1), centre de "
+            "la boîte englobante (Q-M8.0-14), écart soluté–image ≥ 2 × marge, côté > 2 × "
+            "pairlistdist (garde Q-M8.0-3)"
+        ),
+    ),
+    Control(
+        "solvation.clashes",
+        ValidationLevel.FILE_CONFORMITY,
+        "aucun chevauchement sérieux après solvatation",
+        available=True,
+        checklist_item="solvated.clashes",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "règle de M5.3 sur toutes les paires soluté–eau et eau–eau, images comprises, paires "
+            "H…O entre eaux non jugées (lecture V2, Q-M8.0-11) ; ions jugés par leurs seules "
+            "distances de placement (Q-M8.0-6 (c), Q-M8.0-8)"
+        ),
+    ),
+    Control(
+        "solvation.coordinates",
+        ValidationLevel.FILE_CONFORMITY,
+        "coordonnées du système solvaté posées et conformes",
+        available=True,
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "occupation 1.00 partout, aucune coordonnée répétée, soluté non déplacé ; géométrie "
+            "de chaque eau relue sur le .pdb (O–H, H–O–H du .str figé) à la tolérance déduite de "
+            "l'écriture à 3 décimales (Q-M8.0-14)"
+        ),
+    ),
+    Control(
+        "solvation.nbfix",
+        ValidationLevel.FILE_CONFORMITY,
+        "NBFIX de l'eau et des ions actifs dans les paramètres chargés",
+        available=True,
+        checklist_item="parametrisation.missing_parameters",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "chaque NBFIX du bloc 2 de toppar_water_ions.str dont les deux types sont dans le "
+            ".psf relu porte les mêmes valeurs dans par_all36m_prot.prm ou les paramètres "
+            "dérivés (Q-M8.0-5 (b))"
+        ),
+    ),
     # Niveau 1 : cohérence numérique. Demande le moteur installé.
     Control(
         "energy.single_point",
