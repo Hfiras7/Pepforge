@@ -170,9 +170,16 @@ def test_zero_salt_is_read_as_declared() -> None:
 
 
 def test_complex_goal_is_step_12(tmp_path: Path) -> None:
+    """F20 (campagne M8.1) : l'exception est capturée, son type exact et son message jugés par
+    assertion ; toute autre exception (une garde plus loin) fait échouer le test."""
     config = PrepConfig(goal=SimulationGoal.PEPTIDE_RECEPTOR_COMPLEX, solvation=_spec())
-    with pytest.raises(UnsupportedFeatureError, match="étape 12"):
+    raised: Exception | None = None
+    try:
         SolvationStage(NamdWriter(), None).run(_solute_files(), StageContext(config, tmp_path))
+    except Exception as error:
+        raised = error
+    assert type(raised) is UnsupportedFeatureError
+    assert "étape 12" in str(raised)
     with pytest.raises(ConfigurationError, match="objectif absent"):
         SolvationStage(NamdWriter(), None).run(
             _solute_files(), StageContext(PrepConfig(solvation=_spec()), tmp_path)
@@ -336,6 +343,14 @@ def _move(path: Path, contains: str, dx: float) -> None:
         ("ion_near_solute", {"solvation.clashes"}),
         ("water_on_water", {"solvation.clashes"}),
         ("nbfix_removed", {"solvation.nbfix"}),
+        # Campagne M8.1, passage 2 (arbitrage de Firas du 17 décembre 2026).
+        ("solute_type", {"solvation.inventory"}),  # F03
+        ("pdb_name", {"solvation.inventory"}),  # F05
+        ("cell_side_small", {"solvation.box_margin"}),  # F08
+        ("ions_close", {"solvation.clashes"}),  # F12
+        ("hydrogen_rotated", {"solvation.coordinates"}),  # F16
+        ("duplicate", {"solvation.coordinates"}),  # F19
+        ("not_cubic", {"solvation.box_margin"}),  # F22
     ],
 )
 def test_injected_defects_fail_their_control(relevé, defect: str, failed: set[str]) -> None:  # type: ignore[no-untyped-def]
@@ -383,9 +398,114 @@ def test_injected_defects_fail_their_control(relevé, defect: str, failed: set[s
             if not line.startswith("SOD    OC ")
         ]
         prm.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    elif defect == "solute_type":
+        _edit(psf, " N    NH3 ", " N    NH2 ")
+    elif defect == "pdb_name":
+        _edit(pdb, " H1  TIP3  100 ", " HX  TIP3  100 ")
+    elif defect == "cell_side_small":
+        cell.write_text(cell.read_text().replace("28.6784 0.0 0.0", "28.6884 0.0 0.0"))
+    elif defect == "ions_close":
+        # CLA 1 à 2 Å de SOD 1 (12,204 ; −15,111 ; −10,326), à plus de 18 Å du soluté.
+        ion = _pdb_line(pdb, " CLA CLA     1 ")
+        _edit(pdb, ion, f"{ion[:30]}{14.204:8.3f}{-15.111:8.3f}{-10.326:8.3f}{ion[54:]}")
+    elif defect == "hydrogen_rotated":
+        _rotate_hydrogen(pdb, 100, 6.0)
+    elif defect == "duplicate":
+        ion = _pdb_line(pdb, " CLA CLA     2 ")
+        oxygen = _far_oxygen(pdb)
+        _edit(pdb, ion, f"{ion[:30]}{oxygen[30:54]}{ion[54:]}")
+    elif defect == "not_cubic":
+        _edit(cell, "cellBasisVector2 0.0 28.6784 0.0", "cellBasisVector2 0.0 28.6784 0.5")
     results = _judge(relevé)
     got = {cid for cid, r in results.items() if r.status is Status.FAIL}
     assert got == failed, {cid: results[cid].message for cid in got}
+    message = {
+        "ions_close": ("solvation.clashes", "ions "),
+        "hydrogen_rotated": ("solvation.coordinates", "géométrie d'eau"),
+        "duplicate": ("solvation.coordinates", "coordonnées identiques"),
+        "not_cubic": ("solvation.box_margin", "non cubique"),
+    }.get(defect)
+    if message is not None:
+        assert message[1] in results[message[0]].message, results[message[0]].message
+
+
+def _xyz(line: str) -> tuple[float, float, float]:
+    return (float(line[30:38]), float(line[38:46]), float(line[46:54]))
+
+
+def _rotate_hydrogen(pdb: Path, residue: int, degrees: float) -> None:
+    """Tourne H1 de l'eau `residue` autour de la normale du plan de la molécule : O–H gardée,
+    H–O–H changé de `degrees`."""
+    import math
+
+    lines = {a: _pdb_line(pdb, f" {a} TIP3  {residue} ") for a in ("OH2", "H1 ", "H2 ")}
+    o, h1, h2 = (_xyz(lines[a]) for a in ("OH2", "H1 ", "H2 "))
+    u = tuple(h1[k] - o[k] for k in range(3))
+    v = tuple(h2[k] - o[k] for k in range(3))
+    n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+    norm = math.sqrt(sum(c * c for c in n))
+    n = tuple(c / norm for c in n)
+    t = math.radians(degrees)
+    cross = (n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0])
+    rotated = tuple(o[k] + u[k] * math.cos(t) + cross[k] * math.sin(t) for k in range(3))
+    line = lines["H1 "]
+    _edit(pdb, line, f"{line[:30]}{rotated[0]:8.3f}{rotated[1]:8.3f}{rotated[2]:8.3f}{line[54:]}")
+
+
+def _far_oxygen(pdb: Path) -> str:
+    """Ligne d'un oxygène d'eau à plus de 6 Å du soluté et des ions (images comprises)."""
+    side = 28.6784
+    atoms = [line for line in pdb.read_text().splitlines() if line.startswith("ATOM")]
+    others = [_xyz(a) for a in atoms if a[72:76].strip() in ("P", "SOD", "CLA")]
+
+    def far(p: tuple[float, float, float]) -> bool:
+        return all(
+            sum(((p[k] - q[k] + side / 2) % side - side / 2) ** 2 for k in range(3)) > 36.0
+            for q in others
+        )
+
+    return next(a for a in atoms if a[12:16] == " OH2" and far(_xyz(a)))
+
+
+def test_ion_count_judges_every_placed_ion(relevé) -> None:  # type: ignore[no-untyped-def]
+    """F24 : un ion placé de plus que dans les fichiers relus : `solvation.inventory` en échec."""
+    files, system, settings, _ = relevé
+    extra = replace(system, ions=(*system.ions, IonPlacement("SOD", (0.0, 0.0, 0.0))))
+    from pepforge.residues.hydrogens import load_ccd_geometry
+
+    results = judge_solvation(
+        files, _solute_files(), extra, settings, load_steric_overlap(), RULES, load_ccd_geometry()
+    )
+    failed = {r.check_id: r.message for r in results if r.status is Status.FAIL}
+    assert set(failed) == {"solvation.inventory"}
+    assert "ions relus" in failed["solvation.inventory"]
+
+
+def _ion_psf(charge: str, sodium: int, chloride: int) -> tuple[PsfFile, PsfFile]:
+    solute_atom = PsfAtom(1, "P", 1, "ACE", "C", "C", Decimal(charge), Decimal(12))
+    ions = tuple(
+        PsfAtom(2 + i, name, i + 1, name, name, name, Decimal(sign), Decimal(23))
+        for i, (name, sign) in enumerate([("SOD", "1")] * sodium + [("CLA", "-1")] * chloride)
+    )
+    solute = PsfFile(("PSF",), (), (solute_atom,), {})
+    return solute, PsfFile(("PSF",), (), (solute_atom, *ions), {})
+
+
+@pytest.mark.parametrize(
+    ("charge", "sodium", "chloride", "passed"),
+    [("-1", 1, 0, True), ("-1", 0, 0, False), ("1", 0, 1, True), ("1", 1, 1, False)],
+)
+def test_ion_count_adds_the_counter_ions_of_a_charged_solute(
+    charge: str, sodium: int, chloride: int, passed: bool
+) -> None:
+    """F07 : soluté chargé, cellule de 10 Å (0 paire de sel à 0,15 M) : un contre-ion de signe
+    opposé à la charge, et lui seul."""
+    solute, system_psf = _ion_psf(charge, sodium, chloride)
+    back = solvation_checks.Readback(solute, system_psf, (), 10.0, (0.0, 0.0, 0.0), True, False)
+    settings = read_settings(_spec(water_box="charmm_gui_9743015367"), RULES)
+    result = solvation_checks._ion_count(back, _system(0), settings, RULES)
+    assert "→ 0 paires" in result.message
+    assert (result.status is Status.PASS) is passed, result.message
 
 
 def test_water_tolerances_are_deduced_from_three_decimals() -> None:
@@ -464,6 +584,33 @@ def test_too_many_atoms_or_an_undeclared_ion_segment_is_refused(tmp_path: Path) 
         _write(tmp_path / "a", _system(10), _limits(max_waters=9999, max_atoms=40))
     with pytest.raises(ConfigurationError, match="aucun segment déclaré"):
         _write(tmp_path / "b", _system(1, (IonPlacement("POT", (0.0, 0.0, 0.0)),)), _limits(), {})
+
+
+def test_copy_of_the_derived_files_is_checked_against_its_fingerprint(tmp_path: Path) -> None:
+    """E02 : SHA-256 déclaré différent de la copie : refus nommé."""
+    derived = load_water_ions()
+    with pytest.raises(ConfigurationError, match="SHA-256"):
+        write_solvated_inputs(
+            SOLUTE / "cas09.psf",
+            SOLUTE / "cas09.pdb",
+            _system(1),
+            {"SOD": "SOD", "CLA": "CLA"},
+            derived.topology,
+            "0" * 64,
+            derived.parameters,
+            derived.parameters_sha256,
+            _limits(),
+            tmp_path,
+        )
+
+
+def test_cell_with_a_repeated_keyword_is_refused(tmp_path: Path) -> None:
+    """E07 : deux `cellOrigin` dans `cellule.namd` : refus nommé, jamais le dernier retenu."""
+    write_cell(30.0, (0.0, 0.0, 0.0), tmp_path)
+    path = tmp_path / "cellule.namd"
+    path.write_text(path.read_text() + "cellOrigin 1.0 1.0 1.0\n")
+    with pytest.raises(ConfigurationError, match="répété"):
+        read_cell(path)
 
 
 def test_cell_is_written_and_read_back(tmp_path: Path) -> None:
@@ -555,6 +702,16 @@ def test_water_exception_refuses_the_rigid_line_without_the_ignored_line() -> No
     assert verdict.status.name == "FAIL" and verdict.category == WATER_EXCEPTION
     assert any("contrôles de Q-M8.0-12 impossibles" in p for p in outcome.problems)
     assert outcome.accepted == ()
+
+
+def test_water_exception_refuses_a_repeated_line() -> None:
+    """G05 : ligne « Ignored » écrite deux fois : contrôles en échec, rien d'accepté."""
+    lines = (*R5_LINES[:2], R5_LINES[1], *R5_LINES[2:])
+    verdict, outcome = classify_namd_with_water(
+        0, "\n".join(lines), _water_psf(1698, 5156 - 3 * 1698)
+    )
+    assert verdict.status.name == "FAIL" and verdict.category == WATER_EXCEPTION
+    assert any("répétée" in p for p in outcome.problems)
 
 
 def test_water_exception_is_tied_to_the_frozen_toppar(tmp_path: Path) -> None:

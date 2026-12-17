@@ -60,9 +60,10 @@ def motif() -> list[tuple[Vector, Vector, Vector]]:
     return out
 
 
-def box_text(tiles: int = TILES) -> str:
+def box_text(tiles: int = TILES, base: list[tuple[Vector, Vector, Vector]] | None = None) -> str:
+    """Boîte pavée ; `base` remplace le motif (tests d'un motif fautif)."""
     period = 2 * SPACING
-    base = motif()
+    base = motif() if base is None else base
     atoms: list[tuple[str, Vector]] = []
     for a in range(tiles):
         for b in range(tiles):
@@ -82,9 +83,11 @@ def box_text(tiles: int = TILES) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_box(path: Path, tiles: int = TILES) -> tuple[Path, WaterBoxReference]:
+def write_box(
+    path: Path, tiles: int = TILES, base: list[tuple[Vector, Vector, Vector]] | None = None
+) -> tuple[Path, WaterBoxReference]:
     """Écrit la boîte et rend sa déclaration (SHA-256 calculé sur le fichier écrit)."""
-    path.write_text(box_text(tiles), encoding="ascii")
+    path.write_text(box_text(tiles, base), encoding="ascii")
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     period = 2 * SPACING
     reference = parse_water_boxes(
