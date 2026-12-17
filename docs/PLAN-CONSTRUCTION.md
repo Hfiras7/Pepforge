@@ -798,15 +798,15 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 **Objectif** : boîte, eau, contre-ions et sel selon `SolvationSpec`.
 
-**Statut** : EN COURS. Cadrage accepté par Firas le 16 décembre 2026 (Q-M8-1 à 12), M8.0 (relevés, table attendue, boîte d'eau, pavage) arbitrée (Q-M8.0-1 à 15) ; **M8.1** (code, tests, validation, peptide libre seul) en PR, non fusionnée ([document M8.1](etape-08/m8.1/M8.1-solvatation.md)). M8.2 (bilan) à venir.
+**Statut** : EN COURS. Cadrage accepté par Firas le 16 décembre 2026 (Q-M8-1 à 12), M8.0 (relevés, table attendue, boîte d'eau, pavage) arbitrée (Q-M8.0-1 à 15) ; **M8.1** (code, tests, validation, peptide libre seul) fusionnée par la PR #51 le 17 décembre 2026 (`a24d3dd`, parents `32cd934` et `d8145c9`, arbre identique à `d8145c9` ; [document M8.1](etape-08/m8.1/M8.1-solvatation.md)) ; **M8.2** : [bilan](bilans/etape-08-solvatation.md) en PR, statut laissé vide jusqu'à l'inspection de Firas (section 9 du bilan).
 
 **Modules** : `engines` (`solvate`, `namd_solvation`), `build` (`solvation`), `residues` (`solvation.yaml`, `water_boxes.yaml`), `forcefields` (fichiers dérivés de l'eau et des ions), `pipeline` (`SolvationStage`), `checks`, `config`.
 
 **Critères d'acceptation**
 
-- [ ] `SolvationSpec.missing_decisions()` vide, sinon `ConfigurationError` avant tout calcul.
-- [ ] Système neutre ; concentration en sel conforme ; marge de boîte respectée ; aucun chevauchement (contrôles de la section « Système solvaté » de la checklist 04).
-- [ ] Les choix (marge, sel) sont justifiés dans `PrepConfig.notes` et reportés dans le rapport.
+- [x] `SolvationSpec.missing_decisions()` vide, sinon `ConfigurationError` avant tout calcul. ([bilan](bilans/etape-08-solvatation.md), section 3)
+- [x] Système neutre ; concentration en sel conforme ; marge de boîte respectée ; aucun chevauchement (contrôles de la section « Système solvaté » de la checklist 04). (108/108 sur les 12 cas avec la boîte réelle ; bilan, section 3)
+- [ ] Les choix (marge, sel) sont justifiés dans `PrepConfig.notes` et reportés dans le rapport. **Non coché** (bilan, section 3) : justification de chaque règle dans `residues/data/solvation.yaml` et valeurs au journal ; aucune note exigée dans `PrepConfig.notes` ; rapport à l'étape 10. Point présenté à Firas.
 
 **Tests** : U, I (marqués `external`) ; V : nombre d'ions calculé à la main pour un volume donné.
 
