@@ -346,7 +346,8 @@ def _move(path: Path, contains: str, dx: float) -> None:
         # Campagne M8.1, passage 2 (arbitrage de Firas du 17 décembre 2026).
         ("solute_type", {"solvation.inventory"}),  # F03
         ("pdb_name", {"solvation.inventory"}),  # F05
-        ("cell_side_small", {"solvation.box_margin"}),  # F08
+        ("cell_side_drift", {"solvation.box_margin"}),  # F08
+        ("cell_shrunk", {"solvation.box_margin", "solvation.clashes"}),  # F10
         ("ions_close", {"solvation.clashes"}),  # F12
         ("hydrogen_rotated", {"solvation.coordinates"}),  # F16
         ("duplicate", {"solvation.coordinates"}),  # F19
@@ -402,8 +403,12 @@ def test_injected_defects_fail_their_control(relevé, defect: str, failed: set[s
         _edit(psf, " N    NH3 ", " N    NH2 ")
     elif defect == "pdb_name":
         _edit(pdb, " H1  TIP3  100 ", " HX  TIP3  100 ")
-    elif defect == "cell_side_small":
-        cell.write_text(cell.read_text().replace("28.6784 0.0 0.0", "28.6884 0.0 0.0"))
+    elif defect == "cell_side_drift":
+        # Côté porté à 28,6884 Å sur les trois vecteurs (cube gardé) : 0,01 Å d'écart.
+        cell.write_text(cell.read_text().replace("28.6784", "28.6884"))
+    elif defect == "cell_shrunk":
+        # Côté réduit de 3 Å sur les trois vecteurs : écart soluté–image entre 1 et 2 marges.
+        cell.write_text(cell.read_text().replace("28.6784", "25.6784"))
     elif defect == "ions_close":
         # CLA 1 à 2 Å de SOD 1 (12,204 ; −15,111 ; −10,326), à plus de 18 Å du soluté.
         ion = _pdb_line(pdb, " CLA CLA     1 ")
@@ -421,6 +426,8 @@ def test_injected_defects_fail_their_control(relevé, defect: str, failed: set[s
     assert got == failed, {cid: results[cid].message for cid in got}
     message = {
         "ions_close": ("solvation.clashes", "ions "),
+        "cell_side_drift": ("solvation.box_margin", "côté relu 28.6884"),
+        "cell_shrunk": ("solvation.box_margin", "écart soluté–image"),
         "hydrogen_rotated": ("solvation.coordinates", "géométrie d'eau"),
         "duplicate": ("solvation.coordinates", "coordonnées identiques"),
         "not_cubic": ("solvation.box_margin", "non cubique"),
