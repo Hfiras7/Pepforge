@@ -1,0 +1,298 @@
+Charm++: standalone mode (not using charmrun)
+Charm++> Running in Multicore mode: 2 threads (PEs)
+Charm++> Using recursive bisection (scheme 3) for topology aware partitions
+Converse/Charm++ Commit ID: v80000
+CharmLB> Load balancer assumes all CPUs are same.
+Charm++> Running on 1 hosts (1 sockets x 4 cores x 1 PUs = 4-way SMP)
+Charm++> cpu topology info is gathered in 0.000 seconds.
+CharmLB> Load balancing instrumentation for communication is off.
+Info: NAMD 3.0.3 for Linux-x86_64-multicore
+Info: 
+Info: Please visit http://www.ks.uiuc.edu/Research/namd/
+Info: for updates, documentation, and support information.
+Info: 
+Info: Please cite Phillips et al., J. Chem. Phys. 153:044130 (2020) doi:10.1063/5.0014475
+Info: in all publications reporting results obtained with NAMD.
+Info: 
+Info: Based on Charm++/Converse 80000 for multicore-linux-x86_64
+Info: Built 2026年 07月 23日 星期四 16:23:39 CDT by hanatok on planetarium
+Info: 1 NAMD  3.0.3  Linux-x86_64-multicore  2    vm  root
+Info: Running on 2 processors, 1 nodes, 1 physical nodes.
+Info: CPU topology information available.
+Info: Charm++/Converse parallel runtime startup completed at 0.00375653 s
+CkLoopLib is used in SMP with simple dynamic scheduling (converse-level notification)
+Info: 95.793 MB of memory in use based on /proc/self/stat
+Info: Configuration file is npt.namd
+Info: Working in the current directory /tmp/m90/runs/npt_pld16/cas10
+TCL: Suspending until startup complete.
+Info: EXTENDED SYSTEM FILE   nvt.xsc
+Info: SIMULATION PARAMETERS:
+Info: TIMESTEP               2
+Info: NUMBER OF STEPS        0
+Info: STEPS PER CYCLE        20
+Info: PERIODIC CELL BASIS 1  39.1241 0 0
+Info: PERIODIC CELL BASIS 2  0 39.1241 0
+Info: PERIODIC CELL BASIS 3  0 0 39.1241
+Info: PERIODIC CELL CENTER   3.5675 -1.868 0.3015
+Info: LOAD BALANCER  Centralized
+Info: LOAD BALANCING STRATEGY  New Load Balancers -- DEFAULT
+Info: LDB PERIOD             4000 steps
+Info: FIRST LDB TIMESTEP     100
+Info: LAST LDB TIMESTEP     -1
+Info: LDB BACKGROUND SCALING 1
+Info: HOM BACKGROUND SCALING 1
+Info: PME BACKGROUND SCALING 1
+Info: MIN ATOMS PER PATCH    40
+Info: EMPTY PATCH LOAD       40 ATOMS
+Info: VELOCITY FILE          nvt.vel
+Info: CENTER OF MASS MOVING INITIALLY? NO
+Info: DIELECTRIC             1
+Info: EXCLUDE                SCALED ONE-FOUR
+Info: 1-4 ELECTROSTATICS SCALED BY 1
+Info: MODIFIED 1-4 VDW PARAMETERS WILL BE USED
+Info: DCD FILENAME           npt.dcd
+Info: DCD FREQUENCY          500
+Info: DCD FIRST STEP         500
+Info: DCD FILE WILL CONTAIN UNIT CELL DATA
+Info: XST FILENAME           npt.xst
+Info: XST FREQUENCY          50
+Info: NO VELOCITY DCD OUTPUT
+Info: NO FORCE DCD OUTPUT
+Info: OUTPUT FILENAME        npt
+Info: BINARY OUTPUT FILES WILL BE USED
+Info: NO RESTART FILE
+Info: SWITCHING ACTIVE
+Info: VDW FORCE SWITCHING ACTIVE
+Info: SWITCHING ON           10
+Info: SWITCHING OFF          12
+Info: PAIRLIST DISTANCE      16
+Info: PAIRLIST SHRINK RATE   0.01
+Info: PAIRLIST GROW RATE     0.01
+Info: PAIRLIST TRIGGER       0.3
+Info: PAIRLISTS PER CYCLE    2
+Info: PAIRLIST OUTPUT STEPS  100
+Info: PAIRLISTS ENABLED
+Info: MARGIN                 0.555
+Info: HYDROGEN GROUP CUTOFF  2.5
+Info: PATCH DIMENSION        19.055
+Info: ENERGY OUTPUT STEPS    500
+Info: ENERGY EVALUATION STEPS    500
+Info: OUTPUT ENERGY PRECISION 4
+Info: CROSSTERM ENERGY INCLUDED IN DIHEDRAL
+Info: TIMING OUTPUT STEPS    5000
+Info: LANGEVIN DYNAMICS ACTIVE
+Info: LANGEVIN TEMPERATURE   300
+Info: LANGEVIN USING BBK INTEGRATOR
+Info: LANGEVIN DAMPING COEFFICIENT IS 5 INVERSE PS
+Info: LANGEVIN DYNAMICS APPLIED TO HYDROGENS
+Info: LANGEVIN PISTON PRESSURE CONTROL ACTIVE
+Info:        TARGET PRESSURE IS 1.01325 BAR
+Info:     OSCILLATION PERIOD IS 200 FS
+Info:             DECAY TIME IS 100 FS
+Info:     PISTON TEMPERATURE IS 300 K
+Info:       PRESSURE CONTROL IS GROUP-BASED
+Info:    INITIAL STRAIN RATE IS 0 0 0
+Info:       CELL FLUCTUATION IS ISOTROPIC
+Info: PARTICLE MESH EWALD (PME) ACTIVE
+Info: PME TOLERANCE               1e-06
+Info: PME EWALD COEFFICIENT       0.257952
+Info: PME INTERPOLATION ORDER     4
+Info: PME GRID DIMENSIONS         40 40 40
+Info: PME MAXIMUM GRID SPACING    1
+Info: Attempting to read FFTW data from FFTW_NAMD_3.0.3_Linux-x86_64-multicore.txt
+Info: Optimizing 6 FFT steps.  1... 2... 3... 4... 5... 6...   Done.
+Info: Writing FFTW data to FFTW_NAMD_3.0.3_Linux-x86_64-multicore.txt
+Info: FULL ELECTROSTATIC EVALUATION FREQUENCY      1
+Info: USING VERLET I (r-RESPA) MTS SCHEME.
+Info: C1 SPLITTING OF LONG RANGE ELECTROSTATICS
+Info: PLACING ATOMS IN PATCHES BY HYDROGEN GROUPS
+Info: RIGID BONDS TO HYDROGEN : ALL
+Info:         ERROR TOLERANCE : 1e-08
+Info:          MAX ITERATIONS : 100
+Info: RIGID WATER USING SETTLE ALGORITHM
+Info: RANDOM NUMBER SEED     1
+Info: USE HYDROGEN BONDS?    NO
+Info: COORDINATE PDB         systeme.pdb
+Info: STRUCTURE FILE         systeme.psf
+Info: PARAMETER file: CHARMM format! 
+Info: PARAMETERS             par_all36m_prot.prm
+Info: PARAMETERS             water_ions_parameters.prm
+Info: USING ARITHMETIC MEAN TO COMBINE L-J SIGMA PARAMETERS
+Info: BINARY COORDINATES     nvt.coor
+Info: SUMMARY OF PARAMETERS:
+Info: 138 BONDS
+Info: 373 ANGLES
+Info: 721 DIHEDRAL
+Info: 35 IMPROPER
+Info: 6 CROSSTERM
+Info: 72 VDW
+Info: 9 VDW_PAIRS
+Info: 0 NBTHOLE_PAIRS
+Warning: Ignored 1688 bonds with zero force constants.
+Warning: Will get H-H distance in rigid H2O from H-O-H angle.
+Info: TIME FOR READING PSF FILE: 0.0130797
+Info: Reading pdb file systeme.pdb
+Info: TIME FOR READING PDB FILE: 0.00350234
+Info: 
+Info: ****************************
+Info: STRUCTURE SUMMARY:
+Info: 5137 ATOMS
+Info: 3438 BONDS
+Info: 1794 ANGLES
+Info: 146 DIHEDRALS
+Info: 16 IMPROPERS
+Info: 3 CROSSTERMS
+Info: 0 EXCLUSIONS
+Info: 5094 RIGID BONDS
+Info: 10317 DEGREES OF FREEDOM
+Info: 1731 HYDROGEN GROUPS
+Info: 4 ATOMS IN LARGEST HYDROGEN GROUP
+Info: 1731 MIGRATION GROUPS
+Info: 4 ATOMS IN LARGEST MIGRATION GROUP
+Info: TOTAL MASS = 31176.7 amu
+Info: TOTAL CHARGE = 6.70552e-08 e
+Info: MASS DENSITY = 0.864482 g/cm^3
+Info: ATOM DENSITY = 0.0857781 atoms/A^3
+Info: *****************************
+Info: Reading from binary file nvt.coor
+Info: 
+Info: Entering startup at 13.5709 s, 0.120457 MB of memory in use
+Info: Startup phase 0 took 6.4673e-05 s, 0.120457 MB of memory in use
+Info: ADDED 5378 IMPLICIT EXCLUSIONS
+Info: Startup phase 1 took 0.00192275 s, 0.120457 MB of memory in use
+Info: NONBONDED TABLE R-SQUARED SPACING: 0.0625
+Info: NONBONDED TABLE SIZE: 769 POINTS
+Info: INCONSISTENCY IN FAST TABLE ENERGY VS FORCE: 0.000325096 AT 11.9556
+Info: INCONSISTENCY IN SCOR TABLE ENERGY VS FORCE: 0.000324844 AT 11.9556
+Info: INCONSISTENCY IN VDWA TABLE ENERGY VS FORCE: 0.0040507 AT 0.251946
+Info: INCONSISTENCY IN VDWB TABLE ENERGY VS FORCE: 0.00150189 AT 0.251946
+Info: Startup phase 2 took 0.000318799 s, 0.120457 MB of memory in use
+Info: Startup phase 3 took 1.8825e-05 s, 0.120457 MB of memory in use
+Info: Startup phase 4 took 8.7342e-05 s, 0.120457 MB of memory in use
+Info: Startup phase 5 took 5.1991e-05 s, 0.120457 MB of memory in use
+Info: PATCH GRID IS 2 (PERIODIC) BY 2 (PERIODIC) BY 2 (PERIODIC)
+Info: PATCH GRID IS 1-AWAY BY 1-AWAY BY 1-AWAY
+Info: Reading from binary file nvt.vel
+Info: REMOVING COM VELOCITY -0.0816484 0.148592 0.102938
+Info: LARGEST PATCH (5) HAS 659 ATOMS
+Info: TORUS A SIZE 1 USING 0
+Info: TORUS B SIZE 1 USING 0
+Info: TORUS C SIZE 1 USING 0
+Info: TORUS MINIMAL MESH SIZE IS 1 BY 1 BY 1
+Info: Placed 100% of base nodes on same physical node as patch
+Info: Startup phase 6 took 0.00102837 s, 0.120457 MB of memory in use
+Info: PME using 2 and 2 processors for FFT and reciprocal sum.
+Info: PME GRID LOCATIONS: 0 1
+Info: PME TRANS LOCATIONS: 0 1
+Info: PME USING 1 GRID NODES AND 1 TRANS NODES
+Info: Optimizing 4 FFT steps.  1... 2... 3... 4...   Done.
+Info: Startup phase 7 took 0.000171823 s, 0.120457 MB of memory in use
+Info: Startup phase 8 took 3.3556e-05 s, 0.120457 MB of memory in use
+Info: Startup phase 9 took 3.6146e-05 s, 0.120457 MB of memory in use
+Info: Startup phase 10 took 2.0053e-05 s, 0.120457 MB of memory in use
+Info: Startup phase 11 took 3.5394e-05 s, 0.120457 MB of memory in use
+LDB: Central LB being created...
+Info: Startup phase 12 took 3.3936e-05 s, 0.120457 MB of memory in use
+Info: CREATING 170 COMPUTE OBJECTS
+Info: useSync: 0 useProxySync: 0
+Info: Startup phase 13 took 0.000229337 s, 0.120457 MB of memory in use
+Info: Startup phase 14 took 6.6867e-05 s, 0.120457 MB of memory in use
+Info: Startup phase 15 took 2.548e-05 s, 0.120457 MB of memory in use
+Info: Finished startup at 13.575 s, 0.120457 MB of memory in use
+
+TCL: Running for 50000 steps
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:       0        10.9255        37.9545        25.8507         2.6886         -19097.7697      1817.2343         0.0000         0.0000      3016.0303         -14187.0858       294.2203    -17203.1161    -14180.7109       294.2203          -1224.3227     -1222.9187     59887.0721     -1224.3227     -1222.9187
+
+OPENING EXTENDED SYSTEM TRAJECTORY FILE
+LDB: ============= START OF LOAD BALANCING ============== 13.7638
+LDB: ============== END OF LOAD BALANCING =============== 13.7639
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 13.7639
+LDB: ============= START OF LOAD BALANCING ============== 14.5039
+LDB: Largest compute 12 load 0.056452 is 7.7% of average load 0.732043
+LDB: Average compute 0.008091 is 1.1% of average load 0.732043
+LDB: Partitioning computes with target load 0.073204
+LDB: Increased migratable compute count from 152 to 152
+LDB: Largest unpartitionable compute is 0.001212
+LDB: ============== END OF LOAD BALANCING =============== 14.504
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 14.5042
+Info: Initial time: 2 CPUs 0.00923736 s/step 0.053457 days/ns 0.120457 MB memory
+LDB: ============= START OF LOAD BALANCING ============== 14.689
+LDB: ============== END OF LOAD BALANCING =============== 14.689
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 14.6891
+LDB: ============= START OF LOAD BALANCING ============== 15.4226
+LDB: Largest compute 12 load 0.057229 is 7.9% of average load 0.722241
+LDB: Average compute 0.007961 is 1.1% of average load 0.722241
+LDB: TIME 15.4228 LOAD: AVG 0.722241 MAX 0.733011  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.120457 MB
+LDB: TIME 15.4229 LOAD: AVG 0.722241 MAX 0.72651  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 TorusLB MEM: 0.120457 MB
+LDB: ============== END OF LOAD BALANCING =============== 15.423
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 15.4233
+Info: Initial time: 2 CPUs 0.00918399 s/step 0.0531481 days/ns 0.120457 MB memory
+LDB: ============= START OF LOAD BALANCING ============== 16.33
+LDB: Largest compute 11 load 0.071981 is 8.1% of average load 0.892625
+LDB: Average compute 0.009854 is 1.1% of average load 0.892625
+LDB: TIME 16.3301 LOAD: AVG 0.892625 MAX 0.906678  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.120457 MB
+LDB: TIME 16.3302 LOAD: AVG 0.892625 MAX 0.906678  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.120457 MB
+LDB: TIME 16.3302 LOAD: AVG 0.892625 MAX 0.906678  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.120457 MB
+LDB: ============== END OF LOAD BALANCING =============== 16.3302
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 16.3303
+Info: Initial time: 2 CPUs 0.00905948 s/step 0.0524276 days/ns 0.120457 MB memory
+LDB: ============= START OF LOAD BALANCING ============== 17.2462
+LDB: Largest compute 11 load 0.074269 is 8.2% of average load 0.905463
+LDB: Average compute 0.009919 is 1.1% of average load 0.905463
+LDB: TIME 17.2463 LOAD: AVG 0.905463 MAX 0.911152  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.120457 MB
+LDB: TIME 17.2464 LOAD: AVG 0.905463 MAX 0.911152  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.120457 MB
+LDB: TIME 17.2464 LOAD: AVG 0.905463 MAX 0.911152  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.120457 MB
+LDB: ============== END OF LOAD BALANCING =============== 17.2465
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 17.2467
+Info: Benchmark time: 2 CPUs 0.00915841 s/step 0.053 days/ns 0.120457 MB memory
+Info: Benchmark time: 2 CPUs 0.00912191 s/step 0.0527889 days/ns 0.120457 MB memory
+ENERGY:     500        18.0014        31.1457        30.2274         1.9216         -19566.1095      1909.9145         0.0000         0.0000      3085.4008         -14489.4980       300.9876    -17574.8988    -14486.6091       304.7958             89.9353        42.2622     53834.4690       -41.3944       -44.9227
+
+OPENING COORDINATE DCD FILE
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 500
+The last position output (seq=500) takes 0.000 seconds, 0.120 MB of memory in use
+Info: Benchmark time: 2 CPUs 0.00893415 s/step 0.0517023 days/ns 0.120457 MB memory
+Info: Benchmark time: 2 CPUs 0.00925489 s/step 0.0535584 days/ns 0.120457 MB memory
+Info: Benchmark time: 2 CPUs 0.00957701 s/step 0.0554225 days/ns 0.120457 MB memory
+Info: Pairlistdist is too small for 1 computes during timestep 849.
+Info: Benchmark time: 2 CPUs 0.0091256 s/step 0.0528102 days/ns 0.120457 MB memory
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:    1000        20.4848        37.3626        27.5437         2.6873         -19713.8986      1800.9786         0.0000         0.0000      3094.7826         -14730.0591       301.9028    -17824.8417    -14722.9641       300.5676           -458.3414      -427.7931     52160.6080       -14.9321       -13.1224
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 1000
+The last position output (seq=1000) takes 0.001 seconds, 0.120 MB of memory in use
+Info: Pairlistdist is too small for 1 computes during timestep 1419.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:    1500        17.9669        31.2057        25.5787         1.8784         -19696.9525      1899.4383         0.0000         0.0000      3023.0775         -14697.8070       294.9078    -17720.8845    -14693.0060       300.6480            177.5816       210.9340     51695.2327         2.9565         0.1852
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 1500
+The last position output (seq=1500) takes 0.000 seconds, 0.120 MB of memory in use
+Info: Pairlistdist is too small for 1 computes during timestep 1669.
+Info: 1 pairlist warnings in past 100 steps.
+FATAL ERROR: Periodic cell has become too small for original patch grid!
+Possible solutions are to restart from a recent checkpoint,
+increase margin, or disable useFlexibleCell for liquid simulation.
+FATAL ERROR: Periodic cell has become too small for original patch grid!
+Possible solutions are to restart from a recent checkpoint,
+increase margin, or disable useFlexibleCell for liquid simulation.
+FATAL ERROR: Periodic cell has become too small for original patch grid!
+Possible solutions are to restart from a recent checkpoint,
+increase margin, or disable useFlexibleCell for liquid simulation.
+FATAL ERROR: Periodic cell has become too small for original patch grid!
+Possible solutions are to restart from a recent checkpoint,
+increase margin, or disable useFlexibleCell for liquid simulation.
+[Partition 0][Node 0] End of program
+FATAL ERROR: Periodic cell has become too small for original patch grid!
+Possible solutions are to restart from a recent checkpoint,
+increase margin, or disable useFlexibleCell for liquid simulation.
+FATAL ERROR: Periodic cell has become too small for original patch grid!
+Possible solutions are to restart from a recent checkpoint,
+increase margin, or disable useFlexibleCell for liquid simulation.

@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from enum import IntEnum, StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import yaml
 
@@ -188,6 +188,157 @@ class SolvationSpec:
             "seed": "graine du placement des ions",
         }
         return [label for key, label in labels.items() if getattr(self, key) is None]
+
+
+@dataclass(frozen=True)
+class SourcedValue:
+    """Valeur d'un choix d'étude avec sa justification (étape 9, Q-M9-17).
+
+    `source` : page d'une source déposée, ou « choix de Firas, date », ou « règle de construction,
+    à sourcer ». Une valeur sans justification est refusée comme une valeur absente. Le type et
+    le domaine de `value` sont vérifiés par l'écrivain du protocole
+    (`pepforge.engines.namd_protocol.plan_protocol`), jamais complétés.
+    """
+
+    value: Any
+    source: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.source, str) or not self.source.strip():
+            raise ConfigurationError(f"valeur {self.value!r} sans justification (source vide)")
+        if self.value is None:
+            raise ConfigurationError(f"valeur absente (source : {self.source})")
+
+    def to_dict(self) -> dict[str, Any]:
+        value = list(self.value) if isinstance(self.value, tuple) else self.value
+        return {"value": value, "source": self.source}
+
+    @classmethod
+    def from_dict(cls, data: object, where: str) -> SourcedValue:
+        if not isinstance(data, Mapping) or set(data) != {"value", "source"}:
+            raise ConfigurationError(f"`{where}` : dictionnaire {{value, source}} attendu")
+        return cls(data["value"], data["source"])
+
+
+PROTOCOL_PURPOSES: tuple[str, ...] = ("test", "study")
+"""Usage déclaré d'un `ProtocolSpec` : `test` (contrôle court, jamais repris pour la production,
+ajout 1 de Firas du 21 décembre 2026) ou `study` (préparation de la thèse)."""
+
+
+@dataclass
+class ProtocolSpec:
+    """Choix d'étude du protocole NAMD (étape 9), tous à décider, chacun avec sa source.
+
+    Aucune valeur par défaut (P6) : chaque champ vide est listé par `missing_decisions()`.
+    Les réglages du champ de force et du moteur, communs à toutes les préparations, sont dans
+    `engines/data/namd_protocol.yaml` avec leur source (Q-M9-17).
+    """
+
+    purpose: str | None = None
+    """`test` ou `study` (`PROTOCOL_PURPOSES`), déclaré, jamais déduit."""
+
+    temperature_kelvin: SourcedValue | None = None
+    """Température de l'étude (Q-M9-2) : départ direct, vitesses tirées à cette température au
+    début de la NVT (Q-M9-19 (a))."""
+
+    pressure_bar: SourcedValue | None = None
+    timestep_fs: SourcedValue | None = None
+    langevin_damping_per_ps: SourcedValue | None = None
+    piston_period_fs: SourcedValue | None = None
+    piston_decay_fs: SourcedValue | None = None
+    pme_grid_spacing_angstrom: SourcedValue | None = None
+    pme_interp_order: SourcedValue | None = None
+    """À déterminer après le dépôt de ewald.doc (Q-M9-25) : sans elle, aucune configuration."""
+
+    pairlistdist_angstrom: SourcedValue | None = None
+    minimization_steps: SourcedValue | None = None
+    minimization_seed: SourcedValue | None = None
+    """Graine de la minimisation : sans elle, NAMD tire la graine de l'horloge et deux
+    minimisations à +p1 diffèrent dès le pas 0 (relevé M9.1, à présenter à Firas, Q-M9-31)."""
+
+    nvt_ps: SourcedValue | None = None
+    npt_ps: SourcedValue | None = None
+    production_ps: SourcedValue | None = None
+    replicas: SourcedValue | None = None
+    seeds: SourcedValue | None = None
+    """Une graine par réplique et par phase dynamique (Q-M9-20 (a)) : liste de dictionnaires
+    `{nvt, npt, production}`, une entrée par réplique, toutes distinctes."""
+
+    position_restraints: SourcedValue | None = None
+    """Contraintes de position (Q-M9-6, en attente du job Solution Builder) : seul `none`."""
+
+    output_energies_steps: SourcedValue | None = None
+    output_xst_steps: SourcedValue | None = None
+    output_dcd_steps: SourcedValue | None = None
+    output_restart_steps: SourcedValue | None = None
+    output_pairlists_steps: SourcedValue | None = None
+    throughput_reference: SourcedValue | None = None
+    """Mesure de débit sur le matériel de la production (Q-M9-14, ARCHITECTURE 16.5)."""
+
+    LABELS: ClassVar[dict[str, str]] = {
+        "purpose": "usage du protocole (test ou étude)",
+        "temperature_kelvin": "température de l'étude",
+        "pressure_bar": "pression",
+        "timestep_fs": "pas de temps",
+        "langevin_damping_per_ps": "amortissement du thermostat de Langevin",
+        "piston_period_fs": "période du piston",
+        "piston_decay_fs": "amortissement du piston",
+        "pme_grid_spacing_angstrom": "espacement de la grille PME",
+        "pme_interp_order": "ordre d'interpolation PME (à déterminer après ewald.doc)",
+        "pairlistdist_angstrom": "pairlistdist",
+        "minimization_steps": "nombre de pas de minimisation",
+        "minimization_seed": "graine de la minimisation",
+        "nvt_ps": "durée NVT",
+        "npt_ps": "durée NPT",
+        "production_ps": "durée de production",
+        "replicas": "nombre de répliques",
+        "seeds": "graines (une par réplique et par phase)",
+        "position_restraints": "contraintes de position",
+        "output_energies_steps": "fréquence des énergies",
+        "output_xst_steps": "fréquence du .xst",
+        "output_dcd_steps": "fréquence du .dcd",
+        "output_restart_steps": "fréquence des fichiers de reprise",
+        "output_pairlists_steps": "fréquence des résumés de liste de paires",
+        "throughput_reference": "mesure de débit de référence",
+    }
+
+    def __post_init__(self) -> None:
+        if self.purpose is not None and self.purpose not in PROTOCOL_PURPOSES:
+            raise ConfigurationError(
+                f"usage du protocole inconnu : {self.purpose!r} "
+                f"(usages : {', '.join(PROTOCOL_PURPOSES)})"
+            )
+        for name in self.LABELS:
+            if name == "purpose":
+                continue
+            value = getattr(self, name)
+            if value is not None and not isinstance(value, SourcedValue):
+                raise ConfigurationError(f"`protocol.{name}` : {{value, source}} attendu")
+
+    def missing_decisions(self) -> list[str]:
+        return [label for key, label in self.LABELS.items() if getattr(self, key) is None]
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"purpose": self.purpose}
+        for name in self.LABELS:
+            if name == "purpose":
+                continue
+            value = getattr(self, name)
+            out[name] = None if value is None else value.to_dict()
+        return out
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> ProtocolSpec:
+        unknown = set(data) - set(cls.LABELS)
+        if unknown:
+            raise ConfigurationError(f"`protocol` : clés inconnues {sorted(unknown)}")
+        values: dict[str, Any] = {}
+        for key, raw in data.items():
+            if key == "purpose" or raw is None:
+                values[key] = raw
+            else:
+                values[key] = SourcedValue.from_dict(raw, f"protocol.{key}")
+        return cls(**values)
 
 
 REVISION_UNDECLARED = "undeclared"
@@ -476,6 +627,8 @@ class PrepConfig:
     receptor: str | None = None
     solvation: SolvationSpec = field(default_factory=SolvationSpec)
     """Vérifiée par l'étape de solvatation elle-même (`SolvationSpec.missing_decisions`)."""
+    protocol: ProtocolSpec = field(default_factory=ProtocolSpec)
+    """Vérifié par l'écrivain du protocole lui-même (`ProtocolSpec.missing_decisions`, étape 9)."""
 
     validation_level: ValidationLevel = ValidationLevel.FILE_CONFORMITY
     """Seul champ avec une valeur par défaut, parce que le niveau 0 ne coûte rien.
@@ -555,6 +708,7 @@ class PrepConfig:
         data["engine"] = self.engine.value if self.engine else None
         data["goal"] = self.goal.value if self.goal else None
         data["validation_level"] = int(self.validation_level)
+        data["protocol"] = self.protocol.to_dict()
         data["structure_selection"] = (
             None if self.structure_selection is None else self.structure_selection.to_dict()
         )
@@ -594,6 +748,11 @@ class PrepConfig:
                 if not isinstance(solvation, dict):
                     raise ConfigurationError("`solvation` doit être un dictionnaire")
                 values["solvation"] = SolvationSpec(**solvation)
+            if "protocol" in values:
+                protocol = values["protocol"] or {}
+                if not isinstance(protocol, dict):
+                    raise ConfigurationError("`protocol` doit être un dictionnaire")
+                values["protocol"] = ProtocolSpec.from_dict(protocol)
         except (ValueError, TypeError) as exc:
             raise ConfigurationError(str(exc)) from exc
         config = cls(**values)

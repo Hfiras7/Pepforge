@@ -814,6 +814,8 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 ## Étape 9 — Protocole de simulation
 
+**Statut** : EN COURS. Cadrage arbitré par Firas le 21 décembre 2026 (Q-M9-1 à 18), M9.0 (relevés, table attendue) acceptée le même jour (Q-M9-19 à 30) ; **M9.1 et M9.2 en une seule PR** (Q-M9-18 : écriture du protocole, point unique PME, minimisation, lecture des sorties d'équilibration ; [document](etape-09/m9.1/M9.1-protocole.md)) ; M9.3 (bilan) ensuite. Valeurs encore en attente (température de l'étude, conditions RMN, contraintes de position, durées, répliques, `PMEInterpOrder`) : champs du `ProtocolSpec` sans défaut, les tests utilisent un `ProtocolSpec` de test déclaré comme tel.
+
 **Objectif** : scripts de minimisation, d'équilibration (NVT puis NPT) et de production.
 
 **Modules** : `config` (nouveau `ProtocolSpec`, sans valeur par défaut), `engines` (`write_protocol`), `engines/data/` (modèles de scripts commentés).
@@ -825,8 +827,8 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 - [ ] Contrôles de la section « Protocole de simulation » de la checklist 04 (pas d'intégration cohérent avec les contraintes sur les liaisons hydrogène, électrostatique longue portée déclarée, plusieurs répliques).
 - [ ] Les scripts produits se terminent par leurs propres contrôles (règle 5 de `CLAUDE.md`).
 - [ ] **Système solvaté de l'étape 8** (décisions de Firas du 16 décembre 2026, Q-M8-8, Q-M8.0-1, Q-M8.0-13, Q-M8.0-15) : point unique NAMD avec PME ; marge de boîte revérifiée sur la trajectoire ; densité vérifiée après l'équilibration NPT ; effacement de l'ordre artificiel du pavage (une même configuration tous les 18,856 Å) vérifié après l'équilibration ; exception des deux lignes de l'eau TIP3 (`namd_water_exception.yaml`) appliquée avec ses deux contrôles ; non-neutralité (`neutralize: false`) refusée jusqu'ici, à décider.
-- [ ] Marge de `pairlistdist` revue pour la dynamique (14 Å n'est sourcé que pour le point unique de M7.2a) ; tout avertissement de liste de paires de NAMD est un échec (décision de Firas du 15 décembre 2026).
-- [ ] **Minimisation courte qui doit converger** (contrôle de dernier recours de la section 17.4), **déplacée depuis l'étape X1** (arbitrage de Firas du 10 décembre 2026, Q-M7.2-4 ; Q-M7.3-2 ; [bilan de l'étape X1](bilans/etape-07-topologie-namd.md)) : critère de convergence sourcé, jamais choisi par défaut ; valeur consignée dans le rapport.
+- [ ] Marge de `pairlistdist` revue pour la dynamique (14 Å n'est sourcé que pour le point unique de M7.2a) ; tout avertissement de liste de paires de NAMD est un échec (décision de Firas du 15 décembre 2026). *Règle révisée par Firas le 21 décembre 2026 (Q-M9-21 (c)) au vu des relevés de M9.0 : les lignes « Info: N pairlist warnings » sont comptées et rapportées par phase, sans verdict (guide p. 198) ; restent des échecs toute violation de marge (p. 196), le FATAL de grille de patchs (`cell_too_small`) et toute autre ligne signalée hors exception ; 14 Å retenu (Q-M9-8 (a)).*
+- [ ] **Minimisation courte qui doit converger** (contrôle de dernier recours de la section 17.4), **déplacée depuis l'étape X1** (arbitrage de Firas du 10 décembre 2026, Q-M7.2-4 ; Q-M7.3-2 ; [bilan de l'étape X1](bilans/etape-07-topologie-namd.md)) : critère de convergence sourcé, jamais choisi par défaut ; valeur consignée dans le rapport. *Q-M9-26 (b), 21 décembre 2026 : aucune source déposée ne donne de critère (NAMD n'en a pas, guide p. 86) ; règle de Firas, « règle de construction, à sourcer » : `minimize 10000` (pratique du générateur, step4_equilibration.inp l. 143), énergies finies à chaque pas, potentiel final inférieur à l'initial, baisse sur les 1 000 derniers pas inférieure à 1 % de la baisse totale ; REDUCING GRADIENT rapporté sans verdict.*
 
 **Tests** : U (rendu des modèles), V : exécution courte de chaque script sur un peptide de référence (marqué `external`, hors CI si trop long).
 

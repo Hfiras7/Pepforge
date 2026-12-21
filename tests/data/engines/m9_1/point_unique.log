@@ -1,0 +1,183 @@
+Charm++: standalone mode (not using charmrun)
+Charm++> Running in Multicore mode: 1 threads (PEs)
+Charm++> Using recursive bisection (scheme 3) for topology aware partitions
+Converse/Charm++ Commit ID: v80000
+CharmLB> Load balancer assumes all CPUs are same.
+Charm++> Running on 1 hosts (1 sockets x 4 cores x 1 PUs = 4-way SMP)
+Charm++> cpu topology info is gathered in 0.000 seconds.
+CharmLB> Load balancing instrumentation for communication is off.
+Info: NAMD 3.0.3 for Linux-x86_64-multicore
+Info: 
+Info: Please visit http://www.ks.uiuc.edu/Research/namd/
+Info: for updates, documentation, and support information.
+Info: 
+Info: Please cite Phillips et al., J. Chem. Phys. 153:044130 (2020) doi:10.1063/5.0014475
+Info: in all publications reporting results obtained with NAMD.
+Info: 
+Info: Based on Charm++/Converse 80000 for multicore-linux-x86_64
+Info: Built 2026年 07月 23日 星期四 16:23:39 CDT by hanatok on planetarium
+Info: 1 NAMD  3.0.3  Linux-x86_64-multicore  1    vm  root
+Info: Running on 1 processors, 1 nodes, 1 physical nodes.
+Info: CPU topology information available.
+Info: Charm++/Converse parallel runtime startup completed at 0.00568956 s
+CkLoopLib is used in SMP with simple dynamic scheduling (converse-level notification)
+Info: 23.7891 MB of memory in use based on /proc/self/stat
+Info: Configuration file is point_unique.namd
+Info: Working in the current directory /tmp/tmp6gwqktiz/protocole
+TCL: Suspending until startup complete.
+Info: SIMULATION PARAMETERS:
+Info: TIMESTEP               1
+Info: NUMBER OF STEPS        0
+Info: STEPS PER CYCLE        20
+Info: PERIODIC CELL BASIS 1  28.6784 0 0
+Info: PERIODIC CELL BASIS 2  0 28.6784 0
+Info: PERIODIC CELL BASIS 3  0 0 28.6784
+Info: PERIODIC CELL CENTER   1.354 -1.1605 0.5245
+Info: LOAD BALANCER  Centralized
+Info: LOAD BALANCING STRATEGY  New Load Balancers -- DEFAULT
+Info: LDB PERIOD             4000 steps
+Info: FIRST LDB TIMESTEP     100
+Info: LAST LDB TIMESTEP     -1
+Info: LDB BACKGROUND SCALING 1
+Info: HOM BACKGROUND SCALING 1
+Info: PME BACKGROUND SCALING 1
+Info: MIN ATOMS PER PATCH    40
+Info: EMPTY PATCH LOAD       40 ATOMS
+Info: INITIAL TEMPERATURE    0
+Info: CENTER OF MASS MOVING INITIALLY? NO
+Info: DIELECTRIC             1
+Info: EXCLUDE                SCALED ONE-FOUR
+Info: 1-4 ELECTROSTATICS SCALED BY 1
+Info: MODIFIED 1-4 VDW PARAMETERS WILL BE USED
+Info: NO DCD TRAJECTORY OUTPUT
+Info: NO EXTENDED SYSTEM TRAJECTORY OUTPUT
+Info: NO VELOCITY DCD OUTPUT
+Info: NO FORCE DCD OUTPUT
+Info: OUTPUT FILENAME        sorties/point_unique
+Info: BINARY OUTPUT FILES WILL BE USED
+Info: NO RESTART FILE
+Info: SWITCHING ACTIVE
+Info: VDW FORCE SWITCHING ACTIVE
+Info: SWITCHING ON           10
+Info: SWITCHING OFF          12
+Info: PAIRLIST DISTANCE      14
+Info: PAIRLIST SHRINK RATE   0.01
+Info: PAIRLIST GROW RATE     0.01
+Info: PAIRLIST TRIGGER       0.3
+Info: PAIRLISTS PER CYCLE    2
+Info: PAIRLISTS ENABLED
+Info: MARGIN                 0
+Info: HYDROGEN GROUP CUTOFF  2.5
+Info: PATCH DIMENSION        16.5
+Info: OUTPUT ENERGY PRECISION 4
+Info: CROSSTERM ENERGY INCLUDED IN DIHEDRAL
+Info: TIMING OUTPUT STEPS    100
+Info: PARTICLE MESH EWALD (PME) ACTIVE
+Info: PME TOLERANCE               1e-06
+Info: PME EWALD COEFFICIENT       0.257952
+Info: PME INTERPOLATION ORDER     4
+Info: PME GRID DIMENSIONS         32 32 32
+Info: PME MAXIMUM GRID SPACING    1
+Info: FULL ELECTROSTATIC EVALUATION FREQUENCY      1
+Info: USING VERLET I (r-RESPA) MTS SCHEME.
+Info: C1 SPLITTING OF LONG RANGE ELECTROSTATICS
+Info: PLACING ATOMS IN PATCHES BY HYDROGEN GROUPS
+Info: RANDOM NUMBER SEED     1797857941
+Info: USE HYDROGEN BONDS?    NO
+Info: COORDINATE PDB         systeme.pdb
+Info: STRUCTURE FILE         systeme.psf
+Info: PARAMETER file: CHARMM format! 
+Info: PARAMETERS             par_all36m_prot.prm
+Info: PARAMETERS             eau_ions_parametres.prm
+Info: USING ARITHMETIC MEAN TO COMBINE L-J SIGMA PARAMETERS
+Info: SUMMARY OF PARAMETERS:
+Info: 138 BONDS
+Info: 373 ANGLES
+Info: 721 DIHEDRAL
+Info: 35 IMPROPER
+Info: 6 CROSSTERM
+Info: 72 VDW
+Info: 9 VDW_PAIRS
+Info: 0 NBTHOLE_PAIRS
+Warning: Ignored 711 bonds with zero force constants.
+Warning: Will get H-H distance in rigid H2O from H-O-H angle.
+Info: TIME FOR READING PSF FILE: 0.00400239
+Info: Reading pdb file systeme.pdb
+Info: TIME FOR READING PDB FILE: 0.00193205
+Info: 
+Info: ****************************
+Info: STRUCTURE SUMMARY:
+Info: 2158 ATOMS
+Info: 1442 BONDS
+Info: 745 ANGLES
+Info: 43 DIHEDRALS
+Info: 3 IMPROPERS
+Info: 0 CROSSTERMS
+Info: 0 EXCLUSIONS
+Info: 6471 DEGREES OF FREEDOM
+Info: 726 HYDROGEN GROUPS
+Info: 4 ATOMS IN LARGEST HYDROGEN GROUP
+Info: 726 MIGRATION GROUPS
+Info: 4 ATOMS IN LARGEST MIGRATION GROUP
+Info: TOTAL MASS = 13104 amu
+Info: TOTAL CHARGE = 3.72529e-09 e
+Info: MASS DENSITY = 0.922571 g/cm^3
+Info: ATOM DENSITY = 0.0914928 atoms/A^3
+Info: *****************************
+Info: 
+Info: Entering startup at 0.0229903 s, 0.178905 MB of memory in use
+Info: Startup phase 0 took 4.0984e-05 s, 0.178905 MB of memory in use
+Info: ADDED 2230 IMPLICIT EXCLUSIONS
+Info: Startup phase 1 took 0.00126359 s, 0.178905 MB of memory in use
+Info: NONBONDED TABLE R-SQUARED SPACING: 0.0625
+Info: NONBONDED TABLE SIZE: 769 POINTS
+Info: INCONSISTENCY IN FAST TABLE ENERGY VS FORCE: 0.000325096 AT 11.9556
+Info: INCONSISTENCY IN SCOR TABLE ENERGY VS FORCE: 0.000324844 AT 11.9556
+Info: INCONSISTENCY IN VDWA TABLE ENERGY VS FORCE: 0.0040507 AT 0.251946
+Info: INCONSISTENCY IN VDWB TABLE ENERGY VS FORCE: 0.00150189 AT 0.251946
+Info: Startup phase 2 took 0.000519484 s, 0.178905 MB of memory in use
+Info: Startup phase 3 took 2.5215e-05 s, 0.178905 MB of memory in use
+Info: Startup phase 4 took 2.8772e-05 s, 0.178905 MB of memory in use
+Info: Startup phase 5 took 1.6043e-05 s, 0.178905 MB of memory in use
+Info: PATCH GRID IS 1 (PERIODIC) BY 1 (PERIODIC) BY 1 (PERIODIC)
+Info: PATCH GRID IS 1-AWAY BY 1-AWAY BY 1-AWAY
+Info: REMOVING COM VELOCITY 0 0 0
+Info: LARGEST PATCH (0) HAS 2158 ATOMS
+Info: TORUS A SIZE 1 USING 0
+Info: TORUS B SIZE 1 USING 0
+Info: TORUS C SIZE 1 USING 0
+Info: TORUS MINIMAL MESH SIZE IS 1 BY 1 BY 1
+Info: Placed 100% of base nodes on same physical node as patch
+Info: Startup phase 6 took 0.000888729 s, 0.178905 MB of memory in use
+Info: PME using 1 and 1 processors for FFT and reciprocal sum.
+Info: PME GRID LOCATIONS: 0
+Info: PME TRANS LOCATIONS: 0
+Info: PME USING 1 GRID NODES AND 1 TRANS NODES
+Info: Optimizing 4 FFT steps.  1... 2... 3... 4...   Done.
+Info: Startup phase 7 took 10.2501 s, 0.178905 MB of memory in use
+Info: Startup phase 8 took 7.9898e-05 s, 0.178905 MB of memory in use
+Info: Startup phase 9 took 8.199e-06 s, 0.178905 MB of memory in use
+Info: Startup phase 10 took 5.722e-06 s, 0.178905 MB of memory in use
+Info: Startup phase 11 took 8.603e-06 s, 0.178905 MB of memory in use
+LDB: Central LB being created...
+Info: Startup phase 12 took 2.9388e-05 s, 0.178905 MB of memory in use
+Info: CREATING 25 COMPUTE OBJECTS
+Info: Startup phase 13 took 0.000861144 s, 0.178905 MB of memory in use
+Info: Startup phase 14 took 2.4122e-05 s, 0.178905 MB of memory in use
+Info: Startup phase 15 took 1.0881e-05 s, 0.178905 MB of memory in use
+Info: Finished startup at 10.2769 s, 0.178905 MB of memory in use
+
+TCL: Running for 0 steps
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:       0         6.6281         3.2251         8.1643         0.0001           1879.3861      -462.1967         0.0000         0.0000         0.0000           1435.2070         0.0000      1435.2070      1441.9511         0.0000           8064.5630     12083.8302     23586.5680      8064.5630     12083.8302
+
+WRITING EXTENDED SYSTEM TO OUTPUT FILE AT STEP 0
+WRITING COORDINATES TO OUTPUT FILE AT STEP 0
+The last position output (seq=-2) takes 0.000 seconds, 0.179 MB of memory in use
+WRITING VELOCITIES TO OUTPUT FILE AT STEP 0
+The last velocity output (seq=-2) takes 0.000 seconds, 0.179 MB of memory in use
+====================================================
+
+WallClock: 10.289800  CPUTime: 10.275993  Memory: 0.178905 MB
+[Partition 0][Node 0] End of program

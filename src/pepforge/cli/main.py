@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 from pepforge import __version__
+from pepforge.checks.base import CheckResult, Status
 from pepforge.config import PrepConfig, StructureSelection
 from pepforge.core import C_TERMINUS_DEFAULTED, N_TERMINUS_DEFAULTED, Peptide
 from pepforge.exceptions import (
@@ -36,6 +37,7 @@ from pepforge.io.sequence import SequenceNotation, format_sequence, parse_sequen
 from pepforge.io.structure import declared_revision, read_structure, read_structure_url
 from pepforge.io.structure_inventory import inventory
 from pepforge.pipeline import StageContext, StructureInput, StructureInputStage
+from pepforge.pipeline.protocol_checks import analyse_equilibration, check_run, write_check
 from pepforge.report.journal import Journal
 
 _NOTATION_CHOICES: dict[str, SequenceNotation] = {
@@ -411,6 +413,44 @@ def _cmd_config_template(_: argparse.Namespace) -> int:
     return 0
 
 
+def _result_dict(result: CheckResult) -> dict[str, object]:
+    return {
+        "check_id": result.check_id,
+        "status": str(result.status),
+        "message": result.message,
+        "details": dict(result.details),
+    }
+
+
+def _cmd_check_run(args: argparse.Namespace) -> int:
+    """Contrôle d'une phase lancée par le script de pilotage (étape 9) : 0 réussi, 1 échec."""
+    directory = Path(args.directory)
+    outcome = check_run(directory, args.phase, args.platform)
+    path = write_check(directory, args.phase, outcome)
+    print(f"{outcome.status} {outcome.check_id} ({args.phase}) : {outcome.message}")
+    print(f"contrôle écrit : {path}")
+    return 0 if outcome.status is Status.PASS else 1
+
+
+def _cmd_analyse_equilibration(args: argparse.Namespace) -> int:
+    """Contrôles de niveau 2 sur l'équilibration d'une réplique : 0 si tous réussis, sinon 1."""
+    directory = Path(args.directory)
+    results = analyse_equilibration(directory, args.replica, args.platform)
+    report = {
+        "replica": args.replica,
+        "platform": args.platform,
+        "results": [_result_dict(r) for r in results],
+    }
+    path = directory / f"equilibration_r{args.replica}.controle.yaml"
+    path.write_text(
+        yaml.safe_dump(report, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8"
+    )
+    for result in results:
+        print(f"{result.status} {result.check_id} : {result.message}")
+    print(f"contrôles écrits : {path}")
+    return 0 if all(r.status is Status.PASS for r in results) else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pepforge",
@@ -520,6 +560,28 @@ def build_parser() -> argparse.ArgumentParser:
         "--allow-http", action="store_true", help="accepter une adresse http non chiffrée"
     )
     p_inspect.set_defaults(func=_cmd_inspect)
+
+    p_check = sub.add_parser(
+        "check-run",
+        help="Contrôler une phase du protocole NAMD lancée par le script de pilotage (étape 9)",
+    )
+    p_check.add_argument("directory", help="dossier du protocole (protocole.yaml)")
+    p_check.add_argument("--phase", required=True, help="phase lancée, ex. nvt_r1")
+    p_check.add_argument(
+        "--platform", required=True, help="plateforme NAMD figée, ex. Linux-x86_64-multicore"
+    )
+    p_check.set_defaults(func=_cmd_check_run)
+
+    p_eq = sub.add_parser(
+        "analyse-equilibration",
+        help="Juger la NVT et la NPT d'une réplique (stabilité, pavage, marge ; étape 9)",
+    )
+    p_eq.add_argument("directory", help="dossier du protocole (protocole.yaml)")
+    p_eq.add_argument("--replica", required=True, type=int, help="numéro de réplique (1, 2…)")
+    p_eq.add_argument(
+        "--platform", required=True, help="plateforme NAMD figée, ex. Linux-x86_64-multicore"
+    )
+    p_eq.set_defaults(func=_cmd_analyse_equilibration)
 
     p_tpl = sub.add_parser("config-template", help="Afficher un modèle de configuration")
     p_tpl.set_defaults(func=_cmd_config_template)

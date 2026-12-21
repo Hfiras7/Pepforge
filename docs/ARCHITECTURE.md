@@ -114,7 +114,7 @@ Les flèches indiquent « importe ». Toutes les couches peuvent importer `excep
 |---|---|---|
 | `exceptions` | Hiérarchie d'exceptions dédiées (`PepForgeError` et dérivées) | en place |
 | `core` | Représentation interne : `Peptide`, `Residue`, `Terminus`, `Structure`, `Atom` | `Peptide` en place, `Structure` minimale |
-| `config` | `PrepConfig`, `SolvationSpec`, `StructureSelection` (étape B1), `Engine`, `SimulationGoal` ; YAML aller-retour | en place |
+| `config` | `PrepConfig`, `SolvationSpec`, `ProtocolSpec` et `SourcedValue` (étape 9), `StructureSelection` (étape B1), `Engine`, `SimulationGoal` ; YAML aller-retour | en place |
 | `tools` | `ExternalTool` : exécutable externe, version, détection d'échec dans la sortie | en place |
 | `residues` | Bibliothèque de résidus et d'extrémités chargée depuis `residues/data/*.yaml`, avec provenance | acides aminés standards et extrémités usuelles |
 | `checks` | Contrôles qualité : fonctions pures `sortie d'étape → CheckResult` | socle + 2 contrôles sur `Peptide` |
@@ -169,6 +169,7 @@ Ce sont les seuls objets qui traversent les frontières entre modules. Chaque ty
 |---|---|---|---|---|
 | `PrepConfig` | `config` | utilisateur (YAML), `cli` | `pipeline`, `checks`, `report` | Aucun champ décisionnel n'a de valeur par défaut. `missing_decisions()` liste ce qui manque. Aller-retour YAML sans perte. |
 | `SolvationSpec` | `config` | `PrepConfig.solvation` | `engines` | Aucune valeur par défaut ; vérifié par l'étape de solvatation. |
+| `ProtocolSpec`, `SourcedValue` | `config` | `PrepConfig.protocol` (étape 9) | `engines` (`plan_protocol`, `write_protocol`), `pipeline` | Aucune valeur par défaut ; chaque champ est une paire `{value, source}`, source non vide (Q-M9-17) ; `purpose` `test` ou `study` déclaré ; vérifié par `plan_protocol`, jamais complété. |
 | `Peptide` | `core` | `io` (séquence, structure) ; ses propres opérations (mutation, extrémités, protonation, liaisons, modifications), appelées notamment par `build` | `build`, `forcefields`, `checks` | **Immuable** : chaque opération renvoie un nouveau peptide et l'appelant la journalise. Positions numérotées à partir de 1. Extrémités N et C toujours explicites ; une extrémité par défaut est signalée dans `metadata` (`N_TERMINUS_DEFAULTED`, `C_TERMINUS_DEFAULTED`). Liaisons et modifications rangées dans un ordre canonique, positions dans les bornes, aucun doublon. `metadata` en lecture seule et exclue de l'égalité. Aucun nom propre à un champ de force (vérifié par un test). |
 | `Residue`, `Terminus` | `core` | `residues` | tous | Immuables ; identifiants internes stables (`amide`, `acetyl`...) ; code de résidu en majuscules ; `Residue.protonation` et, depuis l'étape 2, `Terminus.protonation` facultatifs, en clé interne neutre (`his_epsilon`, `nterm_protonated`...). |
 | `ProtonationResult`, `GroupAssignment`, `IonizationForm` | `core` | `residues.assign_protonation`, via `pipeline.ProtonationStage` | `checks`, `report`, étapes aval | *Ajouté à l'étape 2.* Peptide protoné, pH, un `GroupAssignment` par groupe ionisable (site, état, forme, forme majoritaire, charge, pKa, source, imposé ou non), charge nette **entière** des états retenus et charge moyenne au pH. Placé dans `core` et non dans `residues` pour que `checks` puisse le contrôler sans dépendre de `residues` (section 3, matrice inchangée). |
@@ -427,7 +428,7 @@ sequenceDiagram
 | 4 | Paramétrisation | `forcefields` | `ProtonationResult` → `ParameterSet` | `missing` vide, provenance renseignée, modèle d'eau compatible, fragments obtenus par analogie signalés |
 | 5 | Topologie | `engines` | `Structure` + `ParameterSet` → `EngineFiles` | charge nette relue = charge théorique, nombre d'atomes, résidus terminaux (`NHE` et non `NME` pour `-CO-NH2` en AMBER), aucun avertissement de l'outil |
 | 6 | Solvatation | `engines` | `EngineFiles` + `SolvationSpec` → `EngineFiles` | système neutre, concentration en sel, marge de boîte, aucun chevauchement |
-| 7 | Protocole | `engines` | `EngineFiles` + protocole → scripts | équilibration NVT puis NPT, pas d'intégration cohérent avec les contraintes, électrostatique longue portée déclarée, répliques |
+| 7 | Protocole | `engines` | `EngineFiles` + `ProtocolSpec` → `ProtocolFiles` (configurations, scripts de pilotage, manifeste) | configurations relues contre l'attendu, pas d'intégration cohérent avec les contraintes, électrostatique longue portée déclarée, répliques (niveau 0) ; point unique PME et minimisation (niveau 1) ; journaux, stabilité, pavage et marge de l'équilibration lancée hors de PepForge (niveau 2, section 7.18) |
 | 8 | Rapport | `report` | tout ce qui précède → rapport + YAML rejouable | versions d'outils, journal complet, objectif de simulation consigné |
 
 ---
@@ -699,6 +700,16 @@ Décisions de Firas du 16 décembre 2026 (cadrage Q-M8-1 à 12, M8.0 Q-M8.0-1 à
 - **Écriture** (`engines/namd_solvation.py`) : segments d'eau ≤ 9 999 eaux, segments d'ions nommés par leur RESI, `.psf` EXT refusé ; limites dans `engines/data/namd_solvation.yaml`. Exception NAMD des deux lignes de l'eau TIP3 (`engines/namd_water_exception.py`, section 17.3), prête pour l'étape 9.
 - **Contrôles** : sept `solvation.*` au niveau 0, jugés par `SolvationStage` sur le système relu ; sans `.psf` du soluté, sans boîte ou sans option psfgen, `FAIL` « non exécuté », jamais `NOT_VERIFIED`.
 - **Validation** : `validation/module08_solvation.py` (12 cas, découpage direct et pavage, test V pavage = découpage octet pour octet) contre `validation/data/module08_solvation_expected.yaml` ; code 3 sans psfgen ni boîte.
+
+### 7.18 Protocole NAMD du peptide libre (étape 9, M9.1 et M9.2)
+
+Décisions de Firas du 21 décembre 2026 (cadrage de l'étape 9, Q-M9-1 à 18 ; présentation M9.0, Q-M9-19 à 30 ; [document M9.1](etape-09/m9.1/M9.1-protocole.md)). Peptide libre seul (complexe : étape 12).
+
+- **Partage des rôles** (Q-M9-1 (A)) : PepForge lance le point unique PME et la minimisation ; il **écrit** les configurations d'équilibration et de production et les scripts qui les lancent, et **juge** leurs sorties (`pepforge check-run`, `pepforge analyse-equilibration`). Production d'étude jamais écrite tant que `nbxmod 5` n'est pas recoupé (Q-M9-16) ; un `ProtocolSpec` de `purpose: test` l'écrit avec l'en-tête TEST.
+- **Données** : `ProtocolSpec` (`config`, valeurs d'étude, toutes `{value, source}`) et `engines/data/namd_protocol.yaml` (réglages du moteur avec leur page du guide ou leur arbitrage, règles de construction de Firas, motifs relevés). `PMEInterpOrder` sans valeur = aucune configuration (Q-M9-25). Mots-clés jamais écrits : `margin` (marge relue sur « Info: MARGIN », Q-M9-23), `reassignFreq` (Q-M9-19 (a) : le chauffage est le tirage des vitesses), `1-4scaling`.
+- **Écriture** (`engines/namd_protocol.py`, `write_protocol`) : copies du `.psf`, du `.pdb`, du `.prm` du toppar (SHA-256 figé contrôlé) et des paramètres de l'eau ; une configuration par phase (`point_unique`, `minimisation`, puis par réplique `nvt_rK`, `npt_rK`, `production_rK`), chaque mot-clé précédé de sa source ; une graine par réplique et par phase (Q-M9-20), une graine de minimisation (relevé M9.1, Q-M9-31) ; scripts `lancer.sh` et `lancer.ps1` (ASCII, CRLF) qui lancent chaque phase puis `pepforge check-run` et s'arrêtent au premier échec ; manifeste `protocole.yaml` (SHA-256, valeurs, sources, phases, mots-clés, pavage).
+- **Contrôles** (`pipeline/protocol_checks.py`, `ProtocolStage`) : niveau 0, quatre `protocol.*` sur les fichiers relus, l'attendu étant **recalculé** depuis le `ProtocolSpec` et la table, jamais relu dans le manifeste contrôlé ; niveau 1, `energy.single_point_pme` (point unique PME du système solvaté, distinct de `energy.single_point` dans le vide) et `energy.minimization` (règle de Firas, Q-M9-26) lancés à `+p1` ; niveau 2, `dynamics.run_logs`, `equilibration.stability`, `equilibration.tiling_erased`, `equilibration.box_margin`, option « sorties d'équilibration déclarées ». Lecture des journaux (`engines/namd_log.py`) : lignes « Info: N pairlist warnings » comptées sans verdict (Q-M9-21 (c)), valeurs écrites relues (Q-M9-28) ; trajectoires (`engines/namd_trajectory.py`, DCD et XST en Python pur).
+- **Validation** : `validation/module09_protocol.py` (12 cas solvatés en pavage, `protocol.*`, point unique ordres 4 et 6 contre la table de M9.0 octet pour octet, minimisation de 10 000 pas jugée par la règle) contre `validation/data/module09_protocol_expected.yaml` ; code 3 sans psfgen, boîte ou NAMD.
 
 ## 8. Modifier un module isolément
 
@@ -1319,6 +1330,10 @@ Ce catalogue est à compléter au fil des outils réellement utilisés. Chaque l
 | Charges | redistribution de jonction approximative : charge nette non entière de quelques centièmes | charge nette relue dans le `.psf`, comparée à la charge théorique, tolérance stricte |
 | Solvatation | chevauchement atomique, ou marge de boîte insuffisante | distance minimale entre atomes non liés ; marge mesurée sur le système produit (`solvation.clashes`, `solvation.box_margin`, M8.1) |
 | Solvatation | le soluté interagit avec sa propre image quand la cellule est trop petite : code 0, énergie changée, **aucune ligne signalée** (relevé R1 de M8.0 : côtés 20 et 16 Å ; message fatal seulement à 12 Å) | garde côté > 2 × `pairlistdist` à la construction et contrôle mesuré sur la cellule relue (`solvation.box_margin`, Q-M8.0-3) |
+| Protocole | une phase relancée avec une configuration modifiée à la main : code 0, résultats d'un autre protocole | `pepforge check-run` compare chaque configuration relue aux mots-clés du manifeste ; `protocol.files` recalcule l'attendu depuis le `ProtocolSpec` (M9.1) |
+| Protocole | valeur écrite mal lue par NAMD (graine, température, pression, pas, ordre PME) : rien ne le signale | chaque valeur écrite relue sur sa ligne « Info: » du journal (`dynamics.run_logs`, `energy.minimization`, Q-M9-28) |
+| Protocole | minimisation sans graine : NAMD tire la graine de l'horloge, deux minimisations à `+p1` diffèrent dès le pas 0 (relevé M9.1), code 0, aucune ligne | graine de minimisation déclarée dans le `ProtocolSpec`, écrite et relue (Q-M9-31, à confirmer par Firas) |
+| Protocole | cellule qui rétrécit sous la grille de patchs : FATAL seulement quand la grille ne tient plus (relevé M9.0, cas 10 à 16 Å) | garde côté / patchs > PATCH DIMENSION / k sur chaque ligne du `.xst` (interprétation du guide p. 197, Q-M9-22) et catégorie `cell_too_small` |
 | Solvatation | eau ou ion mal formé, ion renommé, soluté déplacé par l'assemblage (relevé R6 de M8.0, preuve de la ligne : OH2 et H1 permutés dans la première eau du `.pdb`, noms gardés : code 0, **aucune ligne**, énergie changée, BOND 14,32 → 153,90 ; famille « `.pdb` dans un autre ordre » de M7.0) | `solvation.inventory`, `solvation.coordinates` (géométrie de chaque eau relue : seul contrôle qui voit R6), `solvation.ion_count` |
 | Solvatation | numéro de résidu au-delà de 9 999 : psfgen écrit le résidu 10000 comme `0` (et 10001 comme `1`) dans le `.pdb`, code 0, **aucune ligne**, et passe le `.psf` au format `PSF EXT` (relevé R7 de M8.0) | garde : 9 999 eaux au plus par segment, numérotation redémarrée à chaque segment (Q-M8.0-9, `engines/data/namd_solvation.yaml`) ; `.psf` au format `PSF EXT` refusé dès la sortie de psfgen (`engines/namd_solvation.py`) et à la relecture (`solvation.inventory`) |
 | Protonation | état choisi par un outil tiers sans que ce soit demandé | chaque état de protonation du système produit est comparé à celui décidé à l'étape 2 |
@@ -1336,6 +1351,8 @@ Règle par défaut : **toute ligne d'avertissement d'un outil externe fait écho
 La liste des motifs d'échec de `ExternalTool` ne peut pas être devinée : elle doit être **construite et vérifiée contre les outils réellement installés**, en provoquant délibérément chaque erreur pour observer ce que l'outil affiche. C'est un travail d'étape, pas une liste écrite d'avance.
 
 Première exception inscrite (étape 8, M8.1, Q-M8.0-12) : `engines/data/namd_water_exception.yaml`, deux lignes exactes de NAMD 3.0.3 avec l'eau TIP3 du toppar figé (SHA-256 du `.str`) ; « Ignored N bonds with zero force constants » n'est acceptée que si N = nombre d'eaux du `.psf` relu et BONDS de NAMD = liaisons du `.psf` − eaux, sinon `FAIL` `water_exception` ; « Will get H-H distance in rigid H2O from H-O-H angle » est sans effet numérique (2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, distance H–H du toppar, l. 240).
+
+Deuxième exception (étape 9, M9.1) : la ligne exacte « Info:         ERROR TOLERANCE : 1e-08 », imprimée par NAMD 3.0.3 dans chaque journal avec `rigidBonds` (relevés M9.0 et M9.1), contient le mot ERROR sans signaler d'erreur ; elle est inscrite dans `accepted_flagged_lines` de `engines/data/namd_tools.yaml`. Les résumés « Info: N pairlist warnings in past M steps » ne sont pas signalés (le mot n'est pas « Warning: ») : ils sont comptés et rapportés par phase, sans verdict (arbitrage Q-M9-21 (c), guide p. 198 : les interactions restent calculées correctement). Une violation de marge (p. 196) reste un échec, mais son motif n'a pas été provoqué (limitation, Q-M9-27 (b)).
 
 ### 17.4 Contrôles de dernier recours
 
@@ -1592,7 +1609,7 @@ Quatre propriétés, et la première est la plus importante :
 
 **Ce qu'il faut pour lancer réellement le calcul.**
 
-1. **Les scripts NAMD, un par phase** : minimisation, chauffage, équilibration NVT puis NPT avec relâchement progressif des contraintes, production. Avec le **fichier de référence des contraintes** qu'ils utilisent, sans lequel ils ne tournent pas.
+1. **Les scripts NAMD, un par phase** : minimisation, chauffage, équilibration NVT puis NPT avec relâchement progressif des contraintes, production. *Étape 9 (Q-M9-19 (a), 21 décembre 2026)* : départ direct à la température de l'étude, le « chauffage » est le **tirage des vitesses** au début de la NVT, écrit comme tel (`reassignFreq` non repris) ; contraintes de position en attente du job Solution Builder (Q-M9-6), seule `none` est acceptée. Avec le **fichier de référence des contraintes** qu'ils utilisent, sans lequel ils ne tournent pas.
 2. **Le `.crd` CHARMM** à côté du `.pdb` : il porte plus de précision et certains chemins de `psfgen` et de VMD le préfèrent.
 3. **Le système sec et le système solvaté comme deux jeux distincts**, pour pouvoir revenir en arrière sans refaire la paramétrisation.
 

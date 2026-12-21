@@ -1,0 +1,255 @@
+Charm++: standalone mode (not using charmrun)
+Charm++> Running in Multicore mode: 1 threads (PEs)
+Charm++> Using recursive bisection (scheme 3) for topology aware partitions
+Converse/Charm++ Commit ID: v80000
+CharmLB> Load balancer assumes all CPUs are same.
+Charm++> Running on 1 hosts (1 sockets x 4 cores x 1 PUs = 4-way SMP)
+Charm++> cpu topology info is gathered in 0.000 seconds.
+CharmLB> Load balancing instrumentation for communication is off.
+Info: NAMD 3.0.3 for Linux-x86_64-multicore
+Info: 
+Info: Please visit http://www.ks.uiuc.edu/Research/namd/
+Info: for updates, documentation, and support information.
+Info: 
+Info: Please cite Phillips et al., J. Chem. Phys. 153:044130 (2020) doi:10.1063/5.0014475
+Info: in all publications reporting results obtained with NAMD.
+Info: 
+Info: Based on Charm++/Converse 80000 for multicore-linux-x86_64
+Info: Built 2026年 07月 23日 星期四 16:23:39 CDT by hanatok on planetarium
+Info: 1 NAMD  3.0.3  Linux-x86_64-multicore  1    vm  root
+Info: Running on 1 processors, 1 nodes, 1 physical nodes.
+Info: CPU topology information available.
+Info: Charm++/Converse parallel runtime startup completed at 0.00139569 s
+CkLoopLib is used in SMP with simple dynamic scheduling (converse-level notification)
+Info: 23.7891 MB of memory in use based on /proc/self/stat
+Info: Configuration file is nvt_r1.namd
+Info: Working in the current directory /tmp/tmp6gwqktiz/protocole
+TCL: Suspending until startup complete.
+Info: SIMULATION PARAMETERS:
+Info: TIMESTEP               2
+Info: NUMBER OF STEPS        0
+Info: STEPS PER CYCLE        20
+Info: PERIODIC CELL BASIS 1  28.6784 0 0
+Info: PERIODIC CELL BASIS 2  0 28.6784 0
+Info: PERIODIC CELL BASIS 3  0 0 28.6784
+Info: PERIODIC CELL CENTER   1.354 -1.1605 0.5245
+Info: LOAD BALANCER  Centralized
+Info: LOAD BALANCING STRATEGY  New Load Balancers -- DEFAULT
+Info: LDB PERIOD             4000 steps
+Info: FIRST LDB TIMESTEP     100
+Info: LAST LDB TIMESTEP     -1
+Info: LDB BACKGROUND SCALING 1
+Info: HOM BACKGROUND SCALING 1
+Info: PME BACKGROUND SCALING 1
+Info: MIN ATOMS PER PATCH    40
+Info: EMPTY PATCH LOAD       40 ATOMS
+Info: INITIAL TEMPERATURE    300
+Info: CENTER OF MASS MOVING INITIALLY? NO
+Info: DIELECTRIC             1
+Info: EXCLUDE                SCALED ONE-FOUR
+Info: 1-4 ELECTROSTATICS SCALED BY 1
+Info: MODIFIED 1-4 VDW PARAMETERS WILL BE USED
+Info: DCD FILENAME           sorties/nvt_r1.dcd
+Info: DCD FREQUENCY          20
+Info: DCD FIRST STEP         20
+Info: DCD FILE WILL CONTAIN UNIT CELL DATA
+Info: XST FILENAME           sorties/nvt_r1.xst
+Info: XST FREQUENCY          10
+Info: NO VELOCITY DCD OUTPUT
+Info: NO FORCE DCD OUTPUT
+Info: OUTPUT FILENAME        sorties/nvt_r1
+Info: BINARY OUTPUT FILES WILL BE USED
+Info: RESTART FILENAME       sorties/nvt_r1.restart
+Info: RESTART FREQUENCY      100
+Info: BINARY RESTART FILES WILL BE USED
+Info: SWITCHING ACTIVE
+Info: VDW FORCE SWITCHING ACTIVE
+Info: SWITCHING ON           10
+Info: SWITCHING OFF          12
+Info: PAIRLIST DISTANCE      14
+Info: PAIRLIST SHRINK RATE   0.01
+Info: PAIRLIST GROW RATE     0.01
+Info: PAIRLIST TRIGGER       0.3
+Info: PAIRLISTS PER CYCLE    2
+Info: PAIRLIST OUTPUT STEPS  10
+Info: PAIRLISTS ENABLED
+Info: MARGIN                 0
+Info: HYDROGEN GROUP CUTOFF  2.5
+Info: PATCH DIMENSION        16.5
+Info: ENERGY OUTPUT STEPS    10
+Info: ENERGY EVALUATION STEPS    10
+Info: OUTPUT ENERGY PRECISION 4
+Info: CROSSTERM ENERGY INCLUDED IN DIHEDRAL
+Info: TIMING OUTPUT STEPS    100
+Info: LANGEVIN DYNAMICS ACTIVE
+Info: LANGEVIN TEMPERATURE   300
+Info: LANGEVIN USING BBK INTEGRATOR
+Info: LANGEVIN DAMPING COEFFICIENT IS 5 INVERSE PS
+Info: LANGEVIN DYNAMICS APPLIED TO HYDROGENS
+Info: PARTICLE MESH EWALD (PME) ACTIVE
+Info: PME TOLERANCE               1e-06
+Info: PME EWALD COEFFICIENT       0.257952
+Info: PME INTERPOLATION ORDER     4
+Info: PME GRID DIMENSIONS         32 32 32
+Info: PME MAXIMUM GRID SPACING    1
+Info: FULL ELECTROSTATIC EVALUATION FREQUENCY      1
+Info: USING VERLET I (r-RESPA) MTS SCHEME.
+Info: C1 SPLITTING OF LONG RANGE ELECTROSTATICS
+Info: PLACING ATOMS IN PATCHES BY HYDROGEN GROUPS
+Info: RIGID BONDS TO HYDROGEN : ALL
+Info:         ERROR TOLERANCE : 1e-08
+Info:          MAX ITERATIONS : 100
+Info: RIGID WATER USING SETTLE ALGORITHM
+Info: RANDOM NUMBER SEED     11
+Info: USE HYDROGEN BONDS?    NO
+Info: COORDINATE PDB         systeme.pdb
+Info: STRUCTURE FILE         systeme.psf
+Info: PARAMETER file: CHARMM format! 
+Info: PARAMETERS             par_all36m_prot.prm
+Info: PARAMETERS             eau_ions_parametres.prm
+Info: USING ARITHMETIC MEAN TO COMBINE L-J SIGMA PARAMETERS
+Info: BINARY COORDINATES     sorties/minimisation.coor
+Info: SUMMARY OF PARAMETERS:
+Info: 138 BONDS
+Info: 373 ANGLES
+Info: 721 DIHEDRAL
+Info: 35 IMPROPER
+Info: 6 CROSSTERM
+Info: 72 VDW
+Info: 9 VDW_PAIRS
+Info: 0 NBTHOLE_PAIRS
+Warning: Ignored 711 bonds with zero force constants.
+Warning: Will get H-H distance in rigid H2O from H-O-H angle.
+Info: TIME FOR READING PSF FILE: 0.00325266
+Info: Reading pdb file systeme.pdb
+Info: TIME FOR READING PDB FILE: 0.00152361
+Info: 
+Info: ****************************
+Info: STRUCTURE SUMMARY:
+Info: 2158 ATOMS
+Info: 1442 BONDS
+Info: 745 ANGLES
+Info: 43 DIHEDRALS
+Info: 3 IMPROPERS
+Info: 0 CROSSTERMS
+Info: 0 EXCLUSIONS
+Info: 2143 RIGID BONDS
+Info: 4331 DEGREES OF FREEDOM
+Info: 726 HYDROGEN GROUPS
+Info: 4 ATOMS IN LARGEST HYDROGEN GROUP
+Info: 726 MIGRATION GROUPS
+Info: 4 ATOMS IN LARGEST MIGRATION GROUP
+Info: TOTAL MASS = 13104 amu
+Info: TOTAL CHARGE = 3.72529e-09 e
+Info: MASS DENSITY = 0.922571 g/cm^3
+Info: ATOM DENSITY = 0.0914928 atoms/A^3
+Info: *****************************
+Info: Reading from binary file sorties/minimisation.coor
+Info: 
+Info: Entering startup at 0.013609 s, 0.188338 MB of memory in use
+Info: Startup phase 0 took 5.0286e-05 s, 0.188338 MB of memory in use
+Info: ADDED 2230 IMPLICIT EXCLUSIONS
+Info: Startup phase 1 took 0.00122115 s, 0.188338 MB of memory in use
+Info: NONBONDED TABLE R-SQUARED SPACING: 0.0625
+Info: NONBONDED TABLE SIZE: 769 POINTS
+Info: INCONSISTENCY IN FAST TABLE ENERGY VS FORCE: 0.000325096 AT 11.9556
+Info: INCONSISTENCY IN SCOR TABLE ENERGY VS FORCE: 0.000324844 AT 11.9556
+Info: INCONSISTENCY IN VDWA TABLE ENERGY VS FORCE: 0.0040507 AT 0.251946
+Info: INCONSISTENCY IN VDWB TABLE ENERGY VS FORCE: 0.00150189 AT 0.251946
+Info: Startup phase 2 took 0.000398574 s, 0.188338 MB of memory in use
+Info: Startup phase 3 took 1.9763e-05 s, 0.188338 MB of memory in use
+Info: Startup phase 4 took 3.1037e-05 s, 0.188338 MB of memory in use
+Info: Startup phase 5 took 1.7622e-05 s, 0.188338 MB of memory in use
+Info: PATCH GRID IS 1 (PERIODIC) BY 1 (PERIODIC) BY 1 (PERIODIC)
+Info: PATCH GRID IS 1-AWAY BY 1-AWAY BY 1-AWAY
+Info: REMOVING COM VELOCITY 0.0127989 -0.155312 -0.0434621
+Info: LARGEST PATCH (0) HAS 2158 ATOMS
+Info: TORUS A SIZE 1 USING 0
+Info: TORUS B SIZE 1 USING 0
+Info: TORUS C SIZE 1 USING 0
+Info: TORUS MINIMAL MESH SIZE IS 1 BY 1 BY 1
+Info: Placed 100% of base nodes on same physical node as patch
+Info: Startup phase 6 took 0.000590237 s, 0.188338 MB of memory in use
+Info: PME using 1 and 1 processors for FFT and reciprocal sum.
+Info: PME GRID LOCATIONS: 0
+Info: PME TRANS LOCATIONS: 0
+Info: PME USING 1 GRID NODES AND 1 TRANS NODES
+Info: Optimizing 4 FFT steps.  1... 2... 3... 4...   Done.
+Info: Startup phase 7 took 10.5388 s, 0.188338 MB of memory in use
+Info: Startup phase 8 took 8.8699e-05 s, 0.188338 MB of memory in use
+Info: Startup phase 9 took 1.0988e-05 s, 0.188338 MB of memory in use
+Info: Startup phase 10 took 5.775e-06 s, 0.188338 MB of memory in use
+Info: Startup phase 11 took 1.9483e-05 s, 0.188338 MB of memory in use
+LDB: Central LB being created...
+Info: Startup phase 12 took 3.1049e-05 s, 0.188338 MB of memory in use
+Info: CREATING 25 COMPUTE OBJECTS
+Info: Startup phase 13 took 9.9216e-05 s, 0.188338 MB of memory in use
+Info: Startup phase 14 took 2.0458e-05 s, 0.188338 MB of memory in use
+Info: Startup phase 15 took 1.0117e-05 s, 0.188338 MB of memory in use
+Info: Finished startup at 10.555 s, 0.188338 MB of memory in use
+
+TCL: Running for 100 steps
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:       0         0.6971         3.1741         8.5186         0.0369         -10463.7288      1544.4333         0.0000         0.0000      1296.5037          -7610.3651       301.2839     -8906.8688     -7610.1049       301.2839           2322.9649      2323.2818     23586.5680      2322.9649      2323.2818
+
+OPENING EXTENDED SYSTEM TRAJECTORY FILE
+ENERGY:      10         2.2011         9.8812         8.3609         0.5051         -10012.9272      1779.7311         0.0000         0.0000       697.4985          -7514.7493       162.0860     -8212.2478     -7513.2744       197.1180           6818.2029      6793.0268     23586.5680      5022.6168      5030.6383
+
+LDB: ============= START OF LOAD BALANCING ============== 10.7042
+LDB: ============== END OF LOAD BALANCING =============== 10.7043
+LDB: =============== DONE WITH MIGRATION ================ 10.7043
+ENERGY:      20         1.5382         7.9331         8.6920         0.2109          -9932.5265      1658.0780         0.0000         0.0000       844.6185          -7411.4557       196.2740     -8256.0742     -7410.5647       184.4444           5566.2025      5438.1317     23586.5680      6395.9070      6358.0326
+
+OPENING COORDINATE DCD FILE
+WRITING COORDINATES TO DCD FILE sorties/nvt_r1.dcd AT STEP 20
+The last position output (seq=20) takes 0.001 seconds, 0.188 MB of memory in use
+ENERGY:      30         1.9152         6.9124         8.4466         0.1300          -9614.8909      1448.7282         0.0000         0.0000       837.6271          -7311.1315       194.6493     -8148.7586     -7311.5608       192.4798           3580.4151      3697.1432     23586.5680      4449.2050      4448.4075
+
+ENERGY:      40         1.6012         8.3828         8.4715         0.4608          -9450.5571      1317.1261         0.0000         0.0000       867.5959          -7246.9187       201.6135     -8114.5146     -7247.7279       196.3564           2476.8934      2392.2191     23586.5680      2900.8316      2927.7349
+
+WRITING COORDINATES TO DCD FILE sorties/nvt_r1.dcd AT STEP 40
+The last position output (seq=40) takes 0.000 seconds, 0.188 MB of memory in use
+ENERGY:      50         2.3089         9.1595         9.6331         0.3380          -9246.6220      1230.9139         0.0000         0.0000       838.9143          -7155.3542       194.9485     -7994.2686     -7157.8532       199.4224           1918.5759      1839.4717     23586.5680      2071.2395      2084.6253
+
+ENERGY:      60         1.0727         8.5228         8.9285         0.3342          -9122.8778      1113.5730         0.0000         0.0000       922.4118          -7068.0348       214.3518     -7990.4466     -7071.3228       205.7354            735.2437       664.4864     23586.5680      1126.0803      1124.1756
+
+WRITING COORDINATES TO DCD FILE sorties/nvt_r1.dcd AT STEP 60
+The last position output (seq=60) takes 0.000 seconds, 0.188 MB of memory in use
+ENERGY:      70         2.5694        10.2392         8.5037         0.0731          -9000.7218      1032.1579         0.0000         0.0000       948.5577          -6998.6207       220.4276     -7947.1784     -7000.7971       217.2705             44.8472       -76.3448     23586.5680       308.2461       264.5924
+
+ENERGY:      80         4.6591         9.2152         9.4034         0.0334          -8924.0300      1031.3099         0.0000         0.0000       966.8029          -6902.6061       224.6674     -7869.4090     -6905.6830       221.3568             61.5372        74.6180     23586.5680       -55.4840       -76.7828
+
+WRITING COORDINATES TO DCD FILE sorties/nvt_r1.dcd AT STEP 80
+The last position output (seq=80) takes 0.000 seconds, 0.188 MB of memory in use
+ENERGY:      90         1.4823        10.9807         8.8826         0.1131          -8834.4532       991.3033         0.0000         0.0000       966.5976          -6855.0937       224.6197     -7821.6913     -6859.2767       224.7902            -12.2888       -54.3210     23586.5680       -34.6205        -0.9930
+
+LDB: ============= START OF LOAD BALANCING ============== 11.2582
+LDB: ============== END OF LOAD BALANCING =============== 11.2582
+LDB: =============== DONE WITH MIGRATION ================ 11.2583
+Info: Initial time: 1 CPUs 0.00696378 s/step 0.0402997 days/ns 0.188338 MB memory
+TIMING: 100  CPU: 0.712953, 0.00697168/step  Wall: 0.715614, 0.00696668/step, 0 hours remaining, 0.188338 MB of memory in use.
+PERFORMANCE: 100  averaging 24.8038 ns/day, 0.00696668 sec/step with standard deviation 0
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:     100         1.8025         7.1887         9.1995         0.1623          -8829.4248       991.5459         0.0000         0.0000       986.1383          -6833.3878       229.1606     -7819.5260     -6836.1393       228.1495           -194.6644      -151.3765     23586.5680      -120.3244      -119.0737
+
+WRITING EXTENDED SYSTEM TO RESTART FILE AT STEP 100
+WRITING COORDINATES TO DCD FILE sorties/nvt_r1.dcd AT STEP 100
+WRITING COORDINATES TO RESTART FILE AT STEP 100
+FINISHED WRITING RESTART COORDINATES
+The last position output (seq=100) takes 0.000 seconds, 0.188 MB of memory in use
+WRITING VELOCITIES TO RESTART FILE AT STEP 100
+FINISHED WRITING RESTART VELOCITIES
+The last velocity output (seq=100) takes 0.000 seconds, 0.188 MB of memory in use
+WRITING EXTENDED SYSTEM TO OUTPUT FILE AT STEP 100
+CLOSING EXTENDED SYSTEM TRAJECTORY FILE
+WRITING COORDINATES TO OUTPUT FILE AT STEP 100
+CLOSING COORDINATE DCD FILE sorties/nvt_r1.dcd
+The last position output (seq=-2) takes 0.001 seconds, 0.188 MB of memory in use
+WRITING VELOCITIES TO OUTPUT FILE AT STEP 100
+The last velocity output (seq=-2) takes 0.000 seconds, 0.188 MB of memory in use
+====================================================
+
+WallClock: 11.270846  CPUTime: 11.259130  Memory: 0.188338 MB
+[Partition 0][Node 0] End of program

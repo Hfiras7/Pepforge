@@ -1,0 +1,177 @@
+# Protocole NAMD 3.0.3 du peptide libre solvaté (étape 9, M9.1 et M9.2).
+# Réglages du champ de force et du moteur, communs à toutes les préparations (Q-M9-17) : les choix
+# d'étude (température, durées, graines, PME, piston…) sont dans `PrepConfig.protocol`, chacun
+# avec sa source. Arbitrages de Firas du 21 décembre 2026 (cadrage section 9, 10 h 59 UTC ;
+# présentation M9.0 section 12, 12 h 27 UTC). Tout mot-clé qui change la physique est écrit
+# explicitement, même égal à la valeur par défaut de NAMD, avec la page du guide.
+version: 1
+sources:
+  guide: >-
+    NAMD User's Guide, Version 3.0 (15 juin 2024), texte déposé par Firas le 15 décembre 2026
+    (SHA-256 a1785db3f21f34a2f00ca3b80d397a4792bd8af87ca0d8b6d581f4eda16c3398) ; écart : le
+    binaire figé est NAMD 3.0.3
+  cadrage: /mnt/project-files/etape-09/cadrage-etape-9.md, section 9 (arbitrage, mot pour mot)
+  m9_0: /mnt/project-files/etape-09/m9.0/M9.0-presentation.md, sections 1 à 12
+# Réglages de namd_single_point.yaml repris tels quels (Lee 2016, guide), sauf ceux-ci, qui
+# viennent du ProtocolSpec ou de la phase.
+single_point_settings_excluded: [pairlistdist, temperature]
+# Écrits dans toute configuration du protocole (point unique PME, minimisation, dynamiques).
+common:
+  - keyword: PME
+    value: "yes"
+    source: "guide p. 58-59 ; Huang 2017 suppl. p. 46 ; arbitrage Q-M9-7"
+  - keyword: PMETolerance
+    value: "1.0e-6"
+    source: "guide p. 59 (valeur par défaut, écrite explicitement) ; arbitrage Q-M9-7"
+  - keyword: nonbondedFreq
+    value: "1"
+    source: "arbitrage Q-M9-7 (pratique du générateur, l. 115) ; guide p. 88"
+  - keyword: fullElectFrequency
+    value: "1"
+    source: >-
+      arbitrage Q-M9-7 (pratique du générateur, l. 116) ; guide p. 89 ; absent, NAMD 3.0.3 imprime
+      une Warning (relevé M9.0, P11)
+  - keyword: stepspercycle
+    value: "20"
+    source: "guide p. 197 (valeur par défaut, écrite explicitement) ; ajout 4 de l'arbitrage"
+  - keyword: pairlistsPerCycle
+    value: "2"
+    source: "guide p. 198 (valeur par défaut, écrite explicitement) ; ajout 4 de l'arbitrage"
+  - keyword: wrapAll
+    value: "off"
+    source: "guide p. 83 (valeur par défaut, écrite explicitement) ; ajout 4 de l'arbitrage"
+  - keyword: wrapWater
+    value: "off"
+    source: "guide p. 83 (valeur par défaut, écrite explicitement) ; ajout 4 de l'arbitrage"
+  - keyword: FFTWUseWisdom
+    value: "no"
+    source: "guide p. 60 ; arbitrage Q-M9-24 (aucun fichier caché lu ou écrit)"
+# Écrits dans les dynamiques seulement (NVT, NPT, production).
+dynamics:
+  - keyword: COMmotion
+    value: "no"
+    source: "guide p. 87 (valeur par défaut, écrite explicitement)"
+  - keyword: rigidBonds
+    value: all
+    source: "guide p. 69 et 88 ; Huang 2017 suppl. p. 46 ; Lee 2016 p. 407 ; arbitrage Q-M9-4"
+  - keyword: rigidTolerance
+    value: "1.0e-8"
+    source: "guide p. 69 (valeur par défaut, écrite explicitement) ; arbitrage Q-M9-4"
+  - keyword: rigidIterations
+    value: "100"
+    source: "guide p. 69 (valeur par défaut, écrite explicitement) ; arbitrage Q-M9-4"
+  - keyword: rigidDieOnError
+    value: "on"
+    source: "guide p. 69 ; arbitrage Q-M9-4"
+  - keyword: useSettle
+    value: "on"
+    source: "guide p. 69 (valeur par défaut, écrite explicitement) ; arbitrage Q-M9-4"
+  - keyword: langevin
+    value: "on"
+    source: "guide p. 90 ; Huang 2017 suppl. p. 46 ; arbitrage Q-M9-5"
+  - keyword: langevinHydrogen
+    value: "on"
+    source: "guide p. 90 ; arbitrage Q-M9-5 (écrit explicitement)"
+# Écrits dans les phases à pression constante (NPT, production).
+pressure:
+  - keyword: useGroupPressure
+    value: "yes"
+    source: >-
+      guide p. 95 (« required in conjunction with rigidBonds ») ; sans lui, NAMD 3.0.3 l'active et
+      imprime une Warning (relevé M9.0, P05)
+  - keyword: useFlexibleCell
+    value: "no"
+    source: "guide p. 95 (valeur par défaut, écrite explicitement ; cube d'eau isotrope)"
+  - keyword: useConstantRatio
+    value: "no"
+    source: "guide p. 95 (valeur par défaut, écrite explicitement)"
+  - keyword: langevinPiston
+    value: "on"
+    source: "guide p. 96-98 ; Huang 2017 suppl. p. 46 ; arbitrage Q-M9-7"
+# Mots-clés jamais écrits, avec la raison (exception nommée à « écrit explicitement »).
+not_written:
+  - keyword: margin
+    reason: >-
+      arbitrage Q-M9-23 : NAMD le fixe sous contrôle de pression (0,495 avec pairlistdist 14,
+      relevé M9.0) ; écrit à 0, deux Warning (P12). La ligne « Info: MARGIN » est relue et
+      rapportée.
+  - keyword: reassignFreq
+    reason: "arbitrage Q-M9-19 : départ direct, le « chauffage » est le tirage des vitesses"
+  - keyword: 1-4scaling
+    reason: "obsolète (guide p. 57), relevé E18 de M7.0"
+# Limitations écrites en tête de chaque configuration et dans le manifeste.
+limitations:
+  - >-
+    exclude scaled1-4 : correspondance avec nbxmod 5 de CHARMM non recoupée par une source lue
+    (limitation 1 de l'étape X1) ; BLOQUANTE pour la production jusqu'au dépôt de la
+    documentation de CHARMM (arbitrage Q-M9-16) : aucune configuration de production d'étude
+    n'est écrite.
+  - >-
+    marge de boîte de 12 Å : règle provisoire de l'étape 8, à sourcer ; revérifiée sur la
+    trajectoire (equilibration.box_margin).
+  - >-
+    minimisation sans rigidBonds (configuration relevée en M9.0) : les contraintes s'appliquent
+    au premier pas de la NVT.
+# Règles de construction de Firas (« règle de construction, à sourcer »), arbitrage du
+# 21 décembre 2026 (présentation M9.0, section 12).
+minimization_rule:
+  last_steps: 1000
+  max_fraction_of_total_drop: 0.01
+  source: >-
+    règle de construction de Firas, à sourcer (21 décembre 2026, Q-M9-26) : énergies finies à
+    chaque pas ; potentiel final inférieur au potentiel initial ; baisse du potentiel sur les
+    1 000 derniers pas inférieure à 1 % de la baisse totale ; REDUCING GRADIENT rapporté sans
+    verdict
+equilibration_rules:
+  tiling_tolerance_angstrom: 0.1
+  tiling_max_fraction: 0.01
+  tiling_source: >-
+    règle de construction de Firas, à sourcer (21 décembre 2026, Q-M9-13) : pavage effacé si
+    f(0,1 Å) < 0,01 en fin de NVT ; période translatée p = période × L(t)/L0 (ajout 4)
+  stability_blocks: 5
+  stability_columns: [TEMP, VOLUME, POTENTIAL]
+  stability_max_standard_errors: 3.0
+  stability_source: >-
+    règle de construction de Firas, à sourcer (21 décembre 2026, Q-M9-13) : NPT en 5 blocs
+    égaux ; |moyenne du bloc 5 − moyenne du bloc 4| < 3 × erreur-type combinée, sur TEMP,
+    VOLUME et POTENTIAL ; pression rapportée (moyenne et erreur-type de la seconde moitié),
+    sans verdict
+  image_report_angstrom: 8.0
+  image_report_source: >-
+    Huang 2017 suppl. p. 42-43 : critère d'analyse, images sous 8 Å comptées et rapportées,
+    jamais un échec (arbitrage Q-M9-12 (b))
+  image_rule_source: >-
+    arbitrage Q-M9-12 (a) : distance peptide–images > cutoff sur chaque image, règle de
+    construction nommée
+  patch_guard_source: >-
+    interprétation du guide p. 197 (arbitrage Q-M9-22) : sur chaque axe, côté / nombre de
+    patchs > « Info: PATCH DIMENSION » (pairlistdist + margin + hgroupCutoff) / k, k lu sur
+    « PATCH GRID IS k-AWAY », côté relu sur chaque ligne du .xst ; relevé M9.0 : cas 10 à
+    16 Å, 37,11 / 2 < 19,055 au FATAL cell_too_small
+# Lignes du journal relevées en M9.0 (relevés, SHA256SUMS) : lues, jamais devinées.
+log_patterns:
+  pairlist_warnings: "^Info: (\\d+) pairlist warnings in past (\\d+) steps\\.$"
+  pairlist_source: >-
+    relevé M9.0, P03 (provoqué) ; arbitrage Q-M9-21 (c) et Q-M9-27 (a) : compté et rapporté par
+    phase, sans verdict (guide p. 198)
+  margin: "^Info: MARGIN +(\\S+)$"
+  patch_dimension: "^Info: PATCH DIMENSION +(\\S+)$"
+  patch_grid: "^Info: PATCH GRID IS (\\d+) \\(PERIODIC\\) BY (\\d+) \\(PERIODIC\\) BY (\\d+) \\(PERIODIC\\)$"
+  patch_away: "^Info: PATCH GRID IS (\\d+)-AWAY BY (\\d+)-AWAY BY (\\d+)-AWAY$"
+  seed: "^Info: RANDOM NUMBER SEED +(\\S+)$"
+  langevin_temperature: "^Info: LANGEVIN TEMPERATURE +(\\S+)$"
+  rigid_bonds: "^Info: RIGID BONDS TO HYDROGEN : (\\S+)$"
+  timestep: "^Info: TIMESTEP +(\\S+)$"
+  pme_order: "^Info: PME INTERPOLATION ORDER +(\\S+)$"
+  pme_grid_spacing: "^Info: PME MAXIMUM GRID SPACING +(\\S+)$"
+  pairlist_distance: "^Info: PAIRLIST DISTANCE +(\\S+)$"
+  langevin_damping: "^Info: LANGEVIN DAMPING COEFFICIENT IS (\\S+) INVERSE PS$"
+  target_pressure: "^Info: +TARGET PRESSURE IS (\\S+) BAR$"
+  piston_period: "^Info: +OSCILLATION PERIOD IS (\\S+) FS$"
+  piston_decay: "^Info: +DECAY TIME IS (\\S+) FS$"
+  piston_temperature: "^Info: +PISTON TEMPERATURE IS (\\S+) K$"
+  reducing_gradient: "^LINE MINIMIZER REDUCING GRADIENT FROM (\\S+) TO (\\S+)$"
+  margin_violation_limitation: >-
+    motif de violation de marge non provoqué (relevé M9.0, P04 ; nouvel essai en M9.1) : aucun
+    motif écrit d'avance, une telle ligne n'est reconnue que si elle porte Warning, ERROR ou
+    FATAL (arbitrage Q-M9-27 (b))

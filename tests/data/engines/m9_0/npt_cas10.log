@@ -1,0 +1,930 @@
+Charm++: standalone mode (not using charmrun)
+Charm++> Running in Multicore mode: 2 threads (PEs)
+Charm++> Using recursive bisection (scheme 3) for topology aware partitions
+Converse/Charm++ Commit ID: v80000
+CharmLB> Load balancer assumes all CPUs are same.
+Charm++> Running on 1 hosts (1 sockets x 4 cores x 1 PUs = 4-way SMP)
+Charm++> cpu topology info is gathered in 0.000 seconds.
+CharmLB> Load balancing instrumentation for communication is off.
+Info: NAMD 3.0.3 for Linux-x86_64-multicore
+Info: 
+Info: Please visit http://www.ks.uiuc.edu/Research/namd/
+Info: for updates, documentation, and support information.
+Info: 
+Info: Please cite Phillips et al., J. Chem. Phys. 153:044130 (2020) doi:10.1063/5.0014475
+Info: in all publications reporting results obtained with NAMD.
+Info: 
+Info: Based on Charm++/Converse 80000 for multicore-linux-x86_64
+Info: Built 2026年 07月 23日 星期四 16:23:39 CDT by hanatok on planetarium
+Info: 1 NAMD  3.0.3  Linux-x86_64-multicore  2    vm  root
+Info: Running on 2 processors, 1 nodes, 1 physical nodes.
+Info: CPU topology information available.
+Info: Charm++/Converse parallel runtime startup completed at 0.00535492 s
+CkLoopLib is used in SMP with simple dynamic scheduling (converse-level notification)
+Info: 95.793 MB of memory in use based on /proc/self/stat
+Info: Configuration file is npt.namd
+Info: Working in the current directory /tmp/m90/runs/npt/cas10
+TCL: Suspending until startup complete.
+Info: EXTENDED SYSTEM FILE   nvt.xsc
+Info: SIMULATION PARAMETERS:
+Info: TIMESTEP               2
+Info: NUMBER OF STEPS        0
+Info: STEPS PER CYCLE        20
+Info: PERIODIC CELL BASIS 1  39.1241 0 0
+Info: PERIODIC CELL BASIS 2  0 39.1241 0
+Info: PERIODIC CELL BASIS 3  0 0 39.1241
+Info: PERIODIC CELL CENTER   3.5675 -1.868 0.3015
+Info: LOAD BALANCER  Centralized
+Info: LOAD BALANCING STRATEGY  New Load Balancers -- DEFAULT
+Info: LDB PERIOD             4000 steps
+Info: FIRST LDB TIMESTEP     100
+Info: LAST LDB TIMESTEP     -1
+Info: LDB BACKGROUND SCALING 1
+Info: HOM BACKGROUND SCALING 1
+Info: PME BACKGROUND SCALING 1
+Info: MIN ATOMS PER PATCH    40
+Info: EMPTY PATCH LOAD       40 ATOMS
+Info: VELOCITY FILE          nvt.vel
+Info: CENTER OF MASS MOVING INITIALLY? NO
+Info: DIELECTRIC             1
+Info: EXCLUDE                SCALED ONE-FOUR
+Info: 1-4 ELECTROSTATICS SCALED BY 1
+Info: MODIFIED 1-4 VDW PARAMETERS WILL BE USED
+Info: DCD FILENAME           npt.dcd
+Info: DCD FREQUENCY          500
+Info: DCD FIRST STEP         500
+Info: DCD FILE WILL CONTAIN UNIT CELL DATA
+Info: XST FILENAME           npt.xst
+Info: XST FREQUENCY          50
+Info: NO VELOCITY DCD OUTPUT
+Info: NO FORCE DCD OUTPUT
+Info: OUTPUT FILENAME        npt
+Info: BINARY OUTPUT FILES WILL BE USED
+Info: NO RESTART FILE
+Info: SWITCHING ACTIVE
+Info: VDW FORCE SWITCHING ACTIVE
+Info: SWITCHING ON           10
+Info: SWITCHING OFF          12
+Info: PAIRLIST DISTANCE      14
+Info: PAIRLIST SHRINK RATE   0.01
+Info: PAIRLIST GROW RATE     0.01
+Info: PAIRLIST TRIGGER       0.3
+Info: PAIRLISTS PER CYCLE    2
+Info: PAIRLIST OUTPUT STEPS  100
+Info: PAIRLISTS ENABLED
+Info: MARGIN                 0.495
+Info: HYDROGEN GROUP CUTOFF  2.5
+Info: PATCH DIMENSION        16.995
+Info: ENERGY OUTPUT STEPS    500
+Info: ENERGY EVALUATION STEPS    500
+Info: OUTPUT ENERGY PRECISION 4
+Info: CROSSTERM ENERGY INCLUDED IN DIHEDRAL
+Info: TIMING OUTPUT STEPS    5000
+Info: LANGEVIN DYNAMICS ACTIVE
+Info: LANGEVIN TEMPERATURE   300
+Info: LANGEVIN USING BBK INTEGRATOR
+Info: LANGEVIN DAMPING COEFFICIENT IS 5 INVERSE PS
+Info: LANGEVIN DYNAMICS APPLIED TO HYDROGENS
+Info: LANGEVIN PISTON PRESSURE CONTROL ACTIVE
+Info:        TARGET PRESSURE IS 1.01325 BAR
+Info:     OSCILLATION PERIOD IS 200 FS
+Info:             DECAY TIME IS 100 FS
+Info:     PISTON TEMPERATURE IS 300 K
+Info:       PRESSURE CONTROL IS GROUP-BASED
+Info:    INITIAL STRAIN RATE IS 0 0 0
+Info:       CELL FLUCTUATION IS ISOTROPIC
+Info: PARTICLE MESH EWALD (PME) ACTIVE
+Info: PME TOLERANCE               1e-06
+Info: PME EWALD COEFFICIENT       0.257952
+Info: PME INTERPOLATION ORDER     4
+Info: PME GRID DIMENSIONS         40 40 40
+Info: PME MAXIMUM GRID SPACING    1
+Info: Attempting to read FFTW data from FFTW_NAMD_3.0.3_Linux-x86_64-multicore.txt
+Info: Optimizing 6 FFT steps.  1... 2... 3... 4... 5... 6...   Done.
+Info: Writing FFTW data to FFTW_NAMD_3.0.3_Linux-x86_64-multicore.txt
+Info: FULL ELECTROSTATIC EVALUATION FREQUENCY      1
+Info: USING VERLET I (r-RESPA) MTS SCHEME.
+Info: C1 SPLITTING OF LONG RANGE ELECTROSTATICS
+Info: PLACING ATOMS IN PATCHES BY HYDROGEN GROUPS
+Info: RIGID BONDS TO HYDROGEN : ALL
+Info:         ERROR TOLERANCE : 1e-08
+Info:          MAX ITERATIONS : 100
+Info: RIGID WATER USING SETTLE ALGORITHM
+Info: RANDOM NUMBER SEED     1
+Info: USE HYDROGEN BONDS?    NO
+Info: COORDINATE PDB         systeme.pdb
+Info: STRUCTURE FILE         systeme.psf
+Info: PARAMETER file: CHARMM format! 
+Info: PARAMETERS             par_all36m_prot.prm
+Info: PARAMETERS             water_ions_parameters.prm
+Info: USING ARITHMETIC MEAN TO COMBINE L-J SIGMA PARAMETERS
+Info: BINARY COORDINATES     nvt.coor
+Info: SUMMARY OF PARAMETERS:
+Info: 138 BONDS
+Info: 373 ANGLES
+Info: 721 DIHEDRAL
+Info: 35 IMPROPER
+Info: 6 CROSSTERM
+Info: 72 VDW
+Info: 9 VDW_PAIRS
+Info: 0 NBTHOLE_PAIRS
+Warning: Ignored 1688 bonds with zero force constants.
+Warning: Will get H-H distance in rigid H2O from H-O-H angle.
+Info: TIME FOR READING PSF FILE: 0.0132183
+Info: Reading pdb file systeme.pdb
+Info: TIME FOR READING PDB FILE: 0.00352026
+Info: 
+Info: ****************************
+Info: STRUCTURE SUMMARY:
+Info: 5137 ATOMS
+Info: 3438 BONDS
+Info: 1794 ANGLES
+Info: 146 DIHEDRALS
+Info: 16 IMPROPERS
+Info: 3 CROSSTERMS
+Info: 0 EXCLUSIONS
+Info: 5094 RIGID BONDS
+Info: 10317 DEGREES OF FREEDOM
+Info: 1731 HYDROGEN GROUPS
+Info: 4 ATOMS IN LARGEST HYDROGEN GROUP
+Info: 1731 MIGRATION GROUPS
+Info: 4 ATOMS IN LARGEST MIGRATION GROUP
+Info: TOTAL MASS = 31176.7 amu
+Info: TOTAL CHARGE = 6.70552e-08 e
+Info: MASS DENSITY = 0.864482 g/cm^3
+Info: ATOM DENSITY = 0.0857781 atoms/A^3
+Info: *****************************
+Info: Reading from binary file nvt.coor
+Info: 
+Info: Entering startup at 0.0322371 s, 0.071743 MB of memory in use
+Info: Startup phase 0 took 4.4043e-05 s, 0.071743 MB of memory in use
+Info: ADDED 5378 IMPLICIT EXCLUSIONS
+Info: Startup phase 1 took 0.00191172 s, 0.071743 MB of memory in use
+Info: NONBONDED TABLE R-SQUARED SPACING: 0.0625
+Info: NONBONDED TABLE SIZE: 769 POINTS
+Info: INCONSISTENCY IN FAST TABLE ENERGY VS FORCE: 0.000325096 AT 11.9556
+Info: INCONSISTENCY IN SCOR TABLE ENERGY VS FORCE: 0.000324844 AT 11.9556
+Info: INCONSISTENCY IN VDWA TABLE ENERGY VS FORCE: 0.0040507 AT 0.251946
+Info: INCONSISTENCY IN VDWB TABLE ENERGY VS FORCE: 0.00150189 AT 0.251946
+Info: Startup phase 2 took 0.000321006 s, 0.071743 MB of memory in use
+Info: Startup phase 3 took 5.5021e-05 s, 0.071743 MB of memory in use
+Info: Startup phase 4 took 5.4667e-05 s, 0.071743 MB of memory in use
+Info: Startup phase 5 took 3.7322e-05 s, 0.071743 MB of memory in use
+Info: PATCH GRID IS 2 (PERIODIC) BY 2 (PERIODIC) BY 2 (PERIODIC)
+Info: PATCH GRID IS 1-AWAY BY 1-AWAY BY 1-AWAY
+Info: Reading from binary file nvt.vel
+Info: REMOVING COM VELOCITY -0.0816484 0.148592 0.102938
+Info: LARGEST PATCH (5) HAS 659 ATOMS
+Info: TORUS A SIZE 1 USING 0
+Info: TORUS B SIZE 1 USING 0
+Info: TORUS C SIZE 1 USING 0
+Info: TORUS MINIMAL MESH SIZE IS 1 BY 1 BY 1
+Info: Placed 100% of base nodes on same physical node as patch
+Info: Startup phase 6 took 0.000817292 s, 0.071743 MB of memory in use
+Info: PME using 2 and 2 processors for FFT and reciprocal sum.
+Info: PME GRID LOCATIONS: 0 1
+Info: PME TRANS LOCATIONS: 0 1
+Info: PME USING 1 GRID NODES AND 1 TRANS NODES
+Info: Optimizing 4 FFT steps.  1... 2... 3... 4...   Done.
+Info: Startup phase 7 took 0.000180328 s, 0.071743 MB of memory in use
+Info: Startup phase 8 took 4.862e-05 s, 0.071743 MB of memory in use
+Info: Startup phase 9 took 3.8778e-05 s, 0.071743 MB of memory in use
+Info: Startup phase 10 took 3.602e-05 s, 0.071743 MB of memory in use
+Info: Startup phase 11 took 4.4366e-05 s, 0.071743 MB of memory in use
+LDB: Central LB being created...
+Info: Startup phase 12 took 3.7595e-05 s, 0.071743 MB of memory in use
+Info: CREATING 170 COMPUTE OBJECTS
+Info: useSync: 0 useProxySync: 0
+Info: Startup phase 13 took 0.000319065 s, 0.071743 MB of memory in use
+Info: Startup phase 14 took 6.1625e-05 s, 0.071743 MB of memory in use
+Info: Startup phase 15 took 2.4477e-05 s, 0.071743 MB of memory in use
+Info: Finished startup at 0.0362691 s, 0.071743 MB of memory in use
+
+TCL: Running for 50000 steps
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:       0        10.9255        37.9545        25.8507         2.6886         -19097.7697      1817.2343         0.0000         0.0000      3016.0303         -14187.0858       294.2203    -17203.1161    -14180.7109       294.2203          -1224.3227     -1222.9187     59887.0721     -1224.3227     -1222.9187
+
+OPENING EXTENDED SYSTEM TRAJECTORY FILE
+Info: Pairlistdist is too small for 1 computes during timestep 18.
+LDB: ============= START OF LOAD BALANCING ============== 0.204933
+LDB: ============== END OF LOAD BALANCING =============== 0.204974
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 0.205024
+LDB: ============= START OF LOAD BALANCING ============== 0.875423
+LDB: Largest compute 12 load 0.053500 is 8.0% of average load 0.668039
+LDB: Average compute 0.007208 is 1.1% of average load 0.668039
+LDB: Partitioning computes with target load 0.066804
+LDB: Increased migratable compute count from 152 to 152
+LDB: Largest unpartitionable compute is 0.001256
+LDB: ============== END OF LOAD BALANCING =============== 0.875612
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 0.875764
+Info: Initial time: 2 CPUs 0.00835103 s/step 0.0483277 days/ns 0.071743 MB memory
+Info: 20 pairlist warnings in past 100 steps.
+LDB: ============= START OF LOAD BALANCING ============== 1.04524
+LDB: ============== END OF LOAD BALANCING =============== 1.04528
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 1.04532
+LDB: ============= START OF LOAD BALANCING ============== 1.73076
+LDB: Largest compute 12 load 0.055135 is 8.1% of average load 0.683653
+LDB: Average compute 0.007411 is 1.1% of average load 0.683653
+LDB: TIME 1.73086 LOAD: AVG 0.683653 MAX 0.683687  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 1.73095 LOAD: AVG 0.683653 MAX 0.685487  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 TorusLB MEM: 0.071743 MB
+LDB: Reverting to original mapping
+LDB: ============== END OF LOAD BALANCING =============== 1.731
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 1.73117
+Info: Initial time: 2 CPUs 0.00855257 s/step 0.049494 days/ns 0.071743 MB memory
+LDB: ============= START OF LOAD BALANCING ============== 2.60002
+LDB: Largest compute 11 load 0.068465 is 7.9% of average load 0.863823
+LDB: Average compute 0.009388 is 1.1% of average load 0.863823
+LDB: TIME 2.60014 LOAD: AVG 0.863823 MAX 0.866548  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 2.6002 LOAD: AVG 0.863823 MAX 0.866548  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 2.60021 LOAD: AVG 0.863823 MAX 0.866548  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 2.60024
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 2.60041
+Info: Initial time: 2 CPUs 0.0086876 s/step 0.0502755 days/ns 0.071743 MB memory
+LDB: ============= START OF LOAD BALANCING ============== 3.48565
+LDB: Largest compute 11 load 0.070141 is 8.0% of average load 0.872120
+LDB: Average compute 0.009510 is 1.1% of average load 0.872120
+LDB: TIME 3.48575 LOAD: AVG 0.87212 MAX 0.875673  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 3.48582 LOAD: AVG 0.87212 MAX 0.875673  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 3.48584 LOAD: AVG 0.87212 MAX 0.875673  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 3.48587
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 3.48604
+Info: Benchmark time: 2 CPUs 0.00886964 s/step 0.051329 days/ns 0.071743 MB memory
+Info: Pairlistdist is too small for 1 computes during timestep 459.
+Info: Benchmark time: 2 CPUs 0.00893124 s/step 0.0516854 days/ns 0.071743 MB memory
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:     500        16.2493        30.4869        28.2793         1.5214         -19539.0895      1791.7682         0.0000         0.0000      3197.3324         -14473.4519       311.9067    -17670.7843    -14471.9968       302.1981           -563.6131      -570.3282     54238.1224       -46.6330       -52.2778
+
+OPENING COORDINATE DCD FILE
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 500
+The last position output (seq=500) takes 0.000 seconds, 0.072 MB of memory in use
+Info: Pairlistdist is too small for 1 computes during timestep 519.
+Info: Benchmark time: 2 CPUs 0.00906553 s/step 0.0524626 days/ns 0.071743 MB memory
+Info: 1 pairlist warnings in past 100 steps.
+Info: Benchmark time: 2 CPUs 0.00913829 s/step 0.0528836 days/ns 0.071743 MB memory
+Info: Benchmark time: 2 CPUs 0.00901871 s/step 0.0521916 days/ns 0.071743 MB memory
+Info: Benchmark time: 2 CPUs 0.00884657 s/step 0.0511954 days/ns 0.071743 MB memory
+ENERGY:    1000        15.5176        36.7045        29.6624         4.9602         -19613.7536      1842.0815         0.0000         0.0000      3109.1668         -14575.6606       303.3060    -17684.8274    -14574.0877       304.3039           -234.5627      -247.8865     52724.4418        -7.5552        -8.6211
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 1000
+The last position output (seq=1000) takes 0.000 seconds, 0.072 MB of memory in use
+Info: Pairlistdist is too small for 1 computes during timestep 1029.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:    1500        14.6447        31.9911        25.8129         3.3596         -19794.9775      1963.1076         0.0000         0.0000      3053.0947         -14702.9669       297.8360    -17756.0616    -14706.4215       300.9985            310.4487       455.9356     51890.9526        -2.6295        -3.1642
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 1500
+The last position output (seq=1500) takes 0.000 seconds, 0.072 MB of memory in use
+Info: Pairlistdist is too small for 1 computes during timestep 1769.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 1939.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:    2000        12.1309        34.4476        29.1933         3.2734         -19876.7107      1929.6758         0.0000         0.0000      3083.3073         -14784.6824       300.7833    -17867.9897    -14781.4184       301.0284            257.9291       178.2896     51288.4639         7.6785         9.3257
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 2000
+The last position output (seq=2000) takes 0.000 seconds, 0.072 MB of memory in use
+Info: Pairlistdist is too small for 1 computes during timestep 2439.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:    2500         8.6573        32.8967        27.8032         1.3977         -19716.1212      1765.5246         0.0000         0.0000      3053.9948         -14825.8470       297.9238    -17879.8417    -14817.1988       297.9930           -581.6809      -589.9512     51492.5070        -0.9152        -1.5315
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 2500
+The last position output (seq=2500) takes 0.000 seconds, 0.072 MB of memory in use
+ENERGY:    3000        12.0043        33.2983        27.8645         1.8146         -19789.2614      1921.5910         0.0000         0.0000      3130.7157         -14661.9729       305.4081    -17792.6886    -14657.6589       300.7683            387.3080       360.7761     51177.5023         3.4520         4.7896
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 3000
+The last position output (seq=3000) takes 0.000 seconds, 0.072 MB of memory in use
+ENERGY:    3500        11.9792        22.4948        25.0414         6.3034         -19730.0860      1852.5673         0.0000         0.0000      3116.7083         -14694.9917       304.0417    -17811.7000    -14689.1820       300.9528           -348.3390      -309.9204     51860.6570        23.5873        24.6001
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 3500
+The last position output (seq=3500) takes 0.000 seconds, 0.072 MB of memory in use
+Info: Pairlistdist is too small for 1 computes during timestep 3508.
+Info: 2 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 3859.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:    4000        15.2362        26.3515        32.6495         3.2026         -19841.9588      1882.2470         0.0000         0.0000      3057.2117         -14825.0603       298.2376    -17882.2720    -14817.4548       298.0733           -253.9376      -250.4613     51571.7422       -16.3055       -17.4140
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 4000
+The last position output (seq=4000) takes 0.000 seconds, 0.072 MB of memory in use
+Info: Pairlistdist is too small for 1 computes during timestep 4098.
+Info: 2 pairlist warnings in past 100 steps.
+LDB: ============= START OF LOAD BALANCING ============== 41.7396
+LDB: ============== END OF LOAD BALANCING =============== 41.7397
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 41.7398
+LDB: ============= START OF LOAD BALANCING ============== 42.9379
+LDB: Largest compute 10 load 0.096329 is 9.1% of average load 1.062357
+LDB: Average compute 0.011695 is 1.1% of average load 1.062357
+LDB: TIME 42.938 LOAD: AVG 1.06236 MAX 1.19802  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 42.9381 LOAD: AVG 1.06236 MAX 1.19802  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 42.9382 LOAD: AVG 1.06236 MAX 1.07049  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 42.9382
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 42.9384
+ENERGY:    4500        11.8258        37.4821        31.1591         4.3679         -19765.1919      1922.9835         0.0000         0.0000      3104.6456         -14652.7280       302.8649    -17757.3736    -14653.2338       299.8948            506.3736       381.4130     51282.4175        23.0609        23.3698
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 4500
+The last position output (seq=4500) takes 0.000 seconds, 0.072 MB of memory in use
+TIMING: 5000  CPU: 49.2866, 0.00985338/step  Wall: 49.3823, 0.00987244/step, 0.123406 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 5000  averaging 17.5033 ns/day, 0.00987244 sec/step with standard deviation 0
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:    5000        16.1707        36.5403        34.9122         1.6181         -19942.9885      1962.7132         0.0000         0.0000      3093.3563         -14797.6777       301.7636    -17891.0340    -14794.7618       299.1964            684.8676       611.3002     50230.5933        10.4843        12.8756
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 5000
+The last position output (seq=5000) takes 0.000 seconds, 0.072 MB of memory in use
+Info: Pairlistdist is too small for 1 computes during timestep 5208.
+Info: 13 pairlist warnings in past 100 steps.
+ENERGY:    5500        15.8650        41.2867        29.5163         2.2040         -19947.9577      1945.1988         0.0000         0.0000      3070.6608         -14843.2260       299.5496    -17913.8868    -14840.7671       300.1679            745.5070       818.0741     49809.1964       -43.5437       -42.3391
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 5500
+ENERGY:    6000        13.6074        29.4577        31.8152         1.6502         -19835.1278      1859.1000         0.0000         0.0000      3087.9727         -14811.5246       301.2385    -17899.4973    -14799.4198       298.8361           -194.7008      -105.6142     50672.4567        -3.2640        -5.0600
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 6000
+Info: Pairlistdist is too small for 1 computes during timestep 6209.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 6349.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:    6500        20.8011        38.7464        30.2428         5.1234         -19744.1113      1854.9260         0.0000         0.0000      3067.5220         -14726.7495       299.2434    -17794.2715    -14724.8213       301.1329           -101.4958       -66.9832     51368.1222         5.8640         8.1773
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 6500
+ENERGY:    7000         9.9359        29.8053        29.1120         3.0239         -19791.6122      1899.4918         0.0000         0.0000      3103.2205         -14717.0226       302.7259    -17820.2431    -14716.0720       298.8844           -131.1108         4.6981     51083.1850        -2.9110        -2.9428
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 7000
+Info: Pairlistdist is too small for 1 computes during timestep 7239.
+Info: 2 pairlist warnings in past 100 steps.
+ENERGY:    7500        22.9754        30.4415        33.4076         4.6365         -19763.9609      1891.4504         0.0000         0.0000      3043.1374         -14737.9122       296.8647    -17781.0495    -14733.5913       300.3810            394.6899       292.8980     51112.2522        18.4837        17.7194
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 7500
+Info: Pairlistdist is too small for 1 computes during timestep 7589.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 7709.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:    8000        15.8908        31.1693        29.2277         1.3867         -19738.2427      1907.9339         0.0000         0.0000      3075.5044         -14677.1299       300.0221    -17752.6343    -14674.8687       303.0123            513.2942       413.9605     50737.2090       -17.2490       -15.8164
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 8000
+Info: Pairlistdist is too small for 1 computes during timestep 8209.
+LDB: ============= START OF LOAD BALANCING ============== 89.21
+LDB: ============== END OF LOAD BALANCING =============== 89.2101
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 89.2102
+Info: 1 pairlist warnings in past 100 steps.
+LDB: ============= START OF LOAD BALANCING ============== 90.2243
+LDB: Largest compute 8 load 0.072004 is 7.7% of average load 0.929200
+LDB: Average compute 0.010212 is 1.1% of average load 0.929200
+LDB: TIME 90.2244 LOAD: AVG 0.9292 MAX 1.01278  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 90.2244 LOAD: AVG 0.9292 MAX 1.01278  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 90.2245 LOAD: AVG 0.9292 MAX 0.943812  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 90.2245
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 90.2247
+ENERGY:    8500         7.9048        34.4299        29.2889         3.1196         -19918.9955      1936.5814         0.0000         0.0000      3074.6958         -14832.9751       299.9433    -17907.6710    -14829.7513       300.8716            572.9194       605.5973     50176.0391       -21.8096       -19.9471
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 8500
+ENERGY:    9000        10.8820        38.3091        27.2171         1.6952         -19778.5404      1866.0000         0.0000         0.0000      3077.2877         -14757.1493       300.1961    -17834.4370    -14749.8634       300.2827            314.3528       233.8191     50611.3321        29.9947        28.3213
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 9000
+Info: Pairlistdist is too small for 1 computes during timestep 9269.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:    9500        17.0568        35.3208        28.7848         1.6289         -19796.7489      1832.9209         0.0000         0.0000      3093.5549         -14787.4818       301.7830    -17881.0367    -14786.8623       300.8977            -87.8113      -159.3422     50593.6431        -0.2668        -3.2745
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 9500
+Info: Pairlistdist is too small for 1 computes during timestep 9949.
+TIMING: 10000  CPU: 105.37, 0.0112167/step  Wall: 105.701, 0.0112638/step, 0.125154 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 10000  averaging 16.351 ns/day, 0.0105681 sec/step with standard deviation 0.000983854
+Info: 1 pairlist warnings in past 100 steps.
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:   10000        13.7032        35.5501        32.9600         2.5358         -19923.4931      1913.5869         0.0000         0.0000      3120.6459         -14804.5112       304.4258    -17925.1571    -14798.5125       301.8271            226.4835       209.7980     51081.2870       -10.0106       -12.1185
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 10000
+Info: Pairlistdist is too small for 1 computes during timestep 10139.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   10500        14.5225        30.8272        25.9215         2.6554         -19840.7090      1835.7574         0.0000         0.0000      3073.7931         -14857.2319       299.8552    -17931.0250    -14852.3602       300.3458              6.3829         5.0351     50550.7162       -10.3663        -6.9987
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 10500
+ENERGY:   11000        12.3357        28.2799        26.1902         5.2301         -19633.9819      1769.3625         0.0000         0.0000      3099.5616         -14693.0220       302.3690    -17792.5836    -14697.4117       300.8965           -224.6797      -207.0707     50578.5755        44.2178        37.9663
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 11000
+Info: Pairlistdist is too small for 1 computes during timestep 11418.
+Info: 12 pairlist warnings in past 100 steps.
+ENERGY:   11500        13.5562        44.4041        26.7177         5.3794         -19802.8282      1797.4186         0.0000         0.0000      3103.3627         -14811.9894       302.7398    -17915.3521    -14812.9252       301.5475           -356.5236      -455.2995     50617.9852       -14.1575       -10.9955
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 11500
+ENERGY:   12000        15.8957        37.7790        26.2139         2.1926         -19816.7822      1880.4840         0.0000         0.0000      3075.4895         -14778.7275       300.0207    -17854.2169    -14774.9483       297.9889             90.0328       111.2936     50594.3727       -10.0390       -15.7095
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 12000
+Info: Pairlistdist is too small for 1 computes during timestep 12029.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 12139.
+Info: 1 pairlist warnings in past 100 steps.
+LDB: ============= START OF LOAD BALANCING ============== 127.931
+LDB: ============== END OF LOAD BALANCING =============== 127.931
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 127.931
+LDB: ============= START OF LOAD BALANCING ============== 128.902
+LDB: Largest compute 13 load 0.074518 is 7.9% of average load 0.937880
+LDB: Average compute 0.010358 is 1.1% of average load 0.937880
+LDB: TIME 128.902 LOAD: AVG 0.93788 MAX 0.970278  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 128.902 LOAD: AVG 0.93788 MAX 0.970278  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 128.902 LOAD: AVG 0.93788 MAX 0.943882  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 128.902
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 128.902
+ENERGY:   12500        12.9916        42.1745        33.9675         2.8796         -19574.2256      1736.0695         0.0000         0.0000      3067.8858         -14678.2570       299.2789    -17746.1428    -14669.1440       299.7345           -418.6740      -387.8134     51028.7372       -10.3034       -13.5844
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 12500
+ENERGY:   13000        17.3323        36.3006        26.2504         4.7498         -19705.0554      1820.5975         0.0000         0.0000      3090.8115         -14709.0132       301.5154    -17799.8247    -14705.1137       302.7557           -300.9770      -283.0655     51102.5028       -12.2005       -12.2030
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 13000
+ENERGY:   13500        13.6271        37.6424        30.8749         4.1177         -19711.0417      1786.0133         0.0000         0.0000      3138.8537         -14699.9126       306.2020    -17838.7663    -14695.2402       302.2424           -352.1802      -367.5929     50830.7587        32.6436        36.7017
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 13500
+Info: Pairlistdist is too small for 1 computes during timestep 13669.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 13749.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   14000        17.4383        33.4824        28.0661         1.7067         -19800.4391      1893.4705         0.0000         0.0000      3073.4908         -14752.7844       299.8257    -17826.2751    -14742.5439       299.1854            -16.8942        52.6347     50938.0010        10.0878         3.2559
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 14000
+Info: Pairlistdist is too small for 1 computes during timestep 14099.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   14500        16.0070        33.4781        33.5256         6.5120         -19841.1029      1905.4712         0.0000         0.0000      3106.8568         -14739.2522       303.0806    -17846.1091    -14731.9385       300.9034            167.7246       167.8614     51037.3484         5.6518         7.4112
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 14500
+Info: Pairlistdist is too small for 1 computes during timestep 14569.
+Info: 1 pairlist warnings in past 100 steps.
+TIMING: 15000  CPU: 152.704, 0.00946674/step  Wall: 153.188, 0.00949734/step, 0.0923352 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 15000  averaging 16.9226 ns/day, 0.0102112 sec/step with standard deviation 0.000930692
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:   15000        12.5808        26.7244        27.1240         1.3801         -19703.1384      1855.3525         0.0000         0.0000      3143.4537         -14636.5228       306.6507    -17779.9766    -14627.4013       302.5743           -287.4142      -286.3522     51315.0468       -12.7238       -14.3405
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 15000
+Info: Pairlistdist is too small for 1 computes during timestep 15238.
+Info: 2 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 15318.
+Info: 2 pairlist warnings in past 100 steps.
+ENERGY:   15500        10.6751        39.4202        22.9751         1.4110         -19691.1231      1823.8391         0.0000         0.0000      3104.6074         -14688.1953       302.8612    -17792.8027    -14671.9759       302.7507            -77.5274      -101.7141     51134.8547         5.1699         3.1429
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 15500
+ENERGY:   16000         8.4585        29.5212        33.3186         4.7332         -19749.7996      1760.0917         0.0000         0.0000      3153.2772         -14760.3993       307.6090    -17913.6765    -14760.4897       302.9808           -512.8638      -497.6591     51052.8013       -33.0493       -35.0555
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 16000
+LDB: ============= START OF LOAD BALANCING ============== 165.47
+LDB: ============== END OF LOAD BALANCING =============== 165.47
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 165.47
+LDB: ============= START OF LOAD BALANCING ============== 166.417
+LDB: Largest compute 9 load 0.072671 is 7.8% of average load 0.933489
+LDB: Average compute 0.010259 is 1.1% of average load 0.933489
+LDB: TIME 166.417 LOAD: AVG 0.933489 MAX 0.94395  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 166.417 LOAD: AVG 0.933489 MAX 0.94395  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 166.417 LOAD: AVG 0.933489 MAX 0.94395  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 166.417
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 166.417
+ENERGY:   16500        18.9945        33.1175        27.6374         2.5741         -19711.6590      1835.9129         0.0000         0.0000      3005.8496         -14787.5731       293.2272    -17793.4227    -14789.1955       301.7550            148.7400       167.5622     50670.9482         4.1422         5.1041
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 16500
+ENERGY:   17000        16.1117        33.0608        29.3466         2.1516         -19762.5794      1810.2861         0.0000         0.0000      3097.7738         -14773.8488       302.1946    -17871.6227    -14769.3395       302.5688           -387.4166      -345.5768     51212.2927       -16.2696       -15.6243
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 17000
+Info: Pairlistdist is too small for 1 computes during timestep 17319.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   17500        14.1728        31.6401        25.6702         2.8554         -19816.7742      1874.6417         0.0000         0.0000      3052.0206         -14815.7734       297.7312    -17867.7941    -14809.5282       298.8873             63.3659        85.1591     50835.8233        16.6274        17.8465
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 17500
+ENERGY:   18000        10.9746        31.6548        30.0756         2.0965         -19846.0166      1875.1094         0.0000         0.0000      3020.4411         -14875.6648       294.6506    -17896.1058    -14879.7811       298.6604            108.8517       159.0202     50579.9433        -8.4002        -9.7126
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 18000
+ENERGY:   18500        16.1325        38.2459        30.8195         3.9949         -19862.7822      1904.3778         0.0000         0.0000      3090.1858         -14779.0257       301.4543    -17869.2115    -14776.4417       299.7729             23.2410        53.9941     50479.0873        -4.4035        -0.2671
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 18500
+Info: Pairlistdist is too small for 1 computes during timestep 18549.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   19000        11.2427        36.8282        25.7560         3.8203         -19823.8012      1837.2587         0.0000         0.0000      3098.7749         -14810.1204       302.2922    -17908.8953    -14808.5887       301.1238             55.6525       -15.9653     50271.2961         6.5080         0.7762
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 19000
+Info: Pairlistdist is too small for 1 computes during timestep 19299.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 19389.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   19500        15.5576        36.8943        30.8541         6.2976         -19584.7813      1701.0176         0.0000         0.0000      3029.7164         -14764.4438       295.5554    -17794.1602    -14761.7538       300.2491           -796.7968      -753.2174     50807.2032       -13.4026       -14.5000
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 19500
+TIMING: 20000  CPU: 199.779, 0.00941511/step  Wall: 200.404, 0.00944319/step, 0.0786933 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 20000  averaging 17.2469 ns/day, 0.0100192 sec/step with standard deviation 0.000851421
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:   20000        19.3958        31.2388        26.9413         1.5235         -19802.0378      1859.2374         0.0000         0.0000      3085.9313         -14777.7698       301.0393    -17863.7011    -14772.7888       301.7862            246.5143       316.0716     50364.7535       -17.8476       -17.5462
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 20000
+LDB: ============= START OF LOAD BALANCING ============== 203.25
+LDB: ============== END OF LOAD BALANCING =============== 203.25
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 203.25
+LDB: ============= START OF LOAD BALANCING ============== 204.19
+LDB: Largest compute 14 load 0.079605 is 8.6% of average load 0.929265
+LDB: Average compute 0.010288 is 1.1% of average load 0.929265
+LDB: TIME 204.191 LOAD: AVG 0.929265 MAX 0.937033  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 204.191 LOAD: AVG 0.929265 MAX 0.937033  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 204.191 LOAD: AVG 0.929265 MAX 0.937033  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 204.191
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 204.191
+ENERGY:   20500        12.3757        27.6145        26.5008         3.3140         -19869.0038      1934.8626         0.0000         0.0000      3055.7904         -14808.5458       298.0990    -17864.3362    -14802.4142       299.3916            372.1222       312.3154     50483.2860         9.8456         8.2671
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 20500
+Info: Pairlistdist is too small for 1 computes during timestep 20538.
+Info: 2 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 20979.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   21000        17.3063        43.7344        27.0564         2.2316         -19857.2833      1914.1096         0.0000         0.0000      3076.9152         -14775.9299       300.1598    -17852.8451    -14780.9562       301.6988             88.6238       202.6544     50531.7880       -18.3124       -14.4433
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 21000
+Info: Pairlistdist is too small for 1 computes during timestep 21439.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   21500        17.0225        33.7852        26.3371         2.1231         -19892.5344      1900.3329         0.0000         0.0000      3094.6962         -14818.2374       301.8943    -17912.9335    -14809.9438       302.9177            183.0073        32.2353     50444.4899        -2.6728        -5.9911
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 21500
+ENERGY:   22000        11.2950        48.4423        28.9457         4.1851         -19743.5341      1766.1638         0.0000         0.0000      3063.1209         -14821.3812       298.8141    -17884.5021    -14819.7222       300.8440           -625.2421      -649.9613     51498.2404        -1.2920         0.1781
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 22000
+ENERGY:   22500        17.0922        36.1092        33.6974         5.1639         -19828.0350      1881.7150         0.0000         0.0000      3069.1569         -14785.1005       299.4029    -17854.2574    -14780.1500       300.6489            204.7880       200.3124     50863.3656       -16.0237       -12.0715
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 22500
+Info: Pairlistdist is too small for 1 computes during timestep 22989.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   23000        15.5178        43.9363        31.9334         3.8865         -19791.8091      1898.5261         0.0000         0.0000      3163.7557         -14634.2534       308.6312    -17798.0090    -14626.0820       302.1006            599.6553       501.1311     50829.1715        13.3992        14.2848
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 23000
+ENERGY:   23500        16.6114        42.1565        30.9812         2.2543         -19737.8471      1842.0483         0.0000         0.0000      3084.0299         -14719.7654       300.8538    -17803.7953    -14713.7585       303.9508           -126.0883      -192.9755     51050.8606       -25.8945       -23.3084
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 23500
+ENERGY:   24000        23.0840        41.1751        27.1360         2.9091         -19888.6806      1899.8892         0.0000         0.0000      3028.3067         -14866.1805       295.4179    -17894.4872    -14860.8033       302.4481            117.5629        99.7402     50648.1971         5.0588         4.3683
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 24000
+Info: Pairlistdist is too small for 1 computes during timestep 24039.
+Info: 1 pairlist warnings in past 100 steps.
+LDB: ============= START OF LOAD BALANCING ============== 240.966
+LDB: ============== END OF LOAD BALANCING =============== 240.966
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 240.966
+LDB: ============= START OF LOAD BALANCING ============== 241.887
+LDB: Largest compute 12 load 0.071773 is 7.9% of average load 0.909609
+LDB: Average compute 0.010034 is 1.1% of average load 0.909609
+LDB: TIME 241.888 LOAD: AVG 0.909609 MAX 0.911232  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 241.888 LOAD: AVG 0.909609 MAX 0.911232  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 241.888 LOAD: AVG 0.909609 MAX 0.911232  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 241.888
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 241.888
+ENERGY:   24500        12.9868        43.7419        26.4545         0.8251         -19895.0875      1847.4862         0.0000         0.0000      3074.3064         -14889.2866       299.9053    -17963.5930    -14880.5160       297.6645            -87.4729      -230.9992     50797.5935        -1.5135        -3.3836
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 24500
+Info: Pairlistdist is too small for 1 computes during timestep 24689.
+Info: 1 pairlist warnings in past 100 steps.
+TIMING: 25000  CPU: 246.681, 0.00938033/step  Wall: 247.476, 0.00941429/step, 0.065377 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 25000  averaging 17.4577 ns/day, 0.00989822 sec/step with standard deviation 0.000785411
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:   25000        13.9313        31.3016        28.4172         2.0888         -19747.3332      1787.2129         0.0000         0.0000      3039.3768         -14845.0045       296.4978    -17884.3813    -14839.3305       299.5003           -356.6026      -348.1572     50921.8415        -9.9656        -9.5610
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 25000
+ENERGY:   25500        13.6304        32.7551        25.8538         4.4101         -19710.6849      1817.9260         0.0000         0.0000      3136.6777         -14679.4318       305.9897    -17816.1095    -14671.7482       301.4070           -290.4449      -164.8939     50956.8329         2.8254        -1.8742
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 25500
+Info: Pairlistdist is too small for 1 computes during timestep 25739.
+Info: 2 pairlist warnings in past 100 steps.
+ENERGY:   26000        13.2590        27.9888        25.6146         2.3511         -19590.6671      1766.1345         0.0000         0.0000      3081.4773         -14673.8418       300.6048    -17755.3191    -14673.6208       303.9414           -308.7109      -306.0113     50678.2092        27.1498        23.2087
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 26000
+ENERGY:   26500        15.5690        39.8489        29.8216         4.2753         -19799.4896      1869.9307         0.0000         0.0000      3099.4537         -14740.5904       302.3584    -17840.0441    -14738.5391       302.4970            414.9438       341.7517     50449.4456       -10.1282        -8.2446
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 26500
+Info: Pairlistdist is too small for 1 computes during timestep 26929.
+Info: 2 pairlist warnings in past 100 steps.
+ENERGY:   27000        14.5681        34.9786        23.6447         2.6053         -19797.2055      1825.9566         0.0000         0.0000      3008.0045         -14887.4476       293.4374    -17895.4521    -14888.9415       300.6595           -167.0308      -137.8925     50356.5918        -7.5340       -12.8884
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 27000
+Info: Pairlistdist is too small for 1 computes during timestep 27409.
+Info: 2 pairlist warnings in past 100 steps.
+ENERGY:   27500        12.1842        42.4492        28.0585         3.6510         -19714.4875      1786.0798         0.0000         0.0000      3084.9437         -14757.1210       300.9430    -17842.0647    -14759.6068       300.0960           -387.3711      -399.1455     50977.8435       -12.6187       -15.3205
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 27500
+Info: Pairlistdist is too small for 1 computes during timestep 27819.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   28000        18.4372        36.8642        27.8343         2.9473         -19820.6198      1821.2549         0.0000         0.0000      3145.5624         -14767.7195       306.8565    -17913.2819    -14764.1736       302.4188           -100.6998      -143.5154     50840.0835        19.0085        21.0194
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 28000
+Info: Pairlistdist is too small for 1 computes during timestep 28019.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 28109.
+Info: 1 pairlist warnings in past 100 steps.
+LDB: ============= START OF LOAD BALANCING ============== 278.271
+LDB: ============== END OF LOAD BALANCING =============== 278.271
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 278.271
+Info: Pairlistdist is too small for 1 computes during timestep 28339.
+LDB: ============= START OF LOAD BALANCING ============== 279.201
+LDB: Largest compute 11 load 0.074935 is 8.2% of average load 0.911548
+LDB: Average compute 0.010079 is 1.1% of average load 0.911548
+LDB: TIME 279.201 LOAD: AVG 0.911548 MAX 0.929803  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 279.201 LOAD: AVG 0.911548 MAX 0.929803  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 279.201 LOAD: AVG 0.911548 MAX 0.929803  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 279.201
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 279.201
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   28500        14.2029        41.5286        29.2708         2.1993         -19781.2315      1827.4310         0.0000         0.0000      3065.6047         -14800.9942       299.0564    -17866.5990    -14795.8146       302.6715            -19.0070       -61.8483     50942.8393        11.3964         7.7516
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 28500
+ENERGY:   29000        15.6851        37.3791        27.7876         1.9802         -19694.7498      1794.6267         0.0000         0.0000      3138.9962         -14678.2950       306.2159    -17817.2912    -14673.3951       299.7829           -373.4331      -404.2354     51190.9543         8.9766         8.5581
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 29000
+Info: Pairlistdist is too small for 1 computes during timestep 29329.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   29500        16.3073        38.8139        30.9160         2.5391         -19915.0569      1900.0768         0.0000         0.0000      3042.7101         -14883.6937       296.8230    -17926.4038    -14879.2291       300.9704            160.4915       164.4779     50441.4442        -4.8313        -6.3565
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 29500
+Info: Pairlistdist is too small for 1 computes during timestep 29699.
+Info: 1 pairlist warnings in past 100 steps.
+TIMING: 30000  CPU: 293.191, 0.00930193/step  Wall: 294.036, 0.00931204/step, 0.0517335 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 30000  averaging 17.6317 ns/day, 0.00980052 sec/step with standard deviation 0.000742135
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:   30000        14.0883        35.9075        29.3096         1.7852         -19833.8740      1881.9230         0.0000         0.0000      3120.9923         -14749.8680       304.4596    -17870.8603    -14749.6042       301.0033           -115.1852      -164.3950     51078.0321       -15.6473       -13.1868
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 30000
+ENERGY:   30500        21.0470        33.7784        26.2766         1.9130         -19841.2149      1897.7237         0.0000         0.0000      3032.6118         -14827.8643       295.8379    -17860.4761    -14829.0635       302.6960             57.5222        65.5766     51129.6776        -6.3710        -4.4273
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 30500
+ENERGY:   31000        13.7883        38.5188        27.6061         3.7823         -19682.7524      1791.1670         0.0000         0.0000      3117.8425         -14690.0474       304.1523    -17807.8899    -14683.9606       302.0222           -156.0750      -202.3157     50756.2875        26.4249        19.8043
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 31000
+ENERGY:   31500        11.5255        28.1194        28.7587         3.4242         -19799.4018      1893.9305         0.0000         0.0000      3075.6235         -14758.0199       300.0338    -17833.6435    -14745.5739       300.8230            107.1429       215.6916     50798.3293        13.1706        13.5280
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 31500
+Info: Pairlistdist is too small for 1 computes during timestep 31718.
+Info: 2 pairlist warnings in past 100 steps.
+ENERGY:   32000        15.8556        41.7169        28.0499         3.1484         -19768.2713      1886.6259         0.0000         0.0000      3156.3413         -14636.5333       307.9080    -17792.8746    -14638.2004       300.5369            282.9594       278.4472     50956.5543        10.1207        13.1687
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 32000
+Info: Pairlistdist is too small for 1 computes during timestep 32099.
+Info: 1 pairlist warnings in past 100 steps.
+LDB: ============= START OF LOAD BALANCING ============== 316.185
+LDB: ============== END OF LOAD BALANCING =============== 316.185
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 316.185
+LDB: ============= START OF LOAD BALANCING ============== 317.117
+LDB: Largest compute 9 load 0.075241 is 8.1% of average load 0.927735
+LDB: Average compute 0.010141 is 1.1% of average load 0.927735
+LDB: TIME 317.117 LOAD: AVG 0.927735 MAX 0.927735  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 317.117 LOAD: AVG 0.927735 MAX 0.927735  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 317.117 LOAD: AVG 0.927735 MAX 0.927735  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 317.117
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 317.118
+ENERGY:   32500         9.1931        33.4041        28.2073         2.5130         -19735.0075      1872.8425         0.0000         0.0000      3095.2863         -14693.5612       301.9519    -17788.8475    -14691.1054       300.9758            213.4704       157.8827     51051.3643       -14.0436       -11.7482
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 32500
+ENERGY:   33000        13.0982        37.6842        33.1535         5.0803         -19906.2517      1938.2864         0.0000         0.0000      3125.0298         -14753.9191       304.8535    -17878.9490    -14747.3129       301.6451            472.6410       557.2425     50590.2098        -3.7719        -4.5306
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 33000
+Info: Pairlistdist is too small for 1 computes during timestep 33388.
+Info: 2 pairlist warnings in past 100 steps.
+ENERGY:   33500        13.1050        47.7729        28.3241         2.1747         -19833.3579      1837.8134         0.0000         0.0000      3031.0517         -14873.1162       295.6857    -17904.1679    -14867.1154       299.9275           -373.0882      -315.2760     51405.9491         0.2550        -0.4756
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 33500
+ENERGY:   34000        13.6296        34.6823        24.3224         2.5925         -19997.6133      1993.7308         0.0000         0.0000      3093.6316         -14835.0242       301.7905    -17928.6558    -14840.5186       298.8466            655.9358       688.4026     50592.2896       -23.2046       -17.8068
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 34000
+Info: Pairlistdist is too small for 1 computes during timestep 34009.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 34169.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   34500        13.3334        34.5469        25.5890         3.3687         -19780.4761      1867.4866         0.0000         0.0000      3052.8862         -14783.2654       297.8157    -17836.1516    -14771.6192       300.0675             39.1438       114.4982     50760.1219        -0.2248         1.9348
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 34500
+Info: Pairlistdist is too small for 1 computes during timestep 34509.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 34888.
+Info: 2 pairlist warnings in past 100 steps.
+TIMING: 35000  CPU: 340.204, 0.00940263/step  Wall: 341.593, 0.00951148/step, 0.0396312 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 35000  averaging 17.7063 ns/day, 0.00975923 sec/step with standard deviation 0.000686225
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:   35000        19.2412        30.5772        28.2640         3.1802         -19762.7445      1816.5724         0.0000         0.0000      3112.0511         -14752.8586       303.5874    -17864.9097    -14750.8976       302.2672           -178.8027       -89.8801     50653.0276       -23.3998       -20.8973
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 35000
+ENERGY:   35500        14.5021        34.6008        27.5459         1.6715         -19736.7916      1804.0558         0.0000         0.0000      3102.0169         -14752.3986       302.6085    -17854.4156    -14751.5237       303.3566            -50.6573       -37.8969     50615.8929        19.5252        13.3296
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 35500
+ENERGY:   36000        10.4192        30.7322        28.0691         4.4108         -19843.7085      1931.0235         0.0000         0.0000      3123.2506         -14715.8031       304.6799    -17839.0537    -14708.6226       301.5643            350.3042       341.6313     51137.4974         7.8056         6.4200
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 36000
+Info: Pairlistdist is too small for 1 computes during timestep 36049.
+Info: 2 pairlist warnings in past 100 steps.
+LDB: ============= START OF LOAD BALANCING ============== 353.69
+LDB: ============== END OF LOAD BALANCING =============== 353.69
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 353.69
+LDB: ============= START OF LOAD BALANCING ============== 354.624
+LDB: Largest compute 11 load 0.073176 is 7.9% of average load 0.928339
+LDB: Average compute 0.010173 is 1.1% of average load 0.928339
+LDB: TIME 354.625 LOAD: AVG 0.928339 MAX 0.931371  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 354.625 LOAD: AVG 0.928339 MAX 0.931371  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 354.625 LOAD: AVG 0.928339 MAX 0.931371  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 354.625
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 354.625
+ENERGY:   36500        12.7030        31.5764        28.1651         3.9467         -19726.8421      1769.6429         0.0000         0.0000      3041.8117         -14838.9964       296.7353    -17880.8080    -14839.4307       298.7179           -575.9610      -493.4431     51050.8758        -4.2229        -6.7973
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 36500
+ENERGY:   37000        12.8330        37.4916        26.1436         1.0187         -19972.9262      1891.1941         0.0000         0.0000      3104.7052         -14899.5400       302.8707    -18004.2452    -14891.2263       297.4130             73.0880       -33.3658     50968.2562       -16.0177       -16.2221
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 37000
+Info: Pairlistdist is too small for 1 computes during timestep 37049.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   37500        18.5608        30.5720        31.8118         3.2071         -19759.8676      1868.8776         0.0000         0.0000      3079.7163         -14727.1220       300.4330    -17806.8383    -14728.8405       299.7784            -10.3979        19.8670     50944.5230        29.7965        28.3255
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 37500
+Info: Pairlistdist is too small for 1 computes during timestep 37929.
+Info: 2 pairlist warnings in past 100 steps.
+ENERGY:   38000        20.6594        31.0483        29.0190         1.7881         -19729.4860      1848.9797         0.0000         0.0000      3073.6489         -14724.3426       299.8411    -17797.9916    -14722.9943       303.7417            146.9064       195.0351     50400.2500         0.2962        -5.3990
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 38000
+ENERGY:   38500        12.8084        28.2984        27.1847         6.4641         -19738.6829      1822.3806         0.0000         0.0000      3088.0361         -14753.5106       301.2446    -17841.5467    -14749.6946       302.1170           -283.1013      -243.5447     51005.3134         1.7947         3.1058
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 38500
+Info: Pairlistdist is too small for 1 computes during timestep 38509.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   39000        13.4307        37.1335        25.1705         4.1597         -19886.6124      1884.5581         0.0000         0.0000      3069.9820         -14852.1779       299.4834    -17922.1599    -14850.9255       299.6982            198.4358       174.9123     51028.3642       -31.8196       -30.0872
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 39000
+Info: Pairlistdist is too small for 1 computes during timestep 39209.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   39500        13.6101        28.7201        28.8586         2.3022         -19675.7591      1801.2492         0.0000         0.0000      3016.6480         -14784.3710       294.2806    -17801.0190    -14784.0083       299.3825           -380.8755      -450.1497     51577.8387       -33.2677       -26.1304
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 39500
+TIMING: 40000  CPU: 387.068, 0.00937281/step  Wall: 388.549, 0.0093912/step, 0.0260867 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 40000  averaging 17.7902 ns/day, 0.00971323 sec/step with standard deviation 0.000648509
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:   40000        17.1903        31.9387        25.7765         1.2945         -19891.8586      1843.6259         0.0000         0.0000      2943.2476         -15028.7851       287.1202    -17972.0327    -15024.8088       297.7592           -559.8570      -573.4369     51310.0382       -13.6005       -18.1418
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 40000
+LDB: ============= START OF LOAD BALANCING ============== 391.924
+LDB: ============== END OF LOAD BALANCING =============== 391.924
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 391.924
+LDB: ============= START OF LOAD BALANCING ============== 392.878
+LDB: Largest compute 10 load 0.073828 is 7.8% of average load 0.943180
+LDB: Average compute 0.010364 is 1.1% of average load 0.943180
+LDB: TIME 392.878 LOAD: AVG 0.94318 MAX 0.945734  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 392.878 LOAD: AVG 0.94318 MAX 0.945734  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 392.878 LOAD: AVG 0.94318 MAX 0.945734  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 392.878
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 392.879
+ENERGY:   40500        13.0721        38.8334        31.3103         3.9171         -19756.4979      1796.8378         0.0000         0.0000      3059.8979         -14812.6294       298.4997    -17872.5274    -14805.9902       296.3839           -173.6729      -163.1585     50236.4447       -17.3935       -25.2952
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 40500
+ENERGY:   41000        14.1586        36.8798        24.9247         1.3279         -19680.3372      1786.4070         0.0000         0.0000      3064.9129         -14751.7263       298.9889    -17816.6392    -14745.5152       300.4492           -168.7527      -209.8624     50564.3171        -2.0731        -1.4786
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 41000
+Info: Pairlistdist is too small for 1 computes during timestep 41359.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   41500        11.8948        45.3349        35.3065         3.0572         -19758.5001      1821.4542         0.0000         0.0000      3027.2376         -14814.2149       295.3136    -17841.4524    -14804.0531       301.3583             32.1919        90.4984     50323.9779        22.2692        22.4420
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 41500
+Info: Pairlistdist is too small for 1 computes during timestep 41999.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   42000        20.6147        35.4866        29.6068         1.6396         -19733.9206      1816.1335         0.0000         0.0000      3043.1049         -14787.3346       296.8615    -17830.4394    -14785.5439       301.5554            -96.6626      -118.5037     50824.1462       -15.1459       -10.5913
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 42000
+Info: Pairlistdist is too small for 1 computes during timestep 42018.
+Info: 2 pairlist warnings in past 100 steps.
+ENERGY:   42500        14.8759        36.7230        28.1565         2.4616         -19907.3319      1883.9500         0.0000         0.0000      3078.7450         -14862.4199       300.3383    -17941.1649    -14852.1428       299.2602           -125.6058       -59.6515     50958.3882        14.2529        16.0495
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 42500
+ENERGY:   43000        15.5463        30.3473        27.8217         3.7080         -19700.4062      1729.0762         0.0000         0.0000      3059.7139         -14834.1928       298.4817    -17893.9067    -14831.6767       298.8279           -601.5848      -532.8727     50648.2662        -0.8288        -1.6431
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 43000
+Info: Pairlistdist is too small for 1 computes during timestep 43099.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   43500        15.3696        38.6190        27.3954         1.1461         -19746.7900      1890.9989         0.0000         0.0000      3059.4785         -14713.7826       298.4588    -17773.2610    -14715.4027       301.5710              4.7949        37.5166     51637.7247        -3.6219        -5.6339
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 43500
+ENERGY:   44000        10.7752        36.8467        32.4136         2.5422         -19808.5398      1890.9260         0.0000         0.0000      3109.0505         -14725.9856       303.2946    -17835.0361    -14719.5126       299.9518             80.6820       153.6715     50915.3007        13.3237        15.8591
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 44000
+LDB: ============= START OF LOAD BALANCING ============== 429.613
+LDB: ============== END OF LOAD BALANCING =============== 429.613
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 429.614
+Info: Pairlistdist is too small for 1 computes during timestep 44369.
+LDB: ============= START OF LOAD BALANCING ============== 430.608
+LDB: Largest compute 14 load 0.077238 is 8.1% of average load 0.947909
+LDB: Average compute 0.010442 is 1.1% of average load 0.947909
+LDB: TIME 430.608 LOAD: AVG 0.947909 MAX 0.985193  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 430.608 LOAD: AVG 0.947909 MAX 0.985193  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 430.608 LOAD: AVG 0.947909 MAX 0.957764  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 430.608
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 430.608
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   44500        11.8693        36.8524        26.8711         1.4579         -19812.5505      1890.5215         0.0000         0.0000      2993.5379         -14851.4404       292.0261    -17844.9782    -14852.3988       299.6856              3.8474        26.9536     51021.4383       -34.4497       -34.7729
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 44500
+Info: Pairlistdist is too small for 1 computes during timestep 44649.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 44779.
+Info: 1 pairlist warnings in past 100 steps.
+TIMING: 45000  CPU: 435.227, 0.00963179/step  Wall: 436.834, 0.00965693/step, 0.0134124 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 45000  averaging 17.8016 ns/day, 0.00970697 sec/step with standard deviation 0.000606915
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:   45000        12.0717        34.5002        27.8040         1.6551         -19858.2721      1939.6508         0.0000         0.0000      3133.1245         -14709.4658       305.6431    -17842.5902    -14708.8790       298.8173            477.1013       423.5526     51074.5205       -40.5093       -39.0345
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 45000
+ENERGY:   45500        16.7903        39.2531        25.2636         1.9537         -19885.9839      1886.2767         0.0000         0.0000      3069.3333         -14847.1133       299.4201    -17916.4466    -14839.5603       300.2559             92.3809        18.6716     50944.5223         3.3624         0.5278
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 45500
+Info: Pairlistdist is too small for 1 computes during timestep 45809.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   46000        19.7353        40.8421        22.9564         3.5118         -19704.5805      1859.9124         0.0000         0.0000      3100.8718         -14656.7508       302.4968    -17757.6225    -14654.3469       302.2753            189.5463       113.0303     50930.6726       -37.6674       -39.4772
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 46000
+ENERGY:   46500        16.3519        32.4376        28.4101         5.9401         -19808.8322      1912.9006         0.0000         0.0000      3098.9643         -14713.8276       302.3107    -17812.7919    -14710.9921       302.9293            257.6379       194.1218     51021.3093         4.5099         4.5918
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 46500
+Info: Pairlistdist is too small for 1 computes during timestep 46769.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   47000        13.1420        32.8494        34.9444         6.5184         -19702.2871      1833.8816         0.0000         0.0000      3102.0206         -14678.9307       302.6089    -17780.9513    -14681.2779       304.1410             14.9505        60.2967     50958.3491         4.2935         2.3801
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 47000
+Info: Pairlistdist is too small for 1 computes during timestep 47079.
+Info: 1 pairlist warnings in past 100 steps.
+Info: Pairlistdist is too small for 1 computes during timestep 47209.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   47500         9.7874        43.4573        27.1116         1.3525         -19824.8308      1873.4718         0.0000         0.0000      3068.6345         -14801.0157       299.3520    -17869.6502    -14791.9049       299.9401             48.1377        88.4434     50793.8844       -15.4805       -13.0672
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 47500
+Info: Pairlistdist is too small for 1 computes during timestep 47689.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   48000        14.3174        43.8693        26.8600         2.3002         -19784.3773      1883.5359         0.0000         0.0000      3158.1401         -14655.3545       308.0834    -17813.4945    -14650.3389       301.3770            146.6218       238.6867     50664.6853        13.6464        15.0236
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 48000
+Info: Pairlistdist is too small for 1 computes during timestep 48129.
+Info: 1 pairlist warnings in past 100 steps.
+LDB: ============= START OF LOAD BALANCING ============== 468.572
+LDB: ============== END OF LOAD BALANCING =============== 468.572
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 468.572
+LDB: ============= START OF LOAD BALANCING ============== 469.542
+LDB: Largest compute 11 load 0.075680 is 8.1% of average load 0.937770
+LDB: Average compute 0.010289 is 1.1% of average load 0.937770
+LDB: TIME 469.542 LOAD: AVG 0.93777 MAX 0.969439  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 None MEM: 0.071743 MB
+LDB: TIME 469.542 LOAD: AVG 0.93777 MAX 0.969439  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: TIME 469.542 LOAD: AVG 0.93777 MAX 0.941499  PROXIES: TOTAL 8 MAXPE 4 MAXPATCH 1 RefineTorusLB MEM: 0.071743 MB
+LDB: ============== END OF LOAD BALANCING =============== 469.542
+Info: useSync: 0 useProxySync: 0
+LDB: =============== DONE WITH MIGRATION ================ 469.542
+ENERGY:   48500        12.4661        39.8598        27.9108         1.5854         -19579.3201      1721.0261         0.0000         0.0000      3032.8066         -14743.6652       295.8569    -17776.4718    -14735.0906       298.8290           -516.0918      -466.1284     50743.5483        -4.7131        -4.8102
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 48500
+Info: Pairlistdist is too small for 1 computes during timestep 48869.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   49000        14.1523        36.2596        26.7421         2.3658         -19632.4160      1769.8204         0.0000         0.0000      3081.1029         -14701.9729       300.5683    -17783.0757    -14701.3623       301.8143           -562.9861      -581.6780     51172.9808        18.6432        19.1855
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 49000
+Info: Pairlistdist is too small for 1 computes during timestep 49169.
+Info: 1 pairlist warnings in past 100 steps.
+ENERGY:   49500        16.1959        31.6002        32.1479         1.5699         -19735.9154      1921.3181         0.0000         0.0000      3115.1891         -14617.8944       303.8935    -17733.0835    -14620.3628       303.4131            769.4657       799.2443     50088.7487        26.1185        31.1394
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 49500
+Info: Pairlistdist is too small for 1 computes during timestep 49798.
+Info: 2 pairlist warnings in past 100 steps.
+TIMING: 50000  CPU: 482.854, 0.00952541/step  Wall: 484.466, 0.0095264/step, 0 hours remaining, 0.071743 MB of memory in use.
+PERFORMANCE: 50000  averaging 17.8348 ns/day, 0.00968891 sec/step with standard deviation 0.000575047
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:   50000        10.8645        32.6971        29.6003         1.3508         -19824.0389      1859.7958         0.0000         0.0000      3086.3046         -14803.4257       301.0757    -17889.7304    -14790.0923       302.4312            -36.3861        66.9303     50841.8930        -6.8020        -6.1027
+
+WRITING COORDINATES TO DCD FILE npt.dcd AT STEP 50000
+WRITING EXTENDED SYSTEM TO OUTPUT FILE AT STEP 50000
+CLOSING EXTENDED SYSTEM TRAJECTORY FILE
+WRITING COORDINATES TO OUTPUT FILE AT STEP 50000
+CLOSING COORDINATE DCD FILE npt.dcd
+WRITING VELOCITIES TO OUTPUT FILE AT STEP 50000
+The last velocity output (seq=-2) takes 0.000 seconds, 0.072 MB of memory in use
+====================================================
+
+WallClock: 484.498657  CPUTime: 482.888763  Memory: 0.071743 MB
+[Partition 0][Node 0] End of program

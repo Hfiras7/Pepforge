@@ -970,7 +970,13 @@ def test_energy_single_point_is_available_and_requires_the_namd_option() -> None
     }
     assert ENERGY_SINGLE_POINT in without
     assert ENERGY_SINGLE_POINT not in with_option
-    assert without - with_option == {ENERGY_SINGLE_POINT}
+    # Étape 9 (M9.1) : point unique PME du système solvaté et minimisation demandent la même
+    # option ; geometry.after_minimization reste non implémenté (indisponible avec ou sans).
+    assert without - with_option == {
+        ENERGY_SINGLE_POINT,
+        "energy.single_point_pme",
+        "energy.minimization",
+    }
     other = {c.control_id for c in unavailable(LEVEL1, enabled_options=frozenset({"autre"}))}
     assert ENERGY_SINGLE_POINT in other
 
@@ -982,7 +988,10 @@ def test_audit_names_the_namd_option_for_a_missing_single_point() -> None:
     assert energy.message.endswith(
         "demandé mais non exécuté par cette préparation (demande l'option psfgen et NAMD)"
     )
-    assert "demande l'option" not in results["energy.minimization"].message
+    assert results["energy.minimization"].message.endswith(
+        "demandé mais non exécuté par cette préparation (demande l'option psfgen et NAMD)"
+    )
+    assert "demande l'option" not in results["geometry.after_minimization"].message
 
 
 def test_level_1_without_the_single_point_check_is_refused_by_run_stage(
