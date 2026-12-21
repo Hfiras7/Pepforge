@@ -92,6 +92,7 @@ Compte : **6 lignes faites** pour l'étape 8. Hors de l'étape 8 : lecture PDB (
 | `charmm_water_ions.py` | conforme (fichiers dérivés égaux au toppar figé) | `a24d3dd` | — |
 | `module04_checks.py` | 248/248 (audit : sept `solvation.*` au niveau 0, demandés mais non exécutés) | `4c98eee` | YAML recommité en M8.1 |
 | `pytest` (suite complète, copie détachée de `a24d3dd`) | **2 630 réussis, 21 sautés nommés** (17 `external`, 4 jonctions « Windows seulement »), code 0 | `a24d3dd` | journal hors dépôt, `etape-08/m8.2/journaux/` |
+| `pytest` après le test de R6 | **2 631 réussis, 21 sautés nommés**, code 0 | `490ac5c` (`src/` égal à `a24d3dd`) | — |
 | `pytest --run-external -m external` (psfgen et NAMD figés, boîte réelle) | **17/17** (4 de X1, 13 de l'étape 8) | `a24d3dd` | idem |
 | CI | 5/5 (Linux 3.11, 3.12, 3.13 ; Windows 3.11, 3.13) | `a24d3dd` | — |
 
