@@ -4,7 +4,7 @@
 
 Le bilan porte sur les douze peptides de référence de l'étape X1 (onze de l'étape 6 et Ac-GGG-NHMe), **peptide libre seul**, dans un cube d'eau TIP3 du toppar figé, neutralisé puis salé en NaCl. Aucune dynamique, aucune minimisation, aucun lancement de NAMD à l'étape 8 (Q-M8-8). Aucun cas n'est déclaré prêt pour une dynamique moléculaire.
 
-**Statut :** *(laissé vide : il s'inscrit après l'inspection de Firas, section 9)*
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (décision de Firas du 21 décembre 2026, après son inspection visuelle des 12 systèmes dans VMD, section 9 ; 13 limitations, sans ajout). *Historique : jusqu'à cette inspection, le statut était laissé vide.*
 
 Périmètre : peptide libre seul ; le complexe est l'étape 12 ; le point unique NAMD avec PME, la minimisation et l'équilibration sont l'étape 9.
 
@@ -37,7 +37,7 @@ Les 13 limitations de M8.1 ([document M8.1](../etape-08/m8.1/M8.1-solvatation.md
 | Cadrage | Q-M8-1 à 12, sans code ni branche (hors dépôt, `etape-08/cadrage-etape-8.md`) | — | — |
 | M8.0 | relevés R1 à R7, table attendue, boîte d'eau de CHARMM-GUI déposée et relevée, pavage, sans code (hors dépôt, `etape-08/m8.0/`) | — | — |
 | M8.1 | code, tests, validation, campagne de défauts, document | #51 | `a24d3dd` (17 décembre 2026) |
-| M8.2 | ce bilan, catalogue 17.2 (R6, R7), test de R6, paquet d'inspection hors dépôt | (cette PR) | — |
+| M8.2 | ce bilan, catalogue 17.2 (R6, R7), test de R6, paquet d'inspection hors dépôt, inspection de Firas | #52 | (cette PR) |
 
 ## 2. Fonctionnalités
 
@@ -137,6 +137,8 @@ Hors dépôt, comme la boîte : `etape-08/m8.2/inspection/` (62 fichiers, `SHA25
 
 Liste de contrôle `liste-controle-inspection.md` (SHA-256 `2df2ff88cec183e7c7a9fd7b7c082cdf857c299a6d14d1b110033fc9ee458ade`, corrigée le 21 décembre 2026 ; version inspectée du 17 décembre gardée sous `liste-controle-inspection-v1-17-12.md`, `65f208b31f8e411730f62c49fc2f38ceaf8dac6580a4d6f3fd01db5a0fdc74a7`), sept points avec leurs commandes VMD : cellule cubique au côté de la table (`pbc box`), peptide au centre, aucune eau dans le peptide, pas de vide visible dans l'eau hors des faces, ions loin du peptide, ions loin entre eux, nombres d'eaux et d'ions. Relevés joints (images comprises) : centre du peptide − `cellOrigin` = 0,0000 Å pour les 12 cas ; eau–peptide minimale 1,794 à 2,150 Å (liaisons hydrogène admises par la règle de M5.3) ; ion–peptide minimale 5,136 à 8,616 Å ; ion–ion minimale 5,467 à 11,910 Å. **Correction de la liste (relecture de Firas, 21 décembre 2026)** : au point 4, la commande `pbc wrap -center origin -shiftcenter {cellOrigin}` coupait les eaux (par défaut `-nocompound`, atome par atome : dans chaque cas 48 à 102 H d'eau dépassent une face de moins de 0,93 Å, tous les O sont dans la cellule, d'où de longues liaisons à travers la boîte) ; elle est remplacée par une mise en garde (pas de `pbc wrap`, ou seulement avec `-compound res`). L'archive et le dossier `inspection/` ne changent pas. Pour les prochains paquets, `inspection.tcl` sera écrit en ASCII (accents mal affichés sous Windows par `charger`). Trame de la section 9 : `trame-section-9.md` (SHA-256 `4aebae56db214be0719ec43004b071ed1da1bad87b68aff19da5b5d462407136`), vide.
 
+**Fichiers de l'inspection de Firas** (déposés le 21 décembre 2026, rangés tels quels hors dépôt dans `etape-08/m8.2/inspection-firas/`, `SHA256SUMS`) : `aide-inspection-M8.2.tcl` (SHA-256 `8f837e91007b35da298fbc5a62601c7f794867dddcc84853c8d82b3f35edbc22`, égal à celui de la section 9) et `releves-verifier.txt` (SHA-256 `eb87857bf1d70c2f83f3a4c4dd7f9234830cd1041637878fe566abb953412672`, fins de ligne CRLF gardées, passe du 21 décembre 2026 de 10 h 10 à 10 h 48, heure locale). Contrôle avant inscription de la section 9 : 12 blocs, de `cas01` à `cas12`, tous « VMD 1.9.4a53 WIN64 » ; pour chaque cas, cellule aux trois côtés égaux au côté de la table (à 4 décimales) et angles de 90° ; centre du peptide moins `cellOrigin` = 0,0000 sur les trois axes (`-0.0000` compris) ; 0 aux lignes 3, 5 et 6 ; eaux, Na⁺ et Cl⁻ égaux à la table de la section 4. Un premier envoi ne portait que le bloc du cas 01 ; il a été remplacé et n'est pas rangé.
+
 ## 7. Références
 
 | Source | Usage | Lecture |
@@ -153,8 +155,15 @@ Aucune autre référence n'est citée : la référence de CHARMM-GUI annoncée p
 
 ## 8. Statut final
 
-*(laissé vide : il s'inscrit après l'inspection de Firas, section 9)*
+**TERMINÉ ET VALIDÉ, avec limitations** (Firas, 21 décembre 2026, texte de la section 9 reçu à 09 h 38 UTC). Validé porte sur les douze peptides de référence, peptide libre, cube d'eau TIP3 neutralisé et salé en NaCl ; les 13 limitations en tête sont acceptées sans ajout ; aucun cas n'est déclaré prêt pour une dynamique moléculaire.
 
 ## 9. Revue de Firas
 
-*(texte de Firas, à recevoir ; trame hors dépôt : `etape-08/m8.2/trame-section-9.md`)*
+Texte de Firas (21 décembre 2026, 09 h 38 UTC), repris mot pour mot :
+
+> - Outil : VMD 1.9.4a53 (WIN64). Inspection du 21 décembre 2026, à partir de 10 h 10 (heure locale, UTC+1).
+> - Paquet inspecté : inspection-M8.2.zip, SHA-256 5c6858d861f83d4b3264604934e9556a40b9e21bb29e822b76de270643a7b782, avec la liste de contrôle du 17 décembre (65f208b3…), sans pbc wrap.
+> - Méthode : aide-inspection-M8.2.tcl (SHA-256 8f837e91007b35da298fbc5a62601c7f794867dddcc84853c8d82b3f35edbc22). Sa procédure verifier regroupe les commandes de la liste pour les points 1, 2, 3, 5, 6 et 7 et écrit les relevés dans releves-verifier.txt. Ses vues servent aux points 3 et 4 : eaux à moins de 3 Å du peptide, puis tranches d'eau de 6 Å centrées sur z = cellOrigin, 10 Å au-dessous et 10 Å au-dessus, avec les images en x et en y.
+> - Résultat : les 12 cas sont conformes sur les 7 points. Les relevés chiffrés sont égaux à la table du bilan pour les 12 cas. Une première passe, le 17 décembre 2026 avec VMD 1.9.4a48 (WIN32), avait donné les mêmes relevés. Aucune remarque.
+> - Limitations : les 13 du bilan, sans ajout.
+> - Décision sur le statut : TERMINÉ ET VALIDÉ, avec limitations.

@@ -798,7 +798,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 **Objectif** : boîte, eau, contre-ions et sel selon `SolvationSpec`.
 
-**Statut** : EN COURS. Cadrage accepté par Firas le 16 décembre 2026 (Q-M8-1 à 12), M8.0 (relevés, table attendue, boîte d'eau, pavage) arbitrée (Q-M8.0-1 à 15) ; **M8.1** (code, tests, validation, peptide libre seul) fusionnée par la PR #51 le 17 décembre 2026 (`a24d3dd`, parents `32cd934` et `d8145c9`, arbre identique à `d8145c9` ; [document M8.1](etape-08/m8.1/M8.1-solvatation.md)) ; **M8.2** : [bilan](bilans/etape-08-solvatation.md) en PR, statut laissé vide jusqu'à l'inspection de Firas (section 9 du bilan).
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** (décision de Firas du 21 décembre 2026 après son inspection visuelle des 12 systèmes dans VMD, section 9 du [bilan](bilans/etape-08-solvatation.md) ; 13 limitations ; aucun cas prêt pour une dynamique moléculaire). Cadrage accepté par Firas le 16 décembre 2026 (Q-M8-1 à 12), M8.0 (relevés, table attendue, boîte d'eau, pavage) arbitrée (Q-M8.0-1 à 15) ; **M8.1** (code, tests, validation, peptide libre seul) fusionnée par la PR #51 le 17 décembre 2026 (`a24d3dd`, parents `32cd934` et `d8145c9`, arbre identique à `d8145c9` ; [document M8.1](etape-08/m8.1/M8.1-solvatation.md)) ; **M8.2** : [bilan](bilans/etape-08-solvatation.md), catalogue 17.2 (R6, R7), test de R6, paquet d'inspection hors dépôt (PR #52).
 
 **Modules** : `engines` (`solvate`, `namd_solvation`), `build` (`solvation`), `residues` (`solvation.yaml`, `water_boxes.yaml`), `forcefields` (fichiers dérivés de l'eau et des ions), `pipeline` (`SolvationStage`), `checks`, `config`.
 
