@@ -728,13 +728,21 @@ def analyse_equilibration(directory: Path, replica: int, platform: str) -> tuple
         rules.stability_source,
     )
     try:
-        nvt_frames = read_dcd(directory / f"{nvt_kw['outputName']}.dcd")[1]
-        npt_frames = read_dcd(directory / f"{npt_kw['outputName']}.dcd")[1]
+        nvt_atoms, nvt_frames = read_dcd(directory / f"{nvt_kw['outputName']}.dcd")
+        npt_atoms, npt_frames = read_dcd(directory / f"{npt_kw['outputName']}.dcd")
         xst = read_xst(directory / f"{nvt_kw['outputName']}.xst") + read_xst(
             directory / f"{npt_kw['outputName']}.xst"
         )
     except (OSError, StructureFormatError) as error:
         cause = f"trajectoire illisible : {error}"
+        return (run_logs, stability, *not_executed((TILING, BOX_MARGIN), cause))
+    wrong = [
+        f"{name}.dcd : {count} atomes, {len(psf.atoms)} dans le .psf"
+        for name, count in ((nvt_kw["outputName"], nvt_atoms), (npt_kw["outputName"], npt_atoms))
+        if count != len(psf.atoms)
+    ]
+    if wrong:
+        cause = "trajectoire d'un autre système : " + " ; ".join(wrong)
         return (run_logs, stability, *not_executed((TILING, BOX_MARGIN), cause))
     side0 = float(nvt_kw["cellBasisVector1"].split()[0])
     tiling = _tiling(
@@ -814,7 +822,7 @@ def _tiling(
         return result(
             TILING,
             [],
-            "système non pavé à l'étape 8 : aucun ordre de pavage à effacer",
+            "aucun motif périodique déclaré pour la boîte d'eau : aucun ordre de pavage à effacer",
             règle=source,
         )
     if not frames:
@@ -924,12 +932,22 @@ class ProtocolOutput:
 
 
 def _tiling_record(output: SolvationOutput, context: StageContext) -> TilingRecord | None:
-    if output.system is None or not output.system.tiled:
+    """Période du motif de la boîte déclarée, que le système soit pavé ou découpé directement :
+    la boîte de CHARMM-GUI est elle-même un pavage exact du motif de 216 eaux (relevé M8.0,
+    section 11 ; découpage direct et pavage identiques octet pour octet en M8.1), l'ordre à
+    effacer est donc le même (revue M9.1). `None` seulement si la boîte ne déclare aucun motif."""
+    if output.system is None:
+        return None
+    if context.config.solvation is None:
+        if output.system.tiled:
+            raise ConfigurationError("système pavé sans SolvationSpec dans la configuration")
         return None
     settings = read_settings(context.config.solvation, load_solvation_rules())
     declared = settings.box.tiling
     if declared is None:
-        raise ConfigurationError("système pavé sans pavage déclaré dans water_boxes.yaml")
+        if output.system.tiled:
+            raise ConfigurationError("système pavé sans pavage déclaré dans water_boxes.yaml")
+        return None
     return TilingRecord(declared.period_angstrom, declared.period_source)
 
 

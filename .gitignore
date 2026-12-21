@@ -35,6 +35,8 @@ runs/
 *.rst7
 *.nc
 *.dcd
+# Relevé NAMD de M9.1 (trajectoires courtes versionnées, SHA256SUMS)
+!tests/data/engines/m9_1/*.dcd
 *.xtc
 *.trr
 *.tpr

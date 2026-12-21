@@ -30,6 +30,7 @@ from pepforge.config import (
     PrepConfig,
     ProtocolSpec,
     SimulationGoal,
+    SolvationSpec,
     SourcedValue,
 )
 from pepforge.engines.base import EngineFiles
@@ -55,6 +56,7 @@ from pepforge.exceptions import (
     StructureFormatError,
     UnsupportedFeatureError,
 )
+from pepforge.pipeline import protocol_checks
 from pepforge.pipeline.protocol_checks import (
     BOX_MARGIN,
     LONG_RANGE,
@@ -638,7 +640,7 @@ def test_analyse_equilibration_on_releve(tmp_path: Path) -> None:
     results = _by_id(analyse_equilibration(outdir, 1, LINUX))
     for cid in (RUN_LOGS, STABILITY, TILING, BOX_MARGIN):
         assert results[cid].status is Status.PASS, results[cid].message  # type: ignore[attr-defined]
-    assert "non pavé" in results[TILING].message  # type: ignore[attr-defined]
+    assert "aucun motif périodique" in results[TILING].message  # type: ignore[attr-defined]
     assert "sans verdict" in results[STABILITY].details["pression"]  # type: ignore[attr-defined]
 
 
@@ -675,6 +677,21 @@ def test_tiling_declared_is_judged(tmp_path: Path) -> None:
     manifest.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
     result = _by_id(analyse_equilibration(outdir, 1, LINUX))[TILING]
     assert result.status is Status.PASS and "f(0.1 Å)" in result.message  # type: ignore[attr-defined]
+
+
+def test_analyse_refuses_a_trajectory_of_another_system(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue M9.1 : un DCD dont le nombre d'atomes diffère du .psf n'est jamais jugé."""
+    outdir = _with_runs(tmp_path)
+    real = protocol_checks.read_dcd
+    monkeypatch.setattr(
+        protocol_checks, "read_dcd", lambda path: (real(path)[0] - 1, real(path)[1])
+    )
+    results = _by_id(analyse_equilibration(outdir, 1, LINUX))
+    for cid in (TILING, BOX_MARGIN):
+        assert results[cid].status is Status.FAIL  # type: ignore[attr-defined]
+        assert "trajectoire d'un autre système" in results[cid].message  # type: ignore[attr-defined]
 
 
 def test_box_margin_fails_when_side_below_guard(tmp_path: Path) -> None:
@@ -753,6 +770,31 @@ def test_protocol_stage_refuses_complex(tmp_path: Path) -> None:
     config = PrepConfig(goal=SimulationGoal.PEPTIDE_RECEPTOR_COMPLEX, protocol=make_test_spec())
     with pytest.raises(UnsupportedFeatureError, match="étape 12"):
         ProtocolStage(None).run(_solvation_output(_system_files()), StageContext(config, tmp_path))
+
+
+def test_tiling_record_kept_for_a_direct_cut(tmp_path: Path) -> None:
+    """Revue M9.1 : la boîte de CHARMM-GUI est un pavage exact du motif (M8.0) ; un système
+    découpé directement porte le même ordre, la période est inscrite et jugée."""
+    from types import SimpleNamespace
+
+    spec = SolvationSpec(
+        box_shape="cube",
+        margin_angstrom=12.0,
+        salt_concentration_molar=0.15,
+        neutralize=True,
+        cation="sodium",
+        anion="chloride",
+        ion_count_method="cell_minus_solute_volume",
+        water_box="charmm_gui_9743015367",
+        water_box_tiling=False,
+        ion_solute_min_angstrom=5.0,
+        ion_ion_min_angstrom=5.0,
+        seed=1,
+    )
+    config = PrepConfig(goal=SimulationGoal.FREE_PEPTIDE, protocol=make_test_spec(), solvation=spec)
+    output = SolvationOutput(_system_files(), SimpleNamespace(tiled=False), ())  # type: ignore[arg-type]
+    record = protocol_checks._tiling_record(output, StageContext(config, tmp_path))
+    assert record is not None and record.period_angstrom == pytest.approx(18.856)
 
 
 def test_tiling_record_written_in_manifest(tmp_path: Path) -> None:
