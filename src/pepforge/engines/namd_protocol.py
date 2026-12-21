@@ -165,7 +165,7 @@ def load_protocol_table() -> ProtocolTable:
             patterns={
                 key: re.compile(str(value))
                 for key, value in logs.items()
-                if key not in ("pairlist_source", "margin_violation_limitation")
+                if not key.endswith("_source") and key != "margin_violation_limitation"
             },
             pairlist_source=" ".join(str(logs["pairlist_source"]).split()),
             margin_violation_limitation=" ".join(str(logs["margin_violation_limitation"]).split()),

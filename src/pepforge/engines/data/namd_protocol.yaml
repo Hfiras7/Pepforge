@@ -154,6 +154,11 @@ log_patterns:
   pairlist_source: >-
     relevé M9.0, P03 (provoqué) ; arbitrage Q-M9-21 (c) et Q-M9-27 (a) : compté et rapporté par
     phase, sans verdict (guide p. 198)
+  pairlistdist_too_small: "^Info: Pairlistdist is too small for (\\d+) computes during timestep (\\d+)\\.$"
+  pairlistdist_too_small_source: >-
+    relevés M9.0 (npt_cas10 : 76 lignes) et essai de violation de marge M9.1 ; ligne « Info: » de
+    la liste de paires, comptée et rapportée par phase sans verdict comme les résumés
+    (Q-M9-21 (c), lecture à confirmer par Firas)
   margin: "^Info: MARGIN +(\\S+)$"
   patch_dimension: "^Info: PATCH DIMENSION +(\\S+)$"
   patch_grid: "^Info: PATCH GRID IS (\\d+) \\(PERIODIC\\) BY (\\d+) \\(PERIODIC\\) BY (\\d+) \\(PERIODIC\\)$"

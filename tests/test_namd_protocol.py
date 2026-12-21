@@ -448,6 +448,8 @@ def test_read_run_log_counts_pairlist_lines_q21() -> None:
     log = read_run_log((M9_0 / "npt_cas10.log").read_text(encoding="utf-8"))
     assert log.pairlist_lines == 76
     assert log.pairlist_warnings == 134
+    # « Info: Pairlistdist is too small for N computes » : comptées à part (relevé M9.1)
+    assert log.pairlistdist_small_lines == 76
     assert log.read_values["margin"] == "0.495"
     assert log.patch_grid == (2, 2, 2)
 

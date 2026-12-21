@@ -516,7 +516,8 @@ def judge_dynamics_log(
         f"{run.phase} : journal sans échec, valeurs relues conformes",
         phase=run.phase,
         pairlist=(
-            f"{log.pairlist_lines} lignes, {log.pairlist_warnings} avertissements "
+            f"{log.pairlist_lines} lignes, {log.pairlist_warnings} avertissements, "
+            f"{log.pairlistdist_small_lines} lignes « Pairlistdist is too small » "
             "(rapportés sans verdict, Q-M9-21 (c))"
         ),
         margin=log.read_values.get("margin", "non imprimée"),

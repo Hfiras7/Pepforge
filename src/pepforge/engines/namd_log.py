@@ -4,7 +4,8 @@ Rien n'est jugé ici : la lecture rend ce que le journal imprime, lu par les mot
 M9.0 (`engines/data/namd_protocol.yaml`, `log_patterns`), jamais devinés. Lignes lues :
 
 - `ETITLE:` et chaque ligne `ENERGY:` (une par pas pendant une minimisation, relevé M9.0) ;
-- résumés de liste de paires « Info: N pairlist warnings in past M steps. », comptés
+- résumés de liste de paires « Info: N pairlist warnings in past M steps. » et lignes
+  « Info: Pairlistdist is too small for N computes during timestep T. », comptés
   (arbitrage Q-M9-21 (c) : rapportés par phase, sans verdict) ;
 - valeurs relues et comparées au protocole (Q-M9-28) : graine, température de Langevin,
   contraintes des liaisons H, pas de temps, ordre PME ;
@@ -50,6 +51,10 @@ class RunLog:
     """Lignes `ENERGY:` dont une colonne est illisible ou non finie, ou dont le nombre de
     colonnes diffère d'`ETITLE:` (rapportées, jamais réparées)."""
 
+    pairlistdist_small_lines: int = 0
+    """Lignes « Info: Pairlistdist is too small for N computes during timestep T. » (sans
+    verdict, Q-M9-21 (c))."""
+
 
 SINGLE_VALUES = (
     "seed",
@@ -82,7 +87,7 @@ def read_run_log(text: str) -> RunLog:
     etitle = next(iter(titles))
     rows: list[EnergyRow] = []
     bad: list[str] = []
-    pairlist_lines = pairlist_warnings = 0
+    pairlist_lines = pairlist_warnings = small_lines = 0
     values: dict[str, str] = {}
     grid: tuple[int, int, int] | None = None
     away: tuple[int, int, int] | None = None
@@ -107,6 +112,9 @@ def read_run_log(text: str) -> RunLog:
         if found:
             pairlist_lines += 1
             pairlist_warnings += int(found.group(1))
+            continue
+        if patterns["pairlistdist_too_small"].match(line):
+            small_lines += 1
             continue
         for key in SINGLE_VALUES:
             match = patterns[key].match(line)
@@ -142,4 +150,5 @@ def read_run_log(text: str) -> RunLog:
         away,
         tuple(gradient),
         tuple(bad),
+        small_lines,
     )
