@@ -806,7 +806,7 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 - [x] `SolvationSpec.missing_decisions()` vide, sinon `ConfigurationError` avant tout calcul. ([bilan](bilans/etape-08-solvatation.md), section 3)
 - [x] Système neutre ; concentration en sel conforme ; marge de boîte respectée ; aucun chevauchement (contrôles de la section « Système solvaté » de la checklist 04). (108/108 sur les 12 cas avec la boîte réelle ; bilan, section 3)
-- [ ] Les choix (marge, sel) sont justifiés dans `PrepConfig.notes` et reportés dans le rapport. **Non coché** (bilan, section 3) : justification de chaque règle dans `residues/data/solvation.yaml` et valeurs au journal ; aucune note exigée dans `PrepConfig.notes` ; rapport à l'étape 10. Point présenté à Firas.
+- [ ] Les choix (marge, sel) sont justifiés dans `PrepConfig.notes` et reportés dans le rapport. **Non coché à l'étape 8, transféré à l'étape 10 en deux parties** (décision de Firas du 21 décembre 2026) ; aujourd'hui, la décision ou la source de chaque règle est dans `residues/data/solvation.yaml` et les valeurs de chaque préparation au journal (entrée `solvation`) ([bilan](bilans/etape-08-solvatation.md), section 3).
 
 **Tests** : U, I (marqués `external`) ; V : nombre d'ions calculé à la main pour un volume donné.
 
@@ -845,6 +845,8 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 - [ ] Un échec à n'importe quelle étape produit un rapport partiel lisible.
 - [ ] La séquence de la configuration est lue dans le mode déclaré (`PrepConfig.sequence_notation`), jamais deviné.
 - [ ] Les valeurs des contrôles de dernier recours (charge nette relue, énergie en point unique, minimisation) sont consignées dans le rapport, avec le matériel et les versions d'outils ([section 17.4](ARCHITECTURE.md#174-contrôles-de-dernier-recours)) ; à l'étape X1, l'énergie n'est que dans le journal NAMD (C4, Firas, 16 décembre 2026).
+- [ ] **Solvatation dans le rapport** (critère transféré de l'étape 8, décision de Firas du 21 décembre 2026, première partie) : le rapport reprend la marge, le sel, la boîte d'eau (SHA-256), le pavage, la graine et la décision ou la source de chaque règle de `residues/data/solvation.yaml` ([bilan de l'étape 8](bilans/etape-08-solvatation.md), section 3).
+- [ ] **Note obligatoire pour une décision de l'utilisateur ?** (même critère, seconde partie) : l'étape 10 décide si une note de `PrepConfig.notes` devient obligatoire pour chaque décision de l'utilisateur (solvatation comme protonation), listée alors par `missing_decisions()`.
 
 **Tests** : I de bout en bout sur `Ac-RGDS-NH2` **et sur son analogue aza-β³ en une position** (dès que l'étape 11C est passée) ; test de reproductibilité (deux exécutions, fichiers comparés) ; V : courte simulation lancée et relue par Firas.
 

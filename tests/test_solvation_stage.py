@@ -474,6 +474,29 @@ def _far_oxygen(pdb: Path) -> str:
     return next(a for a in atoms if a[12:16] == " OH2" and far(_xyz(a)))
 
 
+def test_r6_oxygen_and_hydrogen_swapped_fail_the_water_geometry_only(relevé) -> None:  # type: ignore[no-untyped-def]
+    """Relevé R6 de M8.0 rejoué exactement (demande de Firas du 21 décembre 2026) : OH2 et H1 de
+    la première eau du `.pdb` échangés, noms gardés. psfgen et NAMD n'en disent rien (code 0,
+    aucune ligne) ; seul `solvation.coordinates` le voit, par la géométrie de chaque eau relue.
+    Système versionné construit sur la boîte synthétique, jamais sur celle de CHARMM-GUI."""
+    _, _, _, work = relevé
+    pdb = work / "systeme.pdb"
+    lines = pdb.read_text().splitlines()
+    first = next(k for k, line in enumerate(lines) if line[12:16] == " OH2" and "TIP3" in line)
+    oxygen, hydrogen = lines[first], lines[first + 1]
+    assert oxygen[17:21] == hydrogen[17:21] == "TIP3" and hydrogen[12:16] == " H1 "
+    assert oxygen[72:76].strip() == "W001" and oxygen[22:26].strip() == "1"
+    lines[first] = f"{oxygen[:30]}{hydrogen[30:54]}{oxygen[54:]}"
+    lines[first + 1] = f"{hydrogen[:30]}{oxygen[30:54]}{hydrogen[54:]}"
+    pdb.write_text("\n".join(lines) + "\n")
+    results = _judge(relevé)
+    failed = {cid for cid, r in results.items() if r.status is Status.FAIL}
+    assert failed == {"solvation.coordinates"}, {cid: results[cid].message for cid in failed}
+    assert "géométrie d'eau hors tolérance déduite : W001:1" in (
+        results["solvation.coordinates"].message
+    )
+
+
 def test_ion_count_judges_every_placed_ion(relevé) -> None:  # type: ignore[no-untyped-def]
     """F24 : un ion placé de plus que dans les fichiers relus : `solvation.inventory` en échec."""
     files, system, settings, _ = relevé
