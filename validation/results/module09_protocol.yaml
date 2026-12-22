@@ -1,68 +1,14 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: ad095625f87f9e799baae57b26fd6db9dccca4f9
+  commit: 8ced36383fe96b0b143ff31d32186f2a7fc44c66
   working_tree_modified: []
-  expected_table: validation/data/module09_protocol_expected.yaml
-  expected_table_sha256: b32df287dd6e3cb173c29ebb6ba4b3fbecbf7226211069e133d6696c6f969972
+  expected_table: validation/data/module09_protocol_expected_m91.yaml
+  expected_table_sha256: 3fe65e2abe6049779ca195e720d54382eaa9b9852cdeaa6d3eaaacc9eb3f44ef
   platform: Linux-x86_64-multicore
   protocol_spec: ProtocolSpec de TEST (tests/protocol_test_spec.py)
-passed: 113
-failed:
-- check: 'cas 4 : ENERGY ordre 4 = table M9.0 octet pour octet'
-  ok: false
-  detail:
-    ELECT:
-    - '-16995.9753'
-    - '-16995.9752'
-    POTENTIAL:
-    - '-15276.9014'
-    - '-15276.9013'
-- check: 'cas 5 : ENERGY ordre 4 = table M9.0 octet pour octet'
-  ok: false
-  detail:
-    ELECT:
-    - '-13471.9232'
-    - '-13471.9233'
-    POTENTIAL:
-    - '-11878.3111'
-    - '-11878.3112'
-- check: 'cas 5 : ENERGY ordre 6 = table M9.0 octet pour octet'
-  ok: false
-  detail:
-    ELECT:
-    - '-13471.8204'
-    - '-13471.8203'
-    POTENTIAL:
-    - '-11878.2083'
-    - '-11878.2082'
-- check: 'cas 6 : ENERGY ordre 6 = table M9.0 octet pour octet'
-  ok: false
-  detail:
-    POTENTIAL:
-    - '-9494.6683'
-    - '-9494.6682'
-- check: 'cas 10 : ENERGY ordre 4 = table M9.0 octet pour octet'
-  ok: false
-  detail:
-    ELECT:
-    - '-17258.2133'
-    - '-17258.2134'
-    POTENTIAL:
-    - '-15419.7041'
-    - '-15419.7042'
-- check: 'cas 10 : ENERGY ordre 6 = table M9.0 octet pour octet'
-  ok: false
-  detail:
-    POTENTIAL:
-    - '-15419.6254'
-    - '-15419.6255'
-- check: 'cas 11 : ENERGY ordre 6 = table M9.0 octet pour octet'
-  ok: false
-  detail:
-    POTENTIAL:
-    - '-15439.8918'
-    - '-15439.8919'
+passed: 120
+failed: []
 skipped: []
 cases:
 - case: 1
@@ -289,9 +235,9 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-9494.7374'
-    potentiel_final: '-15309.6820'
-    baisse_totale: '5814.9446'
-    baisse_derniers_pas: '6.2727'
+    potentiel_final: '-15314.4213'
+    baisse_totale: '5819.6839'
+    baisse_derniers_pas: '9.7252'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
     exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
@@ -303,7 +249,7 @@ cases:
       | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
       sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
-    reducing_gradient: 1695 recherches ; première 1.99811e+06, dernière 89.2678 (rapporté
+    reducing_gradient: 1694 recherches ; première 1.99811e+06, dernière 15.0751 (rapporté
       sans verdict)
 - case: 7
   pme_order_4:
