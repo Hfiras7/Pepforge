@@ -36,7 +36,11 @@ tools:
 flag_pattern: "\\b(warning|error|fatal)\\b"
 # Liste versionnée des lignes signalées acceptées (Q-M7.0-4) : vide. Aucune ligne de passage
 # normal relevée en M7.0 ne contient « Warning », « ERROR » ni « FATAL ».
-accepted_flagged_lines: []
+# Étape 9 (M9.1) : ligne « Info » imprimée par tout passage avec rigidBonds (relevé M9.0,
+# releves/npt/cas01/nvt.log l. 101, rigidTolerance 1.0e-8 de namd_protocol.yaml) : le mot
+# « ERROR » y nomme la tolérance, ce n'est pas un message d'erreur. Ligne exacte seulement.
+accepted_flagged_lines:
+  - "Info:         ERROR TOLERANCE : 1e-08"
 # Lignes d'écho de l'environnement (M7.2a, revue high du 15 décembre 2026) : NAMD 3.0.3
 # imprime le dossier de travail, la machine et l'utilisateur (relevé M7.2a.0, cas01_a.log,
 # lignes 19 et 26). Ce ne sont pas des messages de l'outil : un mot « error » dans un chemin
@@ -96,3 +100,17 @@ categories:
     tool: psfgen
     pattern: "Warning: failed to set coordinate for atom"
     cases: [E2, E9]
+# Étape 9 (M9.1) : catégories construites sur les erreurs provoquées de M9.0
+# (/mnt/project-files/etape-09/m9.0/releves/, SHA256SUMS).
+  - category: cell_too_small
+    tool: namd3
+    pattern: "FATAL ERROR: Periodic cell has become too small for original patch grid!"
+    cases: [M9.0 npt_pld16 cas10]
+  - category: constraint_failure
+    tool: namd3
+    pattern: "ERROR: (Constraint failure in RATTLE algorithm|Exceeded RATTLE iteration limit) for atom"
+    cases: [M9.0 P01, M9.0 P02]
+  - category: pme_without_cell
+    tool: namd3
+    pattern: "FATAL ERROR: PME requires periodic boundary conditions\\."
+    cases: [M9.0 P06]

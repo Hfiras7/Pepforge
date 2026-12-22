@@ -699,12 +699,39 @@ def test_classify_one_fail_per_category(name: str, tool: str, category: str, cas
     assert category in text and f"code {returncode}" in text and str(log) in text
 
 
+M9_0 = Path(__file__).parent / "data" / "engines" / "m9_0"
+FAIL_CASES_M9 = [
+    # (journal M9.0 versionné, catégorie, cas provoqué) : étape 9, relevés de M9.0
+    ("P01_pas_trop_long", "constraint_failure", "M9.0 P01"),
+    ("P02_shake_non_converge", "constraint_failure", "M9.0 P02"),
+    ("P06_pme_sans_cellule", "pme_without_cell", "M9.0 P06"),
+    ("npt_pld16_cas10", "cell_too_small", "M9.0 npt_pld16 cas10"),
+]
+
+
+@pytest.mark.parametrize(("name", "category", "case"), FAIL_CASES_M9)
+def test_classify_m9_provoked_failures(name: str, category: str, case: str) -> None:
+    log = M9_0 / f"{name}.log"
+    output = log.read_text(encoding="utf-8")
+    returncode = int((M9_0 / f"{name}.rc").read_text(encoding="ascii").split()[0])
+    verdict = classify_output("namd3", returncode, output, log)
+    assert verdict.status is RunStatus.FAIL
+    assert verdict.category == category, case
+    assert verdict.line and verdict.line in output
+
+
+def test_m9_provoked_logs_match_their_sha256() -> None:
+    for line in (M9_0 / "SHA256SUMS").read_text(encoding="ascii").splitlines():
+        digest, name = line.split()
+        assert hashlib.sha256((M9_0 / name).read_bytes()).hexdigest() == digest, name
+
+
 def test_every_category_has_a_provoked_case() -> None:
     table_categories = {c.category for c in load_tools_table().categories}
-    tested = {category for _, _, category, _ in FAIL_CASES}
+    tested = {category for _, _, category, _ in FAIL_CASES} | {c for _, c, _ in FAIL_CASES_M9}
     assert table_categories | {TOOL_CRASH, UNEXPECTED_WARNING} == tested
     declared = {case for c in load_tools_table().categories for case in c.cases}
-    assert declared <= {case for *_, case in FAIL_CASES}
+    assert declared <= {case for *_, case in FAIL_CASES} | {case for *_, case in FAIL_CASES_M9}
 
 
 def test_segfault_139_is_tool_crash() -> None:
@@ -725,9 +752,16 @@ def test_classify_unknown_tool() -> None:
         classify_output("vmd", 0, "")
 
 
-def test_accepted_flagged_lines_empty_and_info_lines_recorded() -> None:
+def test_accepted_flagged_lines_only_the_rattle_tolerance_info_line() -> None:
+    """Étape 9 : seule la ligne « Info: ERROR TOLERANCE » de rigidBonds (relevée dans chaque
+    journal M9.0 et M9.1 avec rigidBonds) est acceptée ; la même ligne sans « Info: » reste
+    signalée."""
     table = load_tools_table()
-    assert table.accepted_flagged_lines == ()
+    assert table.accepted_flagged_lines == ("Info:         ERROR TOLERANCE : 1e-08",)
+    log = Path(__file__).parent / "data" / "engines" / "m9_1" / "nvt_r1.log"
+    assert table.accepted_flagged_lines[0] in log.read_text(encoding="utf-8").splitlines()
+    verdict = classify_output("namd3", 0, "ERROR TOLERANCE : 1e-08\n")
+    assert verdict.status is RunStatus.FAIL and verdict.category == UNEXPECTED_WARNING
 
 
 # ------------------------------------------------------------------ outils figés : SKIPPED

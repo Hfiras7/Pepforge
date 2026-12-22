@@ -1,0 +1,60 @@
+structure          systeme.psf
+coordinates        systeme.pdb
+parameters         par_all36m_prot.prm
+parameters         water_ions_parameters.prm
+# guide p. 26-27
+paraTypeCharmm     on
+# Lee 2016 p. 406 ; guide p. 57 ; nbxmod 5 non recoupé (limitation)
+exclude            scaled1-4
+oneFourScaling     1.0
+# Lee 2016 p. 406 et 408 ; guide p. 56-57 ; Huang suppl. p. 46
+switching          on
+vdwForceSwitching  on
+switchdist         10.0
+cutoff             12.0
+# guide p. 197 ; .prm cutnb 14.0 ; arbitrage Q-M9-8 (a)
+pairlistdist       14.0
+# guide p. 57
+dielectric         1.0
+# guide p. 58-59 ; Huang suppl. p. 46 ; arbitrage Q-M9-7 (grille 1.0 ; ordre ouvert)
+PME                yes
+PMEGridSpacing     1.0
+PMEInterpOrder     4
+PMETolerance       1.0e-6
+cellBasisVector1 31.9867 0.0 0.0
+cellBasisVector2 0.0 31.9867 0.0
+cellBasisVector3 0.0 0.0 31.9867
+cellOrigin 1.3100 -2.4825 -1.3110
+# TEST : 300 K valeur de test (convention de Huang 2017, suppl. p. 46), jamais reprise pour la production
+temperature        300.0
+seed               1
+# guide p. 87
+COMmotion          no
+# guide p. 87-88 ; Huang suppl. p. 46 ; Lee p. 407 ; arbitrage Q-M9-4
+timestep           10.0
+rigidBonds         all
+rigidTolerance     1.0e-8
+rigidIterations    100
+rigidDieOnError    on
+useSettle          on
+# arbitrage Q-M9-7 (générateur l. 115-116)
+nonbondedFreq      1
+fullElectFrequency 1
+# guide p. 197 (valeurs par défaut, écrites explicitement)
+stepspercycle      20
+pairlistsPerCycle  2
+# guide p. 198 ; arbitrage Q-M9-8 (a)
+outputPairlists    100
+# guide p. 83 (valeurs par défaut, écrites explicitement)
+wrapAll            off
+wrapWater          off
+# Langevin : guide p. 90 ; Huang suppl. p. 46 (5 ps-1) ; arbitrage Q-M9-5
+langevin           on
+langevinTemp       300.0
+langevinDamping    5.0
+langevinHydrogen   on
+outputEnergies     100
+xstFreq            50
+dcdfreq            500
+outputName         out
+run                200

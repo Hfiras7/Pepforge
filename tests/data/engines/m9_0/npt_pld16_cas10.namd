@@ -1,0 +1,68 @@
+structure          systeme.psf
+coordinates        systeme.pdb
+parameters         par_all36m_prot.prm
+parameters         water_ions_parameters.prm
+# guide p. 26-27
+paraTypeCharmm     on
+# Lee 2016 p. 406 ; guide p. 57 ; nbxmod 5 non recoupé (limitation)
+exclude            scaled1-4
+oneFourScaling     1.0
+# Lee 2016 p. 406 et 408 ; guide p. 56-57 ; Huang suppl. p. 46
+switching          on
+vdwForceSwitching  on
+switchdist         10.0
+cutoff             12.0
+# guide p. 197 ; .prm cutnb 14.0 ; arbitrage Q-M9-8 (a)
+pairlistdist       16.0
+# guide p. 57
+dielectric         1.0
+# guide p. 58-59 ; Huang suppl. p. 46 ; arbitrage Q-M9-7 (grille 1.0 ; ordre ouvert)
+PME                yes
+PMEGridSpacing     1.0
+PMEInterpOrder     4
+PMETolerance       1.0e-6
+extendedSystem     nvt.xsc
+binCoordinates     nvt.coor
+binVelocities      nvt.vel
+# vitesses relues de la NVT (guide p. 27 : temperature et velocities exclusifs)
+seed               1
+# guide p. 87
+COMmotion          no
+# guide p. 87-88 ; Huang suppl. p. 46 ; Lee p. 407 ; arbitrage Q-M9-4
+timestep           2.0
+rigidBonds         all
+rigidTolerance     1.0e-8
+rigidIterations    100
+rigidDieOnError    on
+useSettle          on
+# arbitrage Q-M9-7 (générateur l. 115-116)
+nonbondedFreq      1
+fullElectFrequency 1
+# guide p. 197 (valeurs par défaut, écrites explicitement)
+stepspercycle      20
+pairlistsPerCycle  2
+# guide p. 198 ; arbitrage Q-M9-8 (a)
+outputPairlists    100
+# guide p. 83 (valeurs par défaut, écrites explicitement)
+wrapAll            off
+wrapWater          off
+# Langevin : guide p. 90 ; Huang suppl. p. 46 (5 ps-1) ; arbitrage Q-M9-5
+langevin           on
+langevinTemp       300.0
+langevinDamping    5.0
+langevinHydrogen   on
+# guide p. 95 (exigé avec rigidBonds) et p. 95 (cellule isotrope)
+useGroupPressure   yes
+useFlexibleCell    no
+useConstantRatio   no
+# piston : guide p. 96-98 ; Huang suppl. p. 46 ; arbitrage Q-M9-3 et Q-M9-7
+langevinPiston       on
+langevinPistonTarget 1.01325
+langevinPistonPeriod 200.0
+langevinPistonDecay  100.0
+langevinPistonTemp   300.0
+outputEnergies     500
+xstFreq            50
+dcdfreq            500
+outputName         npt
+run                50000

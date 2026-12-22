@@ -1,0 +1,200 @@
+Charm++: standalone mode (not using charmrun)
+Charm++> Running in Multicore mode: 1 threads (PEs)
+Charm++> Using recursive bisection (scheme 3) for topology aware partitions
+Converse/Charm++ Commit ID: v80000
+CharmLB> Load balancer assumes all CPUs are same.
+Charm++> Running on 1 hosts (1 sockets x 4 cores x 1 PUs = 4-way SMP)
+Charm++> cpu topology info is gathered in 0.000 seconds.
+CharmLB> Load balancing instrumentation for communication is off.
+Info: NAMD 3.0.3 for Linux-x86_64-multicore
+Info: 
+Info: Please visit http://www.ks.uiuc.edu/Research/namd/
+Info: for updates, documentation, and support information.
+Info: 
+Info: Please cite Phillips et al., J. Chem. Phys. 153:044130 (2020) doi:10.1063/5.0014475
+Info: in all publications reporting results obtained with NAMD.
+Info: 
+Info: Based on Charm++/Converse 80000 for multicore-linux-x86_64
+Info: Built 2026年 07月 23日 星期四 16:23:39 CDT by hanatok on planetarium
+Info: 1 NAMD  3.0.3  Linux-x86_64-multicore  1    vm  root
+Info: Running on 1 processors, 1 nodes, 1 physical nodes.
+Info: CPU topology information available.
+Info: Charm++/Converse parallel runtime startup completed at 0.00107375 s
+CkLoopLib is used in SMP with simple dynamic scheduling (converse-level notification)
+Info: 23.7891 MB of memory in use based on /proc/self/stat
+Info: Configuration file is run.namd
+Info: Working in the current directory /tmp/m90/runs/prov/P01_pas_trop_long
+TCL: Suspending until startup complete.
+Info: SIMULATION PARAMETERS:
+Info: TIMESTEP               10
+Info: NUMBER OF STEPS        0
+Info: STEPS PER CYCLE        20
+Info: PERIODIC CELL BASIS 1  31.9867 0 0
+Info: PERIODIC CELL BASIS 2  0 31.9867 0
+Info: PERIODIC CELL BASIS 3  0 0 31.9867
+Info: PERIODIC CELL CENTER   1.31 -2.4825 -1.311
+Info: LOAD BALANCER  Centralized
+Info: LOAD BALANCING STRATEGY  New Load Balancers -- DEFAULT
+Info: LDB PERIOD             4000 steps
+Info: FIRST LDB TIMESTEP     100
+Info: LAST LDB TIMESTEP     -1
+Info: LDB BACKGROUND SCALING 1
+Info: HOM BACKGROUND SCALING 1
+Info: PME BACKGROUND SCALING 1
+Info: MIN ATOMS PER PATCH    40
+Info: EMPTY PATCH LOAD       40 ATOMS
+Info: INITIAL TEMPERATURE    300
+Info: CENTER OF MASS MOVING INITIALLY? NO
+Info: DIELECTRIC             1
+Info: EXCLUDE                SCALED ONE-FOUR
+Info: 1-4 ELECTROSTATICS SCALED BY 1
+Info: MODIFIED 1-4 VDW PARAMETERS WILL BE USED
+Info: DCD FILENAME           out.dcd
+Info: DCD FREQUENCY          500
+Info: DCD FIRST STEP         500
+Info: DCD FILE WILL CONTAIN UNIT CELL DATA
+Info: XST FILENAME           out.xst
+Info: XST FREQUENCY          50
+Info: NO VELOCITY DCD OUTPUT
+Info: NO FORCE DCD OUTPUT
+Info: OUTPUT FILENAME        out
+Info: BINARY OUTPUT FILES WILL BE USED
+Info: NO RESTART FILE
+Info: SWITCHING ACTIVE
+Info: VDW FORCE SWITCHING ACTIVE
+Info: SWITCHING ON           10
+Info: SWITCHING OFF          12
+Info: PAIRLIST DISTANCE      14
+Info: PAIRLIST SHRINK RATE   0.01
+Info: PAIRLIST GROW RATE     0.01
+Info: PAIRLIST TRIGGER       0.3
+Info: PAIRLISTS PER CYCLE    2
+Info: PAIRLIST OUTPUT STEPS  100
+Info: PAIRLISTS ENABLED
+Info: MARGIN                 0
+Info: HYDROGEN GROUP CUTOFF  2.5
+Info: PATCH DIMENSION        16.5
+Info: ENERGY OUTPUT STEPS    100
+Info: ENERGY EVALUATION STEPS    100
+Info: OUTPUT ENERGY PRECISION 4
+Info: CROSSTERM ENERGY INCLUDED IN DIHEDRAL
+Info: TIMING OUTPUT STEPS    1000
+Info: LANGEVIN DYNAMICS ACTIVE
+Info: LANGEVIN TEMPERATURE   300
+Info: LANGEVIN USING BBK INTEGRATOR
+Info: LANGEVIN DAMPING COEFFICIENT IS 5 INVERSE PS
+Info: LANGEVIN DYNAMICS APPLIED TO HYDROGENS
+Info: PARTICLE MESH EWALD (PME) ACTIVE
+Info: PME TOLERANCE               1e-06
+Info: PME EWALD COEFFICIENT       0.257952
+Info: PME INTERPOLATION ORDER     4
+Info: PME GRID DIMENSIONS         32 32 32
+Info: PME MAXIMUM GRID SPACING    1
+Info: Attempting to read FFTW data from FFTW_NAMD_3.0.3_Linux-x86_64-multicore.txt
+Info: Optimizing 6 FFT steps.  1... 2... 3... 4... 5... 6...   Done.
+Info: Writing FFTW data to FFTW_NAMD_3.0.3_Linux-x86_64-multicore.txt
+Info: FULL ELECTROSTATIC EVALUATION FREQUENCY      1
+Info: USING VERLET I (r-RESPA) MTS SCHEME.
+Info: C1 SPLITTING OF LONG RANGE ELECTROSTATICS
+Info: PLACING ATOMS IN PATCHES BY HYDROGEN GROUPS
+Info: RIGID BONDS TO HYDROGEN : ALL
+Info:         ERROR TOLERANCE : 1e-08
+Info:          MAX ITERATIONS : 100
+Info: RIGID WATER USING SETTLE ALGORITHM
+Info: RANDOM NUMBER SEED     1
+Info: USE HYDROGEN BONDS?    NO
+Info: COORDINATE PDB         systeme.pdb
+Info: STRUCTURE FILE         systeme.psf
+Info: PARAMETER file: CHARMM format! 
+Info: PARAMETERS             par_all36m_prot.prm
+Info: PARAMETERS             water_ions_parameters.prm
+Info: USING ARITHMETIC MEAN TO COMBINE L-J SIGMA PARAMETERS
+Info: SUMMARY OF PARAMETERS:
+Info: 138 BONDS
+Info: 373 ANGLES
+Info: 721 DIHEDRAL
+Info: 35 IMPROPER
+Info: 6 CROSSTERM
+Info: 72 VDW
+Info: 9 VDW_PAIRS
+Info: 0 NBTHOLE_PAIRS
+Warning: Ignored 968 bonds with zero force constants.
+Warning: Will get H-H distance in rigid H2O from H-O-H angle.
+Info: TIME FOR READING PSF FILE: 0.00418831
+Info: Reading pdb file systeme.pdb
+Info: TIME FOR READING PDB FILE: 0.00183131
+Info: 
+Info: ****************************
+Info: STRUCTURE SUMMARY:
+Info: 2934 ATOMS
+Info: 1959 BONDS
+Info: 1007 ANGLES
+Info: 47 DIHEDRALS
+Info: 5 IMPROPERS
+Info: 1 CROSSTERMS
+Info: 0 EXCLUSIONS
+Info: 2915 RIGID BONDS
+Info: 5887 DEGREES OF FREEDOM
+Info: 987 HYDROGEN GROUPS
+Info: 4 ATOMS IN LARGEST HYDROGEN GROUP
+Info: 987 MIGRATION GROUPS
+Info: 4 ATOMS IN LARGEST MIGRATION GROUP
+Info: TOTAL MASS = 17803.4 amu
+Info: TOTAL CHARGE = 2.23517e-08 e
+Info: MASS DENSITY = 0.903345 g/cm^3
+Info: ATOM DENSITY = 0.0896503 atoms/A^3
+Info: *****************************
+Info: 
+Info: Entering startup at 10.466 s, 0.0329762 MB of memory in use
+Info: Startup phase 0 took 3.7231e-05 s, 0.0329762 MB of memory in use
+Info: ADDED 3013 IMPLICIT EXCLUSIONS
+Info: Startup phase 1 took 0.0013675 s, 0.0329762 MB of memory in use
+Info: NONBONDED TABLE R-SQUARED SPACING: 0.0625
+Info: NONBONDED TABLE SIZE: 769 POINTS
+Info: INCONSISTENCY IN FAST TABLE ENERGY VS FORCE: 0.000325096 AT 11.9556
+Info: INCONSISTENCY IN SCOR TABLE ENERGY VS FORCE: 0.000324844 AT 11.9556
+Info: INCONSISTENCY IN VDWA TABLE ENERGY VS FORCE: 0.0040507 AT 0.251946
+Info: INCONSISTENCY IN VDWB TABLE ENERGY VS FORCE: 0.00150189 AT 0.251946
+Info: Startup phase 2 took 0.000285294 s, 0.0329762 MB of memory in use
+Info: Startup phase 3 took 6.656e-06 s, 0.0329762 MB of memory in use
+Info: Startup phase 4 took 4.9835e-05 s, 0.0329762 MB of memory in use
+Info: Startup phase 5 took 6.922e-06 s, 0.0329762 MB of memory in use
+Info: PATCH GRID IS 1 (PERIODIC) BY 1 (PERIODIC) BY 1 (PERIODIC)
+Info: PATCH GRID IS 1-AWAY BY 1-AWAY BY 1-AWAY
+Info: REMOVING COM VELOCITY 0.129613 0.105929 0.104738
+Info: LARGEST PATCH (0) HAS 2934 ATOMS
+Info: TORUS A SIZE 1 USING 0
+Info: TORUS B SIZE 1 USING 0
+Info: TORUS C SIZE 1 USING 0
+Info: TORUS MINIMAL MESH SIZE IS 1 BY 1 BY 1
+Info: Placed 100% of base nodes on same physical node as patch
+Info: Startup phase 6 took 0.000528422 s, 0.0329762 MB of memory in use
+Info: PME using 1 and 1 processors for FFT and reciprocal sum.
+Info: PME GRID LOCATIONS: 0
+Info: PME TRANS LOCATIONS: 0
+Info: PME USING 1 GRID NODES AND 1 TRANS NODES
+Info: Optimizing 4 FFT steps.  1... 2... 3... 4...   Done.
+Info: Startup phase 7 took 7.2059e-05 s, 0.0329762 MB of memory in use
+Info: Startup phase 8 took 5.315e-06 s, 0.0329762 MB of memory in use
+Info: Startup phase 9 took 5.354e-06 s, 0.0329762 MB of memory in use
+Info: Startup phase 10 took 4.706e-06 s, 0.0329762 MB of memory in use
+Info: Startup phase 11 took 6.192e-06 s, 0.0329762 MB of memory in use
+LDB: Central LB being created...
+Info: Startup phase 12 took 1.4983e-05 s, 0.0329762 MB of memory in use
+Info: CREATING 25 COMPUTE OBJECTS
+Info: Startup phase 13 took 6.6616e-05 s, 0.0329762 MB of memory in use
+Info: Startup phase 14 took 5.64e-06 s, 0.0329762 MB of memory in use
+Info: Startup phase 15 took 7.122e-06 s, 0.0329762 MB of memory in use
+Info: Finished startup at 10.4685 s, 0.0329762 MB of memory in use
+
+TCL: Running for 200 steps
+ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
+
+ENERGY:       0         6.4148         4.5062         1.4394         0.0001          -9157.0818      1116.8887         0.0000         0.0000 -99999999999.9999      -99999999999.9999 -99999999999.9999     -8027.8326 -99999999999.9999 -99999999999.9999      -99999999999.9999 -99999999999.9999     32727.1594 -99999999999.9999 -99999999999.9999
+
+OPENING EXTENDED SYSTEM TRAJECTORY FILE
+ERROR: Constraint failure in RATTLE algorithm for atom 1!
+ERROR: Constraint failure; simulation has become unstable.
+FATAL ERROR: Exiting prematurely; see error messages above.
+FATAL ERROR: Exiting prematurely; see error messages above.
+[Partition 0][Node 0] End of program

@@ -1,0 +1,599 @@
+# Table attendue M9.1 (générée par table_attendue_M9_1.py hors dépôt, ne pas éditer à la main).
+# Demandée par Firas le 22 décembre 2026 (11 h 37 UTC) : table de M9.0 dont seules les colonnes
+# ENERGY du point unique sont relevées avec le protocole actuel (FFTWEstimate yes, guide p. 59 ;
+# graine des phases d'installation écrite). La table de M9.0 reste versionnée comme archive.
+# Table M9.0 : module09_protocol_expected.yaml (SHA-256 b32df287dd6e3cb173c29ebb6ba4b3fbecbf7226211069e133d6696c6f969972).
+# Passage : validation-aa84e48-passage1.yaml (SHA-256 d3ef5fd521ccf39b2924dd057de39f1474db14dd6eeaf54eee7f7c2df55e4ca0).
+# Passage : validation-aa84e48-passage2.yaml (SHA-256 4889c844f5280e849d6c51c2f0695b3ca0e39fec0fe8e73fab80709ca4776a8c).
+# Passage : passage3-0a73a25.yaml (SHA-256 4720c74e87c35658009d39c493a71424aeced0aac789f2bfafad8ed8ede91c17).
+# Passage : passage4-ad09562.yaml (SHA-256 ff712d7c71b4891605022acf020c5d820418a6e1cd0c7d6bade45dace706308c).
+# 11 valeurs changent face à la table de M9.0 :
+#   cas 4, ordre 4, ELECT : M9.0 -16995.9752, M9.1 -16995.9753
+#   cas 4, ordre 4, POTENTIAL : M9.0 -15276.9013, M9.1 -15276.9014
+#   cas 5, ordre 4, ELECT : M9.0 -13471.9233, M9.1 -13471.9232
+#   cas 5, ordre 4, POTENTIAL : M9.0 -11878.3112, M9.1 -11878.3111
+#   cas 5, ordre 6, ELECT : M9.0 -13471.8203, M9.1 -13471.8204
+#   cas 5, ordre 6, POTENTIAL : M9.0 -11878.2082, M9.1 -11878.2083
+#   cas 6, ordre 6, POTENTIAL : M9.0 -9494.6682, M9.1 -9494.6683
+#   cas 10, ordre 4, ELECT : M9.0 -17258.2134, M9.1 -17258.2133
+#   cas 10, ordre 4, POTENTIAL : M9.0 -15419.7042, M9.1 -15419.7041
+#   cas 10, ordre 6, POTENTIAL : M9.0 -15419.6255, M9.1 -15419.6254
+#   cas 11, ordre 6, POTENTIAL : M9.0 -15439.8919, M9.1 -15439.8918
+pairlistdist: 14.0
+cases:
+- case: 1
+  side_A: 31.9867
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 2934
+    bonds: 2927
+    angles: 1007
+    dihedrals: 47
+    impropers: 5
+    cmap: 1
+  waters: 968
+  ions:
+    SOD: 3
+    CLA: 3
+  tip3_exception:
+    ignored_bonds: 968
+    namd_bonds: 1959
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 2.23517e-08
+    pme_grid:
+    - 32
+    - 32
+    - 32
+    BOND: '7.2065'
+    ANGLE: '4.5829'
+    DIHED: '1.4382'
+    IMPRP: '0.0001'
+    ELECT: '-9157.7927'
+    VDW: '1116.8864'
+    POTENTIAL: '-8027.6787'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 2.23517e-08
+    pme_grid:
+    - 32
+    - 32
+    - 32
+    BOND: '7.2065'
+    ANGLE: '4.5829'
+    DIHED: '1.4382'
+    IMPRP: '0.0001'
+    ELECT: '-9157.7112'
+    VDW: '1116.8864'
+    POTENTIAL: '-8027.5972'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 2
+  side_A: 32.2802
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 2976
+    bonds: 2969
+    angles: 1028
+    dihedrals: 58
+    impropers: 10
+    cmap: 2
+  waters: 980
+  ions:
+    SOD: 3
+    CLA: 3
+  tip3_exception:
+    ignored_bonds: 980
+    namd_bonds: 1989
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 3.35276e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '3.8394'
+    ANGLE: '5.1262'
+    DIHED: '-2.1156'
+    IMPRP: '0.0000'
+    ELECT: '-9309.1638'
+    VDW: '1069.2181'
+    POTENTIAL: '-8233.0958'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 3.35276e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '3.8394'
+    ANGLE: '5.1262'
+    DIHED: '-2.1156'
+    IMPRP: '0.0000'
+    ELECT: '-9309.1243'
+    VDW: '1069.2181'
+    POTENTIAL: '-8233.0563'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 3
+  side_A: 32.1987
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 2962
+    bonds: 2956
+    angles: 1039
+    dihedrals: 91
+    impropers: 10
+    cmap: 2
+  waters: 973
+  ions:
+    SOD: 3
+    CLA: 3
+  tip3_exception:
+    ignored_bonds: 973
+    namd_bonds: 1983
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 4.09782e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '5.3148'
+    ANGLE: '12.7769'
+    DIHED: '17.8545'
+    IMPRP: '0.0001'
+    ELECT: '-9192.9658'
+    VDW: '1038.3763'
+    POTENTIAL: '-8118.6432'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 4.09782e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '5.3148'
+    ANGLE: '12.7769'
+    DIHED: '17.8545'
+    IMPRP: '0.0001'
+    ELECT: '-9192.9205'
+    VDW: '1038.3763'
+    POTENTIAL: '-8118.5979'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 4
+  side_A: 38.8328
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 5118
+    bonds: 5107
+    angles: 1815
+    dihedrals: 199
+    impropers: 14
+    cmap: 3
+  waters: 1676
+  ions:
+    SOD: 6
+    CLA: 5
+  tip3_exception:
+    ignored_bonds: 1676
+    namd_bonds: 3431
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 9.68575e-08
+    pme_grid:
+    - 40
+    - 40
+    - 40
+    BOND: '18.2591'
+    ANGLE: '9.2946'
+    DIHED: '36.9597'
+    IMPRP: '0.0004'
+    ELECT: '-16995.9753'
+    VDW: '1654.5600'
+    POTENTIAL: '-15276.9014'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 9.68575e-08
+    pme_grid:
+    - 40
+    - 40
+    - 40
+    BOND: '18.2591'
+    ANGLE: '9.2946'
+    DIHED: '36.9597'
+    IMPRP: '0.0004'
+    ELECT: '-16995.8755'
+    VDW: '1654.5600'
+    POTENTIAL: '-15276.8016'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 5
+  side_A: 36.2103
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 4194
+    bonds: 4181
+    angles: 1491
+    dihedrals: 170
+    impropers: 16
+    cmap: 3
+  waters: 1371
+  ions:
+    SOD: 8
+    CLA: 4
+  tip3_exception:
+    ignored_bonds: 1371
+    namd_bonds: 2810
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 1.49012e-07
+    pme_grid:
+    - 40
+    - 40
+    - 40
+    BOND: '26.8672'
+    ANGLE: '10.7967'
+    DIHED: '25.9602'
+    IMPRP: '0.0005'
+    ELECT: '-13471.9232'
+    VDW: '1529.9875'
+    POTENTIAL: '-11878.3111'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 1.49012e-07
+    pme_grid:
+    - 40
+    - 40
+    - 40
+    BOND: '26.8672'
+    ANGLE: '10.7967'
+    DIHED: '25.9602'
+    IMPRP: '0.0005'
+    ELECT: '-13471.8204'
+    VDW: '1529.9875'
+    POTENTIAL: '-11878.2083'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 6
+  side_A: 33.6211
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 3452
+    bonds: 3444
+    angles: 1188
+    dihedrals: 66
+    impropers: 6
+    cmap: 1
+  waters: 1138
+  ions:
+    SOD: 3
+    CLA: 4
+  tip3_exception:
+    ignored_bonds: 1138
+    namd_bonds: 2306
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 3.35276e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '4.7579'
+    ANGLE: '9.0831'
+    DIHED: '4.7280'
+    IMPRP: '0.0002'
+    ELECT: '-10906.6743'
+    VDW: '1393.3676'
+    POTENTIAL: '-9494.7374'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 3.35276e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '4.7579'
+    ANGLE: '9.0831'
+    DIHED: '4.7280'
+    IMPRP: '0.0002'
+    ELECT: '-10906.6051'
+    VDW: '1393.3676'
+    POTENTIAL: '-9494.6683'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 7
+  side_A: 34.7885
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 3776
+    bonds: 3767
+    angles: 1311
+    dihedrals: 93
+    impropers: 14
+    cmap: 2
+  waters: 1242
+  ions:
+    SOD: 4
+    CLA: 5
+  tip3_exception:
+    ignored_bonds: 1242
+    namd_bonds: 2525
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 4.09782e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '5.0614'
+    ANGLE: '6.0113'
+    DIHED: '13.3053'
+    IMPRP: '0.0000'
+    ELECT: '-11863.9241'
+    VDW: '1356.6536'
+    POTENTIAL: '-10482.8926'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 4.09782e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '5.0614'
+    ANGLE: '6.0113'
+    DIHED: '13.3053'
+    IMPRP: '0.0000'
+    ELECT: '-11863.8290'
+    VDW: '1356.6536'
+    POTENTIAL: '-10482.7974'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 8
+  side_A: 34.7885
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 3777
+    bonds: 3769
+    angles: 1310
+    dihedrals: 89
+    impropers: 16
+    cmap: 2
+  waters: 1243
+  ions:
+    SOD: 4
+    CLA: 4
+  tip3_exception:
+    ignored_bonds: 1243
+    namd_bonds: 2526
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 2.6077e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '5.1826'
+    ANGLE: '7.5507'
+    DIHED: '7.8070'
+    IMPRP: '0.0000'
+    ELECT: '-11901.3333'
+    VDW: '1327.1795'
+    POTENTIAL: '-10553.6135'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 2.6077e-08
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '5.1826'
+    ANGLE: '7.5507'
+    DIHED: '7.8070'
+    IMPRP: '0.0000'
+    ELECT: '-11901.2458'
+    VDW: '1327.1795'
+    POTENTIAL: '-10553.5260'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 9
+  side_A: 32.6784
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 3123
+    bonds: 3116
+    angles: 1066
+    dihedrals: 43
+    impropers: 3
+    cmap: 0
+  waters: 1032
+  ions:
+    SOD: 3
+    CLA: 3
+  tip3_exception:
+    ignored_bonds: 1032
+    namd_bonds: 2084
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 3.72529e-09
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '6.6357'
+    ANGLE: '3.2227'
+    DIHED: '8.1643'
+    IMPRP: '0.0001'
+    ELECT: '-9853.2914'
+    VDW: '1171.6882'
+    POTENTIAL: '-8663.5804'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 3.72529e-09
+    pme_grid:
+    - 36
+    - 36
+    - 36
+    BOND: '6.6357'
+    ANGLE: '3.2227'
+    DIHED: '8.1643'
+    IMPRP: '0.0001'
+    ELECT: '-9853.2324'
+    VDW: '1171.6882'
+    POTENTIAL: '-8663.5214'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 10
+  side_A: 39.1241
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 5137
+    bonds: 5126
+    angles: 1794
+    dihedrals: 146
+    impropers: 16
+    cmap: 3
+  waters: 1688
+  ions:
+    SOD: 5
+    CLA: 5
+  tip3_exception:
+    ignored_bonds: 1688
+    namd_bonds: 3438
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 6.70552e-08
+    pme_grid:
+    - 40
+    - 40
+    - 40
+    BOND: '14.3178'
+    ANGLE: '10.1656'
+    DIHED: '21.3673'
+    IMPRP: '0.0002'
+    ELECT: '-17258.2133'
+    VDW: '1792.6584'
+    POTENTIAL: '-15419.7041'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 6.70552e-08
+    pme_grid:
+    - 40
+    - 40
+    - 40
+    BOND: '14.3178'
+    ANGLE: '10.1656'
+    DIHED: '21.3673'
+    IMPRP: '0.0002'
+    ELECT: '-17258.1347'
+    VDW: '1792.6584'
+    POTENTIAL: '-15419.6254'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 11
+  side_A: 39.1243
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 5146
+    bonds: 5135
+    angles: 1790
+    dihedrals: 135
+    impropers: 11
+    cmap: 2
+  waters: 1693
+  ions:
+    SOD: 5
+    CLA: 5
+  tip3_exception:
+    ignored_bonds: 1693
+    namd_bonds: 3442
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 5.21541e-08
+    pme_grid:
+    - 40
+    - 40
+    - 40
+    BOND: '17.8487'
+    ANGLE: '9.7838'
+    DIHED: '21.2191'
+    IMPRP: '0.0002'
+    ELECT: '-17278.2711'
+    VDW: '1789.4124'
+    POTENTIAL: '-15440.0068'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 5.21541e-08
+    pme_grid:
+    - 40
+    - 40
+    - 40
+    BOND: '17.8487'
+    ANGLE: '9.7838'
+    DIHED: '21.2191'
+    IMPRP: '0.0002'
+    ELECT: '-17278.1561'
+    VDW: '1789.4124'
+    POTENTIAL: '-15439.8918'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+- case: 12
+  side_A: 40.1177
+  guard_side_gt_2x_pairlistdist: true
+  psf:
+    atoms: 5865
+    bonds: 5852
+    angles: 1994
+    dihedrals: 64
+    impropers: 8
+    cmap: 3
+  waters: 1940
+  ions:
+    SOD: 6
+    CLA: 6
+  tip3_exception:
+    ignored_bonds: 1940
+    namd_bonds: 3912
+    line_rigid_h2o: 1
+  pme_order_4:
+    summary_matches_psf_minus_waters: true
+    total_charge: 4.84288e-08
+    pme_grid:
+    - 44
+    - 44
+    - 44
+    BOND: '4.7732'
+    ANGLE: '4.6270'
+    DIHED: '1.9061'
+    IMPRP: '0.0000'
+    ELECT: '-19861.8170'
+    VDW: '5449.0971'
+    POTENTIAL: '-14401.4136'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)
+  pme_order_6:
+    summary_matches_psf_minus_waters: true
+    total_charge: 4.84288e-08
+    pme_grid:
+    - 44
+    - 44
+    - 44
+    BOND: '4.7732'
+    ANGLE: '4.6270'
+    DIHED: '1.9061'
+    IMPRP: '0.0000'
+    ELECT: '-19861.7241'
+    VDW: '5449.0971'
+    POTENTIAL: '-14401.3208'
+    source: relevé M9.1 (FFTWEstimate yes, graine écrite)

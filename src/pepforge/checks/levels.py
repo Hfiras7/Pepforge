@@ -133,6 +133,11 @@ NAMD_OPTION = "option psfgen et NAMD"
 """Option de `energy.single_point` (M7.2a) : NAMD n'est lancé qu'avec elle (`NamdToolchain`
 portant `namd3`, arbitrage de Firas du 9 décembre 2026, Q-M7.0-7), jamais par défaut."""
 
+EQUILIBRATION_OUTPUTS = "sorties d'équilibration déclarées"
+"""Option des contrôles `dynamics.*` et `equilibration.*` (étape 9, M9.2) : ils jugent les
+sorties d'une équilibration lancée hors de PepForge (arbitrage Q-M9-1 (A)), déclarées par
+`pepforge analyse-equilibration`, jamais supposées."""
+
 UNDECIDED_DETAIL = "non_décidées"
 """Clé des détails d'un résultat « non vérifié » : éléments non jugés **sans** décision
 explicite (séparés par « ; »). Vide : chaque élément a sa décision justifiée. Absente : les
@@ -656,6 +661,63 @@ CONTROLS: tuple[Control, ...] = (
             "dérivés (Q-M8.0-5 (b))"
         ),
     ),
+    # Protocole NAMD (étape 9, M9.1) : configurations écrites relues, « attendu contre produit »
+    # (cadrage de l'étape 9, sections 2.1 et 2.3 ; arbitrage de Firas du 21 décembre 2026).
+    Control(
+        "protocol.files",
+        ValidationLevel.FILE_CONFORMITY,
+        "configurations du protocole conformes au ProtocolSpec et aux réglages sourcés",
+        available=True,
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "mots-clés de chaque phase recalculés depuis le ProtocolSpec et "
+            "`engines/data/namd_protocol.yaml`, comparés terme à terme à chaque `.namd` relu ; "
+            "copies (.psf, .pdb, .prm) à leur SHA-256 ; scripts de pilotage qui lancent chaque "
+            "phase dans l'ordre puis `pepforge check-run`, arrêt au premier échec"
+        ),
+    ),
+    Control(
+        "protocol.timestep_constraints",
+        ValidationLevel.FILE_CONFORMITY,
+        "pas d'intégration cohérent avec les contraintes des liaisons H",
+        available=True,
+        checklist_item="protocol.timestep",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "dans chaque dynamique relue : rigidBonds all, timestep ≤ 2 fs (guide p. 88), "
+            "useGroupPressure yes sous piston (guide p. 95)"
+        ),
+    ),
+    Control(
+        "protocol.long_range_electrostatics",
+        ValidationLevel.FILE_CONFORMITY,
+        "électrostatique longue portée explicite, coupures déclarées",
+        available=True,
+        checklist_item="protocol.electrostatics",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "dans chaque configuration relue : PME yes, PMEGridSpacing et PMEInterpOrder écrits, "
+            "switchdist < cutoff ≤ pairlistdist, cellule périodique (cellBasisVector ou "
+            "extendedSystem), côté de départ > 2 × pairlistdist (garde Q-M8.0-3)"
+        ),
+    ),
+    Control(
+        "protocol.replicas",
+        ValidationLevel.FILE_CONFORMITY,
+        "plusieurs répliques indépendantes, graines distinctes",
+        available=True,
+        checklist_item="protocol.replicas",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "au moins deux répliques (checklist 04, Q-M9-14) ; une graine par réplique et par "
+            "phase dès la NVT (Q-M9-20 (a)), relue dans chaque configuration, toutes distinctes "
+            "et égales au ProtocolSpec"
+        ),
+    ),
     # Niveau 1 : cohérence numérique. Demande le moteur installé.
     Control(
         "energy.single_point",
@@ -674,14 +736,36 @@ CONTROLS: tuple[Control, ...] = (
         ),
     ),
     Control(
+        "energy.single_point_pme",
+        ValidationLevel.NUMERIC_COHERENCE,
+        "énergie en point unique PME du système solvaté, chargement sans paramètre manquant",
+        available=True,
+        required_option=NAMD_OPTION,
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "point unique PME du protocole (étape 9, `point_unique.namd`, +p1) sans échec classé "
+            "hors exception TIP3 de l'étape 8 ; six comptes du bloc STRUCTURE SUMMARY égaux au "
+            "`.psf` relu (BONDS moins les eaux), TOTAL CHARGE égale à la charge du `.psf`, ordre "
+            "PME imprimé égal au ProtocolSpec, colonnes de la ligne ENERGY: finies ; aucune borne "
+            "sur une énergie"
+        ),
+    ),
+    Control(
         "energy.minimization",
         ValidationLevel.NUMERIC_COHERENCE,
         "minimisation courte qui converge",
-        available=False,
-        pending_step="9 (protocole de simulation)",
+        available=True,
+        required_option=NAMD_OPTION,
+        checklist_item="protocol.minimization",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
-        expected_face=("minimisation courte convergée selon le critère du protocole (étape 9)"),
+        expected_face=(
+            "règle de construction de Firas, à sourcer (21 décembre 2026, Q-M9-26) : minimize "
+            "du ProtocolSpec, aucun échec classé, énergies finies à chaque pas, potentiel final "
+            "inférieur à l'initial, baisse des 1 000 derniers pas < 1 % de la baisse totale "
+            "(`engines/data/namd_protocol.yaml`) ; REDUCING GRADIENT rapporté sans verdict"
+        ),
     ),
     Control(
         "geometry.after_minimization",
@@ -692,6 +776,66 @@ CONTROLS: tuple[Control, ...] = (
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=("géométrie de départ conservée après minimisation"),
+    ),
+    # Niveau 2 : sorties de l'équilibration lancée hors de PepForge (étape 9, M9.2).
+    Control(
+        "dynamics.run_logs",
+        ValidationLevel.STRUCTURAL_COHERENCE,
+        "journaux des phases dynamiques sans échec, valeurs relues conformes",
+        available=True,
+        required_option=EQUILIBRATION_OUTPUTS,
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "chaque journal NVT et NPT de la réplique : bannière figée, code 0, aucune ligne "
+            "signalée hors exception TIP3, graine, température, contraintes, pas et ordre PME "
+            "imprimés égaux à la configuration (Q-M9-28), sorties de reprise présentes ; "
+            "résumés de liste de paires comptés et rapportés sans verdict (Q-M9-21 (c))"
+        ),
+    ),
+    Control(
+        "equilibration.stability",
+        ValidationLevel.STRUCTURAL_COHERENCE,
+        "température, volume et énergie stables en fin de NPT",
+        available=True,
+        required_option=EQUILIBRATION_OUTPUTS,
+        checklist_item="protocol.stability",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "règle de construction de Firas, à sourcer (Q-M9-13) : NPT en 5 blocs égaux, "
+            "|bloc 5 − bloc 4| < 3 erreurs-types combinées sur TEMP, VOLUME et POTENTIAL ; "
+            "pression et densité rapportées sans verdict"
+        ),
+    ),
+    Control(
+        "equilibration.tiling_erased",
+        ValidationLevel.STRUCTURAL_COHERENCE,
+        "ordre artificiel du pavage effacé en fin de NVT",
+        available=True,
+        required_option=EQUILIBRATION_OUTPUTS,
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "règle de construction de Firas, à sourcer (Q-M9-13) : f(0,1 Å) < 0,01 sur la "
+            "dernière image de la NVT, période du pavage déclarée × L(t)/L0"
+        ),
+    ),
+    Control(
+        "equilibration.box_margin",
+        ValidationLevel.STRUCTURAL_COHERENCE,
+        "marge de boîte tenue sur la trajectoire",
+        available=True,
+        required_option=EQUILIBRATION_OUTPUTS,
+        checklist_item="solvated.margin",
+        routes=ALL_ROUTES,
+        goals=ALL_GOALS,
+        expected_face=(
+            "distance peptide–images > cutoff sur chaque image NVT et NPT (Q-M9-12 (a)) ; images "
+            "sous 8 Å comptées et rapportées (Huang 2017 suppl. p. 43) ; côté > 2 × "
+            "pairlistdist et côté / patchs > PATCH DIMENSION sur chaque ligne du .xst "
+            "(interprétation du guide p. 197, Q-M9-22)"
+        ),
     ),
     # Niveau 2 : cohérence structurale.
     Control(
