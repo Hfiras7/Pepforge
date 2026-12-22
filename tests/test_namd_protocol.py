@@ -1231,12 +1231,16 @@ def test_external_protocol_stage_runs_point_and_minimization(tmp_path: Path) -> 
         return [line for line in text.splitlines() if line.startswith("ENERGY:")]
 
     assert energy(produced) == energy(releve)
-    assert results[MINIMIZATION_CONTROL].details["potentiel_final"] == "-9474.7453"  # type: ignore[attr-defined]
+    # La minimisation de 10 000 pas n'est pas reproductible d'un lancement à l'autre (fait 8 du
+    # document M9.1) : seule la règle de Firas est jugée ici, jamais l'égalité à une référence.
+    assert results[MINIMIZATION_CONTROL].status is Status.PASS
 
 
 def test_minimization_seed_written_read_back_and_distinct_q31() -> None:
-    """Relevé M9.1 : sans graine, deux minimisations à +p1 diffèrent dès le pas 0 ; la graine
-    est un champ déclaré, relu dans le journal, distinct des graines des phases dynamiques."""
+    """Q-M9-31 : la graine des phases d'installation est un champ déclaré, écrite dans le point
+    unique et la minimisation, relue dans le journal, distincte des graines dynamiques (aucune
+    valeur tirée de l'horloge ; l'essai du 22 décembre montre qu'elle n'assure pas la
+    reproductibilité du dernier chiffre)."""
     steps = 3000
     converged = [100.0 - 99.0 * (1 - math.exp(-k / 50)) for k in range(steps + 1)]
     outcome = judge_minimization(_run("m", _minimization_log(converged)), steps, "8")
