@@ -392,13 +392,27 @@ def _waters(psf: PsfFile) -> int:
     return len({(a.segment, a.residue_number) for a in psf.atoms if a.residue_name == "TIP3"})
 
 
+def _pairlist_report(log: RunLog, pairlistdist: str | None) -> str:
+    """Compte des lignes de liste de paires, rapporté sans verdict (Q-M9-21 (c)) ; non nul, il
+    est écrit à côté de pairlistdist et de l'écart documenté (Q-M9-32)."""
+    table = load_protocol_table()
+    counted = (
+        f"{log.pairlist_lines} lignes, {log.pairlist_warnings} avertissements, "
+        f"{log.pairlistdist_small_lines} lignes « Pairlistdist is too small » "
+        "(rapportés sans verdict, Q-M9-21 (c))"
+    )
+    if log.pairlist_lines == 0 and log.pairlistdist_small_lines == 0:
+        return counted
+    return f"{counted} ; pairlistdist {pairlistdist} Å ; {table.pairlist_nonzero_source}"
+
+
 def judge_solvated_single_point(
-    run: PhaseRun, psf: PsfFile, order: str, seed: str | None = None
+    run: PhaseRun, psf: PsfFile, order: str, seed: str | None
 ) -> CheckResult:
     """`energy.single_point_pme` sur le point unique PME du système solvaté.
 
-    `seed` : graine écrite dans la configuration, relue dans le journal quand elle est passée
-    (Q-M9-28 et Q-M9-31 : aucune valeur tirée de l'horloge)."""
+    `seed` : graine écrite dans la configuration, relue dans le journal ; absente, c'est un
+    échec (Q-M9-28 et Q-M9-31 : aucune valeur tirée de l'horloge)."""
     if run.verdict.status is not RunStatus.PASS:
         return result(SINGLE_POINT_CONTROL, [f"NAMD en échec : {run.verdict.describe()}"], "")
     try:
@@ -427,10 +441,9 @@ def judge_solvated_single_point(
     printed = read.get("pme_order")
     if printed != order:
         problems.append(f"PME INTERPOLATION ORDER imprimé {printed}, configuration {order}")
-    if seed is not None:
-        printed_seed = read.get("seed")
-        if printed_seed is None or not _same_number(printed_seed, seed):
-            problems.append(f"seed imprimé {printed_seed}, configuration {seed}")
+    printed_seed = read.get("seed")
+    if seed is None or printed_seed is None or not _same_number(printed_seed, seed):
+        problems.append(f"seed imprimé {printed_seed}, configuration {seed}")
     return result(
         SINGLE_POINT_CONTROL,
         problems,
@@ -438,6 +451,7 @@ def judge_solvated_single_point(
         energy=log.energy_line,
         etitle=log.etitle_line,
         waters=str(waters),
+        pairlist=_pairlist_report(read_run_log(run.log_text), None),
     )
 
 
@@ -484,6 +498,7 @@ def judge_minimization(run: PhaseRun, steps: int, seed: str | None) -> CheckResu
             )
     elif back < 0:
         problems.append(f"{steps} pas : moins que les {rule.last_steps} derniers pas de la règle")
+    details["pairlist"] = _pairlist_report(log, None)
     if log.reducing_gradient:
         details["reducing_gradient"] = (
             f"{len(log.reducing_gradient)} recherches ; première {log.reducing_gradient[0][0]}, "
@@ -495,20 +510,6 @@ def judge_minimization(run: PhaseRun, steps: int, seed: str | None) -> CheckResu
         f"{steps} pas, énergies finies, règle de Firas tenue",
         **details,
     )
-
-
-def _pairlist_report(log: RunLog, pairlistdist: str | None) -> str:
-    """Compte des lignes de liste de paires, rapporté sans verdict (Q-M9-21 (c)) ; non nul, il
-    est écrit à côté de pairlistdist et de l'écart documenté (Q-M9-32)."""
-    table = load_protocol_table()
-    counted = (
-        f"{log.pairlist_lines} lignes, {log.pairlist_warnings} avertissements, "
-        f"{log.pairlistdist_small_lines} lignes « Pairlistdist is too small » "
-        "(rapportés sans verdict, Q-M9-21 (c))"
-    )
-    if log.pairlist_lines == 0 and log.pairlistdist_small_lines == 0:
-        return counted
-    return f"{counted} ; pairlistdist {pairlistdist} Å ; {table.pairlist_nonzero_source}"
 
 
 def judge_dynamics_log(

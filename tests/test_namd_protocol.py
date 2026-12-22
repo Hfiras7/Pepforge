@@ -1012,6 +1012,26 @@ def test_q32_nonzero_pairlist_count_is_reported_next_to_pairlistdist(tmp_path: P
     assert "pairlistdist 14.0 Å" in detail and "16 Å" in detail and "Q-M9-8" in detail
 
 
+def test_revue_pairlist_counted_in_every_phase(tmp_path: Path) -> None:
+    """Revue M9.1 : le compte des lignes de liste de paires est rapporté dans les trois sortes
+    de phases, jamais seulement dans les dynamiques (section 17 : aucune ligne perdue)."""
+    outdir = _with_runs(tmp_path)
+    for phase in ("point_unique", "minimisation", "nvt_r1"):
+        outcome = check_run(outdir, phase, LINUX)
+        assert "sans verdict" in outcome.details["pairlist"], phase
+
+
+def test_revue_single_point_without_a_written_seed_fails(tmp_path: Path) -> None:
+    """Revue M9.1 : un point unique sans graine écrite est un échec (aucune valeur tirée de
+    l'horloge), même si la configuration et le manifeste sont cohérents."""
+    outdir = _with_runs(tmp_path)
+    psf = read_psf(M8_1 / "systeme.psf")
+    run = protocol_checks.read_phase_run(outdir, "point_unique", psf, LINUX)
+    outcome = protocol_checks.judge_solvated_single_point(run, psf, "4", None)
+    assert outcome.status is Status.FAIL
+    assert "seed imprimé" in outcome.message
+
+
 def test_d01_total_charge_of_the_single_point_is_compared(tmp_path: Path) -> None:
     """D01 : `TOTAL CHARGE` du point unique PME comparée à la charge du .psf."""
     outdir = _with_runs(tmp_path)
