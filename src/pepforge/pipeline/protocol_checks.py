@@ -392,8 +392,13 @@ def _waters(psf: PsfFile) -> int:
     return len({(a.segment, a.residue_number) for a in psf.atoms if a.residue_name == "TIP3"})
 
 
-def judge_solvated_single_point(run: PhaseRun, psf: PsfFile, order: str) -> CheckResult:
-    """`energy.single_point` sur le point unique PME du système solvaté."""
+def judge_solvated_single_point(
+    run: PhaseRun, psf: PsfFile, order: str, seed: str | None = None
+) -> CheckResult:
+    """`energy.single_point_pme` sur le point unique PME du système solvaté.
+
+    `seed` : graine écrite dans la configuration, relue dans le journal quand elle est passée
+    (Q-M9-28 et Q-M9-31 : aucune valeur tirée de l'horloge)."""
     if run.verdict.status is not RunStatus.PASS:
         return result(SINGLE_POINT_CONTROL, [f"NAMD en échec : {run.verdict.describe()}"], "")
     try:
@@ -418,9 +423,14 @@ def judge_solvated_single_point(run: PhaseRun, psf: PsfFile, order: str) -> Chec
     if abs(charge - psf.net_charge) > CHARGE_TOLERANCE:
         problems.append(f"TOTAL CHARGE {log.total_charge} ≠ {psf.net_charge} du .psf")
     problems += [f"colonne non finie {c}" for c in non_finite_columns(log)]
-    printed = read_run_log(run.log_text).read_values.get("pme_order")
+    read = read_run_log(run.log_text).read_values
+    printed = read.get("pme_order")
     if printed != order:
         problems.append(f"PME INTERPOLATION ORDER imprimé {printed}, configuration {order}")
+    if seed is not None:
+        printed_seed = read.get("seed")
+        if printed_seed is None or not _same_number(printed_seed, seed):
+            problems.append(f"seed imprimé {printed_seed}, configuration {seed}")
     return result(
         SINGLE_POINT_CONTROL,
         problems,
@@ -487,6 +497,20 @@ def judge_minimization(run: PhaseRun, steps: int, seed: str | None) -> CheckResu
     )
 
 
+def _pairlist_report(log: RunLog, pairlistdist: str | None) -> str:
+    """Compte des lignes de liste de paires, rapporté sans verdict (Q-M9-21 (c)) ; non nul, il
+    est écrit à côté de pairlistdist et de l'écart documenté (Q-M9-32)."""
+    table = load_protocol_table()
+    counted = (
+        f"{log.pairlist_lines} lignes, {log.pairlist_warnings} avertissements, "
+        f"{log.pairlistdist_small_lines} lignes « Pairlistdist is too small » "
+        "(rapportés sans verdict, Q-M9-21 (c))"
+    )
+    if log.pairlist_lines == 0 and log.pairlistdist_small_lines == 0:
+        return counted
+    return f"{counted} ; pairlistdist {pairlistdist} Å ; {table.pairlist_nonzero_source}"
+
+
 def judge_dynamics_log(
     run: PhaseRun, expected: list[tuple[str, str]], directory: Path
 ) -> CheckResult:
@@ -515,11 +539,7 @@ def judge_dynamics_log(
         problems,
         f"{run.phase} : journal sans échec, valeurs relues conformes",
         phase=run.phase,
-        pairlist=(
-            f"{log.pairlist_lines} lignes, {log.pairlist_warnings} avertissements, "
-            f"{log.pairlistdist_small_lines} lignes « Pairlistdist is too small » "
-            "(rapportés sans verdict, Q-M9-21 (c))"
-        ),
+        pairlist=_pairlist_report(log, dict(expected).get("pairlistdist")),
         margin=log.read_values.get("margin", "non imprimée"),
         patch_grid=str(log.patch_grid),
     )
@@ -577,7 +597,9 @@ def check_run(directory: Path, phase: str, platform: str) -> CheckResult:
             phase=phase,
         )
     if entry["kind"] == SINGLE_POINT:
-        return judge_solvated_single_point(run, psf, dict(expected)["PMEInterpOrder"])
+        return judge_solvated_single_point(
+            run, psf, dict(expected)["PMEInterpOrder"], dict(expected).get("seed")
+        )
     if entry["kind"] == MINIMIZATION:
         return judge_minimization(run, int(dict(expected)["minimize"]), dict(expected).get("seed"))
     return judge_dynamics_log(run, expected, directory)
@@ -1036,7 +1058,11 @@ class ProtocolStage:
                 continue
             entry = dict((k, v) for k, v in manifest.phase(name)["keywords"])
             if name == SINGLE_POINT:
-                judged.append(judge_solvated_single_point(run, psf, entry["PMEInterpOrder"]))
+                judged.append(
+                    judge_solvated_single_point(
+                        run, psf, entry["PMEInterpOrder"], entry.get("seed")
+                    )
+                )
             else:
                 judged.append(judge_minimization(run, int(entry["minimize"]), entry.get("seed")))
         return tuple(judged)

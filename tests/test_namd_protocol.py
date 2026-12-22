@@ -14,6 +14,7 @@ import hashlib
 import math
 import os
 import shutil
+import struct
 from array import array
 from dataclasses import replace
 from pathlib import Path
@@ -33,6 +34,7 @@ from pepforge.config import (
     SolvationSpec,
     SourcedValue,
 )
+from pepforge.engines import namd_protocol
 from pepforge.engines.base import EngineFiles
 from pepforge.engines.namd_log import read_run_log
 from pepforge.engines.namd_protocol import (
@@ -76,6 +78,7 @@ from pepforge.pipeline.protocol_checks import (
     image_distance,
     judge_minimization,
     judge_protocol,
+    launch_phase,
     protocol_stage_checks,
     tiling_fraction,
 )
@@ -481,7 +484,7 @@ def test_check_run_on_the_real_releve(tmp_path: Path) -> None:
     assert point.check_id == SINGLE_POINT_CONTROL and point.status is Status.PASS, point.message
     minim = check_run(outdir, "minimisation", LINUX)
     assert minim.check_id == MINIMIZATION_CONTROL and minim.status is Status.PASS, minim.message
-    assert minim.details["potentiel_final"] == "-9454.0847"
+    assert minim.details["potentiel_final"] == "-9474.7453"
     assert "sans verdict" in minim.details["reducing_gradient"]
     for phase in ("nvt_r1", "npt_r1"):
         outcome = check_run(outdir, phase, LINUX)
@@ -638,10 +641,37 @@ def test_image_distance_uses_the_minimum_image() -> None:
 def test_analyse_equilibration_on_releve(tmp_path: Path) -> None:
     outdir = _with_runs(tmp_path)
     results = _by_id(analyse_equilibration(outdir, 1, LINUX))
-    for cid in (RUN_LOGS, STABILITY, TILING, BOX_MARGIN):
+    for cid in (RUN_LOGS, TILING, BOX_MARGIN):
         assert results[cid].status is Status.PASS, results[cid].message  # type: ignore[attr-defined]
     assert "aucun motif périodique" in results[TILING].message  # type: ignore[attr-defined]
     assert "sans verdict" in results[STABILITY].details["pression"]  # type: ignore[attr-defined]
+    # La NPT du relevé dure 0,4 ps sur un système de test minuscule : la règle de stabilité de
+    # Firas échoue, elle est appliquée telle quelle (aucun ajustement, comme pour le cas 1 de
+    # M9.0). Le cas qui réussit est `test_stability_passes_on_a_settled_log`.
+    assert results[STABILITY].status is Status.FAIL  # type: ignore[attr-defined]
+
+
+def _settle(outdir: Path) -> None:
+    """Journal de NPT dont TEMP, VOLUME et POTENTIAL ne dérivent plus (bruit de 0,01)."""
+    path = outdir / "npt_r1.log"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    etitle = next(line.split()[1:] for line in lines if line.startswith("ETITLE:"))
+    columns = {name: etitle.index(name) for name in ("TEMP", "VOLUME", "POTENTIAL")}
+    bases = {"TEMP": 300.0, "VOLUME": 29000.0, "POTENTIAL": -9000.0}
+    for rank, k in enumerate(k for k, line in enumerate(lines) if line.startswith("ENERGY:")):
+        words = lines[k].split()
+        for name, column in columns.items():
+            words[column + 1] = f"{bases[name] + (rank % 2) * 0.01:.4f}"
+        lines[k] = " ".join(words)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def test_stability_passes_on_a_settled_log(tmp_path: Path) -> None:
+    """La règle de stabilité réussit quand les trois colonnes ne dérivent plus."""
+    outdir = _with_runs(tmp_path)
+    _settle(outdir)
+    outcome = _by_id(analyse_equilibration(outdir, 1, LINUX))[STABILITY]
+    assert outcome.status is Status.PASS, outcome.message  # type: ignore[attr-defined]
 
 
 def test_analyse_equilibration_failed_logs_leave_others_not_executed(tmp_path: Path) -> None:
@@ -713,6 +743,7 @@ def test_box_margin_fails_when_side_below_guard(tmp_path: Path) -> None:
 
 def test_cli_check_run_and_analyse(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     outdir = _with_runs(tmp_path)
+    _settle(outdir)  # la NPT du relevé est trop courte pour la règle de stabilité
     assert cli_main(["check-run", str(outdir), "--phase", "nvt_r1", "--platform", LINUX]) == 0
     written = yaml.safe_load((outdir / "nvt_r1.controle.yaml").read_text(encoding="utf-8"))
     assert written["status"] == "pass"
@@ -805,6 +836,340 @@ def test_tiling_record_written_in_manifest(tmp_path: Path) -> None:
     }
 
 
+# --------------------------------------- revue de la campagne de défauts (22 décembre 2026)
+# Arbitrage de Firas du 22 décembre 2026 : les 24 défauts non tués de la campagne M9.1 reçoivent
+# chacun un test, sans aucune équivalence. L'identifiant du défaut est cité dans le nom ou le
+# corps du test.
+
+
+def test_a02_zero_duration_is_refused() -> None:
+    """A02 : une durée ou une valeur nulle est refusée comme une valeur négative."""
+    with pytest.raises(ConfigurationError, match="strictement positive"):
+        plan_protocol(make_test_spec(nvt_ps=SourcedValue(0.0, TEST)))
+    with pytest.raises(ConfigurationError, match="strictement positive"):
+        plan_protocol(make_test_spec(temperature_kelvin=SourcedValue(0.0, TEST)))
+
+
+def test_a11_empty_throughput_reference_is_refused_by_a_named_error() -> None:
+    """A11 : référence de débit vide ; l'exception nommée est vérifiée par son type."""
+    with pytest.raises(Exception) as caught:
+        plan_protocol(make_test_spec(throughput_reference=SourcedValue("   ", TEST)))
+    assert isinstance(caught.value, ConfigurationError), type(caught.value)
+    assert "throughput_reference" in str(caught.value)
+
+
+def test_b03_test_production_carries_the_piston(tmp_path: Path) -> None:
+    """B03 : la production (spec de test) porte les réglages de pression, comme la NPT."""
+    outdir = _write(tmp_path)
+    pairs = read_namd_config(outdir / "production_r1.namd")
+    assert ("langevinPiston", "on") in pairs
+    assert ("useGroupPressure", "yes") in pairs
+
+
+def test_b07_corrupted_copy_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """B07 : une copie altérée du .prm changerait les paramètres en silence (section 17)."""
+
+    original = shutil.copyfile
+
+    def corrupt(source: object, target: object) -> None:
+        original(source, target)  # type: ignore[arg-type]
+        with Path(str(target)).open("a", encoding="ascii") as handle:
+            handle.write("\n! copie alteree\n")
+
+    monkeypatch.setattr(namd_protocol.shutil, "copyfile", corrupt)
+    with pytest.raises(ConfigurationError, match="SHA-256 différent"):
+        write_protocol(_system_files(), make_test_spec(), tmp_path / "p", Journal(), tiling=None)
+
+
+def test_b08_each_phase_of_the_shell_script_stops_on_failure(tmp_path: Path) -> None:
+    """B08 : chaque lancement de `lancer.sh` s'arrête au premier échec."""
+    text = (_write(tmp_path) / "lancer.sh").read_text(encoding="utf-8")
+    runs = [
+        line
+        for line in text.splitlines()
+        if "check-run" in line and not line.lstrip().startswith("#")
+    ]
+    assert runs
+    for line in runs:
+        assert "|| exit 1" in line, line
+
+
+def test_b10_minimization_declares_temperature_zero(tmp_path: Path) -> None:
+    """B10 : la minimisation porte `temperature 0` (écart au guide p. 87 écrit en M7.2a)."""
+    pairs = read_namd_config(_write(tmp_path) / "minimisation.namd")
+    assert ("temperature", "0") in pairs
+
+
+def test_b12_renamed_keyword_in_the_table_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B12 : un mot-clé exigé renommé dans le YAML est refusé au chargement, fichier et clé
+    nommés ; l'exception nommée est vérifiée par son type."""
+    raw = yaml.safe_load(namd_protocol.DATA_FILE.read_text(encoding="utf-8"))
+    for entry in raw["common"]:
+        if entry["keyword"] == "FFTWUseWisdom":
+            entry["keyword"] = "FFTWUseWisdomX"
+    path = tmp_path / "namd_protocol.yaml"
+    path.write_text(yaml.safe_dump(raw, allow_unicode=True), encoding="utf-8")
+    monkeypatch.setattr(namd_protocol, "DATA_FILE", path)
+    load_protocol_table.cache_clear()
+    try:
+        with pytest.raises(Exception) as caught:
+            load_protocol_table()
+    finally:
+        load_protocol_table.cache_clear()
+    assert isinstance(caught.value, ReferenceDataError), type(caught.value)
+    assert "namd_protocol.yaml" in str(caught.value) and "FFTWUseWisdom" in str(caught.value)
+
+
+def test_c05_script_without_stop_on_failure_fails(tmp_path: Path) -> None:
+    """C05 : `lancer.sh` sans arrêt au premier échec = FAIL."""
+    outdir = _write(tmp_path)
+    path = outdir / "lancer.sh"
+    path.write_text(path.read_text(encoding="utf-8").replace("|| exit 1", ""), encoding="utf-8")
+    message = _by_id(judge_protocol(outdir, make_test_spec(), M8_1 / "cellule.namd"))[
+        PROTOCOL_FILES
+    ].message  # type: ignore[attr-defined]
+    assert "arrêt au premier échec absent" in message
+
+
+def _edit(outdir: Path, phase: str, keyword: str, value: str) -> None:
+    path = outdir / phase
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for k, line in enumerate(lines):
+        if line.split()[:1] == [keyword]:
+            lines[k] = f"{keyword} {value}"
+            break
+    else:  # pragma: no cover - le mot-clé est écrit par construction
+        raise AssertionError(keyword)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+@pytest.mark.parametrize(
+    ("defect", "phase", "keyword", "value", "control", "needle"),
+    [
+        ("C06", "nvt_r1.namd", "rigidBonds", "water", TIMESTEP_CONSTRAINTS, "all attendu"),
+        ("C07", "npt_r1.namd", "timestep", "4.0", TIMESTEP_CONSTRAINTS, "≤ 2 fs"),
+        ("C08", "nvt_r1.namd", "PME", "no", LONG_RANGE, "PME"),
+        ("C09", "npt_r1.namd", "switchdist", "13.0", LONG_RANGE, "switchdist"),
+        ("C11", "nvt_r2.namd", "seed", "999", REPLICAS, "attendu"),
+    ],
+)
+def test_each_control_fails_on_its_own_keyword(
+    tmp_path: Path, defect: str, phase: str, keyword: str, value: str, control: str, needle: str
+) -> None:
+    """C06 à C11 : chaque contrôle juge son propre réglage, pas seulement `protocol.files`."""
+    outdir = _write(tmp_path)
+    _edit(outdir, phase, keyword, value)
+    results = _by_id(judge_protocol(outdir, make_test_spec(), M8_1 / "cellule.namd"))
+    assert results[control].status is Status.FAIL, defect  # type: ignore[attr-defined]
+    assert needle in results[control].message, results[control].message  # type: ignore[attr-defined]
+
+
+def test_c10_repeated_seeds_between_phases_fail(tmp_path: Path) -> None:
+    """C10 : deux phases à la même graine = FAIL, même si chacune est une graine déclarée."""
+    outdir = _write(tmp_path)
+    nvt = dict(read_namd_config(outdir / "nvt_r1.namd"))["seed"]
+    _edit(outdir, "npt_r1.namd", "seed", nvt)
+    message = _by_id(judge_protocol(outdir, make_test_spec(), M8_1 / "cellule.namd"))[
+        REPLICAS
+    ].message  # type: ignore[attr-defined]
+    assert "graines répétées" in message
+
+
+def _replace_in_log(outdir: Path, phase: str, old: str, new: str) -> None:
+    path = outdir / f"{phase}.log"
+    text = path.read_text(encoding="utf-8")
+    assert old in text, old
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def test_q32_nonzero_pairlist_count_is_reported_next_to_pairlistdist(tmp_path: Path) -> None:
+    """Q-M9-32 : un compte non nul est écrit à côté de pairlistdist et de l'écart des 16 Å."""
+    outdir = _with_runs(tmp_path)
+    log = outdir / "nvt_r1.log"
+    text = log.read_text(encoding="utf-8")
+    marker = next(line for line in text.splitlines() if line.startswith("ENERGY:"))
+    log.write_text(
+        text.replace(
+            marker,
+            "Info: Pairlistdist is too small for 3 computes during timestep 7.\n"
+            "Info: 12 pairlist warnings in past 10 steps.\n" + marker,
+            1,
+        ),
+        encoding="utf-8",
+    )
+    outcome = check_run(outdir, "nvt_r1", LINUX)
+    assert outcome.status is Status.PASS, outcome.message
+    detail = outcome.details["pairlist"]
+    assert "1 lignes, 12 avertissements, 1 lignes" in detail
+    assert "pairlistdist 14.0 Å" in detail and "16 Å" in detail and "Q-M9-8" in detail
+
+
+def test_d01_total_charge_of_the_single_point_is_compared(tmp_path: Path) -> None:
+    """D01 : `TOTAL CHARGE` du point unique PME comparée à la charge du .psf."""
+    outdir = _with_runs(tmp_path)
+    text = (outdir / "point_unique.log").read_text(encoding="utf-8")
+    line = next(line for line in text.splitlines() if "TOTAL CHARGE" in line)
+    _replace_in_log(outdir, "point_unique", line, line.rsplit(" ", 1)[0] + " 1.5")
+    outcome = check_run(outdir, "point_unique", LINUX)
+    assert outcome.status is Status.FAIL and "TOTAL CHARGE" in outcome.message
+
+
+def test_d03_printed_pme_order_is_compared(tmp_path: Path) -> None:
+    """D03 : l'ordre d'interpolation PME imprimé est comparé à la configuration."""
+    outdir = _with_runs(tmp_path)
+    text = (outdir / "point_unique.log").read_text(encoding="utf-8")
+    line = next(line for line in text.splitlines() if "PME INTERPOLATION ORDER" in line)
+    _replace_in_log(outdir, "point_unique", line, line.rsplit(" ", 1)[0] + " 8")
+    outcome = check_run(outdir, "point_unique", LINUX)
+    assert outcome.status is Status.FAIL and "INTERPOLATION ORDER" in outcome.message
+
+
+def test_d12_linux_banner_is_compared(tmp_path: Path) -> None:
+    """D12 : la bannière de version relevée est comparée ligne à ligne."""
+    outdir = _with_runs(tmp_path)
+    text = (outdir / "nvt_r1.log").read_text(encoding="utf-8")
+    line = next(line for line in text.splitlines() if line.strip().startswith("Info: NAMD"))
+    _replace_in_log(outdir, "nvt_r1", line, line.replace("NAMD", "NAMD-modifie", 1))
+    outcome = check_run(outdir, "nvt_r1", LINUX)
+    assert outcome.status is Status.FAIL and "bannière" in outcome.message
+
+
+def test_d19_return_code_is_written_as_it_is(tmp_path: Path) -> None:
+    """D19 : `launch_phase` écrit le code réel du lancement, jamais 0."""
+
+    class _FailingToolchain:
+        def run(self, *args: object, **kw: object) -> RunVerdict:
+            (outdir / "point_unique.log").write_text("FATAL ERROR: simulé\n", encoding="utf-8")
+            return RunVerdict("namd3", RunStatus.FAIL, "tool_crash", 1, None, None, "simulé")
+
+    outdir = _write(tmp_path)
+    psf = read_psf(M8_1 / "systeme.psf")
+    verdict, _run = launch_phase(_FailingToolchain(), outdir, "point_unique", psf, LINUX)  # type: ignore[arg-type]
+    assert verdict.returncode == 1
+    assert (outdir / "point_unique.rc").read_text(encoding="ascii").strip() == "1"
+
+
+def _write_dcd(
+    path: Path,
+    frames: list[list[tuple[float, float, float]]],
+    side: float,
+    natom: int | None = None,
+) -> None:
+    """DCD synthétique de NAMD (little-endian, cellule par image), écrit pour les tests."""
+
+    def record(payload: bytes) -> bytes:
+        return struct.pack("<i", len(payload)) + payload + struct.pack("<i", len(payload))
+
+    natom = natom if natom is not None else (len(frames[0]) if frames else 0)
+    control = [len(frames)] + [0] * 19
+    control[10] = 1
+    header = b"CORD" + struct.pack("<20i", *control)
+    data = (
+        record(header) + record(struct.pack("<i", 1) + b" " * 80) + record(struct.pack("<i", natom))
+    )
+    for points in frames:
+        data += record(struct.pack("<6d", side, 90.0, side, 90.0, 90.0, side))
+        for axis in range(3):
+            data += record(b"".join(struct.pack("<f", p[axis]) for p in points))
+    path.write_bytes(data)
+
+
+def _lattice_frame(psf_path: Path, side: float, period: float) -> list[tuple[float, float, float]]:
+    """Chaque oxygène de l'eau exactement sur un réseau de période `period` : l'ordre du pavage
+    n'est pas effacé (f = 1)."""
+    psf = read_psf(psf_path)
+    cells = max(1, round(side / period))
+    points = [(0.0, 0.0, 0.0) for _ in psf.atoms]
+    oxygens = [k for k, a in enumerate(psf.atoms) if a.residue_name == "TIP3" and a.name == "OH2"]
+    assert oxygens
+    for rank, index in enumerate(oxygens):
+        site = rank % (cells**3)
+        i, rest = divmod(site, cells**2)
+        j, k = divmod(rest, cells)
+        points[index] = (i * period, j * period, k * period)
+    return points
+
+
+def _declare_tiling(outdir: Path, period: float) -> None:
+    manifest = outdir / MANIFEST
+    data = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+    data["tiling"] = {"period_angstrom": period, "source": "test"}
+    manifest.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+
+
+def test_e03_tiling_not_erased_fails(tmp_path: Path) -> None:
+    """E03 : un réseau non effacé en fin de NVT = FAIL (DCD synthétique)."""
+    outdir = _with_runs(tmp_path)
+    side = float(dict(read_namd_config(outdir / "nvt_r1.namd"))["cellBasisVector1"].split()[0])
+    period = side / 4.0
+    _declare_tiling(outdir, period)
+    _write_dcd(
+        outdir / "sorties" / "nvt_r1.dcd",
+        [_lattice_frame(M8_1 / "systeme.psf", side, period)],
+        side,
+    )
+    outcome = _by_id(analyse_equilibration(outdir, 1, LINUX))[TILING]
+    assert outcome.status is Status.FAIL  # type: ignore[attr-defined]
+    assert "en fin de NVT" in outcome.message  # type: ignore[attr-defined]
+
+
+def test_e05_solute_closer_than_the_cutoff_to_its_image_fails(tmp_path: Path) -> None:
+    """E05 : soluté à moins de la coupure de son image = FAIL."""
+    outdir = _with_runs(tmp_path)
+    side = float(dict(read_namd_config(outdir / "nvt_r1.namd"))["cellBasisVector1"].split()[0])
+    psf = read_psf(M8_1 / "systeme.psf")
+    points = [(0.0, 0.0, 0.0) for _ in psf.atoms]
+    for index, atom in enumerate(psf.atoms):
+        if atom.segment != "WAT" and atom.residue_name not in ("TIP3", "SOD", "CLA"):
+            points[index] = (side - 1.0 if index % 2 else 1.0, 1.0, 1.0)
+    _write_dcd(outdir / "sorties" / "npt_r1.dcd", [points], side)
+    outcome = _by_id(analyse_equilibration(outdir, 1, LINUX))[BOX_MARGIN]
+    assert outcome.status is Status.FAIL  # type: ignore[attr-defined]
+
+
+def test_e06_image_distance_looks_along_every_axis() -> None:
+    """E06 : l'image la plus proche est cherchée aussi selon z."""
+    frame = _frame([(0.0, 0.0, 0.0), (0.0, 0.0, 3.0)], 30.0)
+    assert image_distance(frame, [0, 1], 30.0) == pytest.approx(27.0)
+
+
+def test_e09_dcd_without_a_frame_is_never_judged(tmp_path: Path) -> None:
+    """E09 : un DCD sans image ne vaut jamais une réussite."""
+    outdir = _with_runs(tmp_path)
+    side = float(dict(read_namd_config(outdir / "nvt_r1.namd"))["cellBasisVector1"].split()[0])
+    _declare_tiling(outdir, 18.856)
+    _write_dcd(
+        outdir / "sorties" / "nvt_r1.dcd", [], side, natom=len(read_psf(M8_1 / "systeme.psf").atoms)
+    )
+    results = _by_id(analyse_equilibration(outdir, 1, LINUX))
+    assert results[TILING].status is Status.FAIL  # type: ignore[attr-defined]
+    assert "aucune image" in results[TILING].message  # type: ignore[attr-defined]
+
+
+def test_e10_frame_count_of_the_header_is_compared(tmp_path: Path) -> None:
+    """E10 : le nombre d'images annoncé par l'en-tête est comparé aux images lues."""
+    path = tmp_path / "faux.dcd"
+    _write_dcd(path, [[(0.0, 0.0, 0.0)], [(1.0, 1.0, 1.0)]], 30.0)
+    data = bytearray(path.read_bytes())
+    struct.pack_into("<i", data, 8, 5)
+    path.write_bytes(bytes(data))
+    with pytest.raises(StructureFormatError, match="annoncées par l'en-tête"):
+        read_dcd(path)
+
+
+def test_f02_analyse_equilibration_returns_one_on_a_failure(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F02 : la commande rend 1 quand un contrôle échoue."""
+    outdir = _with_runs(tmp_path)
+    (outdir / "npt_r1.rc").write_text("1\n", encoding="ascii")
+    code = cli_main(["analyse-equilibration", str(outdir), "--replica", "1", "--platform", LINUX])
+    assert code == 1
+    assert "fail" in capsys.readouterr().out
+
+
 # ------------------------------------------------------------------ external : NAMD réel
 
 
@@ -835,7 +1200,7 @@ def test_external_protocol_stage_runs_point_and_minimization(tmp_path: Path) -> 
         return [line for line in text.splitlines() if line.startswith("ENERGY:")]
 
     assert energy(produced) == energy(releve)
-    assert results[MINIMIZATION_CONTROL].details["potentiel_final"] == "-9454.0847"  # type: ignore[attr-defined]
+    assert results[MINIMIZATION_CONTROL].details["potentiel_final"] == "-9474.7453"  # type: ignore[attr-defined]
 
 
 def test_minimization_seed_written_read_back_and_distinct_q31() -> None:
@@ -845,8 +1210,8 @@ def test_minimization_seed_written_read_back_and_distinct_q31() -> None:
     converged = [100.0 - 99.0 * (1 - math.exp(-k / 50)) for k in range(steps + 1)]
     outcome = judge_minimization(_run("m", _minimization_log(converged)), steps, "8")
     assert outcome.status is Status.FAIL and "seed imprimé 7, configuration 8" in outcome.message
-    clash = make_test_spec(minimization_seed=SourcedValue(11, TEST))
-    with pytest.raises(ConfigurationError, match="minimization_seed"):
+    clash = make_test_spec(setup_seed=SourcedValue(11, TEST))
+    with pytest.raises(ConfigurationError, match="setup_seed"):
         plan_protocol(clash)
     phases = build_phases(plan_protocol(make_test_spec()), M8_1 / "cellule.namd")
     minimization = next(p for p in phases if p.name == "minimisation")

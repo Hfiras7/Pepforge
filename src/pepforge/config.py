@@ -252,7 +252,7 @@ class ProtocolSpec:
 
     pairlistdist_angstrom: SourcedValue | None = None
     minimization_steps: SourcedValue | None = None
-    minimization_seed: SourcedValue | None = None
+    setup_seed: SourcedValue | None = None
     """Graine de la minimisation : sans elle, NAMD tire la graine de l'horloge et deux
     minimisations à +p1 diffèrent dès le pas 0 (relevé M9.1, à présenter à Firas, Q-M9-31)."""
 
@@ -287,7 +287,7 @@ class ProtocolSpec:
         "pme_interp_order": "ordre d'interpolation PME (à déterminer après ewald.doc)",
         "pairlistdist_angstrom": "pairlistdist",
         "minimization_steps": "nombre de pas de minimisation",
-        "minimization_seed": "graine de la minimisation",
+        "setup_seed": "graine des phases lancées par PepForge (point unique PME et minimisation)",
         "nvt_ps": "durée NVT",
         "npt_ps": "durée NPT",
         "production_ps": "durée de production",

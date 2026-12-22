@@ -32,7 +32,7 @@ def make_test_spec(**over: Any) -> ProtocolSpec:
         "minimization_steps": SourcedValue(
             10000, f"{FIRAS}, Q-M9-26 (pratique du générateur, step4_equilibration.inp l. 143)"
         ),
-        "minimization_seed": SourcedValue(7, TEST),
+        "setup_seed": SourcedValue(7, TEST),
         "nvt_ps": SourcedValue(0.2, TEST),
         "npt_ps": SourcedValue(0.4, TEST),
         "production_ps": SourcedValue(0.2, TEST),

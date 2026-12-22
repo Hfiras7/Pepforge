@@ -142,7 +142,10 @@ def validate_case(
             outdir = workdir / f"pu_ordre{order}"
             write_protocol(solvated.files, spec, outdir, Journal(), tiling=None)
             verdict, run = launch_phase(toolchain, outdir, SINGLE_POINT, psf, args.platform)
-            judged = judge_solvated_single_point(run, psf, str(order)) if run is not None else None
+            seed = dict(read_manifest(outdir).phase(SINGLE_POINT)["keywords"]).get("seed")
+            judged = (
+                judge_solvated_single_point(run, psf, str(order), seed) if run is not None else None
+            )
             ledger.check(
                 f"{where} : {SINGLE_POINT_CONTROL} ordre {order} PASS",
                 judged is not None and judged.status is Status.PASS,

@@ -19,11 +19,11 @@ Info: Built 2026年 07月 23日 星期四 16:23:39 CDT by hanatok on planetarium
 Info: 1 NAMD  3.0.3  Linux-x86_64-multicore  1    vm  root
 Info: Running on 1 processors, 1 nodes, 1 physical nodes.
 Info: CPU topology information available.
-Info: Charm++/Converse parallel runtime startup completed at 0.00115479 s
+Info: Charm++/Converse parallel runtime startup completed at 0.00115804 s
 CkLoopLib is used in SMP with simple dynamic scheduling (converse-level notification)
-Info: 23.7891 MB of memory in use based on /proc/self/stat
+Info: 23.793 MB of memory in use based on /proc/self/stat
 Info: Configuration file is npt_r1.namd
-Info: Working in the current directory /tmp/tmp6gwqktiz/protocole
+Info: Working in the current directory /tmp/tmp7dyuxb19/protocole
 TCL: Suspending until startup complete.
 Info: EXTENDED SYSTEM FILE   sorties/nvt_r1.xsc
 Info: SIMULATION PARAMETERS:
@@ -129,9 +129,9 @@ Info: 9 VDW_PAIRS
 Info: 0 NBTHOLE_PAIRS
 Warning: Ignored 711 bonds with zero force constants.
 Warning: Will get H-H distance in rigid H2O from H-O-H angle.
-Info: TIME FOR READING PSF FILE: 0.00316134
+Info: TIME FOR READING PSF FILE: 0.00323109
 Info: Reading pdb file systeme.pdb
-Info: TIME FOR READING PDB FILE: 0.00148832
+Info: TIME FOR READING PDB FILE: 0.00143789
 Info: 
 Info: ****************************
 Info: STRUCTURE SUMMARY:
@@ -155,157 +155,157 @@ Info: ATOM DENSITY = 0.0914928 atoms/A^3
 Info: *****************************
 Info: Reading from binary file sorties/nvt_r1.coor
 Info: 
-Info: Entering startup at 0.0133 s, 0.189414 MB of memory in use
-Info: Startup phase 0 took 3.5441e-05 s, 0.189414 MB of memory in use
+Info: Entering startup at 0.013313 s, 0.0667362 MB of memory in use
+Info: Startup phase 0 took 4.2168e-05 s, 0.0667362 MB of memory in use
 Info: ADDED 2230 IMPLICIT EXCLUSIONS
-Info: Startup phase 1 took 0.00124733 s, 0.189414 MB of memory in use
+Info: Startup phase 1 took 0.0012349 s, 0.0667362 MB of memory in use
 Info: NONBONDED TABLE R-SQUARED SPACING: 0.0625
 Info: NONBONDED TABLE SIZE: 769 POINTS
 Info: INCONSISTENCY IN FAST TABLE ENERGY VS FORCE: 0.000325096 AT 11.9556
 Info: INCONSISTENCY IN SCOR TABLE ENERGY VS FORCE: 0.000324844 AT 11.9556
 Info: INCONSISTENCY IN VDWA TABLE ENERGY VS FORCE: 0.0040507 AT 0.251946
 Info: INCONSISTENCY IN VDWB TABLE ENERGY VS FORCE: 0.00150189 AT 0.251946
-Info: Startup phase 2 took 0.000377828 s, 0.189414 MB of memory in use
-Info: Startup phase 3 took 2.2086e-05 s, 0.189414 MB of memory in use
-Info: Startup phase 4 took 2.8664e-05 s, 0.189414 MB of memory in use
-Info: Startup phase 5 took 1.5017e-05 s, 0.189414 MB of memory in use
+Info: Startup phase 2 took 0.000346404 s, 0.0667362 MB of memory in use
+Info: Startup phase 3 took 2.3009e-05 s, 0.0667362 MB of memory in use
+Info: Startup phase 4 took 3.4184e-05 s, 0.0667362 MB of memory in use
+Info: Startup phase 5 took 1.8032e-05 s, 0.0667362 MB of memory in use
 Info: PATCH GRID IS 1 (PERIODIC) BY 1 (PERIODIC) BY 1 (PERIODIC)
 Info: PATCH GRID IS 1-AWAY BY 1-AWAY BY 1-AWAY
 Info: Reading from binary file sorties/nvt_r1.vel
-Info: REMOVING COM VELOCITY 0.0797032 0.0464425 -0.0280112
+Info: REMOVING COM VELOCITY 0.0733429 0.0394316 -0.0141984
 Info: LARGEST PATCH (0) HAS 2158 ATOMS
 Info: TORUS A SIZE 1 USING 0
 Info: TORUS B SIZE 1 USING 0
 Info: TORUS C SIZE 1 USING 0
 Info: TORUS MINIMAL MESH SIZE IS 1 BY 1 BY 1
 Info: Placed 100% of base nodes on same physical node as patch
-Info: Startup phase 6 took 0.000575207 s, 0.189414 MB of memory in use
+Info: Startup phase 6 took 0.000563933 s, 0.0667362 MB of memory in use
 Info: PME using 1 and 1 processors for FFT and reciprocal sum.
 Info: PME GRID LOCATIONS: 0
 Info: PME TRANS LOCATIONS: 0
 Info: PME USING 1 GRID NODES AND 1 TRANS NODES
 Info: Optimizing 4 FFT steps.  1... 2... 3... 4...   Done.
-Info: Startup phase 7 took 10.595 s, 0.189414 MB of memory in use
-Info: Startup phase 8 took 8.6629e-05 s, 0.189414 MB of memory in use
-Info: Startup phase 9 took 1.0871e-05 s, 0.189414 MB of memory in use
-Info: Startup phase 10 took 5.611e-06 s, 0.189414 MB of memory in use
-Info: Startup phase 11 took 9.635e-06 s, 0.189414 MB of memory in use
+Info: Startup phase 7 took 0.000141295 s, 0.0667362 MB of memory in use
+Info: Startup phase 8 took 2.0503e-05 s, 0.0667362 MB of memory in use
+Info: Startup phase 9 took 1.8864e-05 s, 0.0667362 MB of memory in use
+Info: Startup phase 10 took 1.7742e-05 s, 0.0667362 MB of memory in use
+Info: Startup phase 11 took 1.9851e-05 s, 0.0667362 MB of memory in use
 LDB: Central LB being created...
-Info: Startup phase 12 took 2.982e-05 s, 0.189414 MB of memory in use
+Info: Startup phase 12 took 2.9018e-05 s, 0.0667362 MB of memory in use
 Info: CREATING 25 COMPUTE OBJECTS
-Info: Startup phase 13 took 0.000123315 s, 0.189414 MB of memory in use
-Info: Startup phase 14 took 1.9415e-05 s, 0.189414 MB of memory in use
-Info: Startup phase 15 took 1.0326e-05 s, 0.189414 MB of memory in use
-Info: Finished startup at 10.6109 s, 0.189414 MB of memory in use
+Info: Startup phase 13 took 9.7211e-05 s, 0.0667362 MB of memory in use
+Info: Startup phase 14 took 2.2117e-05 s, 0.0667362 MB of memory in use
+Info: Startup phase 15 took 1.072e-05 s, 0.0667362 MB of memory in use
+Info: Finished startup at 0.015953 s, 0.0667362 MB of memory in use
 
 TCL: Running for 200 steps
 ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
 
-ENERGY:       0         1.8025         7.1887         9.1995         0.1623          -8829.4249       991.5459         0.0000         0.0000       982.7967          -6836.7294       228.3841     -7819.5260     -6834.6278       228.3841           -157.1405      -152.6254     23586.5680      -157.1405      -152.6254
+ENERGY:       0         2.1636         9.0621         9.1471         0.0754          -8841.8507      1021.2248         0.0000         0.0000       981.5035          -6818.6741       228.0836     -7800.1776     -6816.4490       228.0836            342.6267       348.3991     23586.5680       342.6267       348.3991
 
 OPENING EXTENDED SYSTEM TRAJECTORY FILE
-ENERGY:      10         1.4538        12.2152         8.6004         0.2185          -8826.3865      1029.4930         0.0000         0.0000       999.9617          -6774.4440       232.3729     -7774.4057     -6773.6803       232.7012            706.1351       535.9997     23524.4803        86.0983        85.6137
+ENERGY:      10         1.9960         9.8531         9.0267         0.1200          -8824.0167      1014.2402         0.0000         0.0000      1049.3188          -6739.4620       243.8426     -7788.7808     -6737.2935       235.5540            421.1829       300.6184     23610.1726       213.4062       243.8915
 
-LDB: ============= START OF LOAD BALANCING ============== 10.7533
-LDB: ============== END OF LOAD BALANCING =============== 10.7534
-LDB: =============== DONE WITH MIGRATION ================ 10.7534
-ENERGY:      20         1.9311         5.5559         9.0479         0.0326          -8737.1757       969.9033         0.0000         0.0000      1035.1989          -6715.5059       240.5614     -7750.7048     -6713.1497       239.1850           -136.6355      -187.1975     23627.8039       353.8949       371.3217
+LDB: ============= START OF LOAD BALANCING ============== 0.157401
+LDB: ============== END OF LOAD BALANCING =============== 0.157464
+LDB: =============== DONE WITH MIGRATION ================ 0.157488
+ENERGY:      20         1.9837         4.3098         9.9295         0.0579          -8706.8277       958.8269         0.0000         0.0000      1066.6877          -6665.0322       247.8789     -7731.7199     -6662.1296       245.4289           -123.6134      -120.6581     23749.2220       242.4529       278.2265
 
 OPENING COORDINATE DCD FILE
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 20
-The last position output (seq=20) takes 0.000 seconds, 0.189 MB of memory in use
-ENERGY:      30         2.1790         6.8137         9.2774         0.2794          -8665.9331       937.5170         0.0000         0.0000      1047.2779          -6662.5887       243.3684     -7709.8666     -6661.4533       243.5005           -349.0635      -333.3078     23725.3003      -457.9939      -468.1446
+The last position output (seq=20) takes 0.000 seconds, 0.067 MB of memory in use
+ENERGY:      30         2.4883         7.9969         9.6827         0.2299          -8638.2495       906.4337         0.0000         0.0000      1077.8019          -6633.6161       250.4616     -7711.4180     -6629.9908       248.5720           -667.9607      -649.0711     23848.4949      -621.4390      -629.5630
 
-ENERGY:      40         1.6389         7.4852         9.3257         0.2639          -8713.9816       978.7778         0.0000         0.0000      1092.7533          -6623.7369       253.9360     -7716.4902     -6621.2992       246.8438             41.4021       134.8854     23558.4285       -80.6455       -85.8088
+ENERGY:      40         1.9423         6.4463         9.3118         0.3748          -8732.1288      1010.8170         0.0000         0.0000      1134.4415          -6568.7952       263.6236     -7703.2366     -6571.9577       261.7784            572.4337       710.0023     23586.5145       -85.6420       -39.8354
 
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 40
-The last position output (seq=40) takes 0.000 seconds, 0.189 MB of memory in use
-ENERGY:      50         2.1762        10.7211         9.6536         0.2795          -8700.9180      1003.6910         0.0000         0.0000      1089.4213          -6584.9752       253.1617     -7674.3965     -6585.5865       256.1143            686.5811       698.5541     23483.8164       447.2361       418.2229
+The last position output (seq=40) takes 0.000 seconds, 0.067 MB of memory in use
+ENERGY:      50         2.8537        10.6086         9.1785         0.1492          -8685.2297       979.9952         0.0000         0.0000      1126.9482          -6555.4963       261.8823     -7682.4445     -6554.7115       262.4289            612.0861       518.2005     23632.4328       839.1712       848.3974
 
-ENERGY:      60         4.1157         9.0297         9.2850         0.7623          -8667.5595       987.5132         0.0000         0.0000      1117.1042          -6539.7495       259.5947     -7656.8537     -6534.5851       253.0336            261.5292       368.0593     23609.6299       515.3202       527.6594
+ENERGY:      60         4.7117         8.6755         8.2028         0.3864          -8605.4383       929.1209         0.0000         0.0000      1118.9287          -6535.4124       260.0187     -7654.3411     -6534.4554       265.8199           -212.6416      -271.8752     23760.0300      -281.6556      -257.7725
 
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 60
-The last position output (seq=60) takes 0.000 seconds, 0.189 MB of memory in use
-ENERGY:      70         4.5159        11.2589        10.1100         0.3116          -8531.1879       898.6809         0.0000         0.0000      1085.2372          -6521.0734       252.1894     -7606.3106     -6522.3929       252.3605           -502.7756      -577.8860     23826.2275       -43.2550       -71.8282
+The last position output (seq=60) takes 0.000 seconds, 0.067 MB of memory in use
+ENERGY:      70         3.1809        10.8865         7.6044         0.2557          -8613.8076       968.1674         0.0000         0.0000      1124.7476          -6498.9652       261.3709     -7623.7128     -6497.7779       259.0637            225.9627       289.1178     23744.2468       157.2799       170.1167
 
-ENERGY:      80         4.1371        10.1811         9.7855         0.5402          -8521.4927       909.1945         0.0000         0.0000      1110.1204          -6477.5339       257.9718     -7587.6543     -6477.3431       257.6580           -415.3526      -313.8865     23679.0526      -743.2939      -728.7581
+ENERGY:      80         5.8535        10.1991         7.0092         0.6774          -8568.4706       938.2828         0.0000         0.0000      1169.4313          -6437.0173       271.7546     -7606.4486     -6437.5038       269.2291           -137.9845       -93.8325     23756.3814        26.8171        37.6427
 
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 80
-The last position output (seq=80) takes 0.000 seconds, 0.189 MB of memory in use
-ENERGY:      90         0.5208         7.2309         9.8104         0.4776          -8602.2650       989.6843         0.0000         0.0000      1164.5634          -6429.9776       270.6234     -7594.5410     -6433.5436       264.5357           1082.5063      1006.2794     23377.1832       762.8622       757.4689
+The last position output (seq=80) takes 0.000 seconds, 0.067 MB of memory in use
+ENERGY:      90         0.6577         8.9249         7.9377         0.6198          -8528.0261       934.4409         0.0000         0.0000      1123.6324          -6451.8127       261.1118     -7575.4451     -6452.0969       266.8348            199.9599       299.3582     23647.8255       104.5358       152.2667
 
-LDB: ============= START OF LOAD BALANCING ============== 11.3166
-LDB: ============== END OF LOAD BALANCING =============== 11.3167
-LDB: =============== DONE WITH MIGRATION ================ 11.3167
-Info: Initial time: 1 CPUs 0.00703202 s/step 0.0406945 days/ns 0.189414 MB memory
-TIMING: 100  CPU: 0.720223, 0.0070664/step  Wall: 0.720865, 0.00703505/step, 0.000195418 hours remaining, 0.189414 MB of memory in use.
-PERFORMANCE: 100  averaging 24.5627 ns/day, 0.00703505 sec/step with standard deviation 0
+LDB: ============= START OF LOAD BALANCING ============== 0.715017
+LDB: ============== END OF LOAD BALANCING =============== 0.715086
+LDB: =============== DONE WITH MIGRATION ================ 0.715125
+Info: Initial time: 1 CPUs 0.00696536 s/step 0.0403088 days/ns 0.0667362 MB memory
+TIMING: 100  CPU: 0.714101, 0.00696951/step  Wall: 0.714162, 0.00696861/step, 0.000193572 hours remaining, 0.066736 MB of memory in use.
+PERFORMANCE: 100  averaging 24.7969 ns/day, 0.00696861 sec/step with standard deviation 0
 ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
 
-ENERGY:     100         1.8197         7.9883         9.2877         0.0293          -8484.8047       888.9394         0.0000         0.0000      1187.3854          -6389.3549       275.9268     -7576.7403     -6391.1577       271.8468           -325.9716      -251.3661     23525.3836       465.5760       460.3991
+ENERGY:     100         1.8980         8.4199         7.9338         0.1601          -8524.3305       912.7217         0.0000         0.0000      1170.0251          -6423.1719       271.8926     -7593.1971     -6422.2379       266.0368           -250.5851       -98.0011     23659.8647       192.8331       163.2949
 
 WRITING EXTENDED SYSTEM TO RESTART FILE AT STEP 100
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 100
 WRITING COORDINATES TO RESTART FILE AT STEP 100
 FINISHED WRITING RESTART COORDINATES
-The last position output (seq=100) takes 0.000 seconds, 0.189 MB of memory in use
+The last position output (seq=100) takes 0.000 seconds, 0.067 MB of memory in use
 WRITING VELOCITIES TO RESTART FILE AT STEP 100
 FINISHED WRITING RESTART VELOCITIES
-The last velocity output (seq=100) takes 0.000 seconds, 0.189 MB of memory in use
-ENERGY:     110         2.4797         8.2381         8.7826         0.2082          -8401.1919       838.3956         0.0000         0.0000      1189.7846          -6353.3031       276.4843     -7543.0876     -6353.1650       276.4108           -565.8734      -605.1520     23624.3761      -613.0621      -641.7000
+The last velocity output (seq=100) takes 0.000 seconds, 0.067 MB of memory in use
+ENERGY:     110         2.8469        10.3931         7.1784         0.5102          -8483.2265       854.6412         0.0000         0.0000      1199.9688          -6407.6879       278.8510     -7607.6567     -6404.1514       269.3663           -664.6757      -646.0574     23655.8671      -510.3336      -503.1682
 
-LDB: ============= START OF LOAD BALANCING ============== 11.4581
-LDB: ============== END OF LOAD BALANCING =============== 11.4581
-LDB: =============== DONE WITH MIGRATION ================ 11.4582
-ENERGY:     120         2.0797         5.7493         9.6498         0.8001          -8405.9646       908.4409         0.0000         0.0000      1155.6061          -6323.6387       268.5419     -7479.2448     -6324.8952       273.4082            350.0403       283.1276     23510.7569      -207.1185      -214.1183
+LDB: ============= START OF LOAD BALANCING ============== 0.855637
+LDB: ============== END OF LOAD BALANCING =============== 0.855698
+LDB: =============== DONE WITH MIGRATION ================ 0.85572
+ENERGY:     120         1.8788         7.4222         6.4373         0.2987          -8496.2589       930.4062         0.0000         0.0000      1180.5309          -6369.2848       274.3340     -7549.8158     -6365.0929       278.5429            288.2213       289.7536     23474.3537      -211.6127      -227.6652
 
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 120
-The last position output (seq=120) takes 0.000 seconds, 0.189 MB of memory in use
-ENERGY:     130         1.4780        10.6196         9.1698         0.4003          -8398.5301       890.2479         0.0000         0.0000      1181.1949          -6305.4196       274.4883     -7486.6145     -6305.6196       279.2882             13.0411        65.6492     23531.4828       244.1460       227.6005
+The last position output (seq=120) takes 0.000 seconds, 0.067 MB of memory in use
+ENERGY:     130         1.6569        12.2742         7.2226         0.4878          -8447.4465       938.8505         0.0000         0.0000      1153.8043          -6333.1503       268.1232     -7486.9546     -6330.5956       272.6159            601.6154       627.9608     23487.4919       513.4285       562.2591
 
-ENERGY:     140         2.4537         6.8039         8.7675         0.1146          -8407.4707       876.3397         0.0000         0.0000      1209.1211          -6303.8702       280.9778     -7512.9913     -6302.0546       277.7329             -7.5490        16.1354     23533.7618        22.3436         5.0733
+ENERGY:     140         3.0465         8.2257         7.9123         0.1489          -8382.8566       837.7869         0.0000         0.0000      1211.3754          -6314.3608       281.5017     -7525.7362     -6315.0895       272.3865           -708.7635      -740.1837     23646.5841       -79.4637       -56.6212
 
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 140
-The last position output (seq=140) takes 0.000 seconds, 0.189 MB of memory in use
-ENERGY:     150         2.4535        11.9643         9.0733         0.5266          -8427.5771       891.1191         0.0000         0.0000      1221.2538          -6291.1866       283.7972     -7512.4404     -6292.4457       280.5060              5.0481       102.4496     23529.5509       170.2958       159.8030
+The last position output (seq=140) takes 0.000 seconds, 0.067 MB of memory in use
+ENERGY:     150         2.2015        12.2556         7.6636         0.4505          -8373.3341       882.1531         0.0000         0.0000      1181.0152          -6287.5946       274.4465     -7468.6098     -6290.2985       279.2164             82.5204         9.6571     23500.1414      -457.0381      -478.0947
 
-ENERGY:     160         3.3470        11.4874         9.3355         0.3945          -8432.0823       923.4725         0.0000         0.0000      1189.0442          -6295.0011       276.3123     -7484.0453     -6289.9733       280.7558            554.7165       579.9222     23489.6930       197.2766       228.8696
+ENERGY:     160         4.3519        11.7791         9.2927         0.4635          -8406.2878       940.5072         0.0000         0.0000      1185.1485          -6254.7450       275.4070     -7439.8935     -6254.9961       276.1748            943.9230       851.9637     23262.9474       524.1156       476.6830
 
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 160
-The last position output (seq=160) takes 0.000 seconds, 0.189 MB of memory in use
-ENERGY:     170         5.3320        12.6590         7.5795         0.3275          -8374.2045       859.9485         0.0000         0.0000      1214.6355          -6273.7226       282.2592     -7488.3580     -6268.6867       282.9905           -216.4105      -195.0688     23572.4038       410.9407       373.7554
+The last position output (seq=160) takes 0.000 seconds, 0.067 MB of memory in use
+ENERGY:     170         4.5102        13.5814         7.6434         0.6662          -8387.0625       860.4052         0.0000         0.0000      1243.1118          -6257.1443       288.8766     -7500.2561     -6251.4483       282.3859           -282.9205      -274.6133     23310.1060       548.6410       550.1555
 
-ENERGY:     180         7.4959        11.4364         7.9795         0.6111          -8310.1352       840.2905         0.0000         0.0000      1212.9269          -6229.3950       281.8622     -7442.3218     -6225.6685       284.4930           -279.6767      -265.2769     23624.7063      -526.1634      -525.0666
+ENERGY:     180         5.2301        16.4596         7.7988         0.2886          -8287.0982       810.6405         0.0000         0.0000      1204.7948          -6241.8858       279.9724     -7446.6806     -6239.1568       281.6177           -471.1477      -576.4072     23330.9100      -703.5412      -705.1221
 
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 180
-The last position output (seq=180) takes 0.000 seconds, 0.189 MB of memory in use
-ENERGY:     190         5.0982        10.9864         8.0972         0.5222          -8374.1630       872.2128         0.0000         0.0000      1260.1226          -6217.1235       292.8296     -7477.2462     -6215.6468       287.0685           -173.6854       -70.7405     23505.6406      -159.6172      -182.0253
+The last position output (seq=180) takes 0.000 seconds, 0.067 MB of memory in use
+ENERGY:     190         4.8014        17.3473         6.9569         0.2982          -8366.5428       884.4452         0.0000         0.0000      1237.4632          -6215.2305       287.5640     -7452.6937     -6212.4955       280.1556            194.3987       315.9198     23120.2138       -37.5817       -83.5000
 
-LDB: ============= START OF LOAD BALANCING ============== 12.0278
-LDB: ============== END OF LOAD BALANCING =============== 12.0279
-LDB: =============== DONE WITH MIGRATION ================ 12.0279
-Info: Initial time: 1 CPUs 0.00708248 s/step 0.0409866 days/ns 0.189414 MB memory
-TIMING: 200  CPU: 1.42775, 0.00707527/step  Wall: 1.42941, 0.00708548/step, 0 hours remaining, 0.189414 MB of memory in use.
-PERFORMANCE: 200  averaging 24.475 ns/day, 0.00706027 sec/step with standard deviation 3.56611e-05
+LDB: ============= START OF LOAD BALANCING ============== 1.41603
+LDB: ============== END OF LOAD BALANCING =============== 1.41609
+LDB: =============== DONE WITH MIGRATION ================ 1.41613
+Info: Initial time: 1 CPUs 0.00698169 s/step 0.0404033 days/ns 0.0667362 MB memory
+TIMING: 200  CPU: 1.41037, 0.00696265/step  Wall: 1.4126, 0.00698438/step, 0 hours remaining, 0.066736 MB of memory in use.
+PERFORMANCE: 200  averaging 24.7689 ns/day, 0.00697649 sec/step with standard deviation 1.11514e-05
 ETITLE:      TS           BOND          ANGLE          DIHED          IMPRP               ELECT            VDW       BOUNDARY           MISC        KINETIC               TOTAL           TEMP      POTENTIAL         TOTAL3        TEMPAVG            PRESSURE      GPRESSURE         VOLUME       PRESSAVG      GPRESSAVG
 
-ENERGY:     200         1.6558        11.5422         8.8256         0.5234          -8378.9299       907.1322         0.0000         0.0000      1251.2017          -6198.0490       290.7566     -7449.2507     -6198.5022       289.6530            461.3946       562.6829     23429.3165       302.3307       312.7760
+ENERGY:     200         2.1135        14.9883         6.8505         0.2003          -8315.6284       836.3492         0.0000         0.0000      1239.8218          -6215.3048       288.1121     -7455.1266     -6213.6360       292.5903            -19.8319      -108.4722     23035.9212       103.1077       124.7528
 
 WRITING EXTENDED SYSTEM TO RESTART FILE AT STEP 200
 WRITING COORDINATES TO DCD FILE sorties/npt_r1.dcd AT STEP 200
 WRITING COORDINATES TO RESTART FILE AT STEP 200
 FINISHED WRITING RESTART COORDINATES
-The last position output (seq=200) takes 0.000 seconds, 0.189 MB of memory in use
+The last position output (seq=200) takes 0.000 seconds, 0.067 MB of memory in use
 WRITING VELOCITIES TO RESTART FILE AT STEP 200
 FINISHED WRITING RESTART VELOCITIES
-The last velocity output (seq=200) takes 0.000 seconds, 0.189 MB of memory in use
+The last velocity output (seq=200) takes 0.000 seconds, 0.067 MB of memory in use
 WRITING EXTENDED SYSTEM TO OUTPUT FILE AT STEP 200
 CLOSING EXTENDED SYSTEM TRAJECTORY FILE
 WRITING COORDINATES TO OUTPUT FILE AT STEP 200
 CLOSING COORDINATE DCD FILE sorties/npt_r1.dcd
 WRITING VELOCITIES TO OUTPUT FILE AT STEP 200
-The last velocity output (seq=-2) takes 0.000 seconds, 0.189 MB of memory in use
+The last velocity output (seq=-2) takes 0.000 seconds, 0.067 MB of memory in use
 ====================================================
 
-WallClock: 12.040818  CPUTime: 12.028705  Memory: 0.189414 MB
+WallClock: 1.429869  CPUTime: 1.426930  Memory: 0.066736 MB
 [Partition 0][Node 0] End of program

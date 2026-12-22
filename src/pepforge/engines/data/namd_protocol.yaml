@@ -46,6 +46,13 @@ common:
   - keyword: FFTWUseWisdom
     value: "no"
     source: "guide p. 60 ; arbitrage Q-M9-24 (aucun fichier caché lu ou écrit)"
+  - keyword: FFTWEstimate
+    value: "yes"
+    source: >-
+      guide p. 59 (« Do not optimize FFT based on measurements, but on FFTW rules of thumb » ;
+      valeur par défaut no) ; essai du 22 décembre 2026 demandé par Firas (Q-M9-33) : sans lui,
+      le dernier chiffre imprimé d'ELECT et de POTENTIAL du point unique varie d'un lancement à
+      l'autre même à +p1 ; avec lui, 8 lancements sur 8 identiques pour les cas 4 et 5
 # Écrits dans les dynamiques seulement (NVT, NPT, production).
 dynamics:
   - keyword: COMmotion
@@ -88,6 +95,23 @@ pressure:
   - keyword: langevinPiston
     value: "on"
     source: "guide p. 96-98 ; Huang 2017 suppl. p. 46 ; arbitrage Q-M9-7"
+# Mots-clés qui doivent figurer ci-dessus, chacun fixé par un arbitrage ou par le guide : un
+# renommage ou un retrait est refusé au chargement, en nommant le fichier et la clé (revue de la
+# campagne de défauts, B12, arbitrage de Firas du 22 décembre 2026).
+required_keywords:
+  - PME
+  - PMETolerance
+  - nonbondedFreq
+  - fullElectFrequency
+  - FFTWUseWisdom
+  - FFTWEstimate
+  - COMmotion
+  - rigidBonds
+  - rigidDieOnError
+  - langevin
+  - langevinHydrogen
+  - useGroupPressure
+  - langevinPiston
 # Mots-clés jamais écrits, avec la raison (exception nommée à « écrit explicitement »).
 not_written:
   - keyword: margin
@@ -158,7 +182,12 @@ log_patterns:
   pairlistdist_too_small_source: >-
     relevés M9.0 (npt_cas10 : 76 lignes) et essai de violation de marge M9.1 ; ligne « Info: » de
     la liste de paires, comptée et rapportée par phase sans verdict comme les résumés
-    (Q-M9-21 (c), lecture à confirmer par Firas)
+    (Q-M9-21 (c), lecture confirmée par Firas le 22 décembre 2026, Q-M9-32 (a))
+  pairlist_nonzero_source: >-
+    ajout de Firas du 22 décembre 2026 (Q-M9-32) : quand le compte n'est pas nul, il est écrit à
+    côté de la valeur de pairlistdist et de l'écart documenté avec les 16 Å de Huang 2017
+    (suppl. p. 46 ; 14 Å retenu, Q-M9-8 (a) et décision du 15 décembre 2026) ; un compte non nul
+    en production rouvre Q-M9-8, sans être un échec
   margin: "^Info: MARGIN +(\\S+)$"
   patch_dimension: "^Info: PATCH DIMENSION +(\\S+)$"
   patch_grid: "^Info: PATCH GRID IS (\\d+) \\(PERIODIC\\) BY (\\d+) \\(PERIODIC\\) BY (\\d+) \\(PERIODIC\\)$"

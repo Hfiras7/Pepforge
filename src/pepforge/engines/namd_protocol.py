@@ -107,11 +107,17 @@ class ProtocolTable:
     dynamics: tuple[Setting, ...]
     pressure: tuple[Setting, ...]
     not_written: dict[str, str]
+    required_keywords: tuple[str, ...]
+    """Mots-clés fixés par un arbitrage, exigés dans les réglages écrits (B12)."""
+
     limitations: tuple[str, ...]
     minimization_rule: MinimizationRule
     equilibration: EquilibrationRules
     patterns: dict[str, re.Pattern[str]]
     pairlist_source: str
+    pairlist_nonzero_source: str
+    """Texte écrit à côté du compte quand il n'est pas nul (Q-M9-32)."""
+
     margin_violation_limitation: str
 
 
@@ -143,6 +149,7 @@ def load_protocol_table() -> ProtocolTable:
             dynamics=_settings(raw["dynamics"], "dynamics"),
             pressure=_settings(raw["pressure"], "pressure"),
             not_written={str(x["keyword"]): str(x["reason"]) for x in raw["not_written"]},
+            required_keywords=tuple(str(x) for x in raw["required_keywords"]),
             limitations=tuple(" ".join(str(x).split()) for x in raw["limitations"]),
             minimization_rule=MinimizationRule(
                 int(minimization["last_steps"]),
@@ -168,6 +175,7 @@ def load_protocol_table() -> ProtocolTable:
                 if not key.endswith("_source") and key != "margin_violation_limitation"
             },
             pairlist_source=" ".join(str(logs["pairlist_source"]).split()),
+            pairlist_nonzero_source=" ".join(str(logs["pairlist_nonzero_source"]).split()),
             margin_violation_limitation=" ".join(str(logs["margin_violation_limitation"]).split()),
         )
     except (KeyError, TypeError, ValueError, re.error, InvalidOperation) as error:
@@ -179,6 +187,12 @@ def load_protocol_table() -> ProtocolTable:
     for banned in table.not_written:
         if banned.lower() in keywords:
             raise ReferenceDataError(f"{DATA_FILE.name} : {banned} écrit et déclaré non écrit")
+    for required in table.required_keywords:
+        if required.lower() not in keywords:
+            raise ReferenceDataError(
+                f"{DATA_FILE.name} : mot-clé exigé {required} absent des réglages écrits "
+                "(renommé ou retiré)"
+            )
     return table
 
 
@@ -283,7 +297,7 @@ NUMBER_FIELDS = (
 INTEGER_FIELDS = (
     "pme_interp_order",
     "minimization_steps",
-    "minimization_seed",
+    "setup_seed",
     "replicas",
     "output_energies_steps",
     "output_xst_steps",
@@ -345,9 +359,9 @@ def plan_protocol(spec: ProtocolSpec) -> ProtocolPlan:
     seeds_field = spec.seeds
     assert seeds_field is not None
     seeds = _seeds(seeds_field, integers["replicas"])
-    if integers["minimization_seed"] in {s for r in seeds for s in (r.nvt, r.npt, r.production)}:
+    if integers["setup_seed"] in {s for r in seeds for s in (r.nvt, r.npt, r.production)}:
         raise ConfigurationError(
-            "`protocol.minimization_seed` : graine déjà prise par une phase dynamique (toutes "
+            "`protocol.setup_seed` : graine déjà prise par une phase dynamique (toutes "
             "distinctes, Q-M9-20)"
         )
     sources["seeds"] = seeds_field.source
@@ -475,6 +489,13 @@ def build_phases(plan: ProtocolPlan, cell_path: Path) -> tuple[Phase, ...]:
                     *base,
                     *cell,
                     ("temperature", "0", ZERO_TEMPERATURE_SOURCE),
+                    (
+                        "seed",
+                        plan.values["setup_seed"],
+                        plan.sources["setup_seed"]
+                        + " ; guide p. 87 (sans graine écrite, NAMD en tire une de l'horloge :"
+                        " relevé M9.1 ; aucune valeur tirée de l'horloge, Q-M9-31)",
+                    ),
                     ("outputName", _out(SINGLE_POINT), "sorties : contrôle, pas une structure"),
                     ("run", "0", "point unique (cadrage 3.1, limitation 13 de l'étape 8)"),
                 ]
@@ -494,9 +515,10 @@ def build_phases(plan: ProtocolPlan, cell_path: Path) -> tuple[Phase, ...]:
                     ("temperature", "0", ZERO_TEMPERATURE_SOURCE),
                     (
                         "seed",
-                        plan.values["minimization_seed"],
-                        plan.sources["minimization_seed"]
-                        + " ; guide p. 87 (sans graine, horloge : relevé M9.1, Q-M9-31)",
+                        plan.values["setup_seed"],
+                        plan.sources["setup_seed"]
+                        + " ; guide p. 87 (sans graine écrite, NAMD en tire une de l'horloge :"
+                        " relevé M9.1 ; aucune valeur tirée de l'horloge, Q-M9-31)",
                     ),
                     *_outputs(plan, ("outputEnergies",)),
                     ("outputName", _out(MINIMIZATION), "sorties de la minimisation"),
