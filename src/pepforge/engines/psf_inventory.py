@@ -180,6 +180,13 @@ def _error(message: str) -> StructureFormatError:
     return StructureFormatError(f"{PSF_FORMAT} : {message}")
 
 
+def applied_patches(psf: PsfFile, segment: str) -> tuple[tuple[str, int], ...]:
+    """Patches appliqués, relus sur les lignes « REMARKS patch NOM SEG:NUM » du `.psf` (M7.2b) :
+    (nom, numéro de résidu). Une ligne mal formée, ou un patch d'un autre segment que `segment`,
+    lève `StructureFormatError` nommée."""
+    return _patches(psf, segment)
+
+
 def _patches(psf: PsfFile, segment: str) -> tuple[tuple[str, int], ...]:
     found: list[tuple[str, int]] = []
     for remark in psf.remarks:

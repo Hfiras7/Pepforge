@@ -21,7 +21,15 @@ puis :
    IMPRP, ELECT, VDW, POTENTIAL égales octet pour octet à la table, pour l'ordre 4 puis l'ordre 6
    (deux protocoles écrits, Q-M9-25 : ordre à déterminer) ;
 4. avec `--namd3`, minimisation de 10 000 pas (ordre 4, graine de test) jugée par la règle de
-   Firas (Q-M9-26) : un cas qui échoue est **présenté sans changer la règle**.
+   Firas (Q-M9-26) : un cas qui échoue est **présenté sans changer la règle** ;
+5. avec `--namd3`, `ProtocolStage` au niveau 2 (M9.3.1, Q-M9.3-9 (a)) : `geometry.after_minimization`
+   jugé sur le `.coor` de cette minimisation ; côté entrée (fichiers, résidus, groupes terminaux,
+   volumes et dièdres d'entrée, classes, verdict) égal à la table M9.3.0
+   (`validation/data/module09_geometry_expected.yaml`, acceptée par Firas le 22 décembre 2026) ;
+   côté sortie (volumes, dièdres, déplacement maximal, RMSD) égal, aux décimales affichées, à
+   l'oracle versionné (`validation/geometry_oracle.py`, sans import de PepForge) **relancé sur le
+   `.coor` du même passage** (Q-M9.3.0-1 (a)) : la minimisation n'est pas reproductible d'un
+   lancement à l'autre (limitation 10 du document M9.1), aucune valeur de sortie n'est figée.
 
 Sans `--psfgen`, `--water-box` ou `--namd3`, la partie concernée est « sautée » avec sa raison
 (code 3), jamais comptée réussie. Cas lancés en parallèle (`--jobs`, NAMD à +p1 chacun).
@@ -35,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import platform
+import re
 import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -43,6 +52,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from geometry_oracle import judge as oracle_judge
+from geometry_oracle import load_ccd
 from module07_psfgen import Ledger, build_case
 from module08_solvation import EXPECTED_TABLE as M8_TABLE
 from module08_solvation import PSFGEN_TABLE, _spec, _text_sha256
@@ -55,6 +66,7 @@ from pepforge.engines.namd_log import read_run_log
 from pepforge.engines.namd_protocol import SINGLE_POINT, read_manifest, write_protocol
 from pepforge.engines.namd_tools import NamdToolchain
 from pepforge.engines.psf import read_psf
+from pepforge.pipeline.geometry_checks import GEOMETRY_CONTROL
 from pepforge.pipeline.protocol_checks import (
     MINIMIZATION_CONTROL,
     PROTOCOL_CONTROLS,
@@ -76,6 +88,16 @@ EXPECTED = ROOT / "validation" / "data" / "module09_protocol_expected_m91.yaml"
 # validation compare à la table M9.1 depuis la décision de Firas du 22 décembre 2026.
 ARCHIVE_M90 = ROOT / "validation" / "data" / "module09_protocol_expected.yaml"
 RESULTS = ROOT / "validation" / "results" / "module09_protocol.yaml"
+GEOMETRY_EXPECTED = ROOT / "validation" / "data" / "module09_geometry_expected.yaml"
+CCD_DIR = ROOT / "src" / "pepforge" / "residues" / "data" / "ccd"
+CASE_KEYS = ("case", "peptide", "conformation", "ph")
+"""Clés de la table de géométrie qui décrivent le cas, sans mesure."""
+
+CENTRE = re.compile(r"^(?P<label>\S+) (?P<s0>[+0-])→(?P<s1>[+0-]) \((?P<v0>\S+) → (?P<v1>\S+)\)$")
+BOND = re.compile(
+    r"^(?P<label>.+?) \((?P<atoms>[^)]+)\) (?P<c0>\w+)→(?P<c1>\w+) "
+    r"\((?P<w0>\S+)° → (?P<w1>\S+)°\)$"
+)
 COLUMNS = ("BOND", "ANGLE", "DIHED", "IMPRP", "ELECT", "VDW", "POTENTIAL")
 PSF_TERMS = {
     "bonds": "NBOND",
@@ -90,6 +112,132 @@ def _energy(text: str) -> dict[str, str]:
     log = read_run_log(text)
     row = next(r for r in log.energies if r.step == 0)
     return {column: row.values[column] for column in COLUMNS}
+
+
+def _sign(value: float) -> str:
+    return "+" if value > 0 else ("-" if value < 0 else "0")
+
+
+def _input_side(oracle: dict[str, Any]) -> dict[str, Any]:
+    """Côté entrée des mesures de l'oracle, sous la forme de la table versionnée (même
+    transformation que le script qui l'a tirée de la table M9.3.0, hors dépôt)."""
+    removed = ("coor_boutisme", "deplacement_max", "rmsd_lourds_angstrom")
+    row = {k: v for k, v in oracle.items() if k not in removed}
+    row["fichiers"] = {k: v for k, v in oracle["fichiers"].items() if k != "minimisation.coor"}
+    row["centres"] = [
+        {
+            **{
+                k: v
+                for k, v in c.items()
+                if k not in ("volume_sortie", "signe_ccd_entree_sortie", "inchange")
+            },
+            "signe_ccd_entree": c["signe_ccd_entree_sortie"][:2],
+        }
+        for c in oracle["centres"]
+    ]
+    row["liaisons"] = [
+        {k: v for k, v in b.items() if k not in ("diedre_sortie", "classe_sortie", "inchangee")}
+        for b in oracle["liaisons"]
+    ]
+    return row
+
+
+def _output_side_pepforge(details: dict[str, str]) -> dict[str, Any]:
+    """Valeurs affichées par `geometry.after_minimization`, relues dans ses détails."""
+    centres = []
+    if not details.get("centres", "").startswith("aucun"):
+        for item in details["centres"].split(" ; "):
+            m = CENTRE.match(item)
+            centres.append(m.groupdict() if m else {"illisible": item})
+    bonds = []
+    for item in details.get("liaisons_amide", "").split(" ; "):
+        m = BOND.match(item)
+        if m is None:
+            bonds.append({"illisible": item})
+            continue
+        row = m.groupdict()
+        row.pop("label")
+        bonds.append(row)
+    return {
+        "centres": sorted(centres, key=str),
+        "liaisons": sorted(bonds, key=str),
+        "déplacement_max": details.get("déplacement_max"),
+        "rmsd_lourds": details.get("rmsd_lourds"),
+    }
+
+
+def _output_side_oracle(oracle: dict[str, Any]) -> dict[str, Any]:
+    """Les mêmes valeurs calculées par l'oracle, mises au format affiché par PepForge."""
+    centres = [
+        {
+            "label": c["centre"],
+            "s0": _sign(c["volume_entree"]),
+            "s1": _sign(c["volume_sortie"]),
+            "v0": f"{c['volume_entree']:.3f}",
+            "v1": f"{c['volume_sortie']:.3f}",
+        }
+        for c in oracle["centres"]
+    ]
+    bonds = [
+        {
+            "atoms": "–".join(b["atomes"]),
+            "c0": b["classe_entree"],
+            "c1": b["classe_sortie"],
+            "w0": f"{b['diedre_entree']:.2f}",
+            "w1": f"{b['diedre_sortie']:.2f}",
+        }
+        for b in oracle["liaisons"]
+    ]
+    dmax = oracle["deplacement_max"]
+    return {
+        "centres": sorted(centres, key=str),
+        "liaisons": sorted(bonds, key=str),
+        "déplacement_max": f"{dmax['angstrom']:.4f} Å ({dmax['atome']}), rapporté sans verdict",
+        "rmsd_lourds": (
+            f"{oracle['rmsd_lourds_angstrom']:.4f} Å sur {oracle['atomes_lourds_peptide']} "
+            "atomes lourds du peptide, sans superposition, rapporté sans verdict"
+        ),
+    }
+
+
+def _geometry(ledger: Ledger, where: str, case: int, protocol: Path, result: Any) -> dict[str, Any]:
+    """Étape 5 de la validation : table M9.3.0 côté entrée, oracle du passage côté sortie."""
+    ledger.check(
+        f"{where} : {GEOMETRY_CONTROL} PASS (table M9.3.0)",
+        result.status is Status.PASS,
+        result.message,
+    )
+    table = yaml.safe_load(GEOMETRY_EXPECTED.read_text(encoding="utf-8"))
+    expected = next(c for c in table["cases"] if c["case"] == case)
+    try:
+        oracle = oracle_judge(protocol, load_ccd(CCD_DIR))
+    except SystemExit as error:
+        ledger.check(f"{where} : oracle relancé sur le .coor du passage", False, str(error))
+        return {}
+    got = _input_side(oracle)
+    want = {k: v for k, v in expected.items() if k not in CASE_KEYS}
+    ledger.check(
+        f"{where} : géométrie côté entrée = table M9.3.0",
+        got == want,
+        {
+            k: [got.get(k), want.get(k)]
+            for k in sorted(set(got) | set(want))
+            if got.get(k) != want.get(k)
+        }
+        or "identique",
+    )
+    mine, theirs = _output_side_pepforge(result.details), _output_side_oracle(oracle)
+    ledger.check(
+        f"{where} : géométrie de PepForge = oracle relancé sur le .coor du passage",
+        mine == theirs,
+        {k: [mine[k], theirs[k]] for k in mine if mine[k] != theirs[k]} or "identique",
+    )
+    return {
+        "status": str(result.status),
+        "verdict_oracle": oracle["verdict_attendu"],
+        "minimisation_coor_sha256": oracle["fichiers"]["minimisation.coor"],
+        **{k: v for k, v in result.details.items() if k not in ("face_attendue", "règle")},
+    }
 
 
 def validate_case(
@@ -169,9 +317,11 @@ def validate_case(
                 {c: [got[c], want[c]] for c in COLUMNS if got[c] != want[c]} or "identiques",
             )
             report[f"pme_order_{order}"] = got
-        level1 = replace(config, validation_level=ValidationLevel.NUMERIC_COHERENCE)
-        context1 = StageContext(level1, workdir / "niveau1")
-        output = ProtocolStage(toolchain).run(solvated, context1)
+        # Niveau 2 depuis M9.3.1 (Q-M9.3-9 (a)) : point unique et minimisation comme au niveau 1,
+        # puis géométrie après la minimisation, jugée par l'étape elle-même.
+        level2 = replace(config, validation_level=ValidationLevel.STRUCTURAL_COHERENCE)
+        context2 = StageContext(level2, workdir / "niveau2")
+        output = ProtocolStage(toolchain).run(solvated, context2)
         results = {r.check_id: r for r in output.results}
         minimization = results[MINIMIZATION_CONTROL]
         ledger.check(
@@ -187,6 +337,9 @@ def validate_case(
             f"{where} : {SINGLE_POINT_CONTROL} dans l'étape (ordre 4) PASS",
             results[SINGLE_POINT_CONTROL].status is Status.PASS,
             results[SINGLE_POINT_CONTROL].message,
+        )
+        report["geometry"] = _geometry(
+            ledger, where, case["case"], context2.workdir / "protocole", results[GEOMETRY_CONTROL]
         )
     return ledger.checks, report
 
@@ -249,6 +402,9 @@ def main() -> int:
             ),
             "expected_table": EXPECTED.relative_to(ROOT).as_posix(),
             "expected_table_sha256": _text_sha256(EXPECTED),
+            "geometry_table": GEOMETRY_EXPECTED.relative_to(ROOT).as_posix(),
+            "geometry_table_sha256": _text_sha256(GEOMETRY_EXPECTED),
+            "geometry_oracle_sha256": _text_sha256(ROOT / "validation" / "geometry_oracle.py"),
             "platform": args.platform,
             "protocol_spec": "ProtocolSpec de TEST (tests/protocol_test_spec.py)",
         },

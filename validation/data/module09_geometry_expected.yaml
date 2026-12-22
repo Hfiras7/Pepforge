@@ -1,0 +1,813 @@
+# Table attendue de `geometry.after_minimization` (étape 9, M9.3.1), côté entrée seulement.
+# Tirée de la table M9.3.0 acceptée par Firas le 22 décembre 2026 (13 h 00 UTC) par un script
+# hors dépôt (etape-09/m9.3/m9.3.1/scripts/table_geometrie_m931.py, SHA-256 5b7a58f2d8d9d4c630717e806e84c16484451b241df92664e8ba406db956b57f),
+# qui retire les valeurs de sortie (clé `retires`) ; aucune valeur n'est recalculée ici.
+# Les valeurs de sortie de chaque passage sont comparées à l'oracle versionné
+# (validation/geometry_oracle.py) relancé sur le .coor du même passage (Q-M9.3.0-1 (a)).
+source: table attendue de M9.3.0 (etape-09/m9.3/m9.3.0/table/table_attendue_M9_3_0.yaml,
+  SHA-256 cdccce0f9159529b4a07dfbcb5e893ae6b88cd4d54b365d59128fa7d7e231bca), acceptée
+  par Firas le 22 décembre 2026 (13 h 00 UTC) ; côté entrée seulement
+retires:
+  raison: 'minimisation de 10 000 pas non reproductible d''un lancement à l''autre
+    (limitation 10 du document M9.1) : valeurs de sortie comparées à l''oracle versionné
+    (validation/geometry_oracle.py) relancé sur le .coor du même passage (Q-M9.3.0-1
+    (a))'
+  cas:
+  - coor_boutisme
+  - deplacement_max
+  - rmsd_lourds_angstrom
+  - fichiers.minimisation.coor
+  centres:
+  - volume_sortie
+  - signe_ccd_entree_sortie
+  - inchange
+  liaisons:
+  - diedre_sortie
+  - classe_sortie
+  - inchangee
+definition: document M9.1 section 8 (Firas, 22/12/2026) ; Q-M9.3-10 (a), Q-M9.3-11
+  (a)
+frontiere_cis_degres: 90.0
+rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+catalogue_centres_ccd:
+  ALA:
+    CA: S
+  ARG:
+    CA: S
+  ASN:
+    CA: S
+  ASP:
+    CA: S
+  CYS:
+    CA: R
+  GLN:
+    CA: S
+  GLU:
+    CA: S
+  HIS:
+    CA: S
+  HYP:
+    CA: S
+    CG: R
+  ILE:
+    CA: S
+    CB: S
+  LEU:
+    CA: S
+  LYS:
+    CA: S
+  MET:
+    CA: S
+  MSE:
+    CA: S
+  PHE:
+    CA: S
+  PRO:
+    CA: S
+  SER:
+    CA: S
+  THR:
+    CA: S
+    CB: R
+  TRP:
+    CA: S
+  TYR:
+    CA: S
+  VAL:
+    CA: S
+cases:
+- case: 1
+  peptide: H-GGG-OH
+  conformation: alpha_helix
+  ph: 7.4
+  fichiers:
+    systeme.psf: 6fc567c21845ba9105d01b2dd5e2fc641835049a166f17ca86a1e5fd8b509111
+    systeme.pdb: 225e77770acd81c1be975e7f38052b3171defcf22a5d80ba7157612d3ff03423
+  atomes_systeme: 2934
+  atomes_peptide: 24
+  atomes_lourds_peptide: 13
+  residus:
+  - GLY1
+  - GLY2
+  - GLY3
+  groupes_terminaux:
+    N: aucun (amine libre)
+    C: aucun (acide libre)
+  centres: []
+  liaisons:
+  - nature: entre résidus
+    atomes:
+    - GLY1:CA
+    - GLY1:C
+    - GLY2:N
+    - GLY2:CA
+    diedre_entree: -179.99
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY2:CA
+    - GLY2:C
+    - GLY3:N
+    - GLY3:CA
+    diedre_entree: -179.97
+    classe_entree: trans
+  verdict_attendu: PASS
+- case: 2
+  peptide: Ac-GGG-NH2
+  conformation: alpha_helix
+  ph: 7.4
+  fichiers:
+    systeme.psf: f41cc6783633e8e0d74b081c9fbbe433b2e4d17bbed2954dad3bb6e686f0006b
+    systeme.pdb: fdfc39fe7f91fdb50b2241c095391c921cd129223414b01170419ea6d71d4e3f
+  atomes_systeme: 2976
+  atomes_peptide: 30
+  atomes_lourds_peptide: 16
+  residus:
+  - GLY1
+  - GLY2
+  - GLY3
+  groupes_terminaux:
+    N: ACE/ACP (CAY, CY)
+    C: CT2 (NT, HT1, HT2)
+  centres: []
+  liaisons:
+  - nature: ACE
+    atomes:
+    - GLY1:CAY
+    - GLY1:CY
+    - GLY1:N
+    - GLY1:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY1:CA
+    - GLY1:C
+    - GLY2:N
+    - GLY2:CA
+    diedre_entree: 179.98
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY2:CA
+    - GLY2:C
+    - GLY3:N
+    - GLY3:CA
+    diedre_entree: -180.0
+    classe_entree: trans
+  - nature: 'CT2 : HT1 cis à O'
+    atomes:
+    - GLY3:O
+    - GLY3:C
+    - GLY3:NT
+    - GLY3:HT1
+    diedre_entree: 0.05
+    classe_entree: cis
+    classe_attendue_rtf: cis
+  verdict_attendu: PASS
+- case: 3
+  peptide: Ac-GPG-NH2
+  conformation: alpha_helix
+  ph: 7.4
+  fichiers:
+    systeme.psf: 1f87df5908bd4aaef9c897505d75eec896d177ea26dba9cb177db335b37f65db
+    systeme.pdb: 1a3485baf3e0a9229421cfe72f6eb2c2cddbf759c5a395584ff1527aaadd944d
+  atomes_systeme: 2962
+  atomes_peptide: 37
+  atomes_lourds_peptide: 19
+  residus:
+  - GLY1
+  - PRO2
+  - GLY3
+  groupes_terminaux:
+    N: ACE/ACP (CAY, CY)
+    C: CT2 (NT, HT1, HT2)
+  centres:
+  - centre: PRO2:CA
+    voisins:
+    - N
+    - C
+    - CB
+    config_ccd: S
+    volume_ccd: 2.746
+    volume_entree: 2.668
+    signe_ccd_entree: ++
+  liaisons:
+  - nature: ACE
+    atomes:
+    - GLY1:CAY
+    - GLY1:CY
+    - GLY1:N
+    - GLY1:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY1:CA
+    - GLY1:C
+    - PRO2:N
+    - PRO2:CA
+    diedre_entree: 179.95
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - PRO2:CA
+    - PRO2:C
+    - GLY3:N
+    - GLY3:CA
+    diedre_entree: -179.98
+    classe_entree: trans
+  - nature: 'CT2 : HT1 cis à O'
+    atomes:
+    - GLY3:O
+    - GLY3:C
+    - GLY3:NT
+    - GLY3:HT1
+    diedre_entree: -0.09
+    classe_entree: cis
+    classe_attendue_rtf: cis
+  verdict_attendu: PASS
+- case: 4
+  peptide: Ac-KDEY-NH2
+  conformation: alpha_helix
+  ph: 7.4
+  fichiers:
+    systeme.psf: 4465e6ac1306dca95a8e515c67101ca77f7fc59268b916131fa22aea1e4f4d1c
+    systeme.pdb: da1d6b80258908f31fb31c1c9393ad81a6599c8c325eb37ce6ee6dd11c44c935
+  atomes_systeme: 5118
+  atomes_peptide: 79
+  atomes_lourds_peptide: 42
+  residus:
+  - LYS1
+  - ASP2
+  - GLU3
+  - TYR4
+  groupes_terminaux:
+    N: ACE/ACP (CAY, CY)
+    C: CT2 (NT, HT1, HT2)
+  centres:
+  - centre: LYS1:CA
+    voisins:
+    - N
+    - C
+    - CB
+    config_ccd: S
+    volume_ccd: 2.608
+    volume_entree: 2.596
+    signe_ccd_entree: ++
+  - centre: ASP2:CA
+    voisins: &id002
+    - N
+    - C
+    - CB
+    config_ccd: S
+    volume_ccd: 2.606
+    volume_entree: 2.593
+    signe_ccd_entree: ++
+  - centre: GLU3:CA
+    voisins: &id001
+    - N
+    - C
+    - CB
+    config_ccd: S
+    volume_ccd: 2.609
+    volume_entree: 2.597
+    signe_ccd_entree: ++
+  - centre: TYR4:CA
+    voisins:
+    - N
+    - C
+    - CB
+    config_ccd: S
+    volume_ccd: 2.604
+    volume_entree: 2.591
+    signe_ccd_entree: ++
+  liaisons:
+  - nature: ACE
+    atomes:
+    - LYS1:CAY
+    - LYS1:CY
+    - LYS1:N
+    - LYS1:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - LYS1:CA
+    - LYS1:C
+    - ASP2:N
+    - ASP2:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - ASP2:CA
+    - ASP2:C
+    - GLU3:N
+    - GLU3:CA
+    diedre_entree: -179.98
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLU3:CA
+    - GLU3:C
+    - TYR4:N
+    - TYR4:CA
+    diedre_entree: -179.95
+    classe_entree: trans
+  - nature: 'CT2 : HT1 cis à O'
+    atomes:
+    - TYR4:O
+    - TYR4:C
+    - TYR4:NT
+    - TYR4:HT1
+    diedre_entree: -0.05
+    classe_entree: cis
+    classe_attendue_rtf: cis
+  verdict_attendu: PASS
+- case: 5
+  peptide: Ac-EEEE-NH2
+  conformation: alpha_helix
+  ph: 7.4
+  fichiers:
+    systeme.psf: ff90747fe7cee8e04c84320ea961227e720a028a4ec46ec03e5cd1d074a354c1
+    systeme.pdb: f081c2d4ed926653e7ca0bdd8013e67aa7ef67b8e3eea4482132b40c1a6a8fe7
+  atomes_systeme: 4194
+  atomes_peptide: 69
+  atomes_lourds_peptide: 40
+  residus:
+  - GLU1
+  - GLU2
+  - GLU3
+  - GLU4
+  groupes_terminaux:
+    N: ACE/ACP (CAY, CY)
+    C: CT2 (NT, HT1, HT2)
+  centres:
+  - centre: GLU1:CA
+    voisins: *id001
+    config_ccd: S
+    volume_ccd: 2.609
+    volume_entree: 2.596
+    signe_ccd_entree: ++
+  - centre: GLU2:CA
+    voisins: *id001
+    config_ccd: S
+    volume_ccd: 2.609
+    volume_entree: 2.595
+    signe_ccd_entree: ++
+  - centre: GLU3:CA
+    voisins: *id001
+    config_ccd: S
+    volume_ccd: 2.609
+    volume_entree: 2.597
+    signe_ccd_entree: ++
+  - centre: GLU4:CA
+    voisins: *id001
+    config_ccd: S
+    volume_ccd: 2.609
+    volume_entree: 2.594
+    signe_ccd_entree: ++
+  liaisons:
+  - nature: ACE
+    atomes:
+    - GLU1:CAY
+    - GLU1:CY
+    - GLU1:N
+    - GLU1:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLU1:CA
+    - GLU1:C
+    - GLU2:N
+    - GLU2:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLU2:CA
+    - GLU2:C
+    - GLU3:N
+    - GLU3:CA
+    diedre_entree: -179.98
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLU3:CA
+    - GLU3:C
+    - GLU4:N
+    - GLU4:CA
+    diedre_entree: -179.95
+    classe_entree: trans
+  - nature: 'CT2 : HT1 cis à O'
+    atomes:
+    - GLU4:O
+    - GLU4:C
+    - GLU4:NT
+    - GLU4:HT1
+    diedre_entree: -0.05
+    classe_entree: cis
+    classe_attendue_rtf: cis
+  verdict_attendu: PASS
+- case: 6
+  peptide: H-GDG-OH
+  conformation: alpha_helix
+  ph: 2.0
+  fichiers:
+    systeme.psf: 1acd90629c45b46d63565dac00ca211ac09a4e975116a10492488b4088a7e38a
+    systeme.pdb: 44fd3591c49ae4230b2cd774aae3283669def81c5d1b40dcdcfb8e17b8c02ef8
+  atomes_systeme: 3452
+  atomes_peptide: 31
+  atomes_lourds_peptide: 17
+  residus:
+  - GLY1
+  - ASP2
+  - GLY3
+  groupes_terminaux:
+    N: aucun (amine libre)
+    C: aucun (acide libre)
+  centres:
+  - centre: ASP2:CA
+    voisins: *id002
+    config_ccd: S
+    volume_ccd: 2.606
+    volume_entree: 2.594
+    signe_ccd_entree: ++
+  liaisons:
+  - nature: entre résidus
+    atomes:
+    - GLY1:CA
+    - GLY1:C
+    - ASP2:N
+    - ASP2:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - ASP2:CA
+    - ASP2:C
+    - GLY3:N
+    - GLY3:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  verdict_attendu: PASS
+- case: 7
+  peptide: Ac-GHG-NH2
+  conformation: alpha_helix
+  ph: 5.0
+  fichiers:
+    systeme.psf: 5ce73c040e246748de8827d45c82bfc2a6aa3475272cd431ebd343f55278a99d
+    systeme.pdb: 330173dd851aec6e6538d71ac4de69cfe97687ac0c89c363eb54c58ce4a0559c
+  atomes_systeme: 3776
+  atomes_peptide: 41
+  atomes_lourds_peptide: 22
+  residus:
+  - GLY1
+  - HSP2
+  - GLY3
+  groupes_terminaux:
+    N: ACE/ACP (CAY, CY)
+    C: CT2 (NT, HT1, HT2)
+  centres:
+  - centre: HSP2:CA
+    voisins: &id003
+    - N
+    - C
+    - CB
+    config_ccd: S
+    volume_ccd: 2.46
+    volume_entree: 2.5
+    signe_ccd_entree: ++
+  liaisons:
+  - nature: ACE
+    atomes:
+    - GLY1:CAY
+    - GLY1:CY
+    - GLY1:N
+    - GLY1:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY1:CA
+    - GLY1:C
+    - HSP2:N
+    - HSP2:CA
+    diedre_entree: -180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - HSP2:CA
+    - HSP2:C
+    - GLY3:N
+    - GLY3:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: 'CT2 : HT1 cis à O'
+    atomes:
+    - GLY3:O
+    - GLY3:C
+    - GLY3:NT
+    - GLY3:HT1
+    diedre_entree: 0.01
+    classe_entree: cis
+    classe_attendue_rtf: cis
+  verdict_attendu: PASS
+- case: 8
+  peptide: Ac-GHG-NH2
+  conformation: alpha_helix
+  ph: 7.4
+  fichiers:
+    systeme.psf: b8d82481f6634a4bb1842712e71d178bb9f68252b58522517ef414f86940c775
+    systeme.pdb: 5fa8c2e9d031e7295adc8bab3d6040ae5a5dc9df14ec4bc291219081efdacf01
+  atomes_systeme: 3777
+  atomes_peptide: 40
+  atomes_lourds_peptide: 22
+  residus:
+  - GLY1
+  - HSE2
+  - GLY3
+  groupes_terminaux:
+    N: ACE/ACP (CAY, CY)
+    C: CT2 (NT, HT1, HT2)
+  centres:
+  - centre: HSE2:CA
+    voisins: *id003
+    config_ccd: S
+    volume_ccd: 2.46
+    volume_entree: 2.5
+    signe_ccd_entree: ++
+  liaisons:
+  - nature: ACE
+    atomes:
+    - GLY1:CAY
+    - GLY1:CY
+    - GLY1:N
+    - GLY1:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY1:CA
+    - GLY1:C
+    - HSE2:N
+    - HSE2:CA
+    diedre_entree: -180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - HSE2:CA
+    - HSE2:C
+    - GLY3:N
+    - GLY3:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: 'CT2 : HT1 cis à O'
+    atomes:
+    - GLY3:O
+    - GLY3:C
+    - GLY3:NT
+    - GLY3:HT1
+    diedre_entree: 0.01
+    classe_entree: cis
+    classe_attendue_rtf: cis
+  verdict_attendu: PASS
+- case: 9
+  peptide: H-CG-OH
+  conformation: alpha_helix
+  ph: 7.4
+  fichiers:
+    systeme.psf: 2f98c625a00650bda1615ec0ba3845e1bdf4bace38944835cbf449198511c20c
+    systeme.pdb: 81556b805d0632164a3180a5d3cad697c7f9cc4d1491225f12701c50559ab0de
+  atomes_systeme: 3123
+  atomes_peptide: 21
+  atomes_lourds_peptide: 11
+  residus:
+  - CYS1
+  - GLY2
+  groupes_terminaux:
+    N: aucun (amine libre)
+    C: aucun (acide libre)
+  centres:
+  - centre: CYS1:CA
+    voisins:
+    - N
+    - C
+    - CB
+    config_ccd: R
+    volume_ccd: 2.604
+    volume_entree: 2.593
+    signe_ccd_entree: ++
+  liaisons:
+  - nature: entre résidus
+    atomes:
+    - CYS1:CA
+    - CYS1:C
+    - GLY2:N
+    - GLY2:CA
+    diedre_entree: 179.98
+    classe_entree: trans
+  verdict_attendu: PASS
+- case: 10
+  peptide: Ac-RGDS-NH2
+  conformation: alpha_helix
+  ph: 7.4
+  fichiers:
+    systeme.psf: 78bd654642c19f02e345ef50ac93238df7fd0b22341dc137ce1e3dc21d5d68f0
+    systeme.pdb: c2d0c5bf8f09a389957abe1d44fb2950c5b2e61100cfaccb5167b8f58ba78ee0
+  atomes_systeme: 5137
+  atomes_peptide: 63
+  atomes_lourds_peptide: 33
+  residus:
+  - ARG1
+  - GLY2
+  - ASP3
+  - SER4
+  groupes_terminaux:
+    N: ACE/ACP (CAY, CY)
+    C: CT2 (NT, HT1, HT2)
+  centres:
+  - centre: ARG1:CA
+    voisins: &id004
+    - N
+    - C
+    - CB
+    config_ccd: S
+    volume_ccd: 2.511
+    volume_entree: 2.474
+    signe_ccd_entree: ++
+  - centre: ASP3:CA
+    voisins: *id002
+    config_ccd: S
+    volume_ccd: 2.606
+    volume_entree: 2.598
+    signe_ccd_entree: ++
+  - centre: SER4:CA
+    voisins: &id005
+    - N
+    - C
+    - CB
+    config_ccd: S
+    volume_ccd: 2.605
+    volume_entree: 2.594
+    signe_ccd_entree: ++
+  liaisons:
+  - nature: ACE
+    atomes:
+    - ARG1:CAY
+    - ARG1:CY
+    - ARG1:N
+    - ARG1:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - ARG1:CA
+    - ARG1:C
+    - GLY2:N
+    - GLY2:CA
+    diedre_entree: -179.99
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY2:CA
+    - GLY2:C
+    - ASP3:N
+    - ASP3:CA
+    diedre_entree: -180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - ASP3:CA
+    - ASP3:C
+    - SER4:N
+    - SER4:CA
+    diedre_entree: 179.98
+    classe_entree: trans
+  - nature: 'CT2 : HT1 cis à O'
+    atomes:
+    - SER4:O
+    - SER4:C
+    - SER4:NT
+    - SER4:HT1
+    diedre_entree: 0.01
+    classe_entree: cis
+    classe_attendue_rtf: cis
+  verdict_attendu: PASS
+- case: 11
+  peptide: H-RGDS-OH
+  conformation: alpha_helix
+  ph: 7.4
+  fichiers:
+    systeme.psf: 1662015634186cf6c8bcea6534e0df1c62ceef0e009cd5cc674cf993bbcf00a1
+    systeme.pdb: 557bfcfb021ff57687bb6fa2f6b6f1bac0d2f1c54a83bdc4b7b688fb6beb44d9
+  atomes_systeme: 5146
+  atomes_peptide: 57
+  atomes_lourds_peptide: 30
+  residus:
+  - ARG1
+  - GLY2
+  - ASP3
+  - SER4
+  groupes_terminaux:
+    N: aucun (amine libre)
+    C: aucun (acide libre)
+  centres:
+  - centre: ARG1:CA
+    voisins: *id004
+    config_ccd: S
+    volume_ccd: 2.511
+    volume_entree: 2.474
+    signe_ccd_entree: ++
+  - centre: ASP3:CA
+    voisins: *id002
+    config_ccd: S
+    volume_ccd: 2.606
+    volume_entree: 2.594
+    signe_ccd_entree: ++
+  - centre: SER4:CA
+    voisins: *id005
+    config_ccd: S
+    volume_ccd: 2.605
+    volume_entree: 2.592
+    signe_ccd_entree: ++
+  liaisons:
+  - nature: entre résidus
+    atomes:
+    - ARG1:CA
+    - ARG1:C
+    - GLY2:N
+    - GLY2:CA
+    diedre_entree: 179.98
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY2:CA
+    - GLY2:C
+    - ASP3:N
+    - ASP3:CA
+    diedre_entree: 179.99
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - ASP3:CA
+    - ASP3:C
+    - SER4:N
+    - SER4:CA
+    diedre_entree: -179.99
+    classe_entree: trans
+  verdict_attendu: PASS
+- case: 12
+  peptide: Ac-GGG-NHMe
+  conformation: extended
+  ph: 7.4
+  fichiers:
+    systeme.psf: 179074a820e3f0e50771abbdf6241bc2c8e3d87f70db1abea4a5ee3c2b93bb8f
+    systeme.pdb: d021173da6d968a64ec6f78399c7c752367d88c11befb31288968e242d43c1b6
+  atomes_systeme: 5865
+  atomes_peptide: 33
+  atomes_lourds_peptide: 17
+  residus:
+  - GLY1
+  - GLY2
+  - GLY3
+  groupes_terminaux:
+    N: ACE/ACP (CAY, CY)
+    C: CT3 (NT, CAT)
+  centres: []
+  liaisons:
+  - nature: ACE
+    atomes:
+    - GLY1:CAY
+    - GLY1:CY
+    - GLY1:N
+    - GLY1:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY1:CA
+    - GLY1:C
+    - GLY2:N
+    - GLY2:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: entre résidus
+    atomes:
+    - GLY2:CA
+    - GLY2:C
+    - GLY3:N
+    - GLY3:CA
+    diedre_entree: 180.0
+    classe_entree: trans
+  - nature: CT3
+    atomes:
+    - GLY3:CA
+    - GLY3:C
+    - GLY3:NT
+    - GLY3:CAT
+    diedre_entree: 180.0
+    classe_entree: trans
+  verdict_attendu: PASS

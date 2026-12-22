@@ -10,6 +10,10 @@ jamais relu dans le manifeste qu'on contrôle.
 Niveau 1, lancés par PepForge avec l'option psfgen et NAMD : `energy.single_point_pme` (point
 unique PME du système solvaté) et `energy.minimization` (règle de construction de Firas).
 
+Niveau 2, jugé par `ProtocolStage` juste après la minimisation, avec la même option (arbitrage
+Q-M9.3-9 (a) de Firas, 22 décembre 2026) : `geometry.after_minimization`
+(`pipeline/geometry_checks.py`).
+
 Niveau 2, sur les sorties d'une équilibration lancée hors de PepForge (`check-run`,
 `analyse-equilibration`) : `dynamics.run_logs`, `equilibration.stability`,
 `equilibration.tiling_erased`, `equilibration.box_margin`.
@@ -22,6 +26,7 @@ code non nul. Violation de marge : motif non provoqué (limitation, Q-M9-27 (b))
 
 from __future__ import annotations
 
+import bisect
 import hashlib
 import math
 import statistics
@@ -69,6 +74,7 @@ from pepforge.engines.namd_trajectory import DcdFrame, XstLine, read_dcd, read_x
 from pepforge.engines.namd_water_exception import classify_namd_with_water
 from pepforge.engines.psf import PsfFile, read_psf
 from pepforge.exceptions import ConfigurationError, StructureFormatError, UnsupportedFeatureError
+from pepforge.pipeline.geometry_checks import GEOMETRY_CONTROL, judge_minimization_geometry
 from pepforge.pipeline.solvation_checks import SolvationOutput, read_settings
 from pepforge.pipeline.stage import StageContext
 from pepforge.residues.solvation_rules import load_solvation_rules
@@ -85,9 +91,6 @@ STABILITY = "equilibration.stability"
 TILING = "equilibration.tiling_erased"
 BOX_MARGIN = "equilibration.box_margin"
 EQUILIBRATION_CONTROLS = (RUN_LOGS, STABILITY, TILING, BOX_MARGIN)
-
-MAX_RIGID_TIMESTEP_FS = Decimal("2")
-"""Guide p. 88 : avec rigidBonds all, pas de 2 fs pour une protéine solvatée (seule borne lue)."""
 
 
 def _control(control_id: str) -> tuple[str, str, str | None]:
@@ -227,7 +230,7 @@ def judge_protocol(directory: Path, spec: ProtocolSpec, cell: Path) -> tuple[Che
             files_problems.append(f"{name} absent")
         elif digests.get(name) != _sha256(path):
             files_problems.append(f"{name} : SHA-256 différent du manifeste")
-    wanted_scripts = expected_scripts(order)
+    wanted_scripts = expected_scripts(list(expected.values()))
     files_problems += _script_problems(
         directory / LINUX_SCRIPT, "lancer", order, wanted_scripts[LINUX_SCRIPT]
     )
@@ -260,6 +263,8 @@ def _timestep(
     read: dict[str, list[tuple[str, str]]], expected: Mapping[str, object]
 ) -> CheckResult:
     problems: list[str] = []
+    table = load_protocol_table()
+    bound = table.max_rigid_timestep_fs
     dynamics = [name for name in read if name.split("_r")[0] in DYNAMICS_KINDS]
     if not dynamics:
         problems.append("aucune configuration de dynamique relue")
@@ -269,17 +274,23 @@ def _timestep(
             problems.append(f"{name} : rigidBonds {_values(pairs, 'rigidBonds')} (all attendu)")
         steps = _values(pairs, "timestep")
         try:
-            too_long = len(steps) != 1 or Decimal(steps[0]) > MAX_RIGID_TIMESTEP_FS
+            too_long = len(steps) != 1 or Decimal(steps[0]) > bound
         except ArithmeticError:
             too_long = True
         if too_long:
-            problems.append(f"{name} : timestep {steps} (≤ 2 fs avec rigidBonds all, guide p. 88)")
+            problems.append(
+                f"{name} : timestep {steps} (≤ {bound} fs avec rigidBonds all ; "
+                f"{table.max_rigid_timestep_source})"
+            )
         if _values(pairs, "langevinPiston") == ["on"] and _values(pairs, "useGroupPressure") != [
             "yes"
         ]:
             problems.append(f"{name} : piston sans useGroupPressure yes (guide p. 95)")
     return result(
-        TIMESTEP_CONSTRAINTS, problems, f"{len(dynamics)} dynamiques : rigidBonds all, pas ≤ 2 fs"
+        TIMESTEP_CONSTRAINTS,
+        problems,
+        f"{len(dynamics)} dynamiques : rigidBonds all, pas ≤ {bound} fs",
+        borne_du_pas=f"{bound} fs ({table.max_rigid_timestep_source})",
     )
 
 
@@ -757,22 +768,73 @@ def tiling_fraction(
     return hits / len(pos) if pos else 0.0
 
 
+IMAGE_SHIFTS = tuple(
+    (i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1) if (i, j, k) != (0, 0, 0)
+)
+"""Les 26 images voisines d'une cellule cubique (décalages en côtés)."""
+
+
 def image_distance(frame: DcdFrame, solute: list[int], side: float) -> float:
-    """Plus petite distance entre un atome du soluté et un atome d'une des 26 images voisines."""
+    """Plus petite distance entre un atome du soluté et un atome d'une des 26 images voisines.
+
+    Calcul **exact** plus rapide que la comparaison de toutes les paires (arbitrage Q-M9.3-12 (b)
+    de Firas, 22 décembre 2026 ; carré écrit `d * d`, décision du même jour) : il rend la même
+    valeur, à l'égalité exacte des flottants, que la fonction de référence gardée dans les tests
+    (26 images × toutes les paires, même expression `dx * dx + dy * dy + dz * dz` avec
+    `dx = ax - bx - ox`).
+
+    - Aucune image n'est sautée : leur ordre (images les plus proches d'abord, borne
+      « côté − étendue ») ne sert qu'à trouver tôt un petit minimum.
+    - Pour chaque image, axe de balayage `a` = premier axe décalé ; les atomes q sont triés sur
+      q_a. Pour un atome p, la composante t = p_a − q_a − o_a, calculée par la même expression
+      que dans la référence, est monotone en q_a (l'arrondi IEEE 754 de la soustraction est
+      monotone) : non croissante vers le haut, non décroissante vers le bas.
+    - Un sens de balayage ne s'arrête que si t a le signe qui garantit que |t| ne décroît plus
+      **et** que t * t atteint le meilleur carré courant. Toute paire non visitée a alors un
+      carré de distance ≥ t' * t' ≥ t * t ≥ meilleur (multiplication et addition de termes
+      positifs correctement arrondies, donc monotones) : elle ne peut pas abaisser le minimum.
+      Aucune marge, aucune hypothèse sur une fonction de bibliothèque.
+
+    Les coordonnées non finies sont refusées à la lecture du `.dcd` (`read_dcd`)."""
     pos = [(frame.x[i], frame.y[i], frame.z[i]) for i in solute]
+    if not pos:
+        return math.inf
+    extent = [max(p[a] for p in pos) - min(p[a] for p in pos) for a in range(3)]
+
+    def rank(shift: tuple[int, int, int]) -> float:
+        gaps = [max(0.0, side - extent[a]) for a in range(3) if shift[a] != 0]
+        return sum(g * g for g in gaps)
+
     best = math.inf
-    shifts = [
-        (i, j, k)
-        for i in (-1, 0, 1)
-        for j in (-1, 0, 1)
-        for k in (-1, 0, 1)
-        if (i, j, k) != (0, 0, 0)
-    ]
-    for sx, sy, sz in shifts:
-        ox, oy, oz = sx * side, sy * side, sz * side
+    for shift in sorted(IMAGE_SHIFTS, key=rank):
+        ox, oy, oz = shift[0] * side, shift[1] * side, shift[2] * side
+        axis = next(a for a in range(3) if shift[a] != 0)
+        oa = (ox, oy, oz)[axis]
+        ordered = sorted(pos, key=lambda q: q[axis])
+        keys = [q[axis] for q in ordered]
         for ax, ay, az in pos:
-            for bx, by, bz in pos:
-                d2 = (ax - bx - ox) ** 2 + (ay - by - oy) ** 2 + (az - bz - oz) ** 2
+            pa = (ax, ay, az)[axis]
+            start = bisect.bisect_left(keys, pa - oa)
+            for k in range(start, len(ordered)):
+                bx, by, bz = ordered[k]
+                t = pa - ordered[k][axis] - oa
+                if t <= 0 and t * t >= best:
+                    break
+                dx = ax - bx - ox
+                dy = ay - by - oy
+                dz = az - bz - oz
+                d2 = dx * dx + dy * dy + dz * dz
+                if d2 < best:
+                    best = d2
+            for k in range(start - 1, -1, -1):
+                bx, by, bz = ordered[k]
+                t = pa - ordered[k][axis] - oa
+                if t >= 0 and t * t >= best:
+                    break
+                dx = ax - bx - ox
+                dy = ay - by - oy
+                dz = az - bz - oz
+                d2 = dx * dx + dy * dy + dz * dz
                 if d2 < best:
                     best = d2
     return math.sqrt(best)
@@ -847,6 +909,34 @@ def analyse_equilibration(directory: Path, replica: int, platform: str) -> tuple
     return (run_logs, stability, tiling, margin)
 
 
+def blocking_levels(values: Sequence[float]) -> list[tuple[int, int, float, float]]:
+    """Méthode des blocs, rapportée sans verdict (Q-M9.3-8 (a)) : à chaque niveau, (niveau,
+    nombre de blocs n, erreur-type de la moyenne stdev / sqrt(n), son incertitude
+    erreur-type / sqrt(2 (n − 1))), puis moyennes de paires successives (un bloc impair final
+    est écarté), tant qu'il reste au moins deux blocs."""
+    out: list[tuple[int, int, float, float]] = []
+    series = list(values)
+    level = 0
+    while len(series) >= 2:
+        n = len(series)
+        se = statistics.stdev(series) / math.sqrt(n)
+        out.append((level, n, se, se / math.sqrt(2 * (n - 1))))
+        series = [(series[2 * i] + series[2 * i + 1]) / 2 for i in range(n // 2)]
+        level += 1
+    return out
+
+
+def _blocking_report(values: Sequence[float]) -> str:
+    levels = blocking_levels(values)
+    se0 = levels[0][2] if levels else 0.0
+    parts = []
+    for level, n, se, dse in levels:
+        ratio = se / se0 if se0 > 0 else math.nan
+        g = f"{ratio * ratio:.2f}" if se0 > 0 else "indéfini (erreur-type nulle au niveau 0)"
+        parts.append(f"niveau {level} : {n} blocs, erreur-type {se:.4f} ± {dse:.4f}, g {g}")
+    return " ; ".join(parts) + " (sans verdict)"
+
+
 def _stability(
     log: RunLog, psf: PsfFile, blocks: int, columns: tuple[str, ...], factor: float, source: str
 ) -> CheckResult:
@@ -860,6 +950,7 @@ def _stability(
     details: dict[str, str] = {
         "règle": source,
         "valeurs": f"{len(used)} en {blocks} blocs de {size} ({dropped} premières écartées)",
+        "méthode_des_blocs": load_protocol_table().equilibration.blocking_source,
     }
     for column in columns:
         if column not in log.etitle:
@@ -876,6 +967,7 @@ def _stability(
             f"bloc 4 {m4:.4f}, bloc 5 {m5:.4f}, écart {m5 - m4:+.4f}, "
             f"erreur-type combinée {combined:.4f}"
         )
+        details[f"blocs_{column}"] = _blocking_report([r.number(column) for r in used])
         if not abs(m5 - m4) < factor * combined:
             problems.append(f"{column} : |{m5 - m4:.4f}| ≥ {factor} × {combined:.4f}")
     half = used[len(used) // 2 :]
@@ -1006,6 +1098,8 @@ NO_SYSTEM_CAUSE = "aucun système solvaté produit (étape 8 non exécutée)"
 NAMD_OPTION_CAUSE = "option psfgen et NAMD désactivée, NAMD non lancé"
 LAUNCHED_KINDS = (SINGLE_POINT, MINIMIZATION)
 LAUNCH_CONTROLS = (SINGLE_POINT_CONTROL, MINIMIZATION_CONTROL)
+GEOMETRY_CONTROLS = (GEOMETRY_CONTROL,)
+"""Niveau 2, jugé sur la sortie de la minimisation lancée par PepForge (Q-M9.3-9 (a))."""
 
 
 @dataclass(frozen=True)
@@ -1053,7 +1147,9 @@ def launch_phase(
 
 class ProtocolStage:
     """Écriture du protocole (`write_protocol`), quatre contrôles `protocol.*` au niveau 0 ; au
-    niveau 1, avec l'option psfgen et NAMD, point unique PME et minimisation lancés et jugés.
+    niveau 1, avec l'option psfgen et NAMD, point unique PME et minimisation lancés et jugés ;
+    au niveau 2, `geometry.after_minimization` jugé sur la sortie de cette minimisation
+    (Q-M9.3-9 (a)).
 
     Les phases dynamiques ne sont jamais lancées par PepForge (arbitrage Q-M9-1 (A)) : leurs
     contrôles de niveau 2 viennent de `check-run` et `analyse-equilibration`."""
@@ -1072,7 +1168,8 @@ class ProtocolStage:
                 f"protocole : objectif {config.goal.value} (complexe : étape 12)"
             )
         launch = config.validation_level >= ValidationLevel.NUMERIC_COHERENCE
-        launch_ids = LAUNCH_CONTROLS if launch else ()
+        geometry = config.validation_level >= ValidationLevel.STRUCTURAL_COHERENCE
+        launch_ids = (*LAUNCH_CONTROLS, *(GEOMETRY_CONTROLS if geometry else ())) if launch else ()
         files: EngineFiles = data.files
         if files.files.get("topology") is None or files.files.get("cell") is None:
             context.journal.record("protocol_checks", f"non exécuté : {NO_SYSTEM_CAUSE}")
@@ -1085,7 +1182,7 @@ class ProtocolStage:
         )
         results = judge_protocol(outdir, config.protocol, files.files["cell"])
         if launch:
-            results = (*results, *self._launch(outdir, results, context))
+            results = (*results, *self._launch(outdir, results, context, geometry))
         context.journal.record(
             "protocol_checks",
             f"{len(results)} contrôles du protocole (étape 9)",
@@ -1094,18 +1191,24 @@ class ProtocolStage:
         return ProtocolOutput(written, results)
 
     def _launch(
-        self, outdir: Path, protocol: tuple[CheckResult, ...], context: StageContext
+        self,
+        outdir: Path,
+        protocol: tuple[CheckResult, ...],
+        context: StageContext,
+        geometry: bool,
     ) -> tuple[CheckResult, ...]:
+        controls = (*LAUNCH_CONTROLS, *(GEOMETRY_CONTROLS if geometry else ()))
         if self.toolchain is None or self.toolchain.namd3 is None:
-            return not_executed(LAUNCH_CONTROLS, NAMD_OPTION_CAUSE)
+            return not_executed(controls, NAMD_OPTION_CAUSE)
         failed = [r.check_id for r in protocol if r.status is not Status.PASS]
         if PROTOCOL_FILES in failed:
             return not_executed(
-                LAUNCH_CONTROLS, "configurations non conformes (protocol.files), NAMD non lancé"
+                controls, "configurations non conformes (protocol.files), NAMD non lancé"
             )
         manifest = read_manifest(outdir)
         psf = read_psf(outdir / PSF_NAME)
         judged: list[CheckResult] = []
+        minimization_run: PhaseRun | None = None
         for name, control in (
             (SINGLE_POINT, SINGLE_POINT_CONTROL),
             (MINIMIZATION, MINIMIZATION_CONTROL),
@@ -1134,6 +1237,7 @@ class ProtocolStage:
                     )
                 )
             else:
+                minimization_run = run
                 judged.append(
                     judge_minimization(
                         run,
@@ -1142,7 +1246,25 @@ class ProtocolStage:
                         entry.get("pairlistdist"),
                     )
                 )
+        if geometry:
+            judged.append(self._geometry(outdir, manifest, psf, minimization_run))
         return tuple(judged)
+
+    @staticmethod
+    def _geometry(
+        outdir: Path, manifest: Manifest, psf: PsfFile, run: PhaseRun | None
+    ) -> CheckResult:
+        """`geometry.after_minimization` sur le `.coor` de la minimisation qui vient de tourner ;
+        si NAMD n'a pas tourné ou a échoué, « non exécuté » nommant la cause."""
+        if run is None:
+            return not_executed(GEOMETRY_CONTROLS, "minimisation non lancée par NAMD")[0]
+        if run.verdict.status is not RunStatus.PASS:
+            cause = f"minimisation en échec ({run.verdict.describe()})"
+            return not_executed(GEOMETRY_CONTROLS, cause)[0]
+        output = _phase_keywords(manifest, MINIMIZATION).get("outputName")
+        if output is None:
+            return not_executed(GEOMETRY_CONTROLS, "outputName absent de la minimisation")[0]
+        return judge_minimization_geometry(psf, outdir / PDB_NAME, outdir / f"{output}.coor")
 
 
 def _pick(control_id: str) -> Callable[[ProtocolOutput], CheckResult]:
@@ -1164,10 +1286,17 @@ PROTOCOL_CHECKS: tuple[Check[ProtocolOutput], ...] = tuple(
 
 
 def protocol_stage_checks(level: ValidationLevel) -> tuple[Check[ProtocolOutput], ...]:
-    """Contrôles du niveau demandé : point unique PME et minimisation à partir du niveau 1."""
+    """Contrôles du niveau demandé : point unique PME et minimisation à partir du niveau 1,
+    géométrie après la minimisation à partir du niveau 2 (Q-M9.3-9 (a))."""
+    checks = PROTOCOL_CHECKS
     if level >= ValidationLevel.NUMERIC_COHERENCE:
-        return (
-            *PROTOCOL_CHECKS,
+        checks = (
+            *checks,
             *(Check(cid, f"{cid} par NAMD", _pick(cid)) for cid in LAUNCH_CONTROLS),
         )
-    return PROTOCOL_CHECKS
+    if level >= ValidationLevel.STRUCTURAL_COHERENCE:
+        checks = (
+            *checks,
+            *(Check(cid, f"{cid} sur la minimisation", _pick(cid)) for cid in GEOMETRY_CONTROLS),
+        )
+    return checks

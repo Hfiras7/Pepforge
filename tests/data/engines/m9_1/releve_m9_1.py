@@ -1,7 +1,7 @@
 """Relevé de M9.1 : protocole écrit puis lancé par NAMD 3.0.3 figé sur le système de M8.1.
 
 Lancé hors CI (NAMD figé exigé) : `python tests/data/engines/m9_1/releve_m9_1.py NAMD3`.
-Système : `m8_1/` (Ac-GHG-NH2 dans la boîte synthétique des tests, jamais la boîte de
+Système : `m8_1/` (H-CG-OH dans la boîte synthétique des tests, jamais la boîte de
 CHARMM-GUI) ; ProtocolSpec de TEST (`tests/protocol_test_spec.py`). Phases lancées une fois
 chacune à +p1 (Q-M9-30) : point unique, minimisation, NVT et NPT de la réplique 1. Copie les
 journaux et codes de retour (minimisation compressée), le .xst et le .dcd de la NVT et de la
