@@ -842,10 +842,12 @@ def test_tiling_record_written_in_manifest(tmp_path: Path) -> None:
 # corps du test.
 
 
-def test_a02_zero_duration_is_refused() -> None:
-    """A02 : une durée ou une valeur nulle est refusée comme une valeur négative."""
-    with pytest.raises(ConfigurationError, match="strictement positive"):
-        plan_protocol(make_test_spec(nvt_ps=SourcedValue(0.0, TEST)))
+def test_a02_zero_values_are_refused() -> None:
+    """A02 : une valeur nulle est refusée comme une valeur négative, entiers compris."""
+    with pytest.raises(ConfigurationError, match="entier strictement positif"):
+        plan_protocol(make_test_spec(output_energies_steps=SourcedValue(0, TEST)))
+    with pytest.raises(ConfigurationError, match="entier strictement positif"):
+        plan_protocol(make_test_spec(setup_seed=SourcedValue(0, TEST)))
     with pytest.raises(ConfigurationError, match="strictement positive"):
         plan_protocol(make_test_spec(temperature_kelvin=SourcedValue(0.0, TEST)))
 
@@ -867,14 +869,18 @@ def test_b03_test_production_carries_the_piston(tmp_path: Path) -> None:
 
 
 def test_b07_corrupted_copy_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """B07 : une copie altérée du .prm changerait les paramètres en silence (section 17)."""
+    """B07 : une copie altérée du système changerait les entrées en silence (section 17).
+
+    Le `.pdb` est choisi : le `.prm` protéique a en plus son SHA-256 figé, dont le contrôle
+    lèverait `ReferenceDataError` même sans celui des copies."""
 
     original = shutil.copyfile
 
     def corrupt(source: object, target: object) -> None:
         original(source, target)  # type: ignore[arg-type]
-        with Path(str(target)).open("a", encoding="ascii") as handle:
-            handle.write("\n! copie alteree\n")
+        if Path(str(target)).name.endswith(".pdb"):
+            with Path(str(target)).open("a", encoding="ascii") as handle:
+                handle.write("REMARK copie alteree\n")
 
     monkeypatch.setattr(namd_protocol.shutil, "copyfile", corrupt)
     with pytest.raises(ConfigurationError, match="SHA-256 différent"):
@@ -1011,7 +1017,7 @@ def test_d01_total_charge_of_the_single_point_is_compared(tmp_path: Path) -> Non
     outdir = _with_runs(tmp_path)
     text = (outdir / "point_unique.log").read_text(encoding="utf-8")
     line = next(line for line in text.splitlines() if "TOTAL CHARGE" in line)
-    _replace_in_log(outdir, "point_unique", line, line.rsplit(" ", 1)[0] + " 1.5")
+    _replace_in_log(outdir, "point_unique", line, "Info: TOTAL CHARGE = 1.5 e")
     outcome = check_run(outdir, "point_unique", LINUX)
     assert outcome.status is Status.FAIL and "TOTAL CHARGE" in outcome.message
 
@@ -1031,9 +1037,12 @@ def test_d12_linux_banner_is_compared(tmp_path: Path) -> None:
     outdir = _with_runs(tmp_path)
     text = (outdir / "nvt_r1.log").read_text(encoding="utf-8")
     line = next(line for line in text.splitlines() if line.strip().startswith("Info: NAMD"))
-    _replace_in_log(outdir, "nvt_r1", line, line.replace("NAMD", "NAMD-modifie", 1))
+    # Seule la plateforme est changée : l'exception TIP3 ne regarde que « NAMD 3.0.3 », donc
+    # c'est bien la bannière complète relevée en M7.0 qui est comparée ici.
+    _replace_in_log(outdir, "nvt_r1", line, line.replace("Linux-x86_64", "Linux-x86_65", 1))
     outcome = check_run(outdir, "nvt_r1", LINUX)
-    assert outcome.status is Status.FAIL and "bannière" in outcome.message
+    assert outcome.status is Status.FAIL
+    assert "absente du journal" in outcome.message, outcome.message
 
 
 def test_d19_return_code_is_written_as_it_is(tmp_path: Path) -> None:
@@ -1140,12 +1149,14 @@ def test_e09_dcd_without_a_frame_is_never_judged(tmp_path: Path) -> None:
     outdir = _with_runs(tmp_path)
     side = float(dict(read_namd_config(outdir / "nvt_r1.namd"))["cellBasisVector1"].split()[0])
     _declare_tiling(outdir, 18.856)
-    _write_dcd(
-        outdir / "sorties" / "nvt_r1.dcd", [], side, natom=len(read_psf(M8_1 / "systeme.psf").atoms)
-    )
+    atoms = len(read_psf(M8_1 / "systeme.psf").atoms)
+    for phase in ("nvt_r1", "npt_r1"):
+        _write_dcd(outdir / "sorties" / f"{phase}.dcd", [], side, natom=atoms)
     results = _by_id(analyse_equilibration(outdir, 1, LINUX))
     assert results[TILING].status is Status.FAIL  # type: ignore[attr-defined]
     assert "aucune image" in results[TILING].message  # type: ignore[attr-defined]
+    assert results[BOX_MARGIN].status is Status.FAIL  # type: ignore[attr-defined]
+    assert "aucune trame" in results[BOX_MARGIN].message  # type: ignore[attr-defined]
 
 
 def test_e10_frame_count_of_the_header_is_compared(tmp_path: Path) -> None:

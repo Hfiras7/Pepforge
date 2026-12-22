@@ -1,13 +1,16 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: abd56196b6c819568f9d5a8945ba72a463eaea09
-  working_tree_modified: []
+  commit: aa84e48fd27eb1c773d07462d3bee4ccbdac7985
+  working_tree_modified:
+  - docs/etape-09/m9.1/M9.1-protocole.md
+  - tests/test_namd_protocol.py
+  - validation/results/module09_protocol.yaml
   expected_table: validation/data/module09_protocol_expected.yaml
   expected_table_sha256: b32df287dd6e3cb173c29ebb6ba4b3fbecbf7226211069e133d6696c6f969972
   platform: Linux-x86_64-multicore
   protocol_spec: ProtocolSpec de TEST (tests/protocol_test_spec.py)
-passed: 114
+passed: 113
 failed:
 - check: 'cas 4 : ENERGY ordre 4 = table M9.0 octet pour octet'
   ok: false
@@ -21,6 +24,9 @@ failed:
 - check: 'cas 5 : ENERGY ordre 4 = table M9.0 octet pour octet'
   ok: false
   detail:
+    ELECT:
+    - '-13471.9232'
+    - '-13471.9233'
     POTENTIAL:
     - '-11878.3111'
     - '-11878.3112'
@@ -33,12 +39,12 @@ failed:
     POTENTIAL:
     - '-11878.2083'
     - '-11878.2082'
-- check: 'cas 7 : ENERGY ordre 6 = table M9.0 octet pour octet'
+- check: 'cas 6 : ENERGY ordre 6 = table M9.0 octet pour octet'
   ok: false
   detail:
-    ELECT:
-    - '-11863.8289'
-    - '-11863.8290'
+    POTENTIAL:
+    - '-9494.6683'
+    - '-9494.6682'
 - check: 'cas 10 : ENERGY ordre 4 = table M9.0 octet pour octet'
   ok: false
   detail:
@@ -48,6 +54,12 @@ failed:
     POTENTIAL:
     - '-15419.7041'
     - '-15419.7042'
+- check: 'cas 10 : ENERGY ordre 6 = table M9.0 octet pour octet'
+  ok: false
+  detail:
+    POTENTIAL:
+    - '-15419.6254'
+    - '-15419.6255'
 - check: 'cas 11 : ENERGY ordre 6 = table M9.0 octet pour octet'
   ok: false
   detail:
@@ -80,10 +92,10 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-8027.6787'
-    potentiel_final: '-13007.8618'
-    baisse_totale: '4980.1831'
-    baisse_derniers_pas: '25.9940'
-    reducing_gradient: 1666 recherches ; première 1.6699e+06, dernière 162.694 (rapporté
+    potentiel_final: '-13004.7894'
+    baisse_totale: '4977.1107'
+    baisse_derniers_pas: '5.6880'
+    reducing_gradient: 1689 recherches ; première 1.6699e+06, dernière 113.58 (rapporté
       sans verdict)
 - case: 2
   pme_order_4:
@@ -109,10 +121,10 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-8233.0958'
-    potentiel_final: '-13045.8114'
-    baisse_totale: '4812.7156'
-    baisse_derniers_pas: '4.3160'
-    reducing_gradient: 1683 recherches ; première 1.5824e+06, dernière 12.3339 (rapporté
+    potentiel_final: '-13060.5851'
+    baisse_totale: '4827.4893'
+    baisse_derniers_pas: '3.8698'
+    reducing_gradient: 1696 recherches ; première 1.5824e+06, dernière 18.5842 (rapporté
       sans verdict)
 - case: 3
   pme_order_4:
@@ -138,10 +150,10 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-8118.6432'
-    potentiel_final: '-12958.8149'
-    baisse_totale: '4840.1717'
-    baisse_derniers_pas: '3.0672'
-    reducing_gradient: 1684 recherches ; première 1.58894e+06, dernière 30.4037 (rapporté
+    potentiel_final: '-12971.2898'
+    baisse_totale: '4852.6466'
+    baisse_derniers_pas: '2.8686'
+    reducing_gradient: 1689 recherches ; première 1.58894e+06, dernière 76.2768 (rapporté
       sans verdict)
 - case: 4
   pme_order_4:
@@ -167,10 +179,10 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-15276.9014'
-    potentiel_final: '-22652.7704'
-    baisse_totale: '7375.8690'
-    baisse_derniers_pas: '1.6477'
-    reducing_gradient: 1698 recherches ; première 2.76402e+06, dernière 5.16245 (rapporté
+    potentiel_final: '-22687.7270'
+    baisse_totale: '7410.8256'
+    baisse_derniers_pas: '11.1772'
+    reducing_gradient: 1713 recherches ; première 2.76402e+06, dernière 39.3232 (rapporté
       sans verdict)
 - case: 5
   pme_order_4:
@@ -178,7 +190,7 @@ cases:
     ANGLE: '10.7967'
     DIHED: '25.9602'
     IMPRP: '0.0005'
-    ELECT: '-13471.9233'
+    ELECT: '-13471.9232'
     VDW: '1529.9875'
     POTENTIAL: '-11878.3111'
   pme_order_6:
@@ -195,11 +207,11 @@ cases:
       : énergies finies à chaque pas ; potentiel final inférieur au potentiel initial
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
-    potentiel_initial: '-11878.3113'
-    potentiel_final: '-18995.4069'
-    baisse_totale: '7117.0956'
-    baisse_derniers_pas: '5.4708'
-    reducing_gradient: 1704 recherches ; première 2.60591e+06, dernière 34.0859 (rapporté
+    potentiel_initial: '-11878.3111'
+    potentiel_final: '-18984.8517'
+    baisse_totale: '7106.5406'
+    baisse_derniers_pas: '0.5635'
+    reducing_gradient: 1634 recherches ; première 2.60591e+06, dernière 2.69867 (rapporté
       sans verdict)
 - case: 6
   pme_order_4:
@@ -217,7 +229,7 @@ cases:
     IMPRP: '0.0002'
     ELECT: '-10906.6051'
     VDW: '1393.3676'
-    POTENTIAL: '-9494.6682'
+    POTENTIAL: '-9494.6683'
   minimization:
     status: pass
     règle: 'règle de construction de Firas, à sourcer (21 décembre 2026, Q-M9-26)
@@ -225,10 +237,10 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-9494.7374'
-    potentiel_final: '-15310.1004'
-    baisse_totale: '5815.3630'
-    baisse_derniers_pas: '4.4444'
-    reducing_gradient: 1706 recherches ; première 1.99811e+06, dernière 7.86162 (rapporté
+    potentiel_final: '-15309.6820'
+    baisse_totale: '5814.9446'
+    baisse_derniers_pas: '6.2727'
+    reducing_gradient: 1695 recherches ; première 1.99811e+06, dernière 89.2678 (rapporté
       sans verdict)
 - case: 7
   pme_order_4:
@@ -244,7 +256,7 @@ cases:
     ANGLE: '6.0113'
     DIHED: '13.3053'
     IMPRP: '0.0000'
-    ELECT: '-11863.8289'
+    ELECT: '-11863.8290'
     VDW: '1356.6536'
     POTENTIAL: '-10482.7974'
   minimization:
@@ -254,10 +266,10 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-10482.8926'
-    potentiel_final: '-16739.0366'
-    baisse_totale: '6256.1440'
-    baisse_derniers_pas: '12.7978'
-    reducing_gradient: 1692 recherches ; première 2.0624e+06, dernière 23.8514 (rapporté
+    potentiel_final: '-16715.3527'
+    baisse_totale: '6232.4601'
+    baisse_derniers_pas: '4.4144'
+    reducing_gradient: 1697 recherches ; première 2.0624e+06, dernière 61.527 (rapporté
       sans verdict)
 - case: 8
   pme_order_4:
@@ -283,10 +295,10 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-10553.6135'
-    potentiel_final: '-16645.2899'
-    baisse_totale: '6091.6764'
-    baisse_derniers_pas: '3.3766'
-    reducing_gradient: 1671 recherches ; première 2.02605e+06, dernière 12.9827 (rapporté
+    potentiel_final: '-16641.4180'
+    baisse_totale: '6087.8045'
+    baisse_derniers_pas: '11.0400'
+    reducing_gradient: 1691 recherches ; première 2.02605e+06, dernière 153.803 (rapporté
       sans verdict)
 - case: 9
   pme_order_4:
@@ -333,18 +345,18 @@ cases:
     IMPRP: '0.0002'
     ELECT: '-17258.1347'
     VDW: '1792.6584'
-    POTENTIAL: '-15419.6255'
+    POTENTIAL: '-15419.6254'
   minimization:
     status: pass
     règle: 'règle de construction de Firas, à sourcer (21 décembre 2026, Q-M9-26)
       : énergies finies à chaque pas ; potentiel final inférieur au potentiel initial
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
-    potentiel_initial: '-15419.7042'
-    potentiel_final: '-22732.3560'
-    baisse_totale: '7312.6518'
-    baisse_derniers_pas: '6.7507'
-    reducing_gradient: 1707 recherches ; première 2.89421e+06, dernière 82.0082 (rapporté
+    potentiel_initial: '-15419.7041'
+    potentiel_final: '-22760.5390'
+    baisse_totale: '7340.8349'
+    baisse_derniers_pas: '6.6473'
+    reducing_gradient: 1727 recherches ; première 2.89421e+06, dernière 146.642 (rapporté
       sans verdict)
 - case: 11
   pme_order_4:
@@ -370,10 +382,10 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-15440.0068'
-    potentiel_final: '-22796.9429'
-    baisse_totale: '7356.9361'
-    baisse_derniers_pas: '3.2622'
-    reducing_gradient: 1716 recherches ; première 2.87632e+06, dernière 23.4082 (rapporté
+    potentiel_final: '-22771.5990'
+    baisse_totale: '7331.5922'
+    baisse_derniers_pas: '7.0767'
+    reducing_gradient: 1694 recherches ; première 2.87632e+06, dernière 44.3055 (rapporté
       sans verdict)
 - case: 12
   pme_order_4:
@@ -399,8 +411,8 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-14401.4136'
-    potentiel_final: '-25928.7780'
-    baisse_totale: '11527.3644'
-    baisse_derniers_pas: '8.9947'
-    reducing_gradient: 1722 recherches ; première 7.02785e+06, dernière 71.8997 (rapporté
+    potentiel_final: '-25906.8622'
+    baisse_totale: '11505.4486'
+    baisse_derniers_pas: '14.5000'
+    reducing_gradient: 1681 recherches ; première 7.02785e+06, dernière 183.456 (rapporté
       sans verdict)
