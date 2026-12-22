@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 0a73a251102614f143a37d5f2dd8da33597651f4
+  commit: ad095625f87f9e799baae57b26fd6db9dccca4f9
   working_tree_modified: []
   expected_table: validation/data/module09_protocol_expected.yaml
   expected_table_sha256: b32df287dd6e3cb173c29ebb6ba4b3fbecbf7226211069e133d6696c6f969972
@@ -94,6 +94,15 @@ cases:
     baisse_derniers_pas: '5.6880'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      968 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 968 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1689 recherches ; première 1.6699e+06, dernière 113.58 (rapporté
       sans verdict)
 - case: 2
@@ -125,6 +134,15 @@ cases:
     baisse_derniers_pas: '3.8698'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      980 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 980 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1696 recherches ; première 1.5824e+06, dernière 18.5842 (rapporté
       sans verdict)
 - case: 3
@@ -156,6 +174,15 @@ cases:
     baisse_derniers_pas: '2.8686'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      973 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 973 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1689 recherches ; première 1.58894e+06, dernière 76.2768 (rapporté
       sans verdict)
 - case: 4
@@ -187,6 +214,15 @@ cases:
     baisse_derniers_pas: '11.1772'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      1676 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 1676 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1713 recherches ; première 2.76402e+06, dernière 39.3232 (rapporté
       sans verdict)
 - case: 5
@@ -218,6 +254,15 @@ cases:
     baisse_derniers_pas: '0.5635'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      1371 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 1371 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1634 recherches ; première 2.60591e+06, dernière 2.69867 (rapporté
       sans verdict)
 - case: 6
@@ -249,6 +294,15 @@ cases:
     baisse_derniers_pas: '6.2727'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      1138 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 1138 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1695 recherches ; première 1.99811e+06, dernière 89.2678 (rapporté
       sans verdict)
 - case: 7
@@ -280,6 +334,15 @@ cases:
     baisse_derniers_pas: '4.4144'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      1242 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 1242 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1697 recherches ; première 2.0624e+06, dernière 61.527 (rapporté
       sans verdict)
 - case: 8
@@ -311,6 +374,15 @@ cases:
     baisse_derniers_pas: '11.0400'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      1243 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 1243 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1691 recherches ; première 2.02605e+06, dernière 153.803 (rapporté
       sans verdict)
 - case: 9
@@ -342,6 +414,15 @@ cases:
     baisse_derniers_pas: '3.7071'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      1032 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 1032 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1643 recherches ; première 1.72451e+06, dernière 16.9203 (rapporté
       sans verdict)
 - case: 10
@@ -373,6 +454,15 @@ cases:
     baisse_derniers_pas: '6.6473'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      1688 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 1688 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1727 recherches ; première 2.89421e+06, dernière 146.642 (rapporté
       sans verdict)
 - case: 11
@@ -404,6 +494,15 @@ cases:
     baisse_derniers_pas: '7.0767'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      1693 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 1693 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1694 recherches ; première 2.87632e+06, dernière 44.3055 (rapporté
       sans verdict)
 - case: 12
@@ -435,5 +534,14 @@ cases:
     baisse_derniers_pas: '14.5000'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
+    exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
+      1940 bonds with zero force constants. | Warning: Will get H-H distance in rigid
+      H2O from H-O-H angle.'
+    exception_eau_motif: 'Warning: Ignored 1940 bonds with zero force constants. :
+      accepté (Q-M8.0-12), liaison H–H de TIP3 (RESI TIP3, l. 74 : 3 liaisons) de
+      constante nulle dans le .str figé (HT HT 0.0 1.5139, l. 240) : NAMD l''écarte
+      | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
+      sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
+      du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1681 recherches ; première 7.02785e+06, dernière 183.456 (rapporté
       sans verdict)
