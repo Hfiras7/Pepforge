@@ -13,6 +13,7 @@ import gzip
 import hashlib
 import math
 import os
+import re
 import shutil
 import struct
 from array import array
@@ -400,6 +401,53 @@ def test_protocol_files_fails_when_script_order_changes(tmp_path: Path) -> None:
         PROTOCOL_FILES
     ].message  # type: ignore[attr-defined]
     assert "lancer.sh : phases lancées" in message
+
+
+def test_revue_script_guard_removed_is_seen(tmp_path: Path) -> None:
+    """Revue du 22 décembre 2026 : une modification d'un script qui ne change ni l'ordre des
+    phases ni la ligne `check-run` (ici la garde du SHA-256 de namd3) est vue, parce que le
+    script est comparé au contenu écrit par PepForge, octet pour octet."""
+    outdir = _write(tmp_path)
+    path = outdir / "lancer.sh"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace('ATTENDU="', 'ATTENDU="0'), encoding="utf-8", newline="\n")
+    outcome = _by_id(judge_protocol(outdir, make_test_spec(), M8_1 / "cellule.namd"))[
+        PROTOCOL_FILES
+    ]
+    assert outcome.status is Status.FAIL
+    assert "lancer.sh : contenu différent" in outcome.message  # type: ignore[attr-defined]
+
+
+def test_revue_non_numeric_timestep_is_a_failure_not_a_traceback(tmp_path: Path) -> None:
+    """Revue du 22 décembre 2026 : un `timestep` non numérique écrit à la main fait échouer le
+    contrôle, au lieu d'arrêter le jugement sur une exception de `decimal`."""
+    outdir = _write(tmp_path)
+    path = outdir / "nvt_r1.namd"
+    path.write_text(
+        re.sub(
+            r"^timestep( +)2\.0$",
+            r"timestep\1deux",
+            path.read_text(encoding="utf-8"),
+            flags=re.M,
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
+    outcome = _by_id(judge_protocol(outdir, make_test_spec(), M8_1 / "cellule.namd"))[
+        TIMESTEP_CONSTRAINTS
+    ]
+    assert outcome.status is Status.FAIL
+    assert "timestep ['deux']" in outcome.message  # type: ignore[attr-defined]
+
+
+def test_revue_check_run_without_psf_names_the_file(tmp_path: Path) -> None:
+    """Revue du 22 décembre 2026 : `pepforge check-run` sans `systeme.psf` rend une erreur
+    nommée, jamais une trace Python."""
+    outdir = _write(tmp_path)
+    (outdir / "systeme.psf").unlink()
+    with pytest.raises(ConfigurationError) as caught:
+        check_run(outdir, "nvt_r1", "Linux-x86_64-multicore")
+    assert "systeme.psf absent du dossier du protocole" in str(caught.value)
 
 
 def test_protocol_judged_against_spec_not_manifest(tmp_path: Path) -> None:
@@ -936,7 +984,8 @@ def test_c05_script_without_stop_on_failure_fails(tmp_path: Path) -> None:
     message = _by_id(judge_protocol(outdir, make_test_spec(), M8_1 / "cellule.namd"))[
         PROTOCOL_FILES
     ].message  # type: ignore[attr-defined]
-    assert "arrêt au premier échec absent" in message
+    assert "lancer.sh : contenu différent de celui écrit par PepForge" in message
+    assert "|| exit 1" in message
 
 
 def _edit(outdir: Path, phase: str, keyword: str, value: str) -> None:

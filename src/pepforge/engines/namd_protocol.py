@@ -718,6 +718,23 @@ def _powershell_script(phases: list[str], platform: str, sha: str) -> str:
     return "\r\n".join(lines) + "\r\n"
 
 
+def expected_scripts(order: list[str]) -> dict[str, bytes]:
+    """Contenu attendu, octet pour octet, des deux scripts de pilotage.
+
+    `write_protocol` écrit exactement ce contenu et `judge_protocol` le recompare au fichier
+    produit (inventaire attendu contre fichier produit, section 17) : une modification à la main
+    d'un script, même sans changement de l'ordre des phases, est donc vue."""
+    tools = load_tools_table().tools["namd3"]["platforms"]
+    return {
+        LINUX_SCRIPT: _shell_script(
+            order, "Linux-x86_64-multicore", tools["Linux-x86_64-multicore"]["sha256"]
+        ).encode("utf-8"),
+        WINDOWS_SCRIPT: _powershell_script(
+            order, "Win64-multicore", tools["Win64-multicore"]["sha256"]
+        ).encode("ascii"),
+    }
+
+
 @dataclass(frozen=True)
 class TilingRecord:
     """Pavage de la boîte d'eau de l'étape 8, recopié dans le manifeste pour l'analyse de
@@ -782,23 +799,15 @@ def write_protocol(
         written.append(phase)
     if not plan.is_test:
         notes.append(PRODUCTION_BLOCKED)
-    tools = load_tools_table().tools["namd3"]["platforms"]
     order = [p.name for p in written]
+    expected = expected_scripts(order)
     scripts = (
         outdir / LINUX_SCRIPT,
         outdir / WINDOWS_SCRIPT,
     )
-    scripts[0].write_text(
-        _shell_script(order, "Linux-x86_64-multicore", tools["Linux-x86_64-multicore"]["sha256"]),
-        encoding="utf-8",
-        newline="\n",
-    )
+    scripts[0].write_bytes(expected[LINUX_SCRIPT])
     scripts[0].chmod(0o755)
-    scripts[1].write_bytes(
-        _powershell_script(order, "Win64-multicore", tools["Win64-multicore"]["sha256"]).encode(
-            "ascii"
-        )
-    )
+    scripts[1].write_bytes(expected[WINDOWS_SCRIPT])
     manifest = {
         "version": 1,
         "purpose": plan.purpose,

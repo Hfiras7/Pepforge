@@ -55,6 +55,7 @@ from pepforge.engines.namd_protocol import (
     ProtocolFiles,
     TilingRecord,
     build_phases,
+    expected_scripts,
     load_protocol_table,
     plan_protocol,
     read_manifest,
@@ -145,16 +146,38 @@ def _script_order(path: Path, word: str) -> list[str] | None:
     return [line.split()[1] for line in text.splitlines() if line.startswith(f"{word} ")]
 
 
-def _script_problems(path: Path, word: str, order: list[str]) -> list[str]:
-    found = _script_order(path, word)
-    if found is None:
+def _script_problems(path: Path, word: str, order: list[str], expected: bytes) -> list[str]:
+    """Script de pilotage comparé au contenu attendu, octet pour octet.
+
+    L'ordre des phases est relu séparément pour nommer l'écart quand c'est lui qui change ;
+    toute autre modification (contrôle `check-run` retiré, garde du SHA-256 de `namd3` retirée)
+    est vue par la comparaison du contenu."""
+    try:
+        produced = path.read_bytes()
+    except OSError:
         return [f"{path.name} absent ou illisible"]
+    found = _script_order(path, word)
     problems = []
-    if found != order:
+    if found is None:
+        problems.append(f"{path.name} absent ou illisible")
+    elif found != order:
         problems.append(f"{path.name} : phases lancées {found}, attendu {order}")
-    text = path.read_text(encoding="utf-8")
-    if "check-run" not in text or "exit 1" not in text:
-        problems.append(f"{path.name} : contrôle check-run ou arrêt au premier échec absent")
+    if produced != expected:
+        lines = produced.splitlines()
+        wanted = expected.splitlines()
+        first = next(
+            (
+                i
+                for i in range(max(len(lines), len(wanted)))
+                if lines[i : i + 1] != wanted[i : i + 1]
+            ),
+            0,
+        )
+        problems.append(
+            f"{path.name} : contenu différent de celui écrit par PepForge "
+            f"(première différence ligne {first + 1} : "
+            f"{lines[first : first + 1]!r} au lieu de {wanted[first : first + 1]!r})"
+        )
     return problems
 
 
@@ -204,8 +227,13 @@ def judge_protocol(directory: Path, spec: ProtocolSpec, cell: Path) -> tuple[Che
             files_problems.append(f"{name} absent")
         elif digests.get(name) != _sha256(path):
             files_problems.append(f"{name} : SHA-256 différent du manifeste")
-    files_problems += _script_problems(directory / LINUX_SCRIPT, "lancer", order)
-    files_problems += _script_problems(directory / WINDOWS_SCRIPT, "Lancer", order)
+    wanted_scripts = expected_scripts(order)
+    files_problems += _script_problems(
+        directory / LINUX_SCRIPT, "lancer", order, wanted_scripts[LINUX_SCRIPT]
+    )
+    files_problems += _script_problems(
+        directory / WINDOWS_SCRIPT, "Lancer", order, wanted_scripts[WINDOWS_SCRIPT]
+    )
     if not plan.is_test and any(p.kind == PRODUCTION for p in phases):
         note = "production d'étude non écrite (nbxmod 5, Q-M9-16)"
     else:
@@ -240,7 +268,11 @@ def _timestep(
         if _values(pairs, "rigidBonds") != ["all"]:
             problems.append(f"{name} : rigidBonds {_values(pairs, 'rigidBonds')} (all attendu)")
         steps = _values(pairs, "timestep")
-        if len(steps) != 1 or Decimal(steps[0]) > MAX_RIGID_TIMESTEP_FS:
+        try:
+            too_long = len(steps) != 1 or Decimal(steps[0]) > MAX_RIGID_TIMESTEP_FS
+        except ArithmeticError:
+            too_long = True
+        if too_long:
             problems.append(f"{name} : timestep {steps} (≤ 2 fs avec rigidBonds all, guide p. 88)")
         if _values(pairs, "langevinPiston") == ["on"] and _values(pairs, "useGroupPressure") != [
             "yes"
@@ -325,6 +357,11 @@ class PhaseRun:
     phase: str
     verdict: RunVerdict
     log_text: str
+    water_exception: tuple[str, ...] = ()
+    """Lignes de la sortie acceptées par l'exception TIP3 versionnée (étape 8), rapportées
+    dans chaque résultat de contrôle : une exception versionnée est motivée et reportée
+    (section 17)."""
+    water_exception_notes: tuple[str, ...] = ()
 
 
 def read_phase_run(directory: Path, phase: str, psf: PsfFile, platform: str) -> PhaseRun:
@@ -357,7 +394,7 @@ def read_phase_run(directory: Path, phase: str, psf: PsfFile, platform: str) -> 
             f"{rc_path.name} absent ou illisible",
         )
         return PhaseRun(phase, verdict, text)
-    verdict, _ = classify_namd_with_water(returncode, text, psf, log)
+    verdict, outcome = classify_namd_with_water(returncode, text, psf, log)
     if verdict.status is RunStatus.PASS:
         platforms = load_tools_table().tools["namd3"]["platforms"]
         if platform not in platforms:
@@ -385,7 +422,7 @@ def read_phase_run(directory: Path, phase: str, psf: PsfFile, platform: str) -> 
                 log,
                 f"bannière « {banner} » absente du journal",
             )
-    return PhaseRun(phase, verdict, text)
+    return PhaseRun(phase, verdict, text, outcome.accepted, outcome.notes)
 
 
 def _waters(psf: PsfFile) -> int:
@@ -406,8 +443,19 @@ def _pairlist_report(log: RunLog, pairlistdist: str | None) -> str:
     return f"{counted} ; pairlistdist {pairlistdist} Å ; {table.pairlist_nonzero_source}"
 
 
+def _water_exception_details(run: PhaseRun) -> dict[str, str]:
+    """Exception TIP3 versionnée appliquée à ce journal, rapportée sans verdict."""
+    if not run.water_exception:
+        return {}
+    return {
+        "exception_eau": f"{len(run.water_exception)} lignes acceptées par l'exception "
+        f"versionnée : {' | '.join(run.water_exception)}",
+        "exception_eau_motif": " | ".join(run.water_exception_notes),
+    }
+
+
 def judge_solvated_single_point(
-    run: PhaseRun, psf: PsfFile, order: str, seed: str | None
+    run: PhaseRun, psf: PsfFile, order: str, seed: str | None, pairlistdist: str | None = None
 ) -> CheckResult:
     """`energy.single_point_pme` sur le point unique PME du système solvaté.
 
@@ -451,11 +499,14 @@ def judge_solvated_single_point(
         energy=log.energy_line,
         etitle=log.etitle_line,
         waters=str(waters),
-        pairlist=_pairlist_report(read_run_log(run.log_text), None),
+        pairlist=_pairlist_report(read_run_log(run.log_text), pairlistdist),
+        **_water_exception_details(run),
     )
 
 
-def judge_minimization(run: PhaseRun, steps: int, seed: str | None) -> CheckResult:
+def judge_minimization(
+    run: PhaseRun, steps: int, seed: str | None, pairlistdist: str | None = None
+) -> CheckResult:
     """`energy.minimization` : règle de construction de Firas (Q-M9-26) ; graine écrite relue
     dans le journal (Q-M9-28)."""
     rule = load_protocol_table().minimization_rule
@@ -498,7 +549,8 @@ def judge_minimization(run: PhaseRun, steps: int, seed: str | None) -> CheckResu
             )
     elif back < 0:
         problems.append(f"{steps} pas : moins que les {rule.last_steps} derniers pas de la règle")
-    details["pairlist"] = _pairlist_report(log, None)
+    details["pairlist"] = _pairlist_report(log, pairlistdist)
+    details.update(_water_exception_details(run))
     if log.reducing_gradient:
         details["reducing_gradient"] = (
             f"{len(log.reducing_gradient)} recherches ; première {log.reducing_gradient[0][0]}, "
@@ -541,6 +593,7 @@ def judge_dynamics_log(
         f"{run.phase} : journal sans échec, valeurs relues conformes",
         phase=run.phase,
         pairlist=_pairlist_report(log, dict(expected).get("pairlistdist")),
+        **_water_exception_details(run),
         margin=log.read_values.get("margin", "non imprimée"),
         patch_grid=str(log.patch_grid),
     )
@@ -586,7 +639,10 @@ def check_run(directory: Path, phase: str, platform: str) -> CheckResult:
     """Contrôle d'une phase lancée par un script de pilotage (`pepforge check-run`)."""
     manifest = read_manifest(directory)
     entry = manifest.phase(phase)
-    psf = read_psf(directory / PSF_NAME)
+    psf_path = directory / PSF_NAME
+    if not psf_path.is_file():
+        raise ConfigurationError(f"{psf_path} : {PSF_NAME} absent du dossier du protocole")
+    psf = read_psf(psf_path)
     run = read_phase_run(directory, phase, psf, platform)
     expected = [(k, v) for k, v in entry["keywords"]]
     pairs = _keywords_of(directory / entry["config"])
@@ -599,10 +655,19 @@ def check_run(directory: Path, phase: str, platform: str) -> CheckResult:
         )
     if entry["kind"] == SINGLE_POINT:
         return judge_solvated_single_point(
-            run, psf, dict(expected)["PMEInterpOrder"], dict(expected).get("seed")
+            run,
+            psf,
+            dict(expected)["PMEInterpOrder"],
+            dict(expected).get("seed"),
+            dict(expected).get("pairlistdist"),
         )
     if entry["kind"] == MINIMIZATION:
-        return judge_minimization(run, int(dict(expected)["minimize"]), dict(expected).get("seed"))
+        return judge_minimization(
+            run,
+            int(dict(expected)["minimize"]),
+            dict(expected).get("seed"),
+            dict(expected).get("pairlistdist"),
+        )
     return judge_dynamics_log(run, expected, directory)
 
 
@@ -1061,11 +1126,22 @@ class ProtocolStage:
             if name == SINGLE_POINT:
                 judged.append(
                     judge_solvated_single_point(
-                        run, psf, entry["PMEInterpOrder"], entry.get("seed")
+                        run,
+                        psf,
+                        entry["PMEInterpOrder"],
+                        entry.get("seed"),
+                        entry.get("pairlistdist"),
                     )
                 )
             else:
-                judged.append(judge_minimization(run, int(entry["minimize"]), entry.get("seed")))
+                judged.append(
+                    judge_minimization(
+                        run,
+                        int(entry["minimize"]),
+                        entry.get("seed"),
+                        entry.get("pairlistdist"),
+                    )
+                )
         return tuple(judged)
 
 
