@@ -30,8 +30,10 @@ from pepforge.build.rotamers import dihedral
 from pepforge.checks.base import CheckResult, Status
 from pepforge.checks.levels import CONTROLS, NAMD_OPTION
 from pepforge.config import PrepConfig, SimulationGoal, ValidationLevel
+from pepforge.engines import amide_bonds
 from pepforge.engines.amide_bonds import (
     AMIDE_BONDS_FILE,
+    AMIDE_CIS_FILE,
     amide_class,
     dihedral_degrees,
     load_amide_bonds,
@@ -39,7 +41,7 @@ from pepforge.engines.amide_bonds import (
 from pepforge.engines.namd_trajectory import first_non_finite, read_namdbin
 from pepforge.engines.psf import PsfAtom, PsfFile, read_psf, read_psfgen_pdb
 from pepforge.engines.psfgen import INPUT_PDB, write_psfgen_inputs
-from pepforge.exceptions import StructureFormatError
+from pepforge.exceptions import ReferenceDataError, StructureFormatError
 from pepforge.forcefields import Charmm36mAdapter
 from pepforge.forcefields.charmm36m import element_from_mass, load_charmm36m
 from pepforge.forcefields.charmm_rtf import expected_topology, read_rtf
@@ -104,9 +106,39 @@ def _swap(psf: PsfFile, points: Sequence[Point], residue: int, a: str, b: str) -
 
 
 def _judge(psf: PsfFile, before: Sequence[Point], after: Sequence[Point]) -> CheckResult:
+    """Jugement sur des coordonnées données. Assertion de type (campagne de M9.3.1, défaut G16,
+    accord de Firas du 22 décembre 2026) : une mesure impossible est une erreur nommée ou un
+    élément « non calculable », jamais une autre exception."""
     from pepforge.pipeline.geometry_checks import geometry_result
 
-    return geometry_result(measure_minimization_geometry(psf, before, after))
+    try:
+        measures = measure_minimization_geometry(psf, before, after)
+    except StructureFormatError:
+        raise
+    except Exception as error:
+        raise AssertionError(f"exception non nommée : {error!r}") from error
+    return geometry_result(measures)
+
+
+def _judged(psf: PsfFile, pdb: Path, coor: Path) -> CheckResult:
+    """`judge_minimization_geometry` rend toujours un résultat. Assertion de type (défaut G11) :
+    toute exception est une assertion en échec."""
+    try:
+        return judge_minimization_geometry(psf, pdb, coor)
+    except Exception as error:
+        raise AssertionError(f"exception non nommée : {error!r}") from error
+
+
+def _refused(path: Path, atoms: int) -> str:
+    """Message du refus de `read_namdbin`. Assertion de type (défaut T08) : le refus est une
+    `StructureFormatError` nommée, jamais une autre exception ni une lecture réussie."""
+    try:
+        read_namdbin(path, atoms)
+    except StructureFormatError as error:
+        return str(error)
+    except Exception as error:
+        raise AssertionError(f"exception non nommée : {error!r}") from error
+    raise AssertionError(f"{path.name} lu sans refus")
 
 
 def _write_namdbin(path: Path, points: Sequence[Point], order: str = "<") -> None:
@@ -249,6 +281,90 @@ def test_every_patch_pepforge_can_write_is_declared_in_amide_bonds() -> None:
     assert len(writable) == 14
 
 
+ACE_ATOMS = "    atoms: [CAY, CY, N, CA]\n    ic_line: 1350"
+BETWEEN_ATOMS = "  atoms: [[0, CA], [0, C], [1, N], [1, CA]]"
+
+
+@pytest.mark.parametrize(
+    ("data_file", "old", "new", "message"),
+    [
+        pytest.param(
+            "amide_cis.yaml",
+            "cis_limit_degrees: 90.0",
+            "cis_limit_degrees: 0.0",
+            "amide_cis.yaml : cis_limit_degrees 0.0 hors de ]0, 180[",
+            id="A03-frontiere-0",
+        ),
+        pytest.param(
+            "amide_cis.yaml",
+            "cis_limit_degrees: 90.0",
+            "cis_limit_degrees: 180.0",
+            "amide_cis.yaml : cis_limit_degrees 180.0 hors de ]0, 180[",
+            id="A03-frontiere-180",
+        ),
+        pytest.param(
+            "amide_bonds.yaml",
+            ACE_ATOMS,
+            ACE_ATOMS.replace("CY, N, CA]", "CY, [1, N], CA]"),
+            "amide_bonds.yaml : ACE : un dièdre de patch se lit dans le seul résidu patché",
+            id="A04-patch-decale",
+        ),
+        pytest.param(
+            "amide_bonds.yaml",
+            BETWEEN_ATOMS,
+            BETWEEN_ATOMS.replace("[1, N]", "[2, N]"),
+            "amide_bonds.yaml : décalage de résidu hors de 0 et 1",
+            id="A06-decalage-2",
+        ),
+        pytest.param(
+            "amide_bonds.yaml",
+            "  - patch: ACP\n",
+            "  - patch: ACE\n",
+            "amide_bonds.yaml : patch ACE répété ou sans source",
+            id="A07-patch-repete",
+        ),
+        pytest.param(
+            "amide_bonds.yaml",
+            ACE_ATOMS,
+            ACE_ATOMS.replace("CY, N, CA]", "CY, N]"),
+            "amide_bonds.yaml : ACE : 4 atomes attendus",
+            id="A08-trois-atomes",
+        ),
+    ],
+)
+def test_malformed_amide_tables_are_refused_by_name(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    data_file: str,
+    old: str,
+    new: str,
+    message: str,
+) -> None:
+    """Défauts A03, A04, A06, A07 et A08 (campagne de M9.3.1, tests acceptés par Firas le
+    22 décembre 2026) : une copie de `amide_bonds.yaml` ou de `amide_cis.yaml` modifiée sur une
+    seule entrée est refusée par une `ReferenceDataError` nommée, jamais chargée."""
+    copies: dict[str, Path] = {}
+    for source in (AMIDE_BONDS_FILE, AMIDE_CIS_FILE):
+        name = source.name
+        text = source.read_text(encoding="utf-8")
+        if name == data_file:
+            assert text.count(old) == 1, (name, old)
+            text = text.replace(old, new)
+        copies[name] = tmp_path / name
+        copies[name].write_text(text, encoding="utf-8")
+    load_amide_bonds.cache_clear()
+    try:
+        with monkeypatch.context() as patched:
+            patched.setattr(amide_bonds, "AMIDE_BONDS_FILE", copies["amide_bonds.yaml"])
+            patched.setattr(amide_bonds, "AMIDE_CIS_FILE", copies["amide_cis.yaml"])
+            with pytest.raises(ReferenceDataError) as refused:
+                load_amide_bonds()
+            assert str(refused.value) == message
+    finally:
+        load_amide_bonds.cache_clear()
+    assert load_amide_bonds().cis_limit_degrees == 90.0
+
+
 def test_amide_class_uses_the_limit_read_in_amide_cis() -> None:
     table = load_amide_bonds()
     limit = table.cis_limit_degrees
@@ -294,8 +410,7 @@ def test_read_namdbin_in_both_byte_orders(tmp_path: Path) -> None:
 def test_read_namdbin_refuses_another_atom_count(tmp_path: Path) -> None:
     path = tmp_path / "c.coor"
     _write_namdbin(path, [(0.0, 0.0, 0.0)] * 4)
-    with pytest.raises(StructureFormatError, match=r"compte lu 4 \(petit-boutiste\)"):
-        read_namdbin(path, 3)
+    assert "compte lu 4 (petit-boutiste)" in _refused(path, 3)
 
 
 def test_read_namdbin_refuses_an_undecidable_byte_order(tmp_path: Path) -> None:
@@ -303,19 +418,25 @@ def test_read_namdbin_refuses_an_undecidable_byte_order(tmp_path: Path) -> None:
     lit pareil dans les deux sens est refusé, jamais deviné."""
     path = tmp_path / "c.coor"
     path.write_bytes(struct.pack("<i", 0x01000001))
-    with pytest.raises(StructureFormatError, match="boutisme indécidable"):
-        read_namdbin(path, 0x01000001)
+    assert "boutisme indécidable" in _refused(path, 0x01000001)
 
 
 def test_read_namdbin_refuses_a_truncated_file(tmp_path: Path) -> None:
     path = tmp_path / "c.coor"
     _write_namdbin(path, [(0.0, 0.0, 0.0)] * 3)
     path.write_bytes(path.read_bytes()[:-8])
-    with pytest.raises(StructureFormatError, match=r"68 octets, 76 attendus"):
-        read_namdbin(path, 3)
+    assert "68 octets, 76 attendus" in _refused(path, 3)
     path.write_bytes(b"\x03\x00")
-    with pytest.raises(StructureFormatError, match="compte d'atomes absent"):
-        read_namdbin(path, 3)
+    assert "compte d'atomes absent" in _refused(path, 3)
+
+
+def test_read_namdbin_refuses_trailing_bytes(tmp_path: Path) -> None:
+    """Défaut T05 (campagne de M9.3.1) : un `.coor` plus long que 4 + 24 N octets est refusé,
+    jamais lu en ignorant la fin."""
+    path = tmp_path / "c.coor"
+    _write_namdbin(path, [(0.0, 0.0, 0.0)] * 3)
+    path.write_bytes(path.read_bytes() + struct.pack("<d", 1.0))
+    assert "84 octets, 76 attendus (4 + 24 × 3, guide p. 26)" in _refused(path, 3)
 
 
 @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
@@ -323,8 +444,8 @@ def test_read_namdbin_refuses_a_non_finite_coordinate(tmp_path: Path, value: flo
     """Refus nommé des coordonnées non finies, accepté par Firas (22 décembre 2026, 13 h UTC)."""
     path = tmp_path / "c.coor"
     _write_namdbin(path, [(0.0, 0.0, 0.0), (1.0, value, 2.0), (3.0, 4.0, 5.0)])
-    with pytest.raises(StructureFormatError, match=r"atome 2, coordonnée y non finie .*refusée"):
-        read_namdbin(path, 3)
+    message = _refused(path, 3)
+    assert re.search(r"atome 2, coordonnée y non finie .*refusée", message), message
 
 
 def test_first_non_finite_names_the_first_bad_value() -> None:
@@ -476,6 +597,56 @@ def test_residue_outside_the_ccd_or_missing_atom_is_not_computable() -> None:
     )
 
 
+def _renamed(
+    psf: PsfFile, residue: int, atom: str, *, residue_name: str = "", name: str = ""
+) -> PsfFile:
+    """Copie du `.psf` dont le seul atome (`residue`, `atom`) change de nom de résidu ou de
+    nom."""
+    _index(psf, residue, atom)
+
+    def changed(a: PsfAtom) -> PsfAtom:
+        if (a.residue_number, a.name) != (residue, atom):
+            return a
+        return dataclasses.replace(
+            a, residue_name=residue_name or a.residue_name, name=name or a.name
+        )
+
+    return dataclasses.replace(psf, atoms=tuple(changed(a) for a in psf.atoms))
+
+
+def test_residue_with_two_names_is_not_computable() -> None:
+    """Défaut G12 (campagne de M9.3.1) : un résidu dont les atomes portent deux noms dans le
+    `.psf` est un « non calculable » nommé, jamais lu sous le premier nom."""
+    psf, points = _case(9)
+    assert _judge(psf, points, points).status is Status.PASS
+    result = _judge(_renamed(psf, 2, "HA1", residue_name="XYZ"), points, points)
+    assert result.status is Status.FAIL
+    assert "résidu 2 nommé GLY et XYZ" in result.message
+
+
+def test_atom_repeated_in_a_residue_is_not_computable() -> None:
+    """Défaut G13 (campagne de M9.3.1) : un nom d'atome répété dans un résidu du `.psf` est
+    signalé, jamais résolu en silence sur l'un des deux atomes."""
+    psf, points = _case(9)
+    result = _judge(_renamed(psf, 2, "HA2", name="HA1"), points, points)
+    assert result.status is Status.FAIL
+    assert "GLY2:HA1 répété dans le .psf" in result.message
+
+
+def test_coordinates_of_another_length_are_refused_by_name() -> None:
+    """Défaut G17 (campagne de M9.3.1) : des coordonnées d'entrée ou de sortie qui n'ont pas le
+    nombre d'atomes du `.psf` sont refusées par une `StructureFormatError` nommée (assertion de
+    type dans `_judge` : toute autre exception est une assertion en échec)."""
+    psf, points = _case(9)
+    assert len(psf.atoms) == 21
+    with pytest.raises(StructureFormatError) as refused:
+        _judge(psf, points, points[:-1])
+    assert str(refused.value) == "coordonnées : 21 et 20 atomes, 21 dans le .psf"
+    with pytest.raises(StructureFormatError) as refused:
+        _judge(psf, points[:-1], points)
+    assert str(refused.value) == "coordonnées : 20 et 21 atomes, 21 dans le .psf"
+
+
 # ------------------------------------------------------------------ Thr et Ile (Q-M9.3.0-2)
 
 
@@ -500,7 +671,7 @@ def test_relevé_m9_3_minimization_passes_q1() -> None:
     """Relevé de M9.3.1 (Q-M9.3.0-1 (a)) : `.coor` d'une minimisation du système de M8.1,
     versionné sous un autre nom que le relevé M9.1, avec son propre journal."""
     psf = read_psf(M8_1 / "systeme.psf")
-    result = judge_minimization_geometry(psf, M8_1 / "systeme.pdb", M9_1 / "minimisation_m9_3.coor")
+    result = _judged(psf, M8_1 / "systeme.pdb", M9_1 / "minimisation_m9_3.coor")
     assert result.status is Status.PASS, result.message
     assert result.details["centres"].startswith("CYS1:CA +→+")
     assert result.details["liaisons_amide"].startswith("CYS1–GLY2 (CYS1:CA–CYS1:C–GLY2:N–GLY2:CA)")
@@ -513,12 +684,12 @@ def test_unreadable_or_misordered_files_are_not_computable(tmp_path: Path) -> No
     pdb = PEPTIDES / "cas09.pdb"
     coor = tmp_path / "min.coor"
     _write_namdbin(coor, points)
-    assert judge_minimization_geometry(psf, pdb, coor).status is Status.PASS
-    missing = judge_minimization_geometry(psf, pdb, tmp_path / "absent.coor")
+    assert _judged(psf, pdb, coor).status is Status.PASS
+    missing = _judged(psf, pdb, tmp_path / "absent.coor")
     assert missing.status is Status.FAIL
     assert "non calculable : coordonnées illisibles" in missing.message
     _write_namdbin(coor, points[:-1])
-    short = judge_minimization_geometry(psf, pdb, coor)
+    short = _judged(psf, pdb, coor)
     assert "compte lu" in short.message
     _write_namdbin(coor, points)
     lines = pdb.read_text(encoding="ascii").splitlines(keepends=True)
@@ -526,11 +697,12 @@ def test_unreadable_or_misordered_files_are_not_computable(tmp_path: Path) -> No
     swapped = list(lines)
     swapped[atoms[0]], swapped[atoms[1]] = swapped[atoms[1]], swapped[atoms[0]]
     (tmp_path / "ordre.pdb").write_text("".join(swapped), encoding="ascii")
-    misordered = judge_minimization_geometry(psf, tmp_path / "ordre.pdb", coor)
+    misordered = _judged(psf, tmp_path / "ordre.pdb", coor)
     assert misordered.status is Status.FAIL
     assert "dans un autre ordre que le .psf (2 atome(s), premier n° 1)" in misordered.message
     (tmp_path / "court.pdb").write_text("".join(lines[: atoms[-1]]), encoding="ascii")
-    truncated = judge_minimization_geometry(psf, tmp_path / "court.pdb", coor)
+    truncated = _judged(psf, tmp_path / "court.pdb", coor)
+    assert truncated.status is Status.FAIL
     assert f"porte {len(atoms) - 1} atomes, {len(atoms)} au .psf" in truncated.message
 
 

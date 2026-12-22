@@ -44,6 +44,7 @@ from pepforge.engines.namd_protocol import (
     MANIFEST,
     PRODUCTION_BLOCKED,
     TEST_HEADER,
+    Manifest,
     TilingRecord,
     build_phases,
     load_protocol_table,
@@ -1605,12 +1606,35 @@ def test_blocking_levels_pairwise_averages_without_verdict_q8() -> None:
     assert blocking_levels([1.0]) == []
 
 
+def test_blocking_levels_average_pairs_on_a_non_linear_series_q8() -> None:
+    """Défaut C07 (campagne de M9.3.1) : sur une série linéaire, garder le premier élément de
+    chaque paire donne le même écart-type que la moyenne des paires ; sur cette série, calculée
+    à la main, les paires (1, 3), (2, 6), (4, 4), (9, 3) donnent (2, 4, 4, 6), puis (3, 5),
+    alors que les premiers éléments (1, 2, 4, 9) donneraient une autre erreur-type.
+
+    Niveau 0 : moyenne 4, somme des carrés des écarts 44, variance 44/7, erreur-type
+    √(44/7 / 8) = √(11/14). Niveau 1 : somme 8, variance 8/3, erreur-type √(8/3 / 4) = √(2/3).
+    Niveau 2 : somme 2, variance 2, erreur-type √(2/2) = 1. Incertitude : erreur-type
+    / √(2 (n − 1)), soit / √14, / √6 et / √2."""
+    levels = blocking_levels([1.0, 3.0, 2.0, 6.0, 4.0, 4.0, 9.0, 3.0])
+    assert [(level, n) for level, n, _, _ in levels] == [(0, 8), (1, 4), (2, 2)]
+    assert levels[0][2] == pytest.approx(math.sqrt(11.0 / 14.0))
+    assert levels[0][3] == pytest.approx(math.sqrt(11.0 / 14.0) / math.sqrt(14.0))
+    assert levels[1][2] == pytest.approx(math.sqrt(2.0 / 3.0))
+    assert levels[1][3] == pytest.approx(math.sqrt(2.0 / 3.0) / math.sqrt(6.0))
+    assert levels[2][2] == pytest.approx(1.0)
+    assert levels[2][3] == pytest.approx(1.0 / math.sqrt(2.0))
+
+
 def test_stability_reports_the_blocking_table_without_verdict_q8(tmp_path: Path) -> None:
     outdir = _with_runs(tmp_path)
     details = _by_id(analyse_equilibration(outdir, 1, LINUX))[STABILITY].details  # type: ignore[attr-defined]
     assert "Q-M9.3-8" in details["méthode_des_blocs"]
     assert "aucune référence citée avant le dépôt" in details["méthode_des_blocs"]
     for column in ("TEMP", "VOLUME", "POTENTIAL"):
+        # Assertion de présence (défaut C10 de la campagne de M9.3.1) : une table absente est
+        # une assertion en échec, jamais une KeyError.
+        assert f"blocs_{column}" in details, sorted(details)
         assert details[f"blocs_{column}"].startswith("niveau 0 : ")
         assert details[f"blocs_{column}"].endswith("(sans verdict)")
 
@@ -1645,6 +1669,36 @@ def test_protocol_stage_at_level_2_without_option_reports_geometry_not_executed(
             assert geometry.message.endswith(  # type: ignore[attr-defined]
                 "non exécuté : option psfgen et NAMD désactivée, NAMD non lancé"
             )
+
+
+def test_geometry_is_judged_only_after_a_minimization_that_ran_and_passed(tmp_path: Path) -> None:
+    """Défauts C03 et C04 (campagne de M9.3.1) : `ProtocolStage._geometry` juge le `.coor` de la
+    minimisation seulement si NAMD l'a lancée et réussie, et si le manifeste nomme son
+    outputName ; sinon « non exécuté » nommant la cause, même quand les fichiers sont là.
+    Fichiers : système de M8.1 et relevé `minimisation_m9_3.coor` (même ordre d'atomes)."""
+    psf = read_psf(M8_1 / "systeme.psf")
+    shutil.copyfile(M8_1 / "systeme.pdb", tmp_path / namd_protocol.PDB_NAME)
+    shutil.copyfile(M9_1 / "minimisation_m9_3.coor", tmp_path / "min_test.coor")
+
+    def manifest(*keywords: tuple[str, str]) -> Manifest:
+        phase = {"name": namd_protocol.MINIMIZATION, "keywords": [list(k) for k in keywords]}
+        return Manifest(tmp_path, {"phases": [phase]})
+
+    named = manifest(("minimize", "10000"), ("outputName", "min_test"))
+    passed = PhaseRun("minimisation", RunVerdict("namd3", RunStatus.PASS, returncode=0), "")
+    failed = PhaseRun("minimisation", RunVerdict("namd3", RunStatus.FAIL, returncode=1), "")
+    judged = ProtocolStage._geometry(tmp_path, named, psf, passed)
+    assert judged.check_id == GEOMETRY_CONTROL
+    assert judged.status is Status.PASS, judged.message
+    for chosen, run, cause in (
+        (named, None, "minimisation non lancée par NAMD"),
+        (named, failed, "minimisation en échec (namd3 : FAIL ; code 1)"),
+        (manifest(("minimize", "10000")), passed, "outputName absent de la minimisation"),
+    ):
+        refused = ProtocolStage._geometry(tmp_path, chosen, psf, run)
+        assert refused.check_id == GEOMETRY_CONTROL
+        assert refused.status is Status.FAIL
+        assert refused.message.endswith(f" : non exécuté : {cause}"), refused.message
 
 
 def test_audit_at_level_2_names_the_namd_option_for_geometry() -> None:
