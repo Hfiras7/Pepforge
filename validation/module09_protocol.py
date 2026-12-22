@@ -1,7 +1,12 @@
-"""Validation de M9.1 et M9.2 (protocole NAMD du peptide libre) contre la table attendue de M9.0.
+"""Validation de M9.1 et M9.2 (protocole NAMD du peptide libre) contre la table attendue M9.1.
 
-Table : `validation/data/module09_protocol_expected.yaml`, transcrite sans recalcul de la table
-de M9.0 (acceptée par Firas le 21 décembre 2026). ProtocolSpec de TEST
+Table : `validation/data/module09_protocol_expected_m91.yaml` (décision de Firas du 22 décembre
+2026) : la table de M9.0 (acceptée le 21 décembre 2026) dont seules les colonnes ENERGY du point
+unique sont relevées avec le protocole actuel (`FFTWEstimate yes`, graine écrite), identiques sur
+quatre validations complètes. La table de M9.0, relevée sans `FFTWEstimate`, reste versionnée
+comme archive (`module09_protocol_expected.yaml`) et n'est plus comparée ; ses 11 valeurs
+différentes sont écrites dans l'en-tête de la table M9.1. Comparaison octet pour octet, sans
+tolérance. ProtocolSpec de TEST
 (`tests/protocol_test_spec.py`, consigne de Firas : « les tests utilisent un ProtocolSpec de test
 déclaré comme tel ») ; aucune valeur d'étude.
 
@@ -66,7 +71,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 from protocol_test_spec import TEST, make_test_spec  # noqa: E402
 
-EXPECTED = ROOT / "validation" / "data" / "module09_protocol_expected.yaml"
+EXPECTED = ROOT / "validation" / "data" / "module09_protocol_expected_m91.yaml"
+# Table de M9.0 (relevée sans FFTWEstimate), gardée comme archive et jamais comparée : la
+# validation compare à la table M9.1 depuis la décision de Firas du 22 décembre 2026.
+ARCHIVE_M90 = ROOT / "validation" / "data" / "module09_protocol_expected.yaml"
 RESULTS = ROOT / "validation" / "results" / "module09_protocol.yaml"
 COLUMNS = ("BOND", "ANGLE", "DIHED", "IMPRP", "ELECT", "VDW", "POTENTIAL")
 PSF_TERMS = {
@@ -118,7 +126,7 @@ def validate_case(
             **{k: len(psf.terms.get(v, ())) for k, v in PSF_TERMS.items()},
         }
         ledger.check(
-            f"{where} : côté et comptes du .psf = table M9.0",
+            f"{where} : côté et comptes du .psf = table M9.1",
             round(system.side, 4) == case["side_A"] and counts == case["psf"],
             {"side": round(system.side, 4), "psf": counts},
         )
@@ -156,7 +164,7 @@ def validate_case(
             got = _energy(run.log_text)
             want = {c: case[f"pme_order_{order}"][c] for c in COLUMNS}
             ledger.check(
-                f"{where} : ENERGY ordre {order} = table M9.0 octet pour octet",
+                f"{where} : ENERGY ordre {order} = table M9.1 octet pour octet",
                 got == want,
                 {c: [got[c], want[c]] for c in COLUMNS if got[c] != want[c]} or "identiques",
             )
