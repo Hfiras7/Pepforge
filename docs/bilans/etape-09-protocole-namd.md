@@ -44,7 +44,7 @@ Les dix limitations du [document M9.1](../etape-09/m9.1/M9.1-protocole.md) (sect
 | M9.3.2 | ce bilan, documents seuls ; revue de Firas (section 9) | #56 | `b600399` (23 décembre 2026) |
 | M9.3.3 | valeurs des phases d'installation (`temperature 0`, `run 0`) lues dans `namd_protocol.yaml`, tests des deux lacunes de la section 3.1, petite campagne de défauts (consigne de Firas du 23 décembre 2026, 01 h 08 UTC, après la revue de code de ce bilan ; [document](../etape-09/m9.3/M9.3.3-valeurs-et-lacunes.md)) | #57 | `3fb7afc` (23 décembre 2026) |
 | Cadrage du transfert | étape d'accueil, critères transférés, statut ; Q-T1 à Q-T4 (hors dépôt, `etape-10/cadrage-etape-10.md`, partie A) | — | — |
-| Transfert vers l'étape 9E | statut `TERMINÉ MAIS NON VALIDÉ`, section 10, étape 9E inscrite au plan, documents seuls | #PRNUM | fusion accordée par Firas le 23 décembre 2026 (11 h 49 UTC), après la revue de code, le vérificateur et la CI |
+| Transfert vers l'étape 9E | statut `TERMINÉ MAIS NON VALIDÉ`, section 10, étape 9E inscrite au plan, documents seuls | #58 | fusion accordée par Firas le 23 décembre 2026 (11 h 49 UTC), après la revue de code, le vérificateur et la CI |
 
 ## 2. Fonctionnalités
 
