@@ -26,7 +26,7 @@ Les dix limitations du [document M9.1](../etape-09/m9.1/M9.1-protocole.md) (sect
 | 12 | **Condition de signe** de l'arrêt du balayage de `image_distance` gardée dans le code ; équivalence des défauts C11 et C12 « argumentée, non démontrée » : « aucune démonstration écrite pour tous les arrondis intermédiaires » (décision de Firas du 22 décembre 2026) | aucune prévue |
 | 13 | **Contrôles de trajectoire** (journaux, stabilité, pavage, marge) exécutés sur des trajectoires d'essai seulement (NPT de M9.0, relevé M9.1, exécution de `lancer.sh`), jamais sur une équilibration d'étude ; marge de `pairlistdist` en attente d'une équilibration réelle (critère 6) | équilibration réelle |
 | 14 | **Définition de `geometry.after_minimization`** : règle de Firas, non citée tant que sa source n'est pas déposée | dépôt du PDF |
-| 15 | **Niveaux** : niveau 1 atteignable depuis M9.3.1 mais jamais montré atteint ; niveau 2 non atteignable avant les étapes 11 et 11D (section 3.2) | étapes 10, 11 et 11D |
+| 15 | **Niveaux** : pour un peptide libre, niveau 1 atteignable depuis M9.3.1 mais jamais montré atteint, niveau 2 non atteignable avant les étapes 11 et 11D ; pour un complexe, aucun niveau atteignable avant l'étape 12 (`structure.clashes_interface`, niveau 0) (section 3.2) | étapes 10, 11, 11D et 12 |
 
 ## 1. Nom et numéro
 
@@ -64,11 +64,11 @@ Fichiers créés ou modifiés par l'étape 9 (de `451d4fe` à `b71989b`, 67 fich
 
 ## 3. Critères d'acceptation du plan
 
-Textes et états arbitrés par Firas (Q-M9.3-3 à 5, 22 décembre 2026 ; Q-M9.3.2-1 et 2, précisions du critère 5, 23 décembre 2026) :
+Textes et états arbitrés par Firas (Q-M9.3-3 à 5, 22 décembre 2026 ; Q-M9.3.2-1 et 2, précisions du critère 5, 23 décembre 2026), sauf l'état du critère 1, décoché après la revue de code de cette PR (section 3.3) :
 
 | # | Critère (résumé) | État | Preuve |
 |---|---|---|---|
-| 1 | Aucune valeur numérique du protocole dans le code | **coché**, texte précisé (Q-M9.3.2-1 (b)) | relevé par l'arbre syntaxique des dix modules Python modifiés par l'étape 9 (cadrage M9.3.2) ; borne de 2 fs dans `check_bounds` (M9.3.1) |
+| 1 | Aucune valeur numérique du protocole dans le code | **non coché**, en attente de la décision de Firas : texte précisé accepté (Q-M9.3.2-1 (b)), mais trois valeurs écrites comme texte dans le code, trouvées à la revue (section 3.3) | relevé par l'arbre syntaxique des dix modules Python modifiés par l'étape 9 (cadrage M9.3.2), complété à la revue ; borne de 2 fs dans `check_bounds` (M9.3.1) |
 | 2 | Durées et répliques tirées du débit réel, matériel consigné | **non coché** | budget, simultanées et cœurs non donnés (Q-M9.3-7) ; `resultats.txt` non déposé |
 | 3 | Contrôles de la checklist 04, section « Protocole de simulation » | **coché** | `PASS` : `test_protocol_controls_pass_on_written_files` ; `FAIL` : `test_each_control_fails_on_its_own_keyword` (C06 et C07 pour le pas, C08 et C09 pour l'électrostatique, C11 pour les graines), `test_c10_repeated_seeds_between_phases_fail`, `test_plan_refuses_named` (une seule réplique refusée) ; validation des 12 cas (`8e1524a`, 156 sur 156) |
 | 4 | Les scripts se terminent par leurs propres contrôles | **non coché** (Q-M9.3.2-2 (b)) | `lancer.sh` exécuté dans le cloud ; `lancer.ps1` et deux chemins de `lancer.sh` non exécutés (limitations 6 et 11) |
@@ -76,7 +76,7 @@ Textes et états arbitrés par Firas (Q-M9.3-3 à 5, 22 décembre 2026 ; Q-M9.3.
 | 6 | Marge de `pairlistdist` revue pour la dynamique | **non coché** (Q-M9.3-4 (a)) | en attente d'une équilibration réelle |
 | 7 | Minimisation courte qui doit converger | **à part** : « fait, règle à sourcer » (Q-M9.3-5 (a)) | `energy.minimization` ; aucune source déposée ne donne de critère (guide p. 86) |
 
-Décompte : **3 critères cochés** (1, 3, 5), **3 non cochés** (2, 4, 6), **1 à part** (7), ni coché ni compté en échec (même traitement que les jokers, les 1-4 et les NBFIX à l'étape X1). Les textes et notes sont recopiés dans l'étape 9 du plan ; la ligne « Tests » y reçoit : U fait ; V fait pour le point unique PME, la minimisation et `lancer.sh` (tests `external`, NAMD réel) ; `lancer.ps1` non exécuté. La ligne de l'étape X1 qui renvoyait la minimisation à l'étape 9 renvoie maintenant à ce critère 7.
+Décompte : **2 critères cochés** (3, 5), **4 non cochés** (1, 2, 4, 6 ; le 1 en attente de la décision de Firas), **1 à part** (7), ni coché ni compté en échec (même traitement que les jokers, les 1-4 et les NBFIX à l'étape X1). Les textes et notes sont recopiés dans l'étape 9 du plan ; la ligne « Tests » y reçoit : U fait ; V fait pour le point unique PME, la minimisation et `lancer.sh` (tests `external`, NAMD réel) ; `lancer.ps1` non exécuté. La ligne de l'étape X1 qui renvoyait la minimisation à l'étape 9 renvoie maintenant à ce critère 7.
 
 **Critère renvoyé à l'étape 11D** (Q-M9.3.2-5 (a)) : `dynamics.short_stability` (liaison N–N stable et ω proche de la planéité au cours d'une dynamique courte) est inscrit comme critère de l'étape 11D ; à l'étape 9, seule la classe cis/trans de ω après la minimisation est jugée. Le libellé du catalogue reste « 11 (aza-β³) » : ce bilan ne touche pas au code.
 
@@ -119,6 +119,14 @@ Phrases acceptées par Firas le 23 décembre 2026 telles quelles, avec le compl�
 
 **Le niveau 2 ne peut pas être atteint avant les étapes 11 et 11D.** Deux de ses contrôles restent indisponibles, `dynamics.short_stability` (renvoyé à l'étape 11, Q-M9.3-15 (a)) et `geometry.vs_quantum_fragment` (étape 11D), tous deux applicables à toutes les voies et aux deux objectifs. C'est le comportement attendu.
 
+**Précision ajoutée après la revue de code de cette PR** (constat 1, 23 décembre 2026 ; les deux phrases ci-dessus restent celles que Firas a acceptées) : elles valent pour un **peptide libre**. Pour un complexe peptide–récepteur, `structure.clashes_interface` (niveau 0, complexe seul, indisponible jusqu'à l'étape 12) rend le niveau 0 non atteignable, donc aussi les niveaux 1 et 2, avant l'étape 12 ; les étapes 8 et 9 ne traitent d'ailleurs que le peptide libre.
+
+### 3.3 Critère 1 : constat de la revue de code (23 décembre 2026)
+
+La revue de cette PR (constat 2) a trouvé trois valeurs du protocole écrites comme texte dans `engines/namd_protocol.py`, ni dans le `ProtocolSpec` ni dans une table : `temperature 0` du point unique (l. 506) et de la minimisation (l. 530), avec sa source écrite à côté (`ZERO_TEMPERATURE_SOURCE` : décision de Firas du 15 décembre 2026, option a, gardée pour le point unique et la minimisation par Q-M9-16, écart au guide p. 87 rapporté), et `run 0` du point unique (l. 515). La table du point unique de M7.2a porte bien `temperature 0`, mais le protocole l'exclut de sa reprise (`single_point_settings_excluded`) et réécrit la valeur dans le code. Le relevé du cadrage M9.3.2 ne lisait que les constantes numériques de l'arbre syntaxique et ne voyait pas les nombres écrits comme texte. Un nouveau relevé des textes numériques des dix modules ne trouve rien d'autre qui touche au protocole : `pending_step="12"` (`checks/levels.py`), les notations `"1"` et `"3"` de la CLI, le signe `"0"` d'un volume nul (`pipeline/geometry_checks.py`). Il relève aussi des constantes d'affichage et de format que le texte du critère ne cite pas (longueurs des extraits cités dans les messages, droits du script exécutable, trois axes de l'espace), qui ne sont pas des valeurs du protocole.
+
+Le texte précisé, accepté par Firas, est donc faux sur ces trois valeurs, et le critère est décoché jusqu'à sa décision, pour la raison que le cadrage donnait à propos de l'ancien texte (Q-M9.3.2-1 : « cocher un texte faux, même avec une note, ne dit pas ce qui est fait »). Choix présentés : déplacer ces valeurs dans `namd_protocol.yaml` avec leur source par une PR de code, puis cocher ; ou les accepter comme exceptions nommées dans la note du critère, puis cocher. Ce bilan ne touche pas au code.
+
 ## 4. Validation
 
 Aucune validation relancée pour ce bilan (Q-M9.3.2-4 (a)) : `src/` et les scripts de `validation/` sont inchangés de `8e1524a` à `b71989b` (seuls les deux fichiers de résultats ont changé), et les résultats sont cités par leur SHA-256. Une relance ne changerait au plus que des valeurs de minimisation (limitation 9).
@@ -157,7 +165,7 @@ Arbitrage de Firas du 22 décembre 2026 : les 24 propositions acceptées, **sans
 
 Décisions de Firas du 22 décembre 2026 (14 h 52 UTC) : tests pour les 16 autres défauts non tués, équivalence de C11 et C12 avec la condition de signe gardée dans le code ; passage 2 accepté le même jour (21 h 59 UTC), avec la comparaison défaut par défaut (`comparaison-passage1-passage2.md` : les 16 issues changées sont exactement les défauts visés, aucun défaut tué au passage 1 ne l'est plus), la relance enregistrée de la recherche de C11 et C12 (graine 7, 2 000 000 de configurations) et la correction « 3,6·10⁻¹⁵ Å ». JSON du passage 2 : `passage2-3a78c9d.json` (`598636ae…8bc4`) et `passage2-external-3a78c9d.json` (`5b1b3289…f2cc`).
 
-**Revues de code** (`/code-review`, niveau high) : M9.1, trois passages (3 constats corrigés ; 7 constats traités, dont deux corrections de `src/` ; 6 constats, cinq corrigés, le sixième écrit en limitation, le coût de `box_margin`, levé pour le coût par trame en M9.3.1) ; M9.3.1, un passage sur `8e1524a`, aucun constat important, pas de nouvelle revue (`src/` inchangé ensuite). **Vérificateur** : écarts de rédaction corrigés à chaque présentation (documents M9.1 et M9.3.1, sections 7).
+**Revues de code** (`/code-review`, niveau high) : M9.1, trois passages (3 constats corrigés ; 7 constats traités, dont deux corrections de `src/` ; 6 constats, cinq corrigés, le sixième écrit en limitation, le coût de `box_margin`, levé pour le coût par trame en M9.3.1) ; M9.3.1, un passage sur `8e1524a`, aucun constat important, pas de nouvelle revue (`src/` inchangé ensuite) ; M9.3.2 (cette PR), un passage sur `1adc404`, trois constats importants, traités : niveaux restreints au peptide libre (section 3.2), critère 1 décoché (section 3.3), suffixe du SHA-256 de l'archive du toppar corrigé (`c3209e08`, valeur de `forcefields/data/charmm36m.yaml` ; `e10e22` venait des bilans des étapes X1 et 8, corrigés aussi). **Vérificateur** : écarts de rédaction corrigés à chaque présentation (documents M9.1 et M9.3.1, sections 7).
 
 ## 6. Paquet d'inspection
 
@@ -171,7 +179,7 @@ Aucun paquet (Q-M9.3.2-3 (b), décision de Firas du 23 décembre 2026) tant que 
 | Huang J. et al. 2017, supplément (déposé, `03012012…9f53`) | dynamique NAMD de l'ubiquitine (p. 46 : PME, contraintes, thermostat, piston ; écart des 16 Å de `pairlistdist`) ; images sous 8 Å comptées, critère d'analyse (p. 42-43) | lu |
 | Lee J. et al., *J. Chem. Theory Comput.* 2016, 12, 405–413 (PDF déposé, `a220e2d9…51a9`) | générateur d'entrées de CHARMM-GUI seulement (décision de Firas) : contraintes et pas (p. 407) | lu |
 | Archive CHARMM-GUI déposée par Firas (job 9743015367, SHA-256 `7a01c81a…0acb`) | `step4_equilibration.inp` l. 143 (`minimize 10000`, citée comme pratique du générateur) | relevée |
-| Toppar `toppar_c36_feb26` (archive `7d4d21eb…e10e22`), `top_all36_prot.rtf` | lignes `PRES` et `IC` des 14 patches de `amide_bonds.yaml`, relues par un test | relevé ligne par ligne |
+| Toppar `toppar_c36_feb26` (archive `7d4d21eb…c3209e08`), `top_all36_prot.rtf` | lignes `PRES` et `IC` des 14 patches de `amide_bonds.yaml`, relues par un test | relevé ligne par ligne |
 | CCD versionné (`residues/data/ccd/`) | centres R/S (Cα, Cβ de Thr et d'Ile) de `geometry.after_minimization` | — |
 | NAMD 3.0.3 multicore Linux-x86_64 (`namd3` `44635739…`), psfgen 2.0 (`46c99e17…`) | outils figés ; relevés de M9.0, M9.1 et M9.3.1 | relevés |
 
@@ -181,6 +189,7 @@ La méthode des blocs et la définition de `geometry.after_minimization` sont d�
 
 **INCOMPLET** (décision de Firas du 23 décembre 2026, 00 h 15 UTC ; Q-M9.3-14 (a)). Aucun des éléments attendus de Firas n'a été déposé depuis le 21 décembre 2026. Ce qui manque :
 
+- critère 1 : décision de Firas sur `temperature 0` et `run 0` écrits dans le code (section 3.3) ;
 - critère 2 : budget par peptide, simulations simultanées, cœurs (Q-M9.3-7), `resultats.txt` et journaux du débit ;
 - aucune configuration d'étude ne peut être écrite : `PMEInterpOrder` attend `ewald.doc` (Q-M9-25) ; température, pression et sel d'étude attendent les conditions RMN ; contraintes de position, le job Solution Builder (Q-M9-6) ;
 - production d'étude bloquée (`nbxmod 5`, Q-M9-16, documentation de CHARMM) ;

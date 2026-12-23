@@ -143,7 +143,7 @@ Liste de contrôle `liste-controle-inspection.md` (SHA-256 `2df2ff88cec183e7c7a9
 
 | Source | Usage | Lecture |
 |---|---|---|
-| Toppar `toppar_c36_feb26` (archive `7d4d21eb…e10e22`), `toppar_water_ions.str` | TIP3 (l. 69), SOD (l. 154), CLA (l. 199), NBFIX du bloc 2 (dont SOD–OC l. 373, CLA–SOD l. 392) | relevé ligne par ligne (M8.0) |
+| Toppar `toppar_c36_feb26` (archive `7d4d21eb…c3209e08` ; suffixe corrigé le 23 décembre 2026 à la revue de code du bilan de l'étape 9, `e10e22` était une erreur de recopie, valeur de `forcefields/data/charmm36m.yaml`), `toppar_water_ions.str` | TIP3 (l. 69), SOD (l. 154), CLA (l. 199), NBFIX du bloc 2 (dont SOD–OC l. 373, CLA–SOD l. 392) | relevé ligne par ligne (M8.0) |
 | Guide de l'utilisateur de NAMD, « Version 3.0 », 15 juin 2024 (texte déposé, `a1785db3…3398`) | cellule (`cellBasisVector`, `cellOrigin`, p. 82), image minimale (p. 83, 195), ordre O, H, H (p. 65), H–H rigide (p. 69), neutralité non imposée (p. 34) | lu (pages citées) |
 | Williams C. J. et al. 2018 (manuscrit accepté), tableau II, colonne noyau ; Word J. M. et al. 1999a, p. 1714, 1715, 1718 | règle de retrait des eaux (M5.3) | lus (étape 5) |
 | Archive CHARMM-GUI déposée par Firas (job 9743015367, CHARMM-GUI 3.7, CHARMM 47a2, SHA-256 `7a01c81a…0acb`) et licence (PDF déposé, `20f3da29…5560`) | boîte `step2.1_waterbox.crd`, motif et période (`step2.1_waterbox.inp`) | relevée (M8.0) ; la licence ne dit rien de la redistribution |
