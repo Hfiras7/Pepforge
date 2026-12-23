@@ -140,7 +140,7 @@ Le premier atome de chaque `peptide.pdb` (N ou CAY) est à (0, 0, 0), occupation
 | Lee J. et al., *J. Chem. Theory Comput.* 2016, 12, 405–413 (version publiée, PDF déposé par Firas, SHA-256 `a220e2d9…51a9`) | réglages non liés (commutation des forces 10–12 Å, 1-4 non réduits) | lue (p. 406–410) |
 | Guide de l'utilisateur de NAMD, « Version 3.0 », 15 juin 2024 (texte déposé, SHA-256 `a1785db3…3398`) ; binaire 3.0.3 (écart de version rapporté) | mots-clés de la configuration | lu (pages citées dans `namd_single_point.yaml`) |
 | Huang J. et al., *Nat. Methods* 2017, 14, 71–73 (manuscrit PMC, `d6e63141…0137`) et supplément (MOESM177_ESM, `03012012…9f53`) | toppar CHARMM36m ; comparaison des réglages (seul système NAMD : ubiquitine, Supplementary Table 1 p. 22, Supplementary Note 12 p. 45–46 du PDF) | lus ; point fermé le 15 décembre 2026 |
-| Toppar `toppar_c36_feb26` (archive `7d4d21eb…e10e22`) | `.rtf` et `.prm` (en-têtes « May 2011 », « Jan. 2016 ») | relevé ligne par ligne (étape 6) |
+| Toppar `toppar_c36_feb26` (archive `7d4d21eb…c3209e08` ; suffixe corrigé le 23 décembre 2026 à la revue de code du bilan de l'étape 9, `e10e22` était une erreur de recopie, valeur de `forcefields/data/charmm36m.yaml`) | `.rtf` et `.prm` (en-têtes « May 2011 », « Jan. 2016 ») | relevé ligne par ligne (étape 6) |
 | NAMD 3.0.3, psfgen 2.0 (`namd3` `44635739…`, `psfgen` `46c99e17…`) | outils figés | relevés en M7.0 |
 
 ## 8. Statut final
