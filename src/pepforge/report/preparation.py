@@ -23,6 +23,8 @@ from typing import Any
 
 import yaml
 
+from pepforge.exceptions import ConfigurationError, ReferenceDataError
+
 REPORT_YAML = "rapport.yaml"
 REPORT_MARKDOWN = "rapport.md"
 REPORT_FILES: tuple[str, ...] = (REPORT_YAML, REPORT_MARKDOWN)
@@ -71,7 +73,7 @@ def load_excluded_elements() -> dict[str, Any]:
     """
     data = yaml.safe_load(EXCLUDED_FILE.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or "families" not in data:
-        raise ValueError(f"{EXCLUDED_FILE} : table des éléments exclus illisible")
+        raise ReferenceDataError(f"{EXCLUDED_FILE} : table des éléments exclus illisible")
     return data
 
 
@@ -97,17 +99,25 @@ def read_config_section(path: Path) -> dict[str, Any]:
     """Configuration rejouable lue dans un rapport (`rapport.yaml`), pour relancer la préparation.
 
     Accepte aussi un fichier de configuration ordinaire : si la section du rapport n'y est pas,
-    le document entier **est** la configuration. Un document qui n'est pas un dictionnaire, ou
-    dont la section de configuration n'en est pas un, est refusé sans être deviné.
+    le document entier **est** la configuration. Un fichier illisible, un YAML mal formé, un
+    document qui n'est pas un dictionnaire, ou dont la section de configuration n'en est pas
+    un, est refusé par `ConfigurationError` qui nomme le fichier, sans être deviné.
     """
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except OSError as error:
+        raise ConfigurationError(
+            f"{path} : fichier illisible ({error.strerror or error})"
+        ) from error
+    except yaml.YAMLError as error:
+        raise ConfigurationError(f"{path} : YAML illisible ({error})") from error
     if not isinstance(data, dict):
-        raise ValueError(f"{path} ne contient pas un dictionnaire YAML")
+        raise ConfigurationError(f"{path} ne contient pas un dictionnaire YAML")
     if CONFIG_KEY not in data:
         return data
     config = data[CONFIG_KEY]
     if not isinstance(config, dict):
-        raise ValueError(f"{path} : la section `{CONFIG_KEY}` n'est pas un dictionnaire")
+        raise ConfigurationError(f"{path} : la section `{CONFIG_KEY}` n'est pas un dictionnaire")
     return config
 
 

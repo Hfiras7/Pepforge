@@ -21,6 +21,7 @@ import yaml
 
 from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS
 from pepforge.checks.base import CheckResult, Status
+from pepforge.cli.main import main as cli_main
 from pepforge.config import (
     BuildSpec,
     Engine,
@@ -358,6 +359,11 @@ def test_a_failed_sequence_stops_at_the_first_stage(tmp_path: Path) -> None:
     assert failure["étape"] == "séquence"
 
 
+def test_when_the_first_stage_fails_no_stage_is_finished(tmp_path: Path) -> None:
+    result = run_preparation(_config("H-CZZ-OH"), tmp_path / "prep", PreparationTools())
+    assert result.sections["dernière_étape_terminée"] == preparation_module.NO_STAGE_FINISHED
+
+
 def test_a_failed_protonation_is_reported_as_such(tmp_path: Path) -> None:
     failure = _partial(
         _config(
@@ -397,8 +403,12 @@ def test_without_psfgen_the_topology_fails_as_not_executed(tmp_path: Path) -> No
 
 
 def test_the_partial_report_names_the_last_finished_stage(tmp_path: Path) -> None:
+    """L'étape qui échoue est nommée dans `échec`, jamais comme la dernière terminée (revue)."""
     result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
-    assert result.sections["dernière_étape_terminée"] == "topologie NAMD"
+    assert result.sections["échec"]["étape"] == "topologie NAMD"
+    assert result.sections["dernière_étape_terminée"] == "adaptateur CHARMM36m"
+    on_disk = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert on_disk["dernière_étape_terminée"] == "adaptateur CHARMM36m"
     assert "4_contrôles_par_étape" in result.sections
     assert set(result.sections["4_contrôles_par_étape"]) == {
         "input.sequence",
@@ -427,7 +437,7 @@ def test_the_excluded_elements_table_holds_the_relevé_and_the_closed_shape() ->
     """La seule forme qui ne varie plus est la graine, fixée en M10.1 (Q-M10.0-3 (a))."""
     table = load_excluded_elements()
     shapes = [shape for family in table["families"] for shape in family["shapes"]]
-    assert len(shapes) == len(set(shapes)) == 20
+    assert len(shapes) == len(set(shapes)) == 21
     assert "Info: RANDOM NUMBER SEED     N" not in shapes
     assert [entry["shape"] for entry in table["closed"]] == ["Info: RANDOM NUMBER SEED     N"]
 
@@ -537,6 +547,100 @@ def test_each_launch_shows_its_raw_verdict_and_the_verdict_kept_after_the_except
         "point_unique lancé par NAMD (+p1) : 2 lignes acceptées "
         "(verdict brut FAIL, retenu pass par energy.single_point_pme)"
     ]
+
+
+# ------------------------------------------------------------ constats de la revue de M10.1
+
+
+def test_declared_rotamers_under_another_policy_are_refused_when_read() -> None:
+    """Un rotamère déclaré sous `rule` ne serait jamais appliqué : refusé, jamais ignoré."""
+    with pytest.raises(ConfigurationError, match="aucun rotamère ne se déclare"):
+        BuildSpec.from_dict(
+            {"conformation": "extended", "rotamers": "rule", "declared_rotamers": {"LYS1": "mttt"}}
+        )
+
+
+def test_declared_rotamers_under_another_policy_are_refused_by_the_stage(tmp_path: Path) -> None:
+    """Même refus quand le `BuildSpec` est construit en Python, sans passer par le YAML."""
+    build = BuildSpec(conformation="extended", rotamers="rule", declared_rotamers={"CYS1": "m"})
+    config = _config("H-CG-OH", build=build)
+    with pytest.raises(ConfigurationError, match=r"`build\.declared_rotamers`"):
+        _built(config, tmp_path)
+
+
+def test_an_unknown_policy_built_in_python_is_refused_by_the_stage(tmp_path: Path) -> None:
+    config = _config("H-CG-OH", build=BuildSpec(conformation="extended", rotamers="inconnue"))
+    with pytest.raises(ConfigurationError, match="inconnue"):
+        _built(config, tmp_path)
+
+
+def test_a_non_empty_workdir_is_refused_before_any_stage(tmp_path: Path) -> None:
+    workdir = tmp_path / "prep"
+    workdir.mkdir()
+    (workdir / "ancien.log").write_text("passage précédent\n", encoding="utf-8")
+    with pytest.raises(ConfigurationError, match="dossier de travail non vide"):
+        run_preparation(_config("H-CG-OH"), workdir, PreparationTools())
+    assert sorted(p.name for p in workdir.iterdir()) == ["ancien.log"]
+
+
+def test_an_existing_empty_workdir_is_accepted(tmp_path: Path) -> None:
+    workdir = tmp_path / "prep"
+    workdir.mkdir()
+    result = run_preparation(_config("H-CG-OH"), workdir, PreparationTools())
+    assert (workdir / REPORT_YAML).exists()
+    assert result.failure is not None and result.failure["étape"] == "topologie NAMD"
+
+
+def test_the_cli_writes_the_partial_report_and_names_the_failed_stage(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(
+        yaml.safe_dump(_config("H-CG-OH").to_dict(), allow_unicode=True), encoding="utf-8"
+    )
+    code = cli_main(["prepare", str(config_path), "--workdir", str(tmp_path / "prep")])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert "Échec à l'étape « topologie NAMD »" in captured.err
+    assert (tmp_path / "prep" / REPORT_YAML).exists()
+    assert (tmp_path / "prep" / REPORT_MARKDOWN).exists()
+    # Relance depuis le seul rapport (règle 8) : même configuration, même arrêt.
+    again = cli_main(
+        ["prepare", str(tmp_path / "prep" / REPORT_YAML), "--workdir", str(tmp_path / "relance")]
+    )
+    assert again == 1
+    first = read_config_section(tmp_path / "prep" / REPORT_YAML)
+    second = read_config_section(tmp_path / "relance" / REPORT_YAML)
+    assert first == second
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"),
+    [
+        ("- une\n- liste\n", "ne contient pas un dictionnaire YAML"),
+        ("clé: [non fermée\n", "YAML illisible"),
+        ("1_configuration: [1, 2]\n", "n'est pas un dictionnaire"),
+    ],
+)
+def test_the_cli_names_an_unreadable_configuration_without_a_traceback(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], content: str, expected: str
+) -> None:
+    path = tmp_path / "config.yaml"
+    path.write_text(content, encoding="utf-8")
+    code = cli_main(["prepare", str(path), "--workdir", str(tmp_path / "prep")])
+    err = capsys.readouterr().err
+    assert code == 1
+    assert err.startswith("Erreur : ") and expected in err
+    assert "Traceback" not in err
+
+
+def test_the_cli_names_a_missing_configuration_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code = cli_main(["prepare", str(tmp_path / "absent.yaml"), "--workdir", str(tmp_path / "p")])
+    err = capsys.readouterr().err
+    assert code == 1
+    assert err.startswith("Erreur : ") and "fichier illisible" in err
 
 
 # ------------------------------------------------------------------- tests external

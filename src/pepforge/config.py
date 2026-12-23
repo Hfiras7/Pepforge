@@ -291,6 +291,14 @@ class BuildSpec:
                 f"`build.rotamers` inconnue : {values['rotamers']!r} "
                 f"(politiques admises : {', '.join(ROTAMER_POLICIES)})"
             )
+        if values["declared_rotamers"] and values.get("rotamers") != "declared":
+            # Un rotamère déclaré sous une autre politique ne serait jamais appliqué : refusé,
+            # jamais ignoré en silence (revue de M10.1 ; même garde que `RotamerPolicy`).
+            raise ConfigurationError(
+                f"`build.declared_rotamers` donné avec `build.rotamers` = "
+                f"{values.get('rotamers')!r} : aucun rotamère ne se déclare hors de la "
+                "politique `declared`"
+            )
         return cls(**values)
 
 

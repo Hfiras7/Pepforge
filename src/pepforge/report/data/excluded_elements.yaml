@@ -50,6 +50,7 @@ families:
       - "horodatage de chaque entrée du journal (`JournalEntry.timestamp`)"
       - "chemin du dossier de travail, recopié dans le journal et dans le verdict des lancements"
       - "empreinte et taille des journaux des outils et des sorties de la minimisation, dans l'inventaire des fichiers produits"
+      - "détails et message du contrôle `energy.minimization`, qui recopient les valeurs de la minimisation : comparés sans verdict comme ses sorties, son statut restant comparé"
     note: >-
       le rapport recopie le journal, qui date chaque passage et nomme le dossier de travail, et
       l'inventaire des fichiers produits, qui porte l'empreinte des fichiers qui varient : ce

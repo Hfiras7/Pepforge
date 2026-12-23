@@ -28,6 +28,7 @@ déclaration des extrémités du **nom** du résidu, la voie séquence du `Pepti
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import MappingProxyType
 
 from pepforge.build.peptide_builder import BuiltPeptide, PeptideBuilder
 from pepforge.build.rotamers import CCD_IDEAL, DECLARED, RULE, RotamerPolicy
@@ -94,17 +95,22 @@ class BuildOutput:
 
 
 def _policy(spec: BuildSpec) -> RotamerPolicy:
-    """Politique de rotamères lue dans la configuration, jamais choisie ni complétée."""
-    if spec.rotamers == DECLARED:
-        return RotamerPolicy.declared_rotamers(spec.declared_rotamers)
-    if spec.rotamers == RULE:
-        return RotamerPolicy.rule()
-    if spec.rotamers == CCD_IDEAL:
-        return RotamerPolicy.ccd_ideal()
-    raise ConfigurationError(
-        f"`build.rotamers` : politique de rotamères {spec.rotamers!r} inconnue "
-        f"(politiques admises : {DECLARED}, {RULE}, {CCD_IDEAL})"
-    )
+    """Politique de rotamères lue dans la configuration, jamais choisie ni complétée.
+
+    Construite par `RotamerPolicy` lui-même, avec les rotamères déclarés, pour que ses deux
+    gardes s'appliquent toujours : politique inconnue, et rotamère déclaré sous une autre
+    politique que `declared`, refusé au lieu d'être ignoré en silence (revue de M10.1). Le
+    refus est relevé ici sous le nom de la clé de la configuration.
+    """
+    assert spec.rotamers is not None  # garanti par `missing_decisions` dans `BuildStage.run`
+    try:
+        return RotamerPolicy(spec.rotamers, MappingProxyType(dict(spec.declared_rotamers)))
+    except ConfigurationError as error:
+        raise ConfigurationError(
+            f"`build.rotamers` = {spec.rotamers!r}, `build.declared_rotamers` = "
+            f"{dict(spec.declared_rotamers)} : {error} (politiques admises : {DECLARED}, "
+            f"{RULE}, {CCD_IDEAL})"
+        ) from error
 
 
 @dataclass

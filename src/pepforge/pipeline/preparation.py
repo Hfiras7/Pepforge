@@ -88,6 +88,9 @@ ION_DISTANCE_LIMITATION = (
 """Une note ne vaut jamais source : écrit dans le rapport à côté de ces deux valeurs."""
 
 
+NO_STAGE_FINISHED = "aucune"
+"""Dernière étape terminée quand la première étape échoue."""
+
 NOT_RECORDED = "non relevé"
 """Ce que la bibliothèque standard ou git ne donnent pas : écrit tel quel, jamais deviné."""
 
@@ -416,6 +419,13 @@ def run_preparation(
             f"objectif {config.goal.value if config.goal else 'absent'} : `pepforge prepare` ne "
             "prépare qu'un peptide libre (le complexe peptide–récepteur est l'étape 12)"
         )
+    if workdir.exists() and (not workdir.is_dir() or any(workdir.iterdir())):
+        # L'inventaire des fichiers produits (section 10) compte tout ce que le dossier
+        # contient : un dossier qui porte déjà des fichiers y mêlerait ceux d'un autre passage.
+        raise ConfigurationError(
+            f"dossier de travail non vide : {workdir} (une préparation s'écrit dans un dossier "
+            "neuf ou vide, pour que le rapport ne compte que les fichiers qu'elle a produits)"
+        )
     workdir.mkdir(parents=True, exist_ok=True)
     context = StageContext(config=config, workdir=workdir, journal=journal or Journal())
     toolchain = tools.toolchain()
@@ -433,6 +443,7 @@ def run_preparation(
     }
     result = PreparationResult(config=config, context=context, sections=sections)
     notes: list[str] = []
+    done: list[str] = []
 
     def finish(stage: str) -> None:
         """Verse les sections qui dépendent du contexte, après chaque étape (rapport partiel)."""
@@ -465,9 +476,11 @@ def run_preparation(
                 error=str(error),
             )
             sections["échec"] = result.failure
-            finish(name)
+            # L'étape qui échoue n'est jamais « terminée » : elle est nommée dans `échec`.
+            finish(done[-1] if done else NO_STAGE_FINISHED)
             raise _StopError from None
         result.outputs[name] = value
+        done.append(name)
         finish(name)
         return value
 

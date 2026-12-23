@@ -37,6 +37,7 @@ import difflib
 import hashlib
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -180,20 +181,40 @@ def _variable_files() -> set[str]:
     return {*TOOL_LOGS, *MINIMIZATION_OUTPUTS}
 
 
+MINIMIZATION_CONTROL = "energy.minimization"
+WITHOUT_VERDICT = "<minimisation, comparée sans verdict>"
+
+
+def _without_minimization_values(result: dict[str, Any]) -> dict[str, Any]:
+    """Un résultat de `energy.minimization` dont seul le statut reste comparé.
+
+    Ses détails et son message recopient les valeurs de la minimisation, qui n'est pas
+    reproductible d'un lancement à l'autre (limitation 9 de l'étape 9) : comparés sans verdict,
+    comme ses sorties. Le statut reste comparé, par le verdict des niveaux de la table.
+    """
+    return {**result, "message": WITHOUT_VERDICT, "details": WITHOUT_VERDICT}
+
+
 def _normalised(value: Any, workdir: str) -> Any:
     """Le rapport sans les seuls éléments que la table des exclus nomme pour lui.
 
     Horodatages du journal, chemin du dossier de travail, empreintes et tailles des fichiers qui
-    varient d'un passage à l'autre : rien d'autre n'est retiré, et tout autre écart reste un
-    écart.
+    varient d'un passage à l'autre, valeurs de la minimisation que le rapport recopie : rien
+    d'autre n'est retiré, et tout autre écart reste un écart.
     """
     if isinstance(value, dict):
         out = {}
         for key, item in value.items():
             if key == "timestamp":
                 out[key] = "<horodatage>"
+            elif key == MINIMIZATION_CONTROL and isinstance(item, dict):
+                # Section 8 : résultat rangé sous l'identifiant de son contrôle.
+                out[key] = _without_minimization_values(_normalised(item, workdir))
             else:
                 out[key] = _normalised(item, workdir)
+        if out.get("check_id") == MINIMIZATION_CONTROL:
+            # Sections 4 et 5 : résultat rangé dans une liste, avec son identifiant.
+            out = _without_minimization_values(out)
         if out.get("fichier") in _variable_files():
             out["sha256"] = out["octets"] = "<variable>"
         return out
@@ -426,7 +447,9 @@ def main() -> int:
     parser.add_argument("--namd3")
     parser.add_argument("--water-box")
     parser.add_argument("--platform")
-    parser.add_argument("--outdir", default=None, help="dossier des passages (défaut : temporaire)")
+    parser.add_argument(
+        "--outdir", default=None, help="dossier des passages, neuf ou vide (défaut : temporaire)"
+    )
     parser.add_argument(
         "--write", action="store_true", help="écrire la table attendue depuis le relevé"
     )
@@ -458,7 +481,14 @@ def main() -> int:
         platform=args.platform,
         water_box=Path(args.water_box),
     )
-    base = Path(args.outdir) if args.outdir else Path("/tmp/module10_prepare")
+    if args.outdir:
+        base = Path(args.outdir)
+        if base.exists() and any(base.iterdir()):
+            print(f"--outdir {base} n'est pas vide : la validation écrit dans un dossier neuf")
+            return 2
+    else:
+        base = Path(tempfile.mkdtemp(prefix="module10_prepare-"))
+    report["outdir"] = str(base)
     ledger = Ledger()
     expected_table = (
         yaml.safe_load(EXPECTED.read_text(encoding="utf-8")) if EXPECTED.exists() else None
@@ -477,7 +507,10 @@ def main() -> int:
                     "different": comparison["different"],
                 },
             }
-        if expected_table is not None and not args.write:
+        if not args.write:
+            if expected_table is None:
+                ledger.check(f"cas {case['id']} : table attendue présente", False, str(EXPECTED))
+                continue
             expected = expected_table["cases"].get(str(case["id"]))
             if expected is None:
                 ledger.check(
@@ -489,6 +522,15 @@ def main() -> int:
                 judge(ledger, entry, expected)
 
     if args.write:
+        missing = [case["id"] for case in cases if str(case["id"]) not in written["cases"]]
+        if missing:
+            # La table vient de deux passages réussis par cas, jamais d'un relevé incomplet.
+            print(f"table attendue NON écrite : cas sans deux passages réussis {missing}")
+            RESULTS.write_text(
+                yaml.safe_dump(report, allow_unicode=True, sort_keys=False, width=1000),
+                encoding="utf-8",
+            )
+            return 1
         EXPECTED.write_text(
             "# Table attendue de M10.1 (étape 10), relevée sur deux passages réels par cas :\n"
             "# le premier depuis la configuration, le second depuis le seul `rapport.yaml` du\n"
