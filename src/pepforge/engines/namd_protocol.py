@@ -126,6 +126,16 @@ class ProtocolTable:
     """Borne de `protocol.timestep_constraints` avec rigidBonds all (Q-M9.3-1 (a))."""
 
     max_rigid_timestep_source: str
+    setup: dict[str, dict[str, Setting]]
+    """Phase d'installation → mot-clé → réglage lu dans `setup_phases` (M9.3.3)."""
+
+
+SETUP_KEYWORDS: dict[str, tuple[str, ...]] = {
+    SINGLE_POINT: ("temperature", "run"),
+    MINIMIZATION: ("temperature",),
+}
+"""Mots-clés que `build_phases` lit dans `setup_phases` pour chaque phase d'installation : chacun
+est exigé, et aucun autre n'est admis, le code ne sachant où l'écrire (critère 1 de l'étape 9)."""
 
 
 def _settings(raw: Any, where: str) -> tuple[Setting, ...]:
@@ -137,6 +147,42 @@ def _settings(raw: Any, where: str) -> tuple[Setting, ...]:
             raise ReferenceDataError(f"{DATA_FILE.name} : {where} : réglage sans source")
         out.append(Setting(str(item["keyword"]), str(item["value"]), str(item["source"])))
     return tuple(out)
+
+
+def _setup_phases(raw: Any) -> dict[str, dict[str, Setting]]:
+    """Section `setup_phases` : chaque mot-clé de `SETUP_KEYWORDS` exigé, une fois, avec une
+    valeur et une source non vides ; tout écart est refusé, fichier, phase et mot-clé nommés."""
+    where = f"{DATA_FILE.name} : setup_phases"
+    if not isinstance(raw, dict):
+        raise ReferenceDataError(f"{where} : section absente ou mal formée")
+    unknown = sorted(str(name) for name in raw if name not in SETUP_KEYWORDS)
+    if unknown:
+        raise ReferenceDataError(f"{where} : phase inconnue {', '.join(unknown)}")
+    out: dict[str, dict[str, Setting]] = {}
+    for phase, expected in SETUP_KEYWORDS.items():
+        items = raw.get(phase)
+        if not isinstance(items, list):
+            raise ReferenceDataError(f"{where}.{phase} absente ou mal formée")
+        found: dict[str, Setting] = {}
+        for item in items:
+            entry = item if isinstance(item, dict) else {}
+            keyword = str(entry.get("keyword") or "").strip()
+            value = "" if entry.get("value") is None else str(entry["value"]).strip()
+            source = " ".join(str(entry.get("source") or "").split())
+            if keyword not in expected:
+                raise ReferenceDataError(
+                    f"{where}.{phase} : mot-clé {keyword or '(vide)'} que le code n'écrit pas"
+                )
+            if keyword in found:
+                raise ReferenceDataError(f"{where}.{phase}.{keyword} en double")
+            if not value or not source:
+                raise ReferenceDataError(f"{where}.{phase}.{keyword} sans valeur ou sans source")
+            found[keyword] = Setting(keyword, value, source)
+        missing = [keyword for keyword in expected if keyword not in found]
+        if missing:
+            raise ReferenceDataError(f"{where}.{phase} : {', '.join(missing)} absent")
+        out[phase] = found
+    return out
 
 
 @cache
@@ -188,6 +234,7 @@ def load_protocol_table() -> ProtocolTable:
             margin_violation_limitation=" ".join(str(logs["margin_violation_limitation"]).split()),
             max_rigid_timestep_fs=Decimal(str(bounds["max_rigid_timestep_fs"])),
             max_rigid_timestep_source=" ".join(str(bounds["max_rigid_timestep_source"]).split()),
+            setup=_setup_phases(raw.get("setup_phases")),
         )
     except (KeyError, TypeError, ValueError, re.error, InvalidOperation) as error:
         raise ReferenceDataError(f"{DATA_FILE.name} : entrée mal formée ({error!r})") from None
@@ -208,6 +255,14 @@ def load_protocol_table() -> ProtocolTable:
                 f"{DATA_FILE.name} : mot-clé exigé {required} absent des réglages écrits "
                 "(renommé ou retiré)"
             )
+    written_everywhere = {s.keyword.lower() for s in (*table.base, *table.common)}
+    for phase, settings in table.setup.items():
+        for keyword in settings:
+            if keyword.lower() in written_everywhere:
+                raise ReferenceDataError(
+                    f"{DATA_FILE.name} : setup_phases.{phase}.{keyword} : mot-clé en double "
+                    "(déjà écrit par les réglages communs)"
+                )
     return table
 
 
@@ -482,17 +537,15 @@ def _outputs(plan: ProtocolPlan, keys: tuple[str, ...]) -> list[tuple[str, str, 
     return [(k, str(plan.outputs[k]), plan.sources[labels[k]]) for k in keys]
 
 
-ZERO_TEMPERATURE_SOURCE = (
-    "décision de Firas du 15 décembre 2026 (option a), gardée pour le point unique et la "
-    "minimisation (Q-M9-16) ; écart au guide p. 87 rapporté"
-)
-
-
 def build_phases(plan: ProtocolPlan, cell_path: Path) -> tuple[Phase, ...]:
     """Toutes les phases du protocole, dans l'ordre de lancement."""
     table = load_protocol_table()
     base = _base_keywords(plan, table)
     cell = _cell_keywords(cell_path)
+    setup = {
+        phase: {k: (s.keyword, s.value, s.source) for k, s in settings.items()}
+        for phase, settings in table.setup.items()
+    }
     phases: list[Phase] = []
     phases.append(
         Phase(
@@ -503,7 +556,7 @@ def build_phases(plan: ProtocolPlan, cell_path: Path) -> tuple[Phase, ...]:
                 [
                     *base,
                     *cell,
-                    ("temperature", "0", ZERO_TEMPERATURE_SOURCE),
+                    setup[SINGLE_POINT]["temperature"],
                     (
                         "seed",
                         plan.values["setup_seed"],
@@ -512,7 +565,7 @@ def build_phases(plan: ProtocolPlan, cell_path: Path) -> tuple[Phase, ...]:
                         " relevé M9.1 ; aucune valeur tirée de l'horloge, Q-M9-31)",
                     ),
                     ("outputName", _out(SINGLE_POINT), "sorties : contrôle, pas une structure"),
-                    ("run", "0", "point unique (cadrage 3.1, limitation 13 de l'étape 8)"),
+                    setup[SINGLE_POINT]["run"],
                 ]
             ),
             (),
@@ -527,7 +580,7 @@ def build_phases(plan: ProtocolPlan, cell_path: Path) -> tuple[Phase, ...]:
                 [
                     *base,
                     *cell,
-                    ("temperature", "0", ZERO_TEMPERATURE_SOURCE),
+                    setup[MINIMIZATION]["temperature"],
                     (
                         "seed",
                         plan.values["setup_seed"],
