@@ -1,7 +1,7 @@
 """Relevé de M8.1 : système solvaté par psfgen 2.0 figé sur la boîte synthétique des tests.
 
 Lancé hors CI (psfgen figé exigé) : `python tests/data/engines/m8_1/releve_m8_1.py PSFGEN`.
-Soluté : cas 9 des relevés de M7.0 (`m7_0/peptides/cas09.psf` et `.pdb`, Ac-GHG-NH2) ; boîte :
+Soluté : cas 9 des relevés de M7.0 (`m7_0/peptides/cas09.psf` et `.pdb`, H-CG-OH) ; boîte :
 `tests/solvation_synthetic.py` (jamais la boîte de CHARMM-GUI, non versionnée) ; marge 10 Å,
 NaCl 0,15 M, ions à 5,0 Å, graine 1, découpage direct. Copie `systeme.psf`, `systeme.pdb`,
 `cellule.namd`, `solvate.pgn` et le journal de psfgen dans ce dossier, puis écrit

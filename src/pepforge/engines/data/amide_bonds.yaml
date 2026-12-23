@@ -1,0 +1,96 @@
+# Liaisons amide jugées par `geometry.after_minimization` (étape 9, M9.3.1).
+# Arbitrage de Firas du 22 décembre 2026 (cadrage M9.3, Q-M9.3-10 (a)) : les groupes terminaux
+# sont jugés, et leurs noms d'atomes ont été relevés dans le .rtf versionné avant le code
+# (M9.3.0, section 2 ; relevé hors dépôt etape-09/m9.3/m9.3.0/noms-rtf/releve-rtf.txt).
+# Chaque entrée porte les lignes du .rtf qui la fixent ; un test les relit dans le .rtf versionné
+# (SHA-256 ci-dessous) et échoue si l'un des deux change.
+#
+# Aucune valeur numérique ici : la frontière cis/trans est relue dans `amide_cis.yaml`
+# (`cis_limit_degrees`, définition géométrique de Q-M7-6), et aucune classe n'est imposée :
+# seule la conservation de la classe entre l'entrée et la sortie de la minimisation est jugée
+# (définition de Firas, document M9.1, section 8).
+#
+# Les atomes d'un patch terminal appartiennent au résidu patché (CAY, CY et OY au résidu 1 ;
+# NT et CAT, ou NT, HT1 et HT2, au dernier résidu) : leur dièdre se lit dans un seul résidu.
+# HT1 désigne trois atomes différents selon le patch (NTER et GLYP, CT2, CT3) : le dièdre est
+# choisi d'après le patch relu sur la ligne « REMARKS patch » du .psf, jamais d'après le nom.
+version: 1
+rtf: top_all36_prot.rtf
+rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
+between_residues:
+  # (décalage du résidu, nom) ; 0 = résidu i, 1 = résidu i + 1.
+  atoms: [[0, CA], [0, C], [1, N], [1, CA]]
+  bond: [[0, C], [1, N]]
+  ic: "IC CA C +N +CA"
+  ic_lines: [120, 179, 237, 279, 316, 366, 416, 451, 495, 548, 602, 656, 711, 773, 827, 885, 933,
+    975, 1016, 1072, 1140, 1193, 1650]
+  source: >-
+    top_all36_prot.rtf : IC « CA C +N +CA » à 180° dans 23 RESI (les 22 RESI standards, ALA
+    l. 120 à VAL l. 1193, et CYM l. 1650) ; ω = CA(i)–C(i)–N(i+1)–CA(i+1)
+# Chaque patch que PepForge peut écrire (charmm36m_names.yaml) : son dièdre amide, ou `null`
+# s'il ne porte aucune liaison amide. Un patch absent de cette liste rend le contrôle
+# « non calculable », jamais réussi.
+patches:
+  - patch: ACE
+    pres_line: 1331
+    atoms: [CAY, CY, N, CA]
+    ic_line: 1350
+    source: "PRES ACE l. 1331, atomes l. 1334 à 1340, IC CAY CY N CA à 180° l. 1350 : ω de l'acétyle"
+  - patch: ACP
+    pres_line: 1380
+    atoms: [CAY, CY, N, CA]
+    ic_line: 1399
+    source: "PRES ACP l. 1380, atomes l. 1383 à 1389, IC CAY CY N CA à 180° l. 1399 : ω de l'acétyle"
+  - patch: CT3
+    pres_line: 1551
+    atoms: [CA, C, NT, CAT]
+    ic_line: 1571
+    source: "PRES CT3 l. 1551, atomes l. 1556 à 1561, IC CA C NT CAT à 180° l. 1571 : ω du N-méthylamide"
+  - patch: CT2
+    pres_line: 1532
+    atoms: [O, C, NT, HT1]
+    ic_line: 1548
+    comment_line: 1540
+    source: >-
+      PRES CT2 l. 1532, atomes l. 1537 à 1539, « HT1 is cis to O » l. 1540 (IC CA C NT HT1 à 180°
+      l. 1548) : l'amide C-terminal n'a pas de quatrième atome lourd, HT1 doit rester cis à O
+  - patch: NTER
+    pres_line: 1280
+    atoms: null
+    source: "PRES NTER l. 1280 : amine libre, aucune liaison amide"
+  - patch: GLYP
+    pres_line: 1297
+    atoms: null
+    source: "PRES GLYP l. 1297 : amine libre, aucune liaison amide"
+  - patch: PROP
+    pres_line: 1315
+    atoms: null
+    source: "PRES PROP l. 1315 : amine libre, aucune liaison amide"
+  - patch: NNEU
+    pres_line: 1429
+    atoms: null
+    source: "PRES NNEU l. 1429 : amine libre neutre, aucune liaison amide"
+  - patch: NGNE
+    pres_line: 1444
+    atoms: null
+    source: "PRES NGNE l. 1444 : amine libre neutre, aucune liaison amide"
+  - patch: CTER
+    pres_line: 1460
+    atoms: null
+    source: "PRES CTER l. 1460 : acide libre, aucune liaison amide"
+  - patch: PCTE
+    pres_line: 1490
+    atoms: null
+    source: "PRES PCTE l. 1490 : acide libre protoné, aucune liaison amide"
+  - patch: ASPP
+    pres_line: 1576
+    atoms: null
+    source: "PRES ASPP l. 1576 : chaîne latérale, aucune liaison amide"
+  - patch: GLUP
+    pres_line: 1591
+    atoms: null
+    source: "PRES GLUP l. 1591 : chaîne latérale, aucune liaison amide"
+  - patch: LSN
+    pres_line: 1606
+    atoms: null
+    source: "PRES LSN l. 1606 : chaîne latérale, aucune liaison amide"

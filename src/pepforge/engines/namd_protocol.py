@@ -26,6 +26,7 @@ from __future__ import annotations
 import hashlib
 import re
 import shutil
+from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from functools import cache
@@ -96,6 +97,8 @@ class EquilibrationRules:
     image_report_source: str
     image_rule_source: str
     patch_guard_source: str
+    blocking_source: str
+    """Méthode des blocs rapportée sans verdict à côté de la règle (Q-M9.3-8 (a))."""
 
 
 @dataclass(frozen=True)
@@ -119,6 +122,10 @@ class ProtocolTable:
     """Texte écrit à côté du compte quand il n'est pas nul (Q-M9-32)."""
 
     margin_violation_limitation: str
+    max_rigid_timestep_fs: Decimal
+    """Borne de `protocol.timestep_constraints` avec rigidBonds all (Q-M9.3-1 (a))."""
+
+    max_rigid_timestep_source: str
 
 
 def _settings(raw: Any, where: str) -> tuple[Setting, ...]:
@@ -143,6 +150,7 @@ def load_protocol_table() -> ProtocolTable:
         minimization = raw["minimization_rule"]
         eq = raw["equilibration_rules"]
         logs = raw["log_patterns"]
+        bounds = raw["check_bounds"]
         table = ProtocolTable(
             base=base,
             common=_settings(raw["common"], "common"),
@@ -168,6 +176,7 @@ def load_protocol_table() -> ProtocolTable:
                 " ".join(str(eq["image_report_source"]).split()),
                 " ".join(str(eq["image_rule_source"]).split()),
                 " ".join(str(eq["patch_guard_source"]).split()),
+                " ".join(str(eq["blocking_source"]).split()),
             ),
             patterns={
                 key: re.compile(str(value))
@@ -177,9 +186,15 @@ def load_protocol_table() -> ProtocolTable:
             pairlist_source=" ".join(str(logs["pairlist_source"]).split()),
             pairlist_nonzero_source=" ".join(str(logs["pairlist_nonzero_source"]).split()),
             margin_violation_limitation=" ".join(str(logs["margin_violation_limitation"]).split()),
+            max_rigid_timestep_fs=Decimal(str(bounds["max_rigid_timestep_fs"])),
+            max_rigid_timestep_source=" ".join(str(bounds["max_rigid_timestep_source"]).split()),
         )
     except (KeyError, TypeError, ValueError, re.error, InvalidOperation) as error:
         raise ReferenceDataError(f"{DATA_FILE.name} : entrée mal formée ({error!r})") from None
+    if not table.max_rigid_timestep_fs > 0 or not table.max_rigid_timestep_source:
+        raise ReferenceDataError(
+            f"{DATA_FILE.name} : check_bounds : borne du pas non positive ou sans source"
+        )
     keywords = [s.keyword.lower() for s in (*table.base, *table.common, *table.dynamics)]
     keywords += [s.keyword.lower() for s in table.pressure]
     if len(set(keywords)) != len(keywords):
@@ -658,12 +673,27 @@ class ProtocolFiles:
     notes: tuple[str, ...]
 
 
-def _shell_script(phases: list[str], platform: str, sha: str) -> str:
+def _launch_lines(phases: Sequence[Phase], launch: str, analyse: str) -> list[str]:
+    """Une ligne par phase, dans l'ordre ; après la NPT de chaque réplique, l'analyse de son
+    équilibration (arbitrage Q-M9.3-2 (a) de Firas, 22 décembre 2026) : la stabilité, le pavage
+    et la marge ne sont jugés que par `analyse-equilibration`, et la production d'une réplique ne
+    part jamais d'une équilibration en échec."""
+    lines: list[str] = []
+    for phase in phases:
+        lines.append(f"{launch} {phase.name}")
+        if phase.kind == NPT:
+            lines.append(f"{analyse} {phase.replica}")
+    return lines
+
+
+def _shell_script(phases: Sequence[Phase], platform: str, sha: str) -> str:
     lines = [
         "#!/usr/bin/env bash",
         "# PepForge, étape 9 : pilotage du protocole NAMD (Q-M9-15 (A)).",
-        "# Chaque phase est lancée, puis `pepforge check-run` relit son journal ; la chaîne",
-        "# s'arrête au premier échec. Usage : NAMD3=/chemin/namd3 CORES=4 ./lancer.sh",
+        "# Chaque phase est lancée, puis `pepforge check-run` relit son journal ; après la NPT",
+        "# de chaque réplique, `pepforge analyse-equilibration` juge stabilité, pavage et marge",
+        "# (Q-M9.3-2). La chaîne s'arrête au premier échec.",
+        "# Usage : NAMD3=/chemin/namd3 CORES=4 ./lancer.sh",
         "set -u",
         'NAMD="${NAMD3:?chemin de namd3 dans NAMD3}"',
         'CORES="${CORES:?nombre de cœurs dans CORES}"',
@@ -680,16 +710,20 @@ def _shell_script(phases: list[str], platform: str, sha: str) -> str:
         '  echo $? > "$1.rc"',
         f'  "$PEPFORGE" check-run . --phase "$1" --platform {platform} || exit 1',
         "}",
+        "analyser() {",
+        f'  "$PEPFORGE" analyse-equilibration . --replica "$1" --platform {platform} || exit 1',
+        "}",
     ]
-    lines += [f"lancer {name}" for name in phases]
+    lines += _launch_lines(phases, "lancer", "analyser")
     return "\n".join(lines) + "\n"
 
 
-def _powershell_script(phases: list[str], platform: str, sha: str) -> str:
+def _powershell_script(phases: Sequence[Phase], platform: str, sha: str) -> str:
     lines = [
         "# PepForge, etape 9 : pilotage du protocole NAMD (Q-M9-15 (A)), Windows.",
-        "# Chaque phase est lancee, puis `pepforge check-run` relit son journal ; la chaine",
-        "# s'arrete au premier echec. Usage :",
+        "# Chaque phase est lancee, puis `pepforge check-run` relit son journal ; apres la NPT",
+        "# de chaque replique, `pepforge analyse-equilibration` juge stabilite, pavage et marge",
+        "# (Q-M9.3-2). La chaine s'arrete au premier echec. Usage :",
         "#   powershell -ExecutionPolicy Bypass -File .\\lancer.ps1 -Coeurs 4 `",
         "#     -Namd C:\\...\\namd3.exe",
         "param(",
@@ -713,13 +747,18 @@ def _powershell_script(phases: list[str], platform: str, sha: str) -> str:
         f"    & $Pepforge check-run . --phase $phase --platform {platform}",
         "    if ($LASTEXITCODE -ne 0) { exit 1 }",
         "}",
+        "function Analyser([int]$replique) {",
+        f"    & $Pepforge analyse-equilibration . --replica $replique --platform {platform}",
+        "    if ($LASTEXITCODE -ne 0) { exit 1 }",
+        "}",
     ]
-    lines += [f"Lancer {name}" for name in phases]
+    lines += _launch_lines(phases, "Lancer", "Analyser")
     return "\r\n".join(lines) + "\r\n"
 
 
-def expected_scripts(order: list[str]) -> dict[str, bytes]:
-    """Contenu attendu, octet pour octet, des deux scripts de pilotage.
+def expected_scripts(phases: Sequence[Phase]) -> dict[str, bytes]:
+    """Contenu attendu, octet pour octet, des deux scripts de pilotage, pour les phases écrites
+    dans leur ordre de lancement.
 
     `write_protocol` écrit exactement ce contenu et `judge_protocol` le recompare au fichier
     produit (inventaire attendu contre fichier produit, section 17) : une modification à la main
@@ -727,10 +766,10 @@ def expected_scripts(order: list[str]) -> dict[str, bytes]:
     tools = load_tools_table().tools["namd3"]["platforms"]
     return {
         LINUX_SCRIPT: _shell_script(
-            order, "Linux-x86_64-multicore", tools["Linux-x86_64-multicore"]["sha256"]
+            phases, "Linux-x86_64-multicore", tools["Linux-x86_64-multicore"]["sha256"]
         ).encode("utf-8"),
         WINDOWS_SCRIPT: _powershell_script(
-            order, "Win64-multicore", tools["Win64-multicore"]["sha256"]
+            phases, "Win64-multicore", tools["Win64-multicore"]["sha256"]
         ).encode("ascii"),
     }
 
@@ -799,8 +838,7 @@ def write_protocol(
         written.append(phase)
     if not plan.is_test:
         notes.append(PRODUCTION_BLOCKED)
-    order = [p.name for p in written]
-    expected = expected_scripts(order)
+    expected = expected_scripts(written)
     scripts = (
         outdir / LINUX_SCRIPT,
         outdir / WINDOWS_SCRIPT,
@@ -846,7 +884,7 @@ def write_protocol(
         "protocol_files",
         "configurations NAMD du protocole écrites (étape 9), rien lancé",
         purpose=plan.purpose,
-        phases=order,
+        phases=[p.name for p in written],
         steps=dict(plan.steps),
         replicas=plan.replicas,
         throughput_reference=plan.throughput_reference,

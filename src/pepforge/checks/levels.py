@@ -674,7 +674,9 @@ CONTROLS: tuple[Control, ...] = (
             "mots-clés de chaque phase recalculés depuis le ProtocolSpec et "
             "`engines/data/namd_protocol.yaml`, comparés terme à terme à chaque `.namd` relu ; "
             "copies (.psf, .pdb, .prm) à leur SHA-256 ; scripts de pilotage qui lancent chaque "
-            "phase dans l'ordre puis `pepforge check-run`, arrêt au premier échec"
+            "phase dans l'ordre puis `pepforge check-run`, et `pepforge analyse-equilibration` "
+            "après la NPT de chaque réplique (Q-M9.3-2), arrêt au premier échec ; contenu "
+            "comparé octet pour octet"
         ),
     ),
     Control(
@@ -686,7 +688,8 @@ CONTROLS: tuple[Control, ...] = (
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(
-            "dans chaque dynamique relue : rigidBonds all, timestep ≤ 2 fs (guide p. 88), "
+            "dans chaque dynamique relue : rigidBonds all, timestep ≤ borne de "
+            "`engines/data/namd_protocol.yaml` (2 fs, guide p. 88 ; Q-M9.3-1), "
             "useGroupPressure yes sous piston (guide p. 95)"
         ),
     ),
@@ -767,15 +770,25 @@ CONTROLS: tuple[Control, ...] = (
             "(`engines/data/namd_protocol.yaml`) ; REDUCING GRADIENT rapporté sans verdict"
         ),
     ),
+    # Niveau 2 : géométrie après la minimisation lancée par PepForge (étape 9, M9.3.1 ;
+    # arbitrage Q-M9.3-9 (a) de Firas du 22 décembre 2026, jugé par ProtocolStage).
     Control(
         "geometry.after_minimization",
-        ValidationLevel.NUMERIC_COHERENCE,
+        ValidationLevel.STRUCTURAL_COHERENCE,
         "géométrie conservée après minimisation",
-        available=False,
-        pending_step="9 (protocole de simulation)",
+        available=True,
+        required_option=NAMD_OPTION,
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
-        expected_face=("géométrie de départ conservée après minimisation"),
+        expected_face=(
+            "définition de Firas (document M9.1, section 8) sur le .pdb d'entrée et le .coor de "
+            "la minimisation (+p1), segment du peptide : signe du volume orienté inchangé pour "
+            "chaque centre R/S du CCD versionné (Cα, Cβ de Thr et d'Ile) ; classe cis/trans "
+            "inchangée (frontière relue dans amide_cis.yaml) pour ω entre résidus, ω de "
+            "l'acétyle et du N-méthylamide, et HT1 cis à O de l'amide C-terminal "
+            "(`engines/data/amide_bonds.yaml`, Q-M9.3-10) ; déplacement maximal et RMSD des "
+            "atomes lourds, sans superposition (Q-M9.3-11), rapportés sans verdict"
+        ),
     ),
     # Niveau 2 : sorties de l'équilibration lancée hors de PepForge (étape 9, M9.2).
     Control(
@@ -843,7 +856,10 @@ CONTROLS: tuple[Control, ...] = (
         ValidationLevel.STRUCTURAL_COHERENCE,
         "dynamique courte : liaison N–N stable, ω proche de la planéité",
         available=False,
-        pending_step="9 (protocole de simulation)",
+        # Renvoyé à l'étape 11 (arbitrage Q-M9.3-15 (a) de Firas, 22 décembre 2026) : la liaison
+        # N–N n'existe que dans un résidu aza-β³. Seule la classe cis/trans de ω après la
+        # minimisation est jugée à l'étape 9 (`geometry.after_minimization`).
+        pending_step="11 (aza-β³)",
         routes=ALL_ROUTES,
         goals=ALL_GOALS,
         expected_face=(

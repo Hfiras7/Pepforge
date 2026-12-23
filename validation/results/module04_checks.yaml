@@ -2,7 +2,7 @@ provenance:
   python: 3.13.18
   gemmi: 0.7.5
   pyyaml: 6.0.3
-  commit: 4c98eeee6180eea78bd225c1bc40067e10c1d1cf
+  commit: 8e1524af58609200ba397a936ecd0129722ea764
   working_tree_modified: []
   expected_table: validation/data/module04_checks_expected.yaml
   expected_table_sha256: 8dc403d316f2440526b67503803444ca0d279bc8d4934a54ba1399f9f3337671
@@ -317,8 +317,12 @@ end_to_end:
     solvation.clashes: fail
     solvation.coordinates: fail
     solvation.nbfix: fail
-  verdict: 'niveau 0 non atteint, audit bloqué par 19 échec(s) (voie structure 3D, peptide libre) : 36
-    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 19 échec(s) ; 1
+    protocol.files: fail
+    protocol.timestep_constraints: fail
+    protocol.long_range_electrostatics: fail
+    protocol.replicas: fail
+  verdict: 'niveau 0 non atteint, audit bloqué par 23 échec(s) (voie structure 3D, peptide libre) : 40
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 23 échec(s) ; 1
     non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
     non réussi(s)'
 - fichier: capped_l_peptide.cif
@@ -360,8 +364,12 @@ end_to_end:
     solvation.clashes: fail
     solvation.coordinates: fail
     solvation.nbfix: fail
-  verdict: 'niveau 0 non atteint, audit bloqué par 19 échec(s) (voie structure 3D, peptide libre) : 36
-    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 19 échec(s) ; 1
+    protocol.files: fail
+    protocol.timestep_constraints: fail
+    protocol.long_range_electrostatics: fail
+    protocol.replicas: fail
+  verdict: 'niveau 0 non atteint, audit bloqué par 23 échec(s) (voie structure 3D, peptide libre) : 40
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 23 échec(s) ; 1
     non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
     non réussi(s)'
 summary:
@@ -1239,13 +1247,13 @@ checks:
     calculée) : non exécuté : aucun .psf produit ni déclaré'
 - check: 'capped_l_peptide.pdb : niveau 0 non atteint, audit bloqué, rien hors catalogue'
   ok: true
-  detail: 'niveau 0 non atteint, audit bloqué par 19 échec(s) (voie structure 3D, peptide libre) : 36
-    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 19 échec(s) ; 1
+  detail: 'niveau 0 non atteint, audit bloqué par 23 échec(s) (voie structure 3D, peptide libre) : 40
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 23 échec(s) ; 1
     non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
     non réussi(s)'
 - check: 'capped_l_peptide.pdb : chaque contrôle du niveau 0 jugé une fois'
   ok: true
-  detail: 37
+  detail: 41
 - check: 'capped_l_peptide.pdb : face attendue de script.atom_count = 34 = atomes lourds lus'
   ok: true
   detail:
@@ -1368,13 +1376,13 @@ checks:
     calculée) : non exécuté : aucun .psf produit ni déclaré'
 - check: 'capped_l_peptide.cif : niveau 0 non atteint, audit bloqué, rien hors catalogue'
   ok: true
-  detail: 'niveau 0 non atteint, audit bloqué par 19 échec(s) (voie structure 3D, peptide libre) : 36
-    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 19 échec(s) ; 1
+  detail: 'niveau 0 non atteint, audit bloqué par 23 échec(s) (voie structure 3D, peptide libre) : 40
+    contrôle(s) applicable(s) dont 15 réussi(s), 0 avertissement(s), 2 non vérifié(s), 23 échec(s) ; 1
     non applicable(s) ; 0 résultat(s) hors catalogue, non pris en compte, dont 0 échec(s) et 0 autre(s)
     non réussi(s)'
 - check: 'capped_l_peptide.cif : chaque contrôle du niveau 0 jugé une fois'
   ok: true
-  detail: 37
+  detail: 41
 - check: 'capped_l_peptide.cif : face attendue de script.atom_count = 34 = atomes lourds lus'
   ok: true
   detail:

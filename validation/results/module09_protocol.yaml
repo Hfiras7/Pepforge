@@ -1,13 +1,16 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 8ced36383fe96b0b143ff31d32186f2a7fc44c66
+  commit: 8e1524af58609200ba397a936ecd0129722ea764
   working_tree_modified: []
   expected_table: validation/data/module09_protocol_expected_m91.yaml
   expected_table_sha256: 3fe65e2abe6049779ca195e720d54382eaa9b9852cdeaa6d3eaaacc9eb3f44ef
+  geometry_table: validation/data/module09_geometry_expected.yaml
+  geometry_table_sha256: a18fb232d6e5fe3083a5ad8e3518377271d3a926a223dd9bd1a90530c98f0fb4
+  geometry_oracle_sha256: 75ba23d165cea8b38df08f8eb02dd7d9d71419e7417c03f1940daf2157db1851
   platform: Linux-x86_64-multicore
   protocol_spec: ProtocolSpec de TEST (tests/protocol_test_spec.py)
-passed: 120
+passed: 156
 failed: []
 skipped: []
 cases:
@@ -51,6 +54,19 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1689 recherches ; première 1.6699e+06, dernière 113.58 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: 636b9189261c71dfd48dadf78124ec3e27da1fe181e3f9c39b6c5b47f84ed6fb
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: aucun (glycine seule)
+    liaisons_amide: GLY1–GLY2 (GLY1:CA–GLY1:C–GLY2:N–GLY2:CA) trans→trans (-179.99°
+      → 164.36°) ; GLY2–GLY3 (GLY2:CA–GLY2:C–GLY3:N–GLY3:CA) trans→trans (-179.97°
+      → -164.68°)
+    déplacement_max: 2.5530 Å (GLY3:OT1), rapporté sans verdict
+    rmsd_lourds: 1.7054 Å sur 13 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 2
   pme_order_4:
     BOND: '3.8394'
@@ -91,6 +107,20 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1696 recherches ; première 1.5824e+06, dernière 18.5842 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: 3d66bf423d61b517ef486dc042287f939ab5f7304b9f2c5c8e6413d59e327b29
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: aucun (glycine seule)
+    liaisons_amide: GLY1–GLY2 (GLY1:CA–GLY1:C–GLY2:N–GLY2:CA) trans→trans (179.98°
+      → 179.68°) ; GLY2–GLY3 (GLY2:CA–GLY2:C–GLY3:N–GLY3:CA) trans→trans (-180.00°
+      → -173.89°) ; ACE GLY1 (GLY1:CAY–GLY1:CY–GLY1:N–GLY1:CA) trans→trans (180.00°
+      → -173.09°) ; CT2 GLY3 (GLY3:O–GLY3:C–GLY3:NT–GLY3:HT1) cis→cis (0.05° → -7.08°)
+    déplacement_max: 3.0316 Å (GLY3:NT), rapporté sans verdict
+    rmsd_lourds: 1.8736 Å sur 16 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 3
   pme_order_4:
     BOND: '5.3148'
@@ -131,6 +161,20 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1689 recherches ; première 1.58894e+06, dernière 76.2768 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: 70a1bf78b079092177b307a13fd1acf4f111476eb2feb51ea387cadd1dc678b4
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: PRO2:CA +→+ (2.668 → 2.620)
+    liaisons_amide: GLY1–PRO2 (GLY1:CA–GLY1:C–PRO2:N–PRO2:CA) trans→trans (179.95°
+      → 174.29°) ; PRO2–GLY3 (PRO2:CA–PRO2:C–GLY3:N–GLY3:CA) trans→trans (-179.98°
+      → -175.01°) ; ACE GLY1 (GLY1:CAY–GLY1:CY–GLY1:N–GLY1:CA) trans→trans (180.00°
+      → 177.71°) ; CT2 GLY3 (GLY3:O–GLY3:C–GLY3:NT–GLY3:HT1) cis→cis (-0.09° → -3.13°)
+    déplacement_max: 2.0610 Å (GLY1:CAY), rapporté sans verdict
+    rmsd_lourds: 1.1758 Å sur 19 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 4
   pme_order_4:
     BOND: '18.2591'
@@ -171,6 +215,22 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1713 recherches ; première 2.76402e+06, dernière 39.3232 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: 75281f36e7ad98fe4a34e7b2aee80b4c25aa9661bae195a76f31f6e7e7df00b9
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: LYS1:CA +→+ (2.596 → 2.413) ; ASP2:CA +→+ (2.593 → 2.542) ; GLU3:CA +→+
+      (2.597 → 2.625) ; TYR4:CA +→+ (2.591 → 2.653)
+    liaisons_amide: LYS1–ASP2 (LYS1:CA–LYS1:C–ASP2:N–ASP2:CA) trans→trans (180.00°
+      → 174.26°) ; ASP2–GLU3 (ASP2:CA–ASP2:C–GLU3:N–GLU3:CA) trans→trans (-179.98°
+      → -169.71°) ; GLU3–TYR4 (GLU3:CA–GLU3:C–TYR4:N–TYR4:CA) trans→trans (-179.95°
+      → 173.64°) ; ACE LYS1 (LYS1:CAY–LYS1:CY–LYS1:N–LYS1:CA) trans→trans (180.00°
+      → -179.11°) ; CT2 TYR4 (TYR4:O–TYR4:C–TYR4:NT–TYR4:HT1) cis→cis (-0.05° → -1.49°)
+    déplacement_max: 4.0946 Å (GLU3:OE1), rapporté sans verdict
+    rmsd_lourds: 2.3447 Å sur 42 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 5
   pme_order_4:
     BOND: '26.8672'
@@ -211,6 +271,22 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1634 recherches ; première 2.60591e+06, dernière 2.69867 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: 61ad9aba0d328576e69d08ed0dcd7b6fa943a8e4c137c0782b8c724a61e40a1d
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: GLU1:CA +→+ (2.596 → 2.555) ; GLU2:CA +→+ (2.595 → 2.619) ; GLU3:CA +→+
+      (2.597 → 2.609) ; GLU4:CA +→+ (2.594 → 2.492)
+    liaisons_amide: GLU1–GLU2 (GLU1:CA–GLU1:C–GLU2:N–GLU2:CA) trans→trans (180.00°
+      → 177.46°) ; GLU2–GLU3 (GLU2:CA–GLU2:C–GLU3:N–GLU3:CA) trans→trans (-179.98°
+      → 179.60°) ; GLU3–GLU4 (GLU3:CA–GLU3:C–GLU4:N–GLU4:CA) trans→trans (-179.95°
+      → 176.94°) ; ACE GLU1 (GLU1:CAY–GLU1:CY–GLU1:N–GLU1:CA) trans→trans (180.00°
+      → -176.56°) ; CT2 GLU4 (GLU4:O–GLU4:C–GLU4:NT–GLU4:HT1) cis→cis (-0.05° → -0.35°)
+    déplacement_max: 2.9380 Å (GLU3:OE2), rapporté sans verdict
+    rmsd_lourds: 1.2527 Å sur 40 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 6
   pme_order_4:
     BOND: '4.7579'
@@ -235,9 +311,9 @@ cases:
       ; baisse du potentiel sur les 1 000 derniers pas inférieure à 1 % de la baisse
       totale ; REDUCING GRADIENT rapporté sans verdict'
     potentiel_initial: '-9494.7374'
-    potentiel_final: '-15314.4213'
-    baisse_totale: '5819.6839'
-    baisse_derniers_pas: '9.7252'
+    potentiel_final: '-15309.6820'
+    baisse_totale: '5814.9446'
+    baisse_derniers_pas: '6.2727'
     pairlist: 0 lignes, 0 avertissements, 0 lignes « Pairlistdist is too small » (rapportés
       sans verdict, Q-M9-21 (c))
     exception_eau: '2 lignes acceptées par l''exception versionnée : Warning: Ignored
@@ -249,8 +325,21 @@ cases:
       | Warning: Will get H-H distance in rigid H2O from H-O-H angle. : accepté (Q-M8.0-12),
       sans effet numérique : 2 × 0,9572 × sin(104,52°/2) = 1,5139 Å, la distance H–H
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
-    reducing_gradient: 1694 recherches ; première 1.99811e+06, dernière 15.0751 (rapporté
+    reducing_gradient: 1695 recherches ; première 1.99811e+06, dernière 89.2678 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: ecaaeb9490398ef911fa3972170aad0308cdb14eb71c13421cd889dbc5a0638f
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: ASP2:CA +→+ (2.594 → 2.536)
+    liaisons_amide: GLY1–ASP2 (GLY1:CA–GLY1:C–ASP2:N–ASP2:CA) trans→trans (180.00°
+      → 172.43°) ; ASP2–GLY3 (ASP2:CA–ASP2:C–GLY3:N–GLY3:CA) trans→trans (180.00°
+      → 158.31°)
+    déplacement_max: 2.0592 Å (ASP2:OD2), rapporté sans verdict
+    rmsd_lourds: 1.3364 Å sur 17 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 7
   pme_order_4:
     BOND: '5.0614'
@@ -291,6 +380,20 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1697 recherches ; première 2.0624e+06, dernière 61.527 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: e699cc00adc725b8e41b76280df9957fa7f06ebe8f83a71085945e031444d844
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: HSP2:CA +→+ (2.500 → 2.438)
+    liaisons_amide: GLY1–HSP2 (GLY1:CA–GLY1:C–HSP2:N–HSP2:CA) trans→trans (-180.00°
+      → 178.79°) ; HSP2–GLY3 (HSP2:CA–HSP2:C–GLY3:N–GLY3:CA) trans→trans (180.00°
+      → 177.86°) ; ACE GLY1 (GLY1:CAY–GLY1:CY–GLY1:N–GLY1:CA) trans→trans (180.00°
+      → -170.11°) ; CT2 GLY3 (GLY3:O–GLY3:C–GLY3:NT–GLY3:HT1) cis→cis (0.01° → -5.48°)
+    déplacement_max: 1.5386 Å (GLY3:NT), rapporté sans verdict
+    rmsd_lourds: 1.0157 Å sur 22 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 8
   pme_order_4:
     BOND: '5.1826'
@@ -331,6 +434,20 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1691 recherches ; première 2.02605e+06, dernière 153.803 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: bc74a03788e54bdea2238e422aa8fbcf50628eedaf936bcaf40d0ae0e3f5655a
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: HSE2:CA +→+ (2.500 → 2.529)
+    liaisons_amide: GLY1–HSE2 (GLY1:CA–GLY1:C–HSE2:N–HSE2:CA) trans→trans (-180.00°
+      → -175.50°) ; HSE2–GLY3 (HSE2:CA–HSE2:C–GLY3:N–GLY3:CA) trans→trans (180.00°
+      → 173.67°) ; ACE GLY1 (GLY1:CAY–GLY1:CY–GLY1:N–GLY1:CA) trans→trans (180.00°
+      → -173.34°) ; CT2 GLY3 (GLY3:O–GLY3:C–GLY3:NT–GLY3:HT1) cis→cis (0.01° → 0.62°)
+    déplacement_max: 1.8986 Å (GLY3:NT), rapporté sans verdict
+    rmsd_lourds: 0.9947 Å sur 22 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 9
   pme_order_4:
     BOND: '6.6357'
@@ -371,6 +488,18 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1643 recherches ; première 1.72451e+06, dernière 16.9203 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: 1fa9cab76cd0dcabdc349bcb944853d9ee1a0cef2fdd4d29c6e67388a639f45f
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: CYS1:CA +→+ (2.593 → 2.369)
+    liaisons_amide: CYS1–GLY2 (CYS1:CA–CYS1:C–GLY2:N–GLY2:CA) trans→trans (179.98°
+      → -173.64°)
+    déplacement_max: 2.2595 Å (CYS1:SG), rapporté sans verdict
+    rmsd_lourds: 1.4005 Å sur 11 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 10
   pme_order_4:
     BOND: '14.3178'
@@ -411,6 +540,22 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1727 recherches ; première 2.89421e+06, dernière 146.642 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: 6197cf0cb97e7ac0316e25d49fee6331c5f9eecf3eda19c3971dd4a8a511cb6a
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: ARG1:CA +→+ (2.474 → 2.283) ; ASP3:CA +→+ (2.598 → 2.535) ; SER4:CA +→+
+      (2.594 → 2.397)
+    liaisons_amide: ARG1–GLY2 (ARG1:CA–ARG1:C–GLY2:N–GLY2:CA) trans→trans (-179.99°
+      → 170.38°) ; GLY2–ASP3 (GLY2:CA–GLY2:C–ASP3:N–ASP3:CA) trans→trans (-180.00°
+      → 171.26°) ; ASP3–SER4 (ASP3:CA–ASP3:C–SER4:N–SER4:CA) trans→trans (179.98°
+      → 179.20°) ; ACE ARG1 (ARG1:CAY–ARG1:CY–ARG1:N–ARG1:CA) trans→trans (180.00°
+      → -178.47°) ; CT2 SER4 (SER4:O–SER4:C–SER4:NT–SER4:HT1) cis→cis (0.01° → -5.08°)
+    déplacement_max: 3.9139 Å (SER4:O), rapporté sans verdict
+    rmsd_lourds: 1.8887 Å sur 33 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 11
   pme_order_4:
     BOND: '17.8487'
@@ -451,6 +596,21 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1694 recherches ; première 2.87632e+06, dernière 44.3055 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: 95c6095537cab0034562db6f701b103d026064bcf7e28f3199eb1969ef28da6d
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: ARG1:CA +→+ (2.474 → 2.324) ; ASP3:CA +→+ (2.594 → 2.557) ; SER4:CA +→+
+      (2.592 → 2.546)
+    liaisons_amide: ARG1–GLY2 (ARG1:CA–ARG1:C–GLY2:N–GLY2:CA) trans→trans (179.98°
+      → -168.49°) ; GLY2–ASP3 (GLY2:CA–GLY2:C–ASP3:N–ASP3:CA) trans→trans (179.99°
+      → 172.17°) ; ASP3–SER4 (ASP3:CA–ASP3:C–SER4:N–SER4:CA) trans→trans (-179.99°
+      → -176.50°)
+    déplacement_max: 2.6617 Å (SER4:OG), rapporté sans verdict
+    rmsd_lourds: 1.2791 Å sur 30 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict
 - case: 12
   pme_order_4:
     BOND: '4.7732'
@@ -491,3 +651,18 @@ cases:
       du toppar (l. 240) ; O–H 0,9572 (l. 241), H–O–H 104,52 (l. 260)'
     reducing_gradient: 1681 recherches ; première 7.02785e+06, dernière 183.456 (rapporté
       sans verdict)
+  geometry:
+    status: pass
+    verdict_oracle: PASS
+    minimisation_coor_sha256: 1468ad74f7ce4a67908d20da6474b43c1b62a6276a9aa9ef1b947c9f95ad311b
+    frontière_cis: '|dièdre| < 90° (top_all36_prot.rtf l. 204 « HD21 (cis to OD1)
+      », l. 328 « HE21 (cis to OE1) », l. 1540 « HT1 is cis to O » ; Q-M7-6)'
+    centres: aucun (glycine seule)
+    liaisons_amide: GLY1–GLY2 (GLY1:CA–GLY1:C–GLY2:N–GLY2:CA) trans→trans (180.00°
+      → -178.03°) ; GLY2–GLY3 (GLY2:CA–GLY2:C–GLY3:N–GLY3:CA) trans→trans (180.00°
+      → 172.92°) ; ACE GLY1 (GLY1:CAY–GLY1:CY–GLY1:N–GLY1:CA) trans→trans (180.00°
+      → 177.72°) ; CT3 GLY3 (GLY3:CA–GLY3:C–GLY3:NT–GLY3:CAT) trans→trans (180.00°
+      → -178.58°)
+    déplacement_max: 3.4683 Å (GLY2:O), rapporté sans verdict
+    rmsd_lourds: 2.2711 Å sur 17 atomes lourds du peptide, sans superposition, rapporté
+      sans verdict

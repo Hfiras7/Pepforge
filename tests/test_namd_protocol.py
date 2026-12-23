@@ -1,7 +1,7 @@
 """Étape 9 (M9.1 et M9.2) : protocole NAMD écrit, relu et jugé.
 
 Arbitrages de Firas du 21 décembre 2026 (cadrage de l'étape 9, section 9 ; présentation M9.0,
-section 12). Système : `data/engines/m8_1` (Ac-GHG-NH2 dans la boîte synthétique) ; journaux et
+section 12). Système : `data/engines/m8_1` (H-CG-OH dans la boîte synthétique) ; journaux et
 trajectoires réels : `data/engines/m9_1` (relevé hors CI, `releve_m9_1.py`, NAMD 3.0.3 figé,
 +p1) et `data/engines/m9_0` (erreurs provoquées en M9.0). ProtocolSpec de TEST
 (`protocol_test_spec.py`) : aucune valeur d'étude.
@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import struct
+import subprocess
 from array import array
 from dataclasses import replace
 from pathlib import Path
@@ -23,8 +24,9 @@ from pathlib import Path
 import pytest
 import yaml
 
+from box_margin_reference import compare, edge_cases, frame_of, reference_image_distance
 from pepforge.checks.base import Status
-from pepforge.checks.levels import CONTROLS, ValidationLevel, audit
+from pepforge.checks.levels import CONTROLS, NAMD_OPTION, ValidationLevel, audit
 from pepforge.cli.main import main as cli_main
 from pepforge.config import (
     Engine,
@@ -42,6 +44,7 @@ from pepforge.engines.namd_protocol import (
     MANIFEST,
     PRODUCTION_BLOCKED,
     TEST_HEADER,
+    Manifest,
     TilingRecord,
     build_phases,
     load_protocol_table,
@@ -60,6 +63,7 @@ from pepforge.exceptions import (
     UnsupportedFeatureError,
 )
 from pepforge.pipeline import protocol_checks
+from pepforge.pipeline.geometry_checks import GEOMETRY_CONTROL
 from pepforge.pipeline.protocol_checks import (
     BOX_MARGIN,
     LONG_RANGE,
@@ -75,6 +79,7 @@ from pepforge.pipeline.protocol_checks import (
     PhaseRun,
     ProtocolStage,
     analyse_equilibration,
+    blocking_levels,
     check_run,
     image_distance,
     judge_minimization,
@@ -153,7 +158,7 @@ def _by_id(results: tuple[object, ...]) -> dict[str, object]:
 
 def test_m9_1_releve_matches_its_sha256() -> None:
     lines = (M9_1 / "SHA256SUMS").read_text(encoding="ascii").splitlines()
-    assert len(lines) == 12
+    assert len(lines) == 15
     for line in lines:
         digest, name = line.split()
         assert hashlib.sha256((M9_1 / name).read_bytes()).hexdigest() == digest, name
@@ -475,7 +480,14 @@ def test_controls_in_catalogue_at_level_0() -> None:
     for cid in (RUN_LOGS, STABILITY, TILING, BOX_MARGIN):
         assert ids[cid].level is ValidationLevel.STRUCTURAL_COHERENCE
         assert ids[cid].required_option == "sorties d'équilibration déclarées"
-    assert ids["geometry.after_minimization"].available is False
+    # Q-M9.3-9 (a) : jugé par ProtocolStage après la minimisation, au niveau 2, avec l'option.
+    geometry = ids["geometry.after_minimization"]
+    assert geometry.level is ValidationLevel.STRUCTURAL_COHERENCE
+    assert geometry.available is True
+    assert geometry.required_option == NAMD_OPTION
+    # Q-M9.3-15 (a) : renvoyé à l'étape 11.
+    assert ids["dynamics.short_stability"].available is False
+    assert ids["dynamics.short_stability"].pending_step == "11 (aza-β³)"
 
 
 def test_audit_reports_equilibration_controls_as_requested_not_executed() -> None:
@@ -1265,7 +1277,7 @@ def test_external_protocol_stage_runs_point_and_minimization(tmp_path: Path) -> 
     config = PrepConfig(
         goal=SimulationGoal.FREE_PEPTIDE,
         protocol=make_test_spec(),
-        validation_level=ValidationLevel.NUMERIC_COHERENCE,
+        validation_level=ValidationLevel.STRUCTURAL_COHERENCE,
     )
     toolchain = NamdToolchain(LINUX, namd3=Path(namd3))
     output = ProtocolStage(toolchain).run(
@@ -1273,6 +1285,14 @@ def test_external_protocol_stage_runs_point_and_minimization(tmp_path: Path) -> 
     )
     results = _by_id(output.results)
     assert all(r.status is Status.PASS for r in output.results), [r.message for r in output.results]  # type: ignore[attr-defined]
+    # Niveau 2 (Q-M9.3-9 (a)) : géométrie jugée sur le .coor de la minimisation qui vient de
+    # tourner, après le point unique et la minimisation.
+    assert [r.check_id for r in output.results][-3:] == [
+        SINGLE_POINT_CONTROL,
+        MINIMIZATION_CONTROL,
+        GEOMETRY_CONTROL,
+    ]
+    assert "CYS1:CA +→+" in results[GEOMETRY_CONTROL].details["centres"]  # type: ignore[attr-defined]
     produced = (tmp_path / "protocole" / "point_unique.log").read_text(encoding="utf-8")
     releve = (M9_1 / "point_unique.log").read_text(encoding="utf-8")
 
@@ -1283,6 +1303,118 @@ def test_external_protocol_stage_runs_point_and_minimization(tmp_path: Path) -> 
     # La minimisation de 10 000 pas n'est pas reproductible d'un lancement à l'autre (fait 8 du
     # document M9.1) : seule la règle de Firas est jugée ici, jamais l'égalité à une référence.
     assert results[MINIMIZATION_CONTROL].status is Status.PASS
+
+
+@pytest.mark.external
+def test_external_shell_script_runs_each_phase_and_stops_on_the_failed_analysis_q2(
+    tmp_path: Path,
+) -> None:
+    """Q-M9.3-2 (a) : `lancer.sh` exécuté réellement (NAMD figé, CORES=1, commande `pepforge`
+    installée) sur le système de M8.1 avec le ProtocolSpec de TEST. Point unique, minimisation,
+    NVT et NPT de la réplique 1 passent `check-run` ; l'analyse de la réplique 1 échoue sur la
+    stabilité (NPT de 0,4 ps d'un système minuscule, règle de Firas appliquée telle quelle,
+    comme dans `test_analyse_equilibration_on_releve`) et le script s'arrête : la production de
+    la réplique 1 n'est jamais lancée."""
+    namd3 = os.environ.get("PEPFORGE_NAMD3")
+    if not namd3:
+        pytest.fail("PEPFORGE_NAMD3 non déclaré (test external)")
+    pepforge = shutil.which("pepforge")
+    if pepforge is None:
+        pytest.fail("commande pepforge absente du PATH (test external)")
+    outdir = _write(tmp_path)
+    environment = {**os.environ, "NAMD3": namd3, "CORES": "1", "PEPFORGE": pepforge}
+    done = subprocess.run(
+        ["bash", str(outdir / "lancer.sh")],
+        cwd=outdir,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=3600,
+        check=False,
+    )
+    assert done.returncode == 1, done.stdout + done.stderr
+    for phase in ("point_unique", "minimisation", "nvt_r1", "npt_r1"):
+        assert (outdir / f"{phase}.rc").read_text(encoding="ascii") == "0\n", phase
+        check = yaml.safe_load((outdir / f"{phase}.controle.yaml").read_text(encoding="utf-8"))
+        assert check["status"] == "pass", (phase, check)
+    assert not (outdir / "production_r1.log").exists()
+    assert not (outdir / "nvt_r2.log").exists()
+    report = yaml.safe_load((outdir / "equilibration_r1.controle.yaml").read_text("utf-8"))
+    statuses = {r["check_id"]: r["status"] for r in report["results"]}
+    assert statuses == {RUN_LOGS: "pass", STABILITY: "fail", TILING: "pass", BOX_MARGIN: "pass"}
+
+
+# Double de test de la commande `pepforge` : `check-run` est passé tel quel à la vraie
+# commande ; `analyse-equilibration` est remplacé par une ligne écrite dans `appels.txt`
+# (réplique, présence du journal de la NPT et de celui de la production) et un code 0.
+ANALYSIS_DOUBLE = """#!/usr/bin/env bash
+if [ "$1" = "analyse-equilibration" ]; then
+  npt=non; production=non
+  [ -f "npt_r$4.log" ] && npt=oui
+  [ -f "production_r$4.log" ] && production=oui
+  echo "$1 $2 $3 $4 $5 $6 npt=$npt production=$production" >> appels.txt
+  exit 0
+fi
+exec "$PEPFORGE_REEL" "$@"
+"""
+
+
+@pytest.mark.external
+def test_external_shell_script_runs_end_to_end_when_the_analysis_passes_q2(
+    tmp_path: Path,
+) -> None:
+    """Q-M9.3-2 (a), chemin où l'équilibration réussit : l'analyse réelle échoue sur ce système
+    de test (test précédent), elle est donc remplacée ici par un **double** déclaré
+    (`ANALYSIS_DOUBLE`) qui rend 0. Les huit phases sont lancées par NAMD et relues par le vrai
+    `pepforge check-run`, productions comprises ; l'analyse est appelée une fois par réplique,
+    après sa NPT et avant sa production, et le script finit avec le code 0."""
+    namd3 = os.environ.get("PEPFORGE_NAMD3")
+    if not namd3:
+        pytest.fail("PEPFORGE_NAMD3 non déclaré (test external)")
+    pepforge = shutil.which("pepforge")
+    if pepforge is None:
+        pytest.fail("commande pepforge absente du PATH (test external)")
+    outdir = _write(tmp_path)
+    double = tmp_path / "pepforge_double.sh"
+    double.write_text(ANALYSIS_DOUBLE, encoding="ascii", newline="\n")
+    double.chmod(0o755)
+    environment = {
+        **os.environ,
+        "NAMD3": namd3,
+        "CORES": "1",
+        "PEPFORGE": str(double),
+        "PEPFORGE_REEL": pepforge,
+    }
+    done = subprocess.run(
+        ["bash", str(outdir / "lancer.sh")],
+        cwd=outdir,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=3600,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    phases = (
+        "point_unique",
+        "minimisation",
+        "nvt_r1",
+        "npt_r1",
+        "production_r1",
+        "nvt_r2",
+        "npt_r2",
+        "production_r2",
+    )
+    for phase in phases:
+        assert (outdir / f"{phase}.rc").read_text(encoding="ascii") == "0\n", phase
+        check = yaml.safe_load((outdir / f"{phase}.controle.yaml").read_text(encoding="utf-8"))
+        assert check["status"] == "pass", (phase, check)
+    platform = "--platform Linux-x86_64-multicore"
+    assert (outdir / "appels.txt").read_text(encoding="ascii") == (
+        f"analyse-equilibration . --replica 1 {platform} npt=oui production=non\n"
+        f"analyse-equilibration . --replica 2 {platform} npt=oui production=non\n"
+    )
+    assert not list(outdir.glob("equilibration_r*.controle.yaml"))
 
 
 def test_minimization_seed_written_read_back_and_distinct_q31() -> None:
@@ -1300,3 +1432,288 @@ def test_minimization_seed_written_read_back_and_distinct_q31() -> None:
     phases = build_phases(plan_protocol(make_test_spec()), M8_1 / "cellule.namd")
     minimization = next(p for p in phases if p.name == "minimisation")
     assert ("seed", "7") in minimization.expected()
+
+
+# ------------------------------------------------------------------ M9.3.1
+
+
+@pytest.mark.parametrize("index", range(27))
+def test_image_distance_equals_the_reference_on_the_27_edge_cases_q12(index: int) -> None:
+    """Q-M9.3-12 (b) : calcul exact plus rapide, égal **à l'égalité exacte des flottants** à la
+    fonction de référence (`main` `763626e`, carré `d * d`) sur les 27 cas limites de M9.3.0 :
+    trames réelles du relevé M9.1, soluté plus étendu que la moitié du côté, image la plus
+    proche selon une diagonale (deux ou trois axes), soluté contre une face, cas dégénérés et
+    globules de la taille d'étude."""
+    name, points, side = edge_cases()[index]
+    fast, reference = compare(image_distance, points, side)
+    assert fast == reference, (name, fast, reference)
+
+
+def test_edge_cases_cover_firas_categories_q12() -> None:
+    names = [name for name, _, _ in edge_cases()]
+    assert len(names) == 27
+    for category in ("réel", "étendu", "diagonale 2 axes", "diagonale 3 axes", "face"):
+        assert any(n.startswith(category) for n in names), category
+    for name, points, side in edge_cases():
+        if name.startswith("étendu"):
+            spread = max(p[0] for p in points) - min(p[0] for p in points)
+            assert spread > side / 2, name
+
+
+def test_image_distance_equals_the_reference_on_every_releve_frame() -> None:
+    psf = read_psf(M8_1 / "systeme.psf")
+    solute = [k for k, a in enumerate(psf.atoms) if a.segment == psf.atoms[0].segment]
+    for phase in ("nvt_r1", "npt_r1"):
+        _count, frames = read_dcd(M9_1 / f"{phase}.dcd")
+        assert frames
+        for frame in frames:
+            assert frame.cell is not None
+            side = frame.cell[0]
+            assert image_distance(frame, solute, side) == reference_image_distance(
+                frame, solute, side
+            )
+
+
+def test_image_distance_of_an_empty_solute_is_infinite() -> None:
+    frame = frame_of([(0.0, 0.0, 0.0)], 30.0)
+    assert image_distance(frame, [], 30.0) == math.inf == reference_image_distance(frame, [], 30.0)
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf])
+def test_non_finite_dcd_coordinate_is_refused_and_never_judged(
+    tmp_path: Path, value: float
+) -> None:
+    """Refus nommé à la lecture du `.dcd`, accepté par Firas (22 décembre 2026, 13 h UTC) :
+    avant M9.3.1, un NaN rendait chaque comparaison fausse et box_margin passait en silence."""
+    path = tmp_path / "faux.dcd"
+    _write_dcd(path, [[(0.0, 0.0, 0.0), (1.0, 1.0, 1.0)], [(0.0, 0.0, 0.0), (1.0, value, 1.0)]], 30)
+    with pytest.raises(StructureFormatError, match=r"image 2, y, atome 2 : coordonnée non finie"):
+        read_dcd(path)
+    outdir = _with_runs(tmp_path / "runs")
+    side = float(dict(read_namd_config(outdir / "nvt_r1.namd"))["cellBasisVector1"].split()[0])
+    atoms = len(read_psf(M8_1 / "systeme.psf").atoms)
+    frame = [(0.0, 0.0, 0.0)] * atoms
+    frame[0] = (value, 0.0, 0.0)
+    _write_dcd(outdir / "sorties" / "npt_r1.dcd", [frame], side)
+    results = _by_id(analyse_equilibration(outdir, 1, LINUX))
+    for cid in (TILING, BOX_MARGIN):
+        assert results[cid].status is Status.FAIL  # type: ignore[attr-defined]
+        assert "trajectoire illisible" in results[cid].message  # type: ignore[attr-defined]
+        assert "non finie" in results[cid].message  # type: ignore[attr-defined]
+
+
+def test_non_finite_dcd_cell_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "faux.dcd"
+    _write_dcd(path, [[(0.0, 0.0, 0.0)]], math.nan)
+    with pytest.raises(StructureFormatError, match="image 1 : cellule non finie"):
+        read_dcd(path)
+
+
+def test_timestep_bound_is_read_with_its_page_q1(tmp_path: Path) -> None:
+    """Q-M9.3-1 (a) : la borne de 2 fs vient de `namd_protocol.yaml`, avec sa page, jamais du
+    code ; le message d'échec cite la borne et sa source."""
+    table = load_protocol_table()
+    assert table.max_rigid_timestep_fs == 2
+    assert "guide p. 88" in table.max_rigid_timestep_source
+    assert not hasattr(protocol_checks, "MAX_RIGID_TIMESTEP_FS")
+    outdir = _write(tmp_path)
+    path = outdir / "nvt_r1.namd"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(
+        re.sub(r"^timestep( +)2\.0$", r"timestep\g<1>2.5", text, flags=re.M),
+        encoding="utf-8",
+        newline="\n",
+    )
+    outcome = _by_id(judge_protocol(outdir, make_test_spec(), M8_1 / "cellule.namd"))[
+        TIMESTEP_CONSTRAINTS
+    ]
+    assert outcome.status is Status.FAIL  # type: ignore[attr-defined]
+    message = outcome.message  # type: ignore[attr-defined]
+    assert "nvt_r1 : timestep ['2.5'] (≤ 2 fs avec rigidBonds all ; guide p. 88" in message
+
+
+def test_timestep_bound_without_value_or_source_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw = yaml.safe_load(namd_protocol.DATA_FILE.read_text(encoding="utf-8"))
+    cases = (
+        ({"max_rigid_timestep_fs": 0, "max_rigid_timestep_source": "x"}, "non positive"),
+        ({"max_rigid_timestep_fs": 2, "max_rigid_timestep_source": " "}, "sans source"),
+        ({"max_rigid_timestep_source": "x"}, "max_rigid_timestep_fs"),
+    )
+    try:
+        for k, (bounds, match) in enumerate(cases):
+            raw["check_bounds"] = bounds
+            path = tmp_path / f"table{k}.yaml"
+            path.write_text(yaml.safe_dump(raw, allow_unicode=True), encoding="utf-8")
+            monkeypatch.setattr(namd_protocol, "DATA_FILE", path)
+            load_protocol_table.cache_clear()
+            with pytest.raises(ReferenceDataError, match=match):
+                load_protocol_table()
+    finally:
+        load_protocol_table.cache_clear()
+
+
+def test_scripts_analyse_each_replica_after_its_npt_q2(tmp_path: Path) -> None:
+    """Q-M9.3-2 (a) : `analyse-equilibration` juste après la NPT de chaque réplique, arrêt sur
+    échec : la production d'une réplique ne part jamais d'une équilibration en échec."""
+    outdir = _write(tmp_path)
+    shell = (outdir / "lancer.sh").read_text(encoding="utf-8").splitlines()
+    ps1 = (outdir / "lancer.ps1").read_bytes().decode("ascii").split("\r\n")
+    for lines, launch, analyse in ((shell, "lancer", "analyser"), (ps1, "Lancer", "Analyser")):
+        calls = [line for line in lines if line.startswith((f"{launch} ", f"{analyse} "))]
+        for k in (1, 2):
+            npt = calls.index(f"{launch} npt_r{k}")
+            assert calls[npt + 1] == f"{analyse} {k}"
+            production = [i for i, c in enumerate(calls) if c == f"{launch} production_r{k}"]
+            assert all(i > npt + 1 for i in production)
+        assert sum(c.startswith(f"{analyse} ") for c in calls) == 2
+    # Chaque fonction d'analyse, entière : appel puis arrêt sur un code non nul.
+    for lines, block in (
+        (
+            shell,
+            [
+                "analyser() {",
+                '  "$PEPFORGE" analyse-equilibration . --replica "$1" '
+                f"--platform {LINUX} || exit 1",
+                "}",
+            ],
+        ),
+        (
+            ps1,
+            [
+                "function Analyser([int]$replique) {",
+                "    & $Pepforge analyse-equilibration . --replica $replique --platform "
+                "Win64-multicore",
+                "    if ($LASTEXITCODE -ne 0) { exit 1 }",
+                "}",
+            ],
+        ),
+    ):
+        start = lines.index(block[0])
+        assert lines[start : start + len(block)] == block
+
+
+def test_blocking_levels_pairwise_averages_without_verdict_q8() -> None:
+    levels = blocking_levels([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0])
+    assert [(level, n) for level, n, _, _ in levels] == [(0, 8), (1, 4), (2, 2)]
+    assert levels[0][2] == pytest.approx(math.sqrt(6.0) / math.sqrt(8.0))
+    assert levels[0][3] == pytest.approx(levels[0][2] / math.sqrt(14.0))
+    assert levels[1][2] == pytest.approx(math.sqrt(20.0 / 3.0) / 2.0)
+    assert levels[2][2] == pytest.approx(2.0)
+    odd = blocking_levels([1.0, 2.0, 3.0, 4.0, 5.0])
+    assert [(level, n) for level, n, _, _ in odd] == [(0, 5), (1, 2)]
+    assert blocking_levels([1.0]) == []
+
+
+def test_blocking_levels_average_pairs_on_a_non_linear_series_q8() -> None:
+    """Défaut C07 (campagne de M9.3.1) : sur une série linéaire, garder le premier élément de
+    chaque paire donne le même écart-type que la moyenne des paires ; sur cette série, calculée
+    à la main, les paires (1, 3), (2, 6), (4, 4), (9, 3) donnent (2, 4, 4, 6), puis (3, 5),
+    alors que les premiers éléments (1, 2, 4, 9) donneraient une autre erreur-type.
+
+    Niveau 0 : moyenne 4, somme des carrés des écarts 44, variance 44/7, erreur-type
+    √(44/7 / 8) = √(11/14). Niveau 1 : somme 8, variance 8/3, erreur-type √(8/3 / 4) = √(2/3).
+    Niveau 2 : somme 2, variance 2, erreur-type √(2/2) = 1. Incertitude : erreur-type
+    / √(2 (n − 1)), soit / √14, / √6 et / √2."""
+    levels = blocking_levels([1.0, 3.0, 2.0, 6.0, 4.0, 4.0, 9.0, 3.0])
+    assert [(level, n) for level, n, _, _ in levels] == [(0, 8), (1, 4), (2, 2)]
+    assert levels[0][2] == pytest.approx(math.sqrt(11.0 / 14.0))
+    assert levels[0][3] == pytest.approx(math.sqrt(11.0 / 14.0) / math.sqrt(14.0))
+    assert levels[1][2] == pytest.approx(math.sqrt(2.0 / 3.0))
+    assert levels[1][3] == pytest.approx(math.sqrt(2.0 / 3.0) / math.sqrt(6.0))
+    assert levels[2][2] == pytest.approx(1.0)
+    assert levels[2][3] == pytest.approx(1.0 / math.sqrt(2.0))
+
+
+def test_stability_reports_the_blocking_table_without_verdict_q8(tmp_path: Path) -> None:
+    outdir = _with_runs(tmp_path)
+    details = _by_id(analyse_equilibration(outdir, 1, LINUX))[STABILITY].details  # type: ignore[attr-defined]
+    assert "Q-M9.3-8" in details["méthode_des_blocs"]
+    assert "aucune référence citée avant le dépôt" in details["méthode_des_blocs"]
+    for column in ("TEMP", "VOLUME", "POTENTIAL"):
+        # Assertion de présence (défaut C10 de la campagne de M9.3.1) : une table absente est
+        # une assertion en échec, jamais une KeyError.
+        assert f"blocs_{column}" in details, sorted(details)
+        assert details[f"blocs_{column}"].startswith("niveau 0 : ")
+        assert details[f"blocs_{column}"].endswith("(sans verdict)")
+
+
+def test_blocking_report_with_zero_spread_says_undefined() -> None:
+    report = protocol_checks._blocking_report([3.0, 3.0, 3.0, 3.0])
+    assert "g indéfini (erreur-type nulle au niveau 0)" in report
+
+
+def test_protocol_stage_at_level_2_without_option_reports_geometry_not_executed(
+    tmp_path: Path,
+) -> None:
+    """Q-M9.3-9 (a) : au niveau 2 sans l'option psfgen et NAMD, la géométrie est rendue
+    « non exécuté » nommant l'option, jamais réussie ; au niveau 1 elle n'est pas produite."""
+    for level, produced in (
+        (ValidationLevel.NUMERIC_COHERENCE, False),
+        (ValidationLevel.STRUCTURAL_COHERENCE, True),
+    ):
+        config = PrepConfig(
+            goal=SimulationGoal.FREE_PEPTIDE, protocol=make_test_spec(), validation_level=level
+        )
+        output = ProtocolStage(None).run(
+            _solvation_output(_system_files()), StageContext(config, tmp_path / level.name)
+        )
+        results = _by_id(output.results)
+        assert (GEOMETRY_CONTROL in results) is produced
+        checks = [c.check_id for c in protocol_stage_checks(level)]
+        assert (GEOMETRY_CONTROL in checks) is produced
+        if produced:
+            geometry = results[GEOMETRY_CONTROL]
+            assert geometry.status is Status.FAIL  # type: ignore[attr-defined]
+            assert geometry.message.endswith(  # type: ignore[attr-defined]
+                "non exécuté : option psfgen et NAMD désactivée, NAMD non lancé"
+            )
+
+
+def test_geometry_is_judged_only_after_a_minimization_that_ran_and_passed(tmp_path: Path) -> None:
+    """Défauts C03 et C04 (campagne de M9.3.1) : `ProtocolStage._geometry` juge le `.coor` de la
+    minimisation seulement si NAMD l'a lancée et réussie, et si le manifeste nomme son
+    outputName ; sinon « non exécuté » nommant la cause, même quand les fichiers sont là.
+    Fichiers : système de M8.1 et relevé `minimisation_m9_3.coor` (même ordre d'atomes)."""
+    psf = read_psf(M8_1 / "systeme.psf")
+    shutil.copyfile(M8_1 / "systeme.pdb", tmp_path / namd_protocol.PDB_NAME)
+    shutil.copyfile(M9_1 / "minimisation_m9_3.coor", tmp_path / "min_test.coor")
+
+    def manifest(*keywords: tuple[str, str]) -> Manifest:
+        phase = {"name": namd_protocol.MINIMIZATION, "keywords": [list(k) for k in keywords]}
+        return Manifest(tmp_path, {"phases": [phase]})
+
+    named = manifest(("minimize", "10000"), ("outputName", "min_test"))
+    passed = PhaseRun("minimisation", RunVerdict("namd3", RunStatus.PASS, returncode=0), "")
+    failed = PhaseRun("minimisation", RunVerdict("namd3", RunStatus.FAIL, returncode=1), "")
+    judged = ProtocolStage._geometry(tmp_path, named, psf, passed)
+    assert judged.check_id == GEOMETRY_CONTROL
+    assert judged.status is Status.PASS, judged.message
+    for chosen, run, cause in (
+        (named, None, "minimisation non lancée par NAMD"),
+        (named, failed, "minimisation en échec (namd3 : FAIL ; code 1)"),
+        (manifest(("minimize", "10000")), passed, "outputName absent de la minimisation"),
+    ):
+        refused = ProtocolStage._geometry(tmp_path, chosen, psf, run)
+        assert refused.check_id == GEOMETRY_CONTROL
+        assert refused.status is Status.FAIL
+        assert refused.message.endswith(f" : non exécuté : {cause}"), refused.message
+
+
+def test_audit_at_level_2_names_the_namd_option_for_geometry() -> None:
+    results = _by_id(
+        tuple(
+            audit(
+                ValidationLevel.STRUCTURAL_COHERENCE,
+                [],
+                InputRoute.SEQUENCE,
+                SimulationGoal.FREE_PEPTIDE,
+            )
+        )
+    )
+    geometry = results[GEOMETRY_CONTROL]
+    assert geometry.status is Status.FAIL  # type: ignore[attr-defined]
+    assert geometry.message.endswith(  # type: ignore[attr-defined]
+        "demandé mais non exécuté par cette préparation (demande l'option psfgen et NAMD)"
+    )

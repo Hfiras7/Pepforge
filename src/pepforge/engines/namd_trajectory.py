@@ -1,17 +1,26 @@
-"""Lecture des sorties de trajectoire de NAMD 3.0.3, en Python pur (étape 9, M9.2).
+"""Lecture des sorties de trajectoire de NAMD 3.0.3, en Python pur (étape 9, M9.2 et M9.3).
 
 - `.xst` : une ligne par pas enregistré, `step a_x a_y a_z b_x b_y b_z c_x c_y c_z o_x o_y o_z`
   (guide p. 82 ; lignes de commentaire « # ») ;
 - `.dcd` : format binaire CHARMM écrit par NAMD (enregistrements Fortran encadrés par leur
   longueur, petit-boutiste sur les plateformes figées), avec la cellule de chaque image quand
   NAMD l'écrit (« DCD FILE WILL CONTAIN UNIT CELL DATA », relevé M9.0). VMD n'est pas utilisé
-  par PepForge (cadrage, section 6).
+  par PepForge (cadrage, section 6) ;
+- `.coor` et `.vel` : format « namdbin » du guide, section 3.1.5, p. 26 (un entier de 32 bits,
+  le nombre d'atomes, puis X, Y, Z de chaque atome en doubles de 64 bits). Le boutisme se
+  **déduit du nombre d'atomes** (p. 26 ; p. 28, `binaryoutput` : « the atom count record is used
+  to detect wrong-endian files, which works for most atom counts »), il n'est jamais supposé :
+  les deux ordres sont essayés et le fichier est refusé si aucun ou les deux conviennent.
 
 Tout écart au format attendu lève `StructureFormatError` nommée, jamais une valeur supposée.
+Une coordonnée non finie (NaN, ±inf) est **refusée** à la lecture (M9.3.0, fait 7 : sans ce
+refus, une paire qui la contient est ignorée en silence par `image_distance`, et une trame
+entièrement non finie passe la comparaison au cutoff).
 """
 
 from __future__ import annotations
 
+import math
 import struct
 import sys
 from array import array
@@ -98,13 +107,25 @@ class _Records:
         return chunk
 
 
-def _floats(chunk: bytes, count: int, name: str) -> array[float]:
+def first_non_finite(values: array[float]) -> int | None:
+    """Indice du premier élément non fini (NaN, ±inf), `None` si tous sont finis."""
+    if all(map(math.isfinite, values)):
+        return None
+    return next(i for i, v in enumerate(values) if not math.isfinite(v))
+
+
+def _floats(chunk: bytes, count: int, name: str, where: str) -> array[float]:
     if len(chunk) != 4 * count:
         raise StructureFormatError(f"{name} : {len(chunk) // 4} coordonnées pour {count} atomes")
     values = array("f")
     values.frombytes(chunk)
     if sys.byteorder != "little":
         values.byteswap()
+    bad = first_non_finite(values)
+    if bad is not None:
+        raise StructureFormatError(
+            f"{name} : {where}, atome {bad + 1} : coordonnée non finie ({values[bad]!r}), refusée"
+        )
     return values
 
 
@@ -125,19 +146,72 @@ def read_dcd(path: Path) -> tuple[int, tuple[DcdFrame, ...]]:
     (natom,) = struct.unpack("<i", count_record)
     frames: list[DcdFrame] = []
     while not records.done():
+        number = len(frames) + 1
         cell = None
         if has_cell:
             raw = records.next()
             if len(raw) != 48:
                 raise StructureFormatError(f"{path.name} : cellule d'image illisible")
             c = struct.unpack("<6d", raw)
+            if not all(math.isfinite(v) for v in c):
+                raise StructureFormatError(
+                    f"{path.name} : image {number} : cellule non finie {c}, refusée"
+                )
             cell = (c[0], c[2], c[5])
-        x = _floats(records.next(), natom, path.name)
-        y = _floats(records.next(), natom, path.name)
-        z = _floats(records.next(), natom, path.name)
+        x = _floats(records.next(), natom, path.name, f"image {number}, x")
+        y = _floats(records.next(), natom, path.name, f"image {number}, y")
+        z = _floats(records.next(), natom, path.name, f"image {number}, z")
         frames.append(DcdFrame(cell, x, y, z))
     if control[0] != len(frames):
         raise StructureFormatError(
             f"{path.name} : {len(frames)} images lues, {control[0]} annoncées par l'en-tête"
         )
     return natom, tuple(frames)
+
+
+NAMDBIN_COUNT_BYTES = 4
+"""Entier de 32 bits du nombre d'atomes en tête d'un fichier « namdbin » (guide p. 26)."""
+
+NAMDBIN_ATOM_BYTES = 24
+"""Trois doubles de 64 bits (X, Y, Z) par atome (guide p. 26)."""
+
+
+def read_namdbin(path: Path, atoms: int) -> tuple[Vector, ...]:
+    """Coordonnées d'un `.coor` (format « namdbin », guide p. 26), dans l'ordre du `.psf`.
+
+    `atoms` : nombre d'atomes du `.psf` du système. Le boutisme est celui dont le compte lu est
+    égal à `atoms` (guide p. 26 et p. 28) ; refus nommé si aucun ordre ne convient, si les deux
+    conviennent (compte symétrique : boutisme indécidable), si la longueur du fichier n'est pas
+    4 + 24 × `atoms` octets, ou si une coordonnée n'est pas finie."""
+    data = path.read_bytes()
+    expected = NAMDBIN_COUNT_BYTES + NAMDBIN_ATOM_BYTES * atoms
+    if len(data) < NAMDBIN_COUNT_BYTES:
+        raise StructureFormatError(f"{path.name} : {len(data)} octets, compte d'atomes absent")
+    (little,) = struct.unpack_from("<i", data, 0)
+    (big,) = struct.unpack_from(">i", data, 0)
+    orders = [order for order, count in (("little", little), ("big", big)) if count == atoms]
+    if not orders:
+        raise StructureFormatError(
+            f"{path.name} : compte lu {little} (petit-boutiste) ou {big} (gros-boutiste), "
+            f"{atoms} atomes dans le .psf (guide p. 26)"
+        )
+    if little == big:
+        raise StructureFormatError(
+            f"{path.name} : compte {little} identique dans les deux boutismes, boutisme "
+            "indécidable (guide p. 28 : « works for most atom counts »)"
+        )
+    if len(data) != expected:
+        raise StructureFormatError(
+            f"{path.name} : {len(data)} octets, {expected} attendus (4 + 24 × {atoms}, guide p. 26)"
+        )
+    values = array("d")
+    values.frombytes(data[NAMDBIN_COUNT_BYTES:])
+    if sys.byteorder != orders[0]:
+        values.byteswap()
+    bad = first_non_finite(values)
+    if bad is not None:
+        raise StructureFormatError(
+            f"{path.name} : atome {bad // 3 + 1}, coordonnée {'xyz'[bad % 3]} non finie "
+            f"({values[bad]!r}), refusée"
+        )
+    return tuple((values[3 * i], values[3 * i + 1], values[3 * i + 2]) for i in range(atoms))

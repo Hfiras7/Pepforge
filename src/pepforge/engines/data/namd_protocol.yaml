@@ -136,6 +136,13 @@ limitations:
   - >-
     minimisation sans rigidBonds (configuration relevée en M9.0) : les contraintes s'appliquent
     au premier pas de la NVT.
+# Bornes des contrôles protocol.*, jugées sur les configurations relues, jamais écrites dans
+# une configuration. Arbitrage de Firas du 22 décembre 2026 (Q-M9.3-1 (a)) : la borne du pas
+# d'intégration quitte le code (`pipeline/protocol_checks.py`) pour ce fichier, avec sa page.
+check_bounds:
+  max_rigid_timestep_fs: 2
+  max_rigid_timestep_source: >-
+    guide p. 88 : avec rigidBonds all, pas de 2 fs pour une protéine solvatée (seule borne lue)
 # Règles de construction de Firas (« règle de construction, à sourcer »), arbitrage du
 # 21 décembre 2026 (présentation M9.0, section 12).
 minimization_rule:
@@ -160,6 +167,13 @@ equilibration_rules:
     égaux ; |moyenne du bloc 5 − moyenne du bloc 4| < 3 × erreur-type combinée, sur TEMP,
     VOLUME et POTENTIAL ; pression rapportée (moyenne et erreur-type de la seconde moitié),
     sans verdict
+  blocking_source: >-
+    arbitrage Q-M9.3-8 (a) de Firas (22 décembre 2026) : règle inchangée ; à côté, pour chaque
+    colonne de la règle et sur les mêmes valeurs, table des niveaux de la méthode des blocs
+    (moyennes de paires successives, répétées tant qu'il reste au moins deux blocs) : nombre de
+    blocs, erreur-type de la moyenne stdev / sqrt(n), son incertitude
+    erreur-type / sqrt(2 (n − 1)) et g = (erreur-type / erreur-type du niveau 0)², rapportée sans
+    verdict ; aucun palier n'est choisi ; aucune référence citée avant le dépôt de son PDF
   image_report_angstrom: 8.0
   image_report_source: >-
     Huang 2017 suppl. p. 42-43 : critère d'analyse, images sous 8 Å comptées et rapportées,
