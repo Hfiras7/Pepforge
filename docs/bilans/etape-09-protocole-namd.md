@@ -1,10 +1,10 @@
 # Bilan de l'étape 9 : protocole de simulation NAMD du peptide libre
 
-> Bilan ouvert à la sous-étape M9.3.2 (23 décembre 2026, branche `claude/project-thread-izapqg` repartie de `main` à `b71989b`), documents seuls (arbitrage du cadrage M9.3.2 par Firas, 23 décembre 2026, 00 h 15 UTC). M9.1 et M9.2 fusionnées par la PR #54 le 22 décembre 2026 (11 h 58 UTC) : commit `763626e`, parents `451d4fe` et `bc9ebbb`, arbre identique à `bc9ebbb`. M9.3.1 fusionnée par la PR #55 le 23 décembre 2026 (00 h 16 UTC, fusion accordée par Firas à 00 h 15 UTC) : commit `b71989bb2d858291fae75d053d480b528767a699`, parents `763626e` et `4f464ef`, arbre identique à `4f464ef` (`695f6685…`), CI 5/5 sur `4f464ef`. M9.3.3 (valeurs des phases d'installation lues dans la table, tests des deux lacunes de la section 3.1 ; consigne de Firas du 23 décembre 2026, 01 h 08 UTC, après la revue de code de ce bilan) fusionnée par la PR #57 le 23 décembre 2026 (08 h 26 UTC, fusion accordée par Firas à 08 h 24 UTC) : commit `3fb7afc113fa2b38ad1bed1323c15d961999fdfa`, parents `b71989b` et `6b0246a`, arbre identique à `6b0246a` (`6d5976c1…`), CI 5/5 sur `6b0246a` et sur `main` ; `main` reporté dans cette branche le même jour (`67fd2ba`). Arbitrages de Firas : cadrage de l'étape (Q-M9-1 à 18, 21 décembre 2026, 10 h 59 UTC), M9.0 (Q-M9-19 à 30, 21 décembre, 12 h 27 UTC), revue de M9.1 (Q-M9-31 à 33, 22 décembre, 08 h 57 et 11 h 37 UTC), cadrage M9.3 (Q-M9.3-1 à 15, 22 décembre, 12 h 33 UTC), M9.3.0 (Q-M9.3.0-1 à 3, 13 h 00 UTC), campagne de M9.3.1 (14 h 52 et 21 h 59 UTC), cadrage M9.3.2 (Q-M9.3.2-1 à 5, 23 décembre, 00 h 15 UTC), critère 1 et lacunes de tests (option A, 01 h 08 UTC), retour sur M9.3.3 (08 h 24 UTC).
+> Bilan ouvert à la sous-étape M9.3.2 (23 décembre 2026, branche `claude/project-thread-izapqg` repartie de `main` à `b71989b`), documents seuls (arbitrage du cadrage M9.3.2 par Firas, 23 décembre 2026, 00 h 15 UTC). M9.1 et M9.2 fusionnées par la PR #54 le 22 décembre 2026 (11 h 58 UTC) : commit `763626e`, parents `451d4fe` et `bc9ebbb`, arbre identique à `bc9ebbb`. M9.3.1 fusionnée par la PR #55 le 23 décembre 2026 (00 h 16 UTC, fusion accordée par Firas à 00 h 15 UTC) : commit `b71989bb2d858291fae75d053d480b528767a699`, parents `763626e` et `4f464ef`, arbre identique à `4f464ef` (`695f6685…`), CI 5/5 sur `4f464ef`. M9.3.3 (valeurs des phases d'installation lues dans la table, tests des deux lacunes de la section 3.1 ; consigne de Firas du 23 décembre 2026, 01 h 08 UTC, après la revue de code de ce bilan) fusionnée par la PR #57 le 23 décembre 2026 (08 h 26 UTC, fusion accordée par Firas à 08 h 24 UTC) : commit `3fb7afc113fa2b38ad1bed1323c15d961999fdfa`, parents `b71989b` et `6b0246a`, arbre identique à `6b0246a` (`6d5976c1…`), CI 5/5 sur `6b0246a` et sur `main` ; `main` reporté dans cette branche le même jour (`67fd2ba`). Arbitrages de Firas : cadrage de l'étape (Q-M9-1 à 18, 21 décembre 2026, 10 h 59 UTC), M9.0 (Q-M9-19 à 30, 21 décembre, 12 h 27 UTC), revue de M9.1 (Q-M9-31 à 33, 22 décembre, 08 h 57 et 11 h 37 UTC), cadrage M9.3 (Q-M9.3-1 à 15, 22 décembre, 12 h 33 UTC), M9.3.0 (Q-M9.3.0-1 à 3, 13 h 00 UTC), campagne de M9.3.1 (14 h 52 et 21 h 59 UTC), cadrage M9.3.2 (Q-M9.3.2-1 à 5, 23 décembre, 00 h 15 UTC), critère 1 et lacunes de tests (option A, 01 h 08 UTC), retour sur M9.3.3 (08 h 24 UTC), revue de ce bilan (09 h 45 et 11 h 05 UTC, section 9).
 
 Le bilan porte sur le protocole NAMD du **peptide libre** (le complexe est l'étape 12), appliqué aux douze systèmes solvatés de l'étape 8, avec le `ProtocolSpec` **de test** (`tests/protocol_test_spec.py`, `purpose: test`). Aucune valeur de ce bilan ne vaut pour une étude, aucune configuration d'étude n'a été écrite, et aucun cas n'est déclaré prêt pour une dynamique moléculaire.
 
-**Statut : INCOMPLET** (décision de Firas du 23 décembre 2026, Q-M9.3-14 (a) ; section 8). La section 9 reste vide jusqu'à sa revue.
+**Statut : INCOMPLET** (décision de Firas du 23 décembre 2026, Q-M9.3-14 (a), confirmée à sa revue du même jour, 11 h 05 UTC ; sections 8 et 9).
 
 ## Limitations
 
@@ -41,7 +41,7 @@ Les dix limitations du [document M9.1](../etape-09/m9.1/M9.1-protocole.md) (sect
 | M9.3.0 | tables attendues de `geometry.after_minimization` et noms des atomes des groupes terminaux, sans code (hors dépôt, `etape-09/m9.3/m9.3.0/`) ; Q-M9.3.0-1 à 3 | — | — |
 | M9.3.1 | `geometry.after_minimization`, borne du pas dans la table, fin des scripts, méthode des blocs sans verdict, marge exacte ([document](../etape-09/m9.3/M9.3.1-geometrie-et-corrections.md)) | #55 | `b71989b` (23 décembre 2026) |
 | Cadrage M9.3.2 | Q-M9.3.2-1 à 5 (hors dépôt, `etape-09/m9.3/m9.3.2/cadrage-M9.3.2.md`) | — | — |
-| M9.3.2 | ce bilan, documents seuls | cette PR | non fusionnée |
+| M9.3.2 | ce bilan, documents seuls ; revue de Firas (section 9) | #56 | fusion accordée par Firas le 23 décembre 2026 (11 h 05 UTC), après le vérificateur et la CI |
 | M9.3.3 | valeurs des phases d'installation (`temperature 0`, `run 0`) lues dans `namd_protocol.yaml`, tests des deux lacunes de la section 3.1, petite campagne de défauts (consigne de Firas du 23 décembre 2026, 01 h 08 UTC, après la revue de code de ce bilan ; [document](../etape-09/m9.3/M9.3.3-valeurs-et-lacunes.md)) | #57 | `3fb7afc` (23 décembre 2026) |
 
 ## 2. Fonctionnalités
@@ -209,7 +209,7 @@ La méthode des blocs et la définition de `geometry.after_minimization` sont d�
 
 ## 8. Statut final
 
-**INCOMPLET** (décision de Firas du 23 décembre 2026, 00 h 15 UTC ; Q-M9.3-14 (a)). Aucun des éléments attendus de Firas n'a été déposé depuis le 21 décembre 2026. Ce qui manque :
+**INCOMPLET** (décision de Firas du 23 décembre 2026, 00 h 15 UTC ; Q-M9.3-14 (a) ; confirmée à sa revue du même jour, 11 h 05 UTC, section 9 : ni le critère 2 ni la configuration d'étude ne sont transférés à une autre étape, et les éléments à fournir n'ont pas de date pour l'instant). Aucun des éléments attendus de Firas n'a été déposé depuis le 21 décembre 2026. Ce qui manque :
 
 - critère 2 : budget par peptide, simulations simultanées, cœurs (Q-M9.3-7), `resultats.txt` et journaux du débit ;
 - aucune configuration d'étude ne peut être écrite : `PMEInterpOrder` attend `ewald.doc` (Q-M9-25) ; température, pression et sel d'étude attendent les conditions RMN ; contraintes de position, le job Solution Builder (Q-M9-6) ;
@@ -221,4 +221,14 @@ L'objectif de l'étape (« scripts de minimisation, d'équilibration et de produ
 
 ## 9. Revue de Firas
 
-*(vide jusqu'à la revue de Firas)*
+Texte de Firas (23 décembre 2026, 11 h 05 UTC), repris mot pour mot :
+
+> Revue de Firas du bilan de l'étape 9 (PR 56). J'ai relu le bilan et je l'approuve sur les points suivants :
+>
+> 1. Limitations : je suis d'accord avec les 15 limitations du tableau en tête, y compris « aucune prévue » pour les limitations 3, 7, 9 et 12.
+> 2. Critères : je suis d'accord avec l'état des sept critères, soit 1, 3 et 5 cochés, 2, 4 et 6 non cochés, et 7 classé à part, « fait, règle à sourcer ».
+> 3. Niveaux : la précision de la section 3.2 sur le complexe peptide–récepteur me convient.
+> 4. Statut : INCOMPLET. Je ne transfère ni le critère 2 ni la configuration d'étude à une autre étape.
+> 5. Éléments à fournir (débit, conditions RMN, ewald.doc, job Solution Builder, documentation de CHARMM, PDF) : pas de date pour l'instant.
+
+Dans le même message, hors du texte à reprendre : « Statut : INCOMPLET », puis la fusion de la PR 56 après le vérificateur et la CI. Plus tôt le même jour (09 h 45 UTC, PR 56 à `bbfa88c`) : « Ajout « section setup_phases » au critère 1 : confirmé. » (section 3.3).
