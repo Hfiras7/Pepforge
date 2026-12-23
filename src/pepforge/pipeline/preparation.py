@@ -59,6 +59,7 @@ from pepforge.pipeline.protocol_checks import ProtocolStage, protocol_stage_chec
 from pepforge.pipeline.solvation_checks import SOLVATION_CHECKS, SolvationOutput, SolvationStage
 from pepforge.pipeline.stage import StageContext, run_stage
 from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+from pepforge.pipeline.structure_checks import CHIRALITY, TERMINAL_CAPS
 from pepforge.pipeline.topology_checks import (
     TopologyInput,
     TopologyOutput,
@@ -208,18 +209,50 @@ def _tool_section(tools: PreparationTools, workdir: Path) -> dict[str, Any]:
     return section
 
 
+NO_CAP_TO_JUDGE = "aucun groupe terminal à juger"
+"""Portée d'un `structure.terminal_caps` qui ne juge aucun groupe (deux extrémités libres)."""
+
+NO_CENTRE_TO_JUDGE = "aucun centre chiral à juger"
+"""Portée d'un `structure.chirality` qui ne juge aucun centre (peptide de glycines)."""
+
+
+def verdict_scope(result: CheckResult) -> str | None:
+    """Ce qu'un verdict a réellement jugé, écrit à côté de son statut dans le rapport.
+
+    Consigne de Firas du 23 décembre 2026 (M10.1) : un `PASS` de `structure.terminal_caps` qui
+    ne juge aucun groupe terminal est écrit tel quel, « aucun groupe terminal à juger », jamais
+    comme un simple `PASS` ; `structure.chirality` dit le nombre de centres jugés et que la
+    borne de planéité reste à déterminer. Les comptes sont lus dans les détails que le contrôle
+    a calculés (`groupes_jugés`, `centres_jugés`), jamais dans le texte de son message. Un
+    résultat qui ne les porte pas — un contrôle « demandé mais non exécuté » de l'audit, par
+    exemple — n'a pas de portée écrite. Aucun statut n'est changé.
+    """
+    details = result.details
+    if result.check_id == TERMINAL_CAPS and "groupes_jugés" in details:
+        caps = int(details["groupes_jugés"])
+        return NO_CAP_TO_JUDGE if caps == 0 else f"{caps} groupe(s) terminal(aux) jugé(s)"
+    if result.check_id == CHIRALITY and "centres_jugés" in details:
+        centres = int(details["centres_jugés"])
+        judged = NO_CENTRE_TO_JUDGE if centres == 0 else f"{centres} centre(s) jugé(s)"
+        return f"{judged} ; borne de planéité : {details['borne_de_planéité']}"
+    return None
+
+
+def _result_entry(result: CheckResult) -> dict[str, Any]:
+    """Un résultat de contrôle tel que le rapport l'écrit : la portée suit le statut."""
+    entry: dict[str, Any] = {"check_id": result.check_id, "status": result.status.value}
+    scope = verdict_scope(result)
+    if scope is not None:
+        entry["portée"] = scope
+    entry["message"] = result.message
+    entry["details"] = dict(result.details)
+    return entry
+
+
 def _results_section(context: StageContext) -> dict[str, Any]:
     """Section 4 : tous les résultats de contrôle, étape par étape, dans l'ordre d'exécution."""
     return {
-        stage: [
-            {
-                "check_id": r.check_id,
-                "status": r.status.value,
-                "message": r.message,
-                "details": dict(r.details),
-            }
-            for r in results
-        ]
+        stage: [_result_entry(r) for r in results]
         for stage, results in context.check_results.items()
     }
 
@@ -243,15 +276,7 @@ def _audit_section(config: PrepConfig, results: Sequence[CheckResult]) -> dict[s
         }
     return {
         "niveau_demandé": int(level),
-        "audit": [
-            {
-                "check_id": r.check_id,
-                "status": r.status.value,
-                "message": r.message,
-                "details": dict(r.details),
-            }
-            for r in audit(level, results, route, goal)
-        ],
+        "audit": [_result_entry(r) for r in audit(level, results, route, goal)],
         "verdicts_par_niveau": verdicts,
     }
 

@@ -10,6 +10,7 @@ boîte déclarée (`PEPFORGE_WATER_BOX`) et ne tournent qu'avec `--run-external`
 
 from __future__ import annotations
 
+import inspect
 import os
 import re
 from dataclasses import replace
@@ -33,17 +34,33 @@ from pepforge.config import (
     ValidationLevel,
 )
 from pepforge.exceptions import ConfigurationError, PepForgeError, UnsupportedFeatureError
-from pepforge.io.sequence import SequenceNotation
+from pepforge.io.sequence import SequenceNotation, parse_sequence
 from pepforge.pipeline import preparation as preparation_module
-from pepforge.pipeline.build_checks import BUILD_CHECKS, BuildInput, BuildStage, built_ends
+from pepforge.pipeline.build_checks import (
+    BUILD_CHECKS,
+    BuildInput,
+    BuildStage,
+    built_ends,
+    built_terminal_caps,
+)
 from pepforge.pipeline.preparation import (
+    NO_CAP_TO_JUDGE,
+    NO_CENTRE_TO_JUDGE,
     NOT_RECORDED,
     STRUCTURE_ROUTE_REFUSED,
     PreparationTools,
     run_preparation,
+    verdict_scope,
 )
 from pepforge.pipeline.stage import StageContext, raw_verdict_mention, run_stage
 from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+from pepforge.pipeline.structure_checks import (
+    CHIRALITY,
+    TERMINAL_CAPS,
+    chirality,
+    judge_cap,
+    judge_peptide_ends,
+)
 from pepforge.report.journal import Journal
 from pepforge.report.preparation import (
     EXCLUDED_KEY,
@@ -241,6 +258,7 @@ def test_free_termini_are_a_pass_that_judges_nothing(tmp_path: Path) -> None:
     assert "extrémité(s) libre(s), sans groupe terminal à juger" in caps.message
     assert "free_amine" in caps.details["extrémités_libres"]
     assert caps.details["conformes"] == ""
+    assert caps.details["groupes_jugés"] == "0"
 
 
 def test_built_caps_are_judged_on_their_atoms_and_their_measured_bond(tmp_path: Path) -> None:
@@ -643,6 +661,159 @@ def test_the_cli_names_a_missing_configuration_file(
     assert err.startswith("Erreur : ") and "fichier illisible" in err
 
 
+# ------------------------------- terminal_caps en voie séquence : la déclaration vient du Peptide
+# Consigne de Firas du 23 décembre 2026 (22 h 32 UTC, point 1) : jamais du nom du résidu ;
+# `declaration_from_name=True` reste réservé à la voie structure 3D, choix passé explicitement.
+
+
+def _renamed_built_cap(output: Any, label: str, name: str) -> Any:
+    """La construction, avec le groupe terminal `label` renommé `name`, atomes inchangés."""
+    atoms = output.built.structure.atoms
+    old = next(a.residue_id for a in atoms if a.residue_id.label() == label)
+    new_label = replace(old, name=name).label()
+    renamed = tuple(
+        replace(atom, residue_name=name) if atom.residue_id.label() == label else atom
+        for atom in atoms
+    )
+    sites = tuple(
+        replace(site, label=new_label)
+        if site.label == label
+        else replace(site, previous=new_label)
+        if site.previous == label
+        else site
+        for site in output.built.sites
+    )
+    structure = replace(output.built.structure, atoms=renamed)
+    return replace(output, built=replace(output.built, structure=structure, sites=sites))
+
+
+def test_the_declaration_source_is_passed_explicitly_without_a_default() -> None:
+    """Aucune valeur par défaut : chaque appelant dit d'où vient la déclaration."""
+    for function in (judge_peptide_ends, judge_cap):
+        parameter = inspect.signature(function).parameters["declaration_from_name"]
+        assert parameter.kind is inspect.Parameter.KEYWORD_ONLY, function.__name__
+        assert parameter.default is inspect.Parameter.empty, function.__name__
+
+
+def test_a_built_cap_whose_name_diverges_from_the_peptide_follows_the_peptide(
+    tmp_path: Path,
+) -> None:
+    """Le groupe N-terminal porte les atomes d'ACE, comme le `Peptide` le déclare (acétyle),
+    mais il est nommé NME. Le contrôle suit le `Peptide` : atomes conformes à ACE, nom
+    discordant, donc un avertissement. Une lecture par le nom rendrait un `FAIL` (voie
+    structure 3D), ou jugerait les atomes contre NME."""
+    _, output = _built(_config("Ac-RGDS-NH2"), tmp_path)
+    renamed = _renamed_built_cap(output, "A:ACE0", "NME")
+    assert renamed.peptide.n_terminus.key == "acetyl"
+    result = built_terminal_caps(renamed)
+    assert result.status is Status.WARN, result.message
+    assert (
+        "extrémité N déclarée ACE (A:NME0) : atomes conformes, mais nom NME discordant"
+        in result.message
+    )
+    assert "déclaration tirée du nom" not in result.message
+    assert result.details["groupes_jugés"] == "2"
+
+
+def test_a_built_cap_is_judged_against_the_peptide_declaration_never_its_name(
+    tmp_path: Path,
+) -> None:
+    """L'inverse : le groupe C-terminal construit est une amide nommée NH2, mais le `Peptide`
+    déclare un N-méthylamide. Les atomes sont jugés contre la déclaration du `Peptide` (NME :
+    N et C), donc `FAIL` ; une lecture par le nom (NH2) rendrait un `PASS`."""
+    _, output = _built(_config("Ac-RGDS-NH2"), tmp_path)
+    declared = parse_sequence("Ac-RGDS-NHMe", notation=SequenceNotation.ONE_LETTER)
+    assert declared.c_terminus.key == "n_methylamide"
+    result = built_terminal_caps(replace(output, peptide=declared))
+    assert result.status is Status.FAIL, result.message
+    assert "extrémité C déclarée NME (A:NH25) : atomes lourds" in result.message
+    assert "non conformes au CCD" in result.message
+
+
+# --------------------------------------- portée des verdicts écrite dans le rapport (points 2 et 3)
+
+
+def _build_results(sections: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {e["check_id"]: e for e in sections["4_contrôles_par_étape"]["build.construct"]}
+
+
+def _audit_results(sections: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {e["check_id"]: e for e in sections["5_audit_et_niveaux"]["audit"]}
+
+
+def test_an_empty_caps_pass_is_written_as_judging_no_cap(tmp_path: Path) -> None:
+    """Point 2 : le `PASS` de terminal_caps d'un peptide aux deux extrémités libres est écrit
+    « aucun groupe terminal à juger », à côté du statut, dans les deux sections et les deux
+    fichiers du rapport relu ; le statut reste `PASS`."""
+    run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    for entries in (_build_results(written), _audit_results(written)):
+        caps = entries[TERMINAL_CAPS]
+        assert caps["status"] == "pass"
+        assert caps["portée"] == NO_CAP_TO_JUDGE == "aucun groupe terminal à juger"
+        assert list(caps)[:3] == ["check_id", "status", "portée"]
+    markdown = (tmp_path / "prep" / REPORT_MARKDOWN).read_text(encoding="utf-8")
+    shown = re.findall(
+        r"- \*\*check_id\*\* : structure\.terminal_caps\n\s*- \*\*status\*\* : pass\n"
+        r"\s*- \*\*portée\*\* : (.+)\n",
+        markdown,
+    )
+    assert shown == [NO_CAP_TO_JUDGE, NO_CAP_TO_JUDGE]
+
+
+def test_the_chirality_scope_gives_the_centres_judged_and_the_open_planarity_bound(
+    tmp_path: Path,
+) -> None:
+    """Point 3 : nombre de centres jugés et borne de planéité « à déterminer », dans le rapport
+    relu ; les groupes terminaux jugés sont comptés de même."""
+    run_preparation(_config("Ac-RGDS-NH2"), tmp_path / "prep", PreparationTools())
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    for entries in (_build_results(written), _audit_results(written)):
+        assert entries[CHIRALITY]["status"] == "pass"
+        assert entries[CHIRALITY]["portée"] == (
+            "3 centre(s) jugé(s) ; borne de planéité : à déterminer (aucune source vérifiée) : "
+            "le signe seul décide"
+        )
+        assert entries[TERMINAL_CAPS]["portée"] == "2 groupe(s) terminal(aux) jugé(s)"
+        assert "portée" not in entries["structure.hydrogens"]
+    markdown = (tmp_path / "prep" / REPORT_MARKDOWN).read_text(encoding="utf-8")
+    assert (
+        markdown.count("- **portée** : 3 centre(s) jugé(s) ; borne de planéité : à déterminer") == 2
+    )
+
+
+def test_inverted_centres_are_counted_among_the_centres_judged(tmp_path: Path) -> None:
+    """Un centre inversé est jugé (et en échec) : il compte parmi les centres jugés."""
+    _, output = _built(_config("Ac-RGDS-NH2"), tmp_path)
+    mirrored = tuple(replace(atom, x=-atom.x) for atom in output.built.structure.atoms)
+    structure = replace(output.built.structure, atoms=mirrored)
+    result = chirality(replace(output, built=replace(output.built, structure=structure)).residues())
+    assert result.status is Status.FAIL
+    assert (result.details["centres_jugés"], result.details["centres_conformes"]) == ("3", "0")
+    assert verdict_scope(result) == (
+        "3 centre(s) jugé(s) ; borne de planéité : à déterminer (aucune source vérifiée) : "
+        "le signe seul décide"
+    )
+
+
+def test_a_peptide_without_centre_is_written_as_judging_no_centre(tmp_path: Path) -> None:
+    _, output = _built(_config("H-GG-OH"), tmp_path)
+    result = chirality(output.residues())
+    assert result.status is Status.PASS
+    assert verdict_scope(result) == (
+        f"{NO_CENTRE_TO_JUDGE} ; borne de planéité : à déterminer (aucune source vérifiée) : "
+        "le signe seul décide"
+    )
+
+
+def test_a_result_without_its_counts_has_no_written_scope() -> None:
+    """Un contrôle « demandé mais non exécuté » de l'audit ne porte aucun compte : pas de
+    portée écrite, rien n'est déduit du texte du message."""
+    for check_id in (TERMINAL_CAPS, CHIRALITY):
+        assert verdict_scope(CheckResult(check_id, Status.FAIL, "non exécuté")) is None
+    assert verdict_scope(CheckResult("structure.hydrogens", Status.PASS, "x")) is None
+
+
 # ------------------------------------------------------------------- tests external
 
 
@@ -698,12 +869,20 @@ def test_level_1_is_reached_on_a_reference_peptide(tmp_path: Path) -> None:
         _config("H-CG-OH", level=ValidationLevel.NUMERIC_COHERENCE), tmp_path / "prep", tools
     )
     assert result.succeeded, result.failure
-    verdicts = result.sections["5_audit_et_niveaux"]["verdicts_par_niveau"]
+    # Point 4 de la consigne du 23 décembre 2026 : les niveaux atteints se lisent dans l'audit
+    # du `rapport.yaml` relu sur le disque, jamais dans les sections gardées en mémoire.
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    verdicts = written["5_audit_et_niveaux"]["verdicts_par_niveau"]
     assert verdicts[0]["atteint"] is True
     assert verdicts[1]["atteint"] is True
-    assert verdicts[1]["comptes"]["fail"] == 0
+    # Projection de M10.0 pour le cas 9 : 37 PASS + 1 WARN sur 38, puis 40 + 1 sur 41.
+    assert (verdicts[0]["applicables"], verdicts[0]["comptes"]["pass"]) == (38, 37)
+    assert (verdicts[1]["applicables"], verdicts[1]["comptes"]["pass"]) == (41, 40)
+    assert verdicts[0]["comptes"]["warn"] == verdicts[1]["comptes"]["warn"] == 1
+    assert verdicts[1]["comptes"]["fail"] == verdicts[1]["comptes"]["not_verified"] == 0
+    assert _build_results(written)[TERMINAL_CAPS]["portée"] == NO_CAP_TO_JUDGE
     # Q-M10.0-4 (a) : chaque lancement de NAMD, verdict brut et verdict retenu après exception.
-    launches = result.sections["6_outils_et_matériel"]["lancements"]
+    launches = written["6_outils_et_matériel"]["lancements"]
     assert [launch["contrôle"] for launch in launches] == [
         "energy.single_point",
         "energy.single_point_pme",
@@ -715,4 +894,4 @@ def test_level_1_is_reached_on_a_reference_peptide(tmp_path: Path) -> None:
         # La ligne TIP3 rend le verdict brut FAIL ; l'exception versionnée de l'étape 8 l'accepte.
         assert launch["verdict_brut_statut"] == "FAIL"
         assert launch["exception_appliquée"] != "aucune"
-    assert len(result.sections["9_à_vérifier_à_la_main"]["exceptions_appliquées"]) == 2
+    assert len(written["9_à_vérifier_à_la_main"]["exceptions_appliquées"]) == 2

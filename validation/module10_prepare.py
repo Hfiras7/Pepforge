@@ -20,7 +20,13 @@ cas 10 `Ac-RGDS-NH2` (ACE et NH2, trois termes CMAP) — la validation :
      écarts rapportés **sans verdict** (limitation 9 de l'étape 9) : elles ne sont ni dans la
      table attendue ni dans le compte des fichiers à identité exigée ;
 3. compare le verdict de chaque lancement de NAMD (Q-M10.0-4 (a)) : verdict brut du journal,
-   verdict retenu par le contrôle, exception versionnée appliquée ou non.
+   verdict retenu par le contrôle, exception versionnée appliquée ou non ;
+4. lit tout ce qu'elle compare dans le `rapport.yaml` **relu sur le disque**, jamais dans les
+   sections gardées en mémoire, et compare les comptes de l'audit aux niveaux 0 et 1 à la
+   **projection de M10.0** (`validation/data/module10_levels_projection.yaml`, écrite avant le
+   code, jamais régénérée) : consigne de Firas du 23 décembre 2026 (point 4), les niveaux
+   atteints ne s'affirment que d'après l'audit relu, et tout écart à la projection se présente
+   avant la PR, en mode relevé (`--write`) comme en mode comparaison.
 
 Sans `--psfgen`, `--namd3` ou `--water-box`, les deux cas sont « sautés » avec leur raison
 (code 3), jamais comptés réussis.
@@ -57,6 +63,8 @@ from protocol_test_spec import make_test_spec
 ROOT = Path(__file__).resolve().parents[1]
 CASES_TABLE = ROOT / "validation" / "data" / "module07_psfgen_expected.yaml"
 EXPECTED = ROOT / "validation" / "data" / "module10_prepare_expected.yaml"
+PROJECTION = ROOT / "validation" / "data" / "module10_levels_projection.yaml"
+"""Projection de M10.0 des comptes de l'audit, écrite avant le code : jamais régénérée."""
 RESULTS = ROOT / "validation" / "results" / "module10_prepare.yaml"
 
 NUMBER = re.compile(r"[0-9]+([.,][0-9]+)?(e-?[0-9]+)?")
@@ -123,18 +131,30 @@ def _result(sections: dict[str, Any], control: str) -> dict[str, Any] | None:
     return None
 
 
+def _reread(directory: Path) -> dict[str, Any]:
+    """Le rapport tel qu'il est écrit sur le disque : la seule source de ce qui est comparé."""
+    sections = yaml.safe_load((directory / "rapport.yaml").read_text(encoding="utf-8"))
+    assert isinstance(sections, dict), f"{directory / 'rapport.yaml'} : pas un dictionnaire"
+    return sections
+
+
 def _observed(sections: dict[str, Any]) -> dict[str, Any]:
-    """Ce que la table attendue compare, lu dans les sections du rapport."""
+    """Ce que la table attendue compare, lu dans les sections du `rapport.yaml` relu."""
     verdicts = sections["5_audit_et_niveaux"]["verdicts_par_niveau"]
     placed = sections["7_solvatation"]["placé"]
     charge = _result(sections, "inventory.net_charge")
+    built = sections["4_contrôles_par_étape"]["build.construct"]
     return {
-        "structure_controls": {
-            entry["check_id"]: entry["status"]
-            for entry in sections["4_contrôles_par_étape"]["build.construct"]
+        "structure_controls": {entry["check_id"]: entry["status"] for entry in built},
+        "structure_scopes": {
+            entry["check_id"]: entry["portée"] for entry in built if "portée" in entry
         },
         "levels": {
-            str(level): {"reached": verdict["atteint"], "counts": verdict["comptes"]}
+            str(level): {
+                "reached": verdict["atteint"],
+                "applicable": verdict["applicables"],
+                "counts": verdict["comptes"],
+            }
             for level, verdict in verdicts.items()
         },
         "files": len(sections["10_fichiers_produits"]),
@@ -336,8 +356,9 @@ def run_case(case: dict[str, Any], tools: PreparationTools, outdir: Path) -> dic
     entry["failure"] = result.failure
     if not result.succeeded:
         return entry
-    entry["observed"] = _observed(result.sections)
-    entry["minimization_without_verdict"] = _minimization(result.sections)
+    written_first = _reread(first)
+    entry["observed"] = _observed(written_first)
+    entry["minimization_without_verdict"] = _minimization(written_first)
 
     # Relance depuis le seul YAML du rapport (règle 8) : la configuration en est relue telle
     # quelle, sans retoucher un seul champ.
@@ -350,14 +371,16 @@ def run_case(case: dict[str, Any], tools: PreparationTools, outdir: Path) -> dic
     entry["second_failure"] = again.failure
     if not again.succeeded:
         return entry
-    entry["observed_second"] = _observed(again.sections)
-    entry["minimization_without_verdict_second"] = _minimization(again.sections)
+    written_second = _reread(second)
+    entry["observed_second"] = _observed(written_second)
+    entry["minimization_without_verdict_second"] = _minimization(written_second)
     entry["comparison"] = _compare(first, second)
     return entry
 
 
 FIELDS = (
     ("structure_controls", "cinq contrôles structure.*"),
+    ("structure_scopes", "portée écrite des verdicts (terminal_caps, chirality)"),
     ("levels", "verdicts de niveaux"),
     ("files", "fichiers produits"),
     ("net_charge", "charge relue dans le .psf"),
@@ -368,6 +391,41 @@ FIELDS = (
     ("stages", "étapes du rapport"),
 )
 """Champs comparés à la table attendue ; la minimisation n'y est pas (rapportée sans verdict)."""
+
+
+PROJECTED_KEYS = ("pass", "warn", "fail", "not_verified")
+"""Comptes que la projection de M10.0 fixe ; les non applicables n'y figurent pas."""
+
+
+def judge_projection(ledger: Ledger, entry: dict[str, Any], projection: dict[str, Any]) -> None:
+    """Comptes de l'audit relu dans `rapport.yaml`, aux niveaux 0 et 1, contre la projection
+    de M10.0 : un écart fait échouer la validation, en relevé comme en comparaison, et se
+    présente à Firas avant la PR (consigne du 23 décembre 2026, point 4)."""
+    name = f"cas {entry['case']} ({entry['sequence']})"
+    projected = projection["cases"].get(str(entry["case"]))
+    if projected is None:
+        ledger.check(f"{name} : présent dans la projection de M10.0", False, str(PROJECTION))
+        return
+    for passage, key in (("premier passage", "observed"), ("relance", "observed_second")):
+        observed = entry.get(key)
+        if observed is None:
+            ledger.check(f"{name} : {passage}, audit relu dans rapport.yaml", False, None)
+            continue
+        for level, wanted in projected.items():
+            found = observed["levels"].get(level)
+            shown = None
+            if found is not None:
+                shown = {
+                    "atteint": found["reached"],
+                    "applicables": found["applicable"],
+                    **{k: found["counts"].get(k) for k in PROJECTED_KEYS},
+                }
+            ledger.check(
+                f"{name} : {passage}, niveau {level} relu dans rapport.yaml égal à la "
+                "projection de M10.0",
+                shown == wanted,
+                {"relu": shown, "projeté": wanted},
+            )
 
 
 def judge(ledger: Ledger, entry: dict[str, Any], expected: dict[str, Any]) -> None:
@@ -493,10 +551,12 @@ def main() -> int:
     expected_table = (
         yaml.safe_load(EXPECTED.read_text(encoding="utf-8")) if EXPECTED.exists() else None
     )
+    projection = yaml.safe_load(PROJECTION.read_text(encoding="utf-8"))
     written: dict[str, Any] = {"version": 1, "cases": {}}
     for case in cases:
         entry = run_case(case, tools, base / f"cas{case['id']:02d}")
         report["cases"].append(entry)
+        judge_projection(ledger, entry, projection)
         observed = entry.get("observed")
         comparison = entry.get("comparison")
         if observed is not None and comparison is not None:
@@ -523,6 +583,11 @@ def main() -> int:
 
     if args.write:
         missing = [case["id"] for case in cases if str(case["id"]) not in written["cases"]]
+        astray = [c["check"] for c in ledger.checks if not c["ok"]]
+        if astray:
+            # Un écart à la projection se présente : il n'entre jamais dans la table attendue.
+            print("table attendue NON écrite : écart à la projection de M10.0")
+            missing = missing or [case["id"] for case in cases]
         if missing:
             # La table vient de deux passages réussis par cas, jamais d'un relevé incomplet.
             print(f"table attendue NON écrite : cas sans deux passages réussis {missing}")

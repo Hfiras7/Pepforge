@@ -481,6 +481,9 @@ def chirality(residues: Iterable[ObservedResidue], table: CcdTable | None = None
             else:
                 inverted.append(f"{where} (attendu {center.config} d'après le CCD)")
     details = {
+        # Compte des centres jugés (conformes et inversés), pour que le rapport le dise sans
+        # relire le texte des autres clés (consigne de Firas du 23 décembre 2026, M10.1).
+        "centres_jugés": str(conform + len(inverted)),
         "centres_conformes": str(conform),
         "centres_inversés": _join(inverted),
         "centres_non_jugés": _join(unjudged),
@@ -814,6 +817,10 @@ def cap_result(
     warned = [j.message for j in judged if j.status is Status.WARN]
     passed = [j.message for j in judged if j.status is Status.PASS]
     details = {
+        # Compte des groupes terminaux jugés : zéro pour un peptide aux deux extrémités libres,
+        # dont le `PASS` ne juge alors aucun groupe et que le rapport écrit comme tel
+        # (consigne de Firas du 23 décembre 2026, M10.1).
+        "groupes_jugés": str(len(judged)),
         "échecs": _join(failed),
         "avertissements": _join(warned),
         "conformes": _join(passed),
