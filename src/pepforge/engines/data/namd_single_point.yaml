@@ -53,6 +53,18 @@ settings:
       décision de Firas (15 décembre 2026, option a) ; écart au guide p. 87 (valeur
       positive demandée), NAMD 3.0.3 accepte 0 sans ligne signalée (relevé M7.2a.0) ;
       KINETIC et TEMP rapportés, non interprétés
+  - keyword: seed
+    value: "7"
+    source: >-
+      arbitrage de Firas du 23 décembre 2026 (Q-M10.0-3 (a)) : la graine est une valeur
+      déclarée avec sa source, jamais une constante du code, parce qu'aucune configuration
+      écrite par PepForge ne dépend de l'horloge (règle de Q-M9-31). Sans elle, NAMD en tire
+      une « pseudo-random value based on current UNIX clock time » (guide p. 87), relevée
+      différente d'un passage à l'autre en M10.0 (1798031764 puis 1798031919, cas 9), ce qui
+      faisait varier « Info: RANDOM NUMBER SEED » du journal. La valeur 7 est une convention,
+      celle qu'emploie déjà le `setup_seed` des phases d'installation de l'étape 9, et elle
+      est sans effet numérique ici : avec temperature 0 et run 0, aucune vitesse n'est tirée
+      (relevé avant et après, colonnes ENERGY identiques, M10.1).
 # Lignes d'en-tête de la configuration (commentaires), écrites telles quelles.
 header:
   - "Énergie en point unique, peptide libre dans le vide : CONTRÔLE, pas une simulation."

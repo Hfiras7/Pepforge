@@ -172,7 +172,13 @@ def test_versioned_logs_match_their_sha256(folder: Path) -> None:
 
 def test_settings_table_equals_the_m7_2a0_relevés_line_for_line(tmp_path: Path) -> None:
     """La configuration écrite porte les réglages des relevés de M7.2a.0 (cas01_a.namd), dans
-    le même ordre ; seuls changent les noms de fichiers."""
+    le même ordre ; seuls changent les noms de fichiers.
+
+    Une seule ligne s'y ajoute depuis M10.1, `seed 7`, juste après `temperature 0` : la graine
+    déclarée avec sa source dans `namd_single_point.yaml` (arbitrage de Firas du 23 décembre
+    2026, Q-M10.0-3 (a)). Le relevé de M7.2a.0 n'est pas retouché — c'est un relevé, pas une
+    attente — et l'ajout est écrit ici, à sa place, pour que la comparaison reste ligne à ligne.
+    """
     namd = write_namd_config(
         tmp_path, OUTPUT_PSF, OUTPUT_PDB, PRM, frozen_file_sha256("parameters")
     )
@@ -188,6 +194,7 @@ def test_settings_table_equals_the_m7_2a0_relevés_line_for_line(tmp_path: Path)
         "sp_cas01_a": f"{OUTPUT_DIR}/point_unique",
     }
     relevé = [[renamed.get(w, w) for w in words] for words in relevé]
+    relevé.insert(relevé.index(["temperature", "0"]) + 1, ["seed", "7"])
     assert written == relevé
     assert namd.parameters == tmp_path / PRM_NAME
     assert namd.parameters_sha256 == hashlib.sha256(PRM.read_bytes()).hexdigest()

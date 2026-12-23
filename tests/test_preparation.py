@@ -1,0 +1,528 @@
+"""Préparation complète en voie séquence, rapport et relance (étape 10, M10.1).
+
+Ce que la CI vérifie **sans** outil externe : le bloc `build` et les notes obligatoires de la
+configuration, l'étape de construction et les cinq contrôles `structure.*` qu'elle produit, les
+refus nommés (voie structure 3D, complexe, configuration incomplète), le rapport partiel à
+l'échec de chaque étape qui peut échouer sans outil, et la forme des deux fichiers du rapport.
+Les tests marqués `external` demandent psfgen (`PEPFORGE_PSFGEN`), NAMD (`PEPFORGE_NAMD3`) ou la
+boîte déclarée (`PEPFORGE_WATER_BOX`) et ne tournent qu'avec `--run-external`.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS
+from pepforge.checks.base import Status
+from pepforge.config import (
+    BuildSpec,
+    Engine,
+    PrepConfig,
+    ProtocolSpec,
+    SimulationGoal,
+    SolvationSpec,
+    StructureSelection,
+    ValidationLevel,
+)
+from pepforge.exceptions import ConfigurationError, PepForgeError, UnsupportedFeatureError
+from pepforge.io.sequence import SequenceNotation
+from pepforge.pipeline.build_checks import BUILD_CHECKS, BuildInput, BuildStage, built_ends
+from pepforge.pipeline.preparation import (
+    STRUCTURE_ROUTE_REFUSED,
+    PreparationTools,
+    run_preparation,
+)
+from pepforge.pipeline.stage import StageContext, run_stage
+from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+from pepforge.report.preparation import (
+    EXCLUDED_KEY,
+    REPORT_MARKDOWN,
+    REPORT_YAML,
+    SECTION_TITLES,
+    load_excluded_elements,
+    read_config_section,
+    write_report,
+)
+from protocol_test_spec import make_test_spec
+
+NOTES = {
+    "ph": "pH physiologique de l'étude",
+    "build.conformation": "hélice attendue pour ce peptide",
+    "build.rotamers": "forme règle de l'étape 5R",
+    "solvation.margin_angstrom": "marge d'essai, à sourcer",
+    "solvation.salt_concentration_molar": "0,15 M, force ionique physiologique",
+    "solvation.ion_solute_min_angstrom": "convention 5 Å",
+    "solvation.ion_ion_min_angstrom": "convention 5 Å",
+    "solvation.seed": "graine déclarée pour la reproductibilité",
+}
+"""Les huit notes obligatoires relevées en M10.0 pour ces deux cas (Q-M10.0-6 (a))."""
+
+SOLVATION = SolvationSpec(
+    box_shape="cube",
+    margin_angstrom=12.0,
+    salt_concentration_molar=0.15,
+    neutralize=True,
+    cation="sodium",
+    anion="chloride",
+    ion_count_method="cell_minus_solute_volume",
+    water_box="charmm_gui_9743015367",
+    water_box_tiling=True,
+    ion_solute_min_angstrom=5.0,
+    ion_ion_min_angstrom=5.0,
+    seed=1,
+)
+
+
+def _config(
+    sequence: str = "H-CG-OH",
+    *,
+    conformation: str = "alpha_helix",
+    rotamers: str = "rule",
+    level: ValidationLevel = ValidationLevel.FILE_CONFORMITY,
+    **kwargs: Any,
+) -> PrepConfig:
+    values: dict[str, Any] = {
+        "sequence": sequence,
+        "sequence_notation": "one_letter",
+        "engine": Engine.NAMD,
+        "forcefield": "charmm36m",
+        "water_model": "charmm_modified_tip3p",
+        "goal": SimulationGoal.FREE_PEPTIDE,
+        "ph": 7.4,
+        "build": BuildSpec(conformation=conformation, rotamers=rotamers),
+        "solvation": SOLVATION,
+        "protocol": make_test_spec(),
+        "validation_level": level,
+        "notes": dict(NOTES),
+    }
+    values.update(kwargs)
+    return PrepConfig(**values)
+
+
+def _built(config: PrepConfig, tmp_path: Path) -> tuple[StageContext, Any]:
+    context = StageContext(config=config, workdir=tmp_path)
+    peptide = run_stage(
+        SequenceInputStage(SequenceNotation(config.sequence_notation or "")),
+        config.sequence,
+        context,
+        PEPTIDE_CHECKS,
+    )
+    protonated = run_stage(ProtonationStage(), peptide, context, PROTONATION_CHECKS)
+    output = run_stage(BuildStage(), BuildInput(peptide, protonated), context, BUILD_CHECKS)
+    return context, output
+
+
+# --------------------------------------------------------- bloc build de la configuration
+
+
+def test_build_block_has_no_default_and_is_listed_as_an_open_decision() -> None:
+    """Q-M10-2 (a) : conformation et politique de rotamères sans défaut, listées."""
+    spec = BuildSpec()
+    assert spec.conformation is None and spec.rotamers is None
+    assert spec.missing_decisions() == ["conformation de départ", "politique de rotamères"]
+    missing = _config(build=BuildSpec()).missing_decisions()
+    assert "conformation de départ" in missing
+    assert "politique de rotamères" in missing
+
+
+def test_build_block_is_not_asked_for_an_imported_structure() -> None:
+    """Une structure importée n'est pas construite : son bloc `build` est sans objet."""
+    config = PrepConfig(
+        input_structure="1KV0.cif",
+        structure_selection=StructureSelection(
+            chains=("A",), sha256="0" * 64, revision="undeclared", model=1
+        ),
+    )
+    assert not any("conformation" in m for m in config.missing_decisions())
+
+
+def test_build_block_round_trips_through_yaml(tmp_path: Path) -> None:
+    config = _config(
+        build=BuildSpec(
+            conformation="extended",
+            rotamers="declared",
+            declared_rotamers={"LYS1": "mttt"},
+            proline_puckers={"PRO2": "UP"},
+        ),
+        notes={**NOTES, "build.proline_puckers": "pucker relevé dans la structure de départ"},
+    )
+    path = tmp_path / "config.yaml"
+    config.to_yaml(path)
+    assert PrepConfig.from_yaml(path) == config
+
+
+def test_an_unknown_rotamer_policy_is_refused_by_name() -> None:
+    with pytest.raises(ConfigurationError, match="politiques admises"):
+        BuildSpec.from_dict({"rotamers": "au_hasard"})
+
+
+def test_an_unknown_build_key_is_refused_never_ignored() -> None:
+    with pytest.raises(ConfigurationError, match="clés inconnues"):
+        BuildSpec.from_dict({"conformation": "extended", "rotamer": "rule"})
+
+
+# ------------------------------------------------------------- notes obligatoires (Q-M10-7)
+
+
+def test_each_decision_without_a_versioned_source_demands_a_note() -> None:
+    """Les huit notes relevées en M10.0 : sans elles, la configuration est incomplète."""
+    config = _config(notes={})
+    missing = config.missing_notes()
+    assert [key for key, _ in missing] == [
+        "ph",
+        "build.conformation",
+        "build.rotamers",
+        "solvation.margin_angstrom",
+        "solvation.salt_concentration_molar",
+        "solvation.ion_solute_min_angstrom",
+        "solvation.ion_ion_min_angstrom",
+        "solvation.seed",
+    ]
+    assert len(missing) == 8
+    with pytest.raises(ConfigurationError, match="note pour le pH de référence"):
+        config.require_complete()
+    assert _config().missing_notes() == []
+
+
+def test_an_imposed_protonation_state_demands_its_own_note() -> None:
+    config = _config("Ac-RGDS-NH2", protonation={"N": "nterm_neutral"})
+    assert ("protonation.N", "l'état de protonation imposé N") in config.missing_notes()
+    config.notes = {**NOTES, "protonation.N": "amine neutre imposée, mesure RMN"}
+    assert config.missing_notes() == []
+
+
+def test_an_empty_note_does_not_count_as_a_note() -> None:
+    config = _config(notes={**NOTES, "ph": "   "})
+    assert [key for key, _ in config.missing_notes()] == ["ph"]
+
+
+def test_a_decision_not_yet_taken_asks_for_no_note() -> None:
+    """La note justifie une valeur prise ; une valeur absente est déjà une décision manquante."""
+    config = _config(solvation=SolvationSpec(), notes={})
+    keys = [key for key, _ in config.missing_notes()]
+    assert not any(key.startswith("solvation.") for key in keys)
+    assert "ph" in keys
+
+
+# ------------------------------------------------------------ étape de construction (M10.1)
+
+
+def test_the_build_stage_judges_the_five_structure_controls(tmp_path: Path) -> None:
+    """Les cinq contrôles que l'audit rendait « demandé mais non exécuté » avant M10.1."""
+    context, _ = _built(_config("Ac-RGDS-NH2"), tmp_path)
+    results = context.check_results["build.construct"]
+    assert [r.check_id for r in results] == [
+        "structure.missing_heavy_atoms",
+        "structure.terminal_caps",
+        "structure.chirality",
+        "structure.hydrogens",
+        "structure.clashes_intrachain",
+    ]
+    assert all(r.status is Status.PASS for r in results), [r.message for r in results]
+
+
+def test_free_termini_are_a_pass_that_judges_nothing(tmp_path: Path) -> None:
+    """Relevé de M10.1 : un peptide à extrémités libres n'a aucun groupe à juger."""
+    context, _ = _built(_config("H-CG-OH"), tmp_path)
+    results = context.check_results["build.construct"]
+    caps = next(r for r in results if r.check_id == "structure.terminal_caps")
+    assert caps.status is Status.PASS
+    assert "extrémité(s) libre(s), sans groupe terminal à juger" in caps.message
+    assert "free_amine" in caps.details["extrémités_libres"]
+    assert caps.details["conformes"] == ""
+
+
+def test_built_caps_are_judged_on_their_atoms_and_their_measured_bond(tmp_path: Path) -> None:
+    _, output = _built(_config("Ac-RGDS-NH2"), tmp_path)
+    ends = built_ends(output)
+    sides = {side: (key, cap) for side, key, cap, _ in ends.ends}
+    assert sides["N"] == ("acetyl", "A:ACE0")
+    assert sides["C"] == ("amide", "A:NH25")
+    junctions = {side: junction for side, _, _, junction in ends.ends}
+    assert junctions["N"] is not None and junctions["C"] is not None
+    assert all(j.measurements for j in junctions.values() if j is not None)
+
+
+def test_a_cap_pulled_away_from_the_backbone_fails_its_bond(tmp_path: Path) -> None:
+    """Rien n'est supposé lié : la jonction est mesurée sur les coordonnées construites."""
+    from dataclasses import replace as _replace
+
+    from pepforge.pipeline.build_checks import built_terminal_caps
+
+    _, output = _built(_config("Ac-RGDS-NH2"), tmp_path)
+    moved = tuple(
+        _replace(atom, x=atom.x + 50.0) if atom.residue_id.label() == "A:ACE0" else atom
+        for atom in output.built.structure.atoms
+    )
+    structure = replace(output.built.structure, atoms=moved)
+    broken = replace(output, built=replace(output.built, structure=structure))
+    result = built_terminal_caps(broken)
+    assert result.status is Status.FAIL
+    assert "aucune liaison au résidu voisin" in result.message
+
+
+def test_a_missing_conformation_is_refused_by_name(tmp_path: Path) -> None:
+    config = _config(build=BuildSpec(rotamers="rule"))
+    context = StageContext(config=config, workdir=tmp_path)
+    peptide = run_stage(
+        SequenceInputStage(SequenceNotation("one_letter")), "H-CG-OH", context, PEPTIDE_CHECKS
+    )
+    protonated = run_stage(ProtonationStage(), peptide, context, PROTONATION_CHECKS)
+    with pytest.raises(ConfigurationError, match=re.escape("`build.conformation`")):
+        BuildStage().run(BuildInput(peptide, protonated), context)
+
+
+def test_a_refused_build_is_journalised_with_its_cause(tmp_path: Path) -> None:
+    """Le refus du constructeur passe tel quel, et le journal garde son type et son message."""
+    config = _config("Ac-RGDS-NH2", conformation="extended")
+    context = StageContext(config=config, workdir=tmp_path)
+    peptide = run_stage(
+        SequenceInputStage(SequenceNotation("one_letter")), "Ac-RGDS-NH2", context, PEPTIDE_CHECKS
+    )
+    protonated = run_stage(ProtonationStage(), peptide, context, PROTONATION_CHECKS)
+    with pytest.raises(PepForgeError):
+        BuildStage().run(BuildInput(peptide, protonated), context)
+    by_builder = [e for e in context.journal.entries if e.action == "build_refused"]
+    by_stage = [e for e in context.journal.entries if e.action == "build_stage_refused"]
+    assert len(by_builder) == 1 and len(by_stage) == 1
+    assert by_builder[0].parameters["refusal"] == "no_rotamer_without_overlap"
+    assert by_stage[0].parameters["conformation"] == "extended"
+    assert by_stage[0].parameters["rotamers"] == "rule"
+
+
+# ----------------------------------------------------------------- refus de `prepare`
+
+
+def test_an_imported_structure_is_refused_with_its_reason(tmp_path: Path) -> None:
+    config = PrepConfig(
+        input_structure="1KV0.cif",
+        structure_selection=StructureSelection(
+            chains=("A",), sha256="0" * 64, revision="undeclared", model=1
+        ),
+        engine=Engine.NAMD,
+        forcefield="charmm36m",
+        water_model="charmm_modified_tip3p",
+        goal=SimulationGoal.FREE_PEPTIDE,
+        ph=7.4,
+    )
+    with pytest.raises(UnsupportedFeatureError) as error:
+        run_preparation(config, tmp_path / "prep")
+    assert STRUCTURE_ROUTE_REFUSED in str(error.value)
+
+
+def test_a_complex_is_refused_until_step_12(tmp_path: Path) -> None:
+    config = _config(
+        goal=SimulationGoal.PEPTIDE_RECEPTOR_COMPLEX,
+        receptor="DCC",
+        notes={**NOTES},
+    )
+    with pytest.raises(UnsupportedFeatureError, match="étape 12"):
+        run_preparation(config, tmp_path / "prep")
+
+
+def test_an_incomplete_configuration_is_refused_before_the_first_stage(tmp_path: Path) -> None:
+    with pytest.raises(ConfigurationError, match="Configuration incomplète"):
+        run_preparation(_config(notes={}), tmp_path / "prep")
+    assert not (tmp_path / "prep" / REPORT_YAML).exists()
+
+
+def test_the_three_tool_options_go_together() -> None:
+    with pytest.raises(ConfigurationError, match="les trois valeurs vont ensemble"):
+        PreparationTools(psfgen=Path("psfgen")).toolchain()
+    assert PreparationTools().toolchain() is None
+
+
+# ------------------------------------------------------- rapport partiel, étape par étape
+
+
+def _partial(config: PrepConfig, tmp_path: Path) -> dict[str, Any]:
+    result = run_preparation(config, tmp_path / "prep", PreparationTools())
+    assert not result.succeeded
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["échec"] == result.failure
+    return result.failure or {}
+
+
+def test_a_failed_sequence_stops_at_the_first_stage(tmp_path: Path) -> None:
+    failure = _partial(_config("H-CZZ-OH"), tmp_path)
+    assert failure["étape"] == "séquence"
+
+
+def test_a_failed_protonation_is_reported_as_such(tmp_path: Path) -> None:
+    failure = _partial(
+        _config(
+            "H-CG-OH",
+            protonation={"1": "etat_inconnu"},
+            notes={**NOTES, "protonation.1": "x"},
+        ),
+        tmp_path,
+    )
+    assert failure["étape"] == "protonation"
+
+
+def test_a_refused_build_is_reported_as_such(tmp_path: Path) -> None:
+    failure = _partial(_config("Ac-RGDS-NH2", conformation="extended"), tmp_path)
+    assert failure["étape"] == "construction 3D"
+
+
+def test_a_refused_parametrisation_is_reported_as_such(tmp_path: Path) -> None:
+    """Peptide d'un seul résidu : refus nommé de l'adaptateur CHARMM36m (étape 6)."""
+    failure = _partial(_config("H-A-OH"), tmp_path)
+    assert failure["étape"] == "adaptateur CHARMM36m"
+
+
+def test_without_psfgen_the_topology_fails_as_not_executed(tmp_path: Path) -> None:
+    """Sans l'option psfgen et NAMD, les douze contrôles sont « non exécuté », jamais « non
+    vérifié » (M7.2b), et le niveau 0 n'est pas atteint."""
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    assert result.failure is not None
+    assert result.failure["étape"] == "topologie NAMD"
+    assert "option psfgen désactivée" in result.failure["message"]
+    verdict = result.sections["5_audit_et_niveaux"]["verdicts_par_niveau"][0]
+    assert verdict["atteint"] is False
+    statuses = {
+        r.check_id: r.status for r in result.results() if r.check_id.startswith("structure.")
+    }
+    assert statuses and all(status is Status.PASS for status in statuses.values())
+
+
+def test_the_partial_report_names_the_last_finished_stage(tmp_path: Path) -> None:
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    assert result.sections["dernière_étape_terminée"] == "topologie NAMD"
+    assert "4_contrôles_par_étape" in result.sections
+    assert set(result.sections["4_contrôles_par_étape"]) == {
+        "input.sequence",
+        "normalize.protonation",
+        "build.construct",
+        "topologie NAMD",
+    }
+
+
+# ----------------------------------------------------------------------------- rapport
+
+
+def test_the_report_writes_both_files_with_every_section(tmp_path: Path) -> None:
+    sections = {key: {"exemple": 1} for key in SECTION_TITLES if key != EXCLUDED_KEY}
+    paths = write_report(sections, tmp_path)
+    assert paths["yaml"].name == REPORT_YAML and paths["markdown"].name == REPORT_MARKDOWN
+    markdown = paths["markdown"].read_text(encoding="utf-8")
+    for title in SECTION_TITLES.values():
+        assert f"## {title}" in markdown
+    written = yaml.safe_load(paths["yaml"].read_text(encoding="utf-8"))
+    # La table des éléments exclus est versionnée : le rapport la porte toujours (Q-M10-4 (a)).
+    assert written == {**sections, EXCLUDED_KEY: load_excluded_elements()}
+
+
+def test_the_excluded_elements_table_holds_the_relevé_and_the_closed_shape() -> None:
+    """La seule forme qui ne varie plus est la graine, fixée en M10.1 (Q-M10.0-3 (a))."""
+    table = load_excluded_elements()
+    shapes = [shape for family in table["families"] for shape in family["shapes"]]
+    assert len(shapes) == len(set(shapes)) == 19
+    assert "Info: RANDOM NUMBER SEED     N" not in shapes
+    assert [entry["shape"] for entry in table["closed"]] == ["Info: RANDOM NUMBER SEED     N"]
+
+
+def test_an_unknown_section_is_written_too_never_lost(tmp_path: Path) -> None:
+    paths = write_report({"1_configuration": {}, "section_inconnue": "valeur"}, tmp_path)
+    assert "## section_inconnue" in paths["markdown"].read_text(encoding="utf-8")
+
+
+def test_the_report_carries_a_configuration_that_can_be_read_back(tmp_path: Path) -> None:
+    """Règle 8 : une préparation se relance depuis le seul fichier produit par le rapport."""
+    config = _config("Ac-RGDS-NH2")
+    write_report({"1_configuration": config.to_dict()}, tmp_path)
+    assert PrepConfig.from_dict(read_config_section(tmp_path / REPORT_YAML)) == config
+
+
+def test_a_plain_configuration_file_is_accepted_too(tmp_path: Path) -> None:
+    config = _config()
+    path = tmp_path / "config.yaml"
+    config.to_yaml(path)
+    assert PrepConfig.from_dict(read_config_section(path)) == config
+
+
+def test_the_report_files_are_excluded_from_their_own_inventory(tmp_path: Path) -> None:
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    listed = {entry["fichier"] for entry in result.sections["10_fichiers_produits"]}
+    assert REPORT_YAML not in listed and REPORT_MARKDOWN not in listed
+
+
+def test_the_report_says_that_a_note_is_not_a_source(tmp_path: Path) -> None:
+    """Q-M10.0-6 : les distances minimales des ions restent « règle provisoire, à sourcer »."""
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    section = result.sections["notes_obligatoires"]
+    assert set(section["une_note_ne_vaut_pas_source"]) == {
+        "solvation.ion_solute_min_angstrom",
+        "solvation.ion_ion_min_angstrom",
+    }
+    for text in section["une_note_ne_vaut_pas_source"].values():
+        assert "à sourcer" in text
+    assert "à sourcer" in result.sections["7_solvatation"]["distances_des_ions"]
+
+
+# ------------------------------------------------------------------- tests external
+
+
+@pytest.mark.external
+def test_the_solvation_fails_without_its_water_box(tmp_path: Path) -> None:
+    """psfgen réel, boîte absente : sept contrôles « non exécuté », rapport partiel."""
+    psfgen, namd3 = os.environ.get("PEPFORGE_PSFGEN"), os.environ.get("PEPFORGE_NAMD3")
+    if not psfgen or not namd3:
+        pytest.skip("PEPFORGE_PSFGEN ou PEPFORGE_NAMD3 non déclaré : outils figés introuvables")
+    tools = PreparationTools(
+        psfgen=Path(psfgen), namd3=Path(namd3), platform="Linux-x86_64-multicore"
+    )
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", tools)
+    assert result.failure is not None
+    assert result.failure["étape"] == "solvatation NAMD"
+    assert "non exécuté" in result.failure["message"]
+
+
+@pytest.mark.external
+def test_an_incomplete_protocol_stops_at_the_protocol_stage(tmp_path: Path) -> None:
+    """psfgen et boîte réels, `ProtocolSpec` vide : refus nommé de l'écrivain du protocole."""
+    psfgen = os.environ.get("PEPFORGE_PSFGEN")
+    namd3 = os.environ.get("PEPFORGE_NAMD3")
+    box = os.environ.get("PEPFORGE_WATER_BOX")
+    if not psfgen or not namd3 or not box:
+        pytest.skip("PEPFORGE_PSFGEN, PEPFORGE_NAMD3 ou PEPFORGE_WATER_BOX non déclaré")
+    tools = PreparationTools(
+        psfgen=Path(psfgen),
+        namd3=Path(namd3),
+        platform="Linux-x86_64-multicore",
+        water_box=Path(box),
+    )
+    result = run_preparation(_config("H-CG-OH", protocol=ProtocolSpec()), tmp_path / "prep", tools)
+    assert result.failure is not None
+    assert result.failure["étape"] == "protocole NAMD"
+
+
+@pytest.mark.external
+def test_level_1_is_reached_on_a_reference_peptide(tmp_path: Path) -> None:
+    """Q-M10-6 (a) : le niveau 1 montré atteint, outils figés et boîte déclarée."""
+    psfgen = os.environ.get("PEPFORGE_PSFGEN")
+    namd3 = os.environ.get("PEPFORGE_NAMD3")
+    box = os.environ.get("PEPFORGE_WATER_BOX")
+    if not psfgen or not namd3 or not box:
+        pytest.skip("PEPFORGE_PSFGEN, PEPFORGE_NAMD3 ou PEPFORGE_WATER_BOX non déclaré")
+    tools = PreparationTools(
+        psfgen=Path(psfgen),
+        namd3=Path(namd3),
+        platform="Linux-x86_64-multicore",
+        water_box=Path(box),
+    )
+    result = run_preparation(
+        _config("H-CG-OH", level=ValidationLevel.NUMERIC_COHERENCE), tmp_path / "prep", tools
+    )
+    assert result.succeeded, result.failure
+    verdicts = result.sections["5_audit_et_niveaux"]["verdicts_par_niveau"]
+    assert verdicts[0]["atteint"] is True
+    assert verdicts[1]["atteint"] is True
+    assert verdicts[1]["comptes"]["fail"] == 0

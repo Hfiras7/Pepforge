@@ -1,0 +1,161 @@
+"""Rapport d'une préparation : `rapport.yaml` et `rapport.md` (étape 10, Q-M10.0-5 (a)).
+
+Deux fichiers, le même contenu :
+
+- `rapport.yaml` porte tout, relisible par la machine, **configuration rejouable comprise** :
+  la règle 8 du projet veut qu'une préparation se relance à partir du seul fichier produit par
+  le rapport, et l'interface de l'étape 16 lira ce même YAML ;
+- `rapport.md` est la même chose en lecture humaine, section par section.
+
+Le module ne juge rien et ne calcule rien : il écrit les sections que l'enchaînement lui donne
+(`pepforge.pipeline.preparation`). C'est voulu — `report` ne dépend pas de `pipeline` (matrice
+de dépendances, `tests/test_architecture.py`), donc aucun contrôle ne peut être rendu ici.
+
+Le rapport est réécrit après **chaque** étape : à un échec, le fichier sur le disque est le
+rapport partiel, avec la dernière étape terminée et la cause de l'arrêt (Q-M10-5 (a)).
+"""
+
+from __future__ import annotations
+
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+REPORT_YAML = "rapport.yaml"
+REPORT_MARKDOWN = "rapport.md"
+REPORT_FILES: tuple[str, ...] = (REPORT_YAML, REPORT_MARKDOWN)
+"""Fichiers du rapport, exclus de l'inventaire : un fichier ne porte pas sa propre empreinte."""
+
+EXCLUDED_FILE = Path(__file__).with_name("data") / "excluded_elements.yaml"
+"""Table versionnée des éléments exclus de la comparaison de deux passages (Q-M10-4 (a))."""
+
+CONFIG_KEY = "1_configuration"
+"""Section qui porte la configuration rejouable ; `pepforge prepare` la relit telle quelle."""
+
+EXCLUDED_KEY = "éléments_exclus_de_la_comparaison"
+
+SECTION_TITLES: dict[str, str] = {
+    "1_configuration": "Configuration complète (rejouable telle quelle)",
+    "2_voie_et_objectif": "Voie d'entrée et objectif",
+    "3_journal": "Journal des opérations",
+    "4_contrôles_par_étape": "Résultats de tous les contrôles, par étape",
+    "5_audit_et_niveaux": "Audit et verdict par niveau",
+    "6_outils_et_matériel": "Versions des outils et matériel",
+    "7_solvatation": "Solvatation",
+    "8_contrôles_de_dernier_recours": "Contrôles de dernier recours",
+    "9_à_vérifier_à_la_main": "Points à vérifier à la main",
+    "10_fichiers_produits": "Fichiers produits",
+    "notes_obligatoires": "Notes obligatoires et décisions sans source",
+    EXCLUDED_KEY: "Éléments exclus de la comparaison de deux passages",
+    "échec": "Échec : la préparation s'est arrêtée",
+    "dernière_étape_terminée": "Dernière étape terminée",
+}
+"""Les dix sections de la table attendue de M10.0, plus les notes et l'échec éventuel."""
+
+_PREAMBLE = (
+    "Rapport écrit par PepForge. Les sections suivent la table attendue de M10.0 "
+    "(étape 10). Le YAML du même dossier (`rapport.yaml`) porte le même contenu et "
+    "la configuration rejouable."
+)
+
+
+@cache
+def load_excluded_elements() -> dict[str, Any]:
+    """Table versionnée des éléments exclus de la comparaison, relue telle quelle.
+
+    Le rapport la porte pour que personne n'ait à la retrouver : ce sont les seules différences
+    relevées entre deux passages d'une même préparation, et aucune n'est une valeur scientifique
+    (M10.0 puis M10.1, deux passages réels par cas).
+    """
+    data = yaml.safe_load(EXCLUDED_FILE.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or "families" not in data:
+        raise ValueError(f"{EXCLUDED_FILE} : table des éléments exclus illisible")
+    return data
+
+
+def write_report(sections: dict[str, Any], directory: Path) -> dict[str, Path]:
+    """Écrit `rapport.yaml` et `rapport.md` dans `directory` ; retourne les deux chemins.
+
+    Les sections sont écrites dans l'ordre de `SECTION_TITLES`, puis toute section supplémentaire
+    dans son ordre d'arrivée : une section inconnue du titre est écrite quand même, jamais
+    perdue.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    ordered = _ordered({**sections, EXCLUDED_KEY: load_excluded_elements()})
+    yaml_path = directory / REPORT_YAML
+    yaml_path.write_text(
+        yaml.safe_dump(ordered, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8"
+    )
+    md_path = directory / REPORT_MARKDOWN
+    md_path.write_text(_markdown(ordered), encoding="utf-8")
+    return {"yaml": yaml_path, "markdown": md_path}
+
+
+def read_config_section(path: Path) -> dict[str, Any]:
+    """Configuration rejouable lue dans un rapport (`rapport.yaml`), pour relancer la préparation.
+
+    Accepte aussi un fichier de configuration ordinaire : si la section du rapport n'y est pas,
+    le document entier **est** la configuration. Un document qui n'est pas un dictionnaire, ou
+    dont la section de configuration n'en est pas un, est refusé sans être deviné.
+    """
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} ne contient pas un dictionnaire YAML")
+    if CONFIG_KEY not in data:
+        return data
+    config = data[CONFIG_KEY]
+    if not isinstance(config, dict):
+        raise ValueError(f"{path} : la section `{CONFIG_KEY}` n'est pas un dictionnaire")
+    return config
+
+
+def _ordered(sections: dict[str, Any]) -> dict[str, Any]:
+    known = [key for key in SECTION_TITLES if key in sections]
+    extra = [key for key in sections if key not in SECTION_TITLES]
+    return {key: sections[key] for key in (*known, *extra)}
+
+
+def _markdown(sections: dict[str, Any]) -> str:
+    lines = ["# Rapport de préparation PepForge", "", _PREAMBLE, ""]
+    for key, value in sections.items():
+        lines.append(f"## {SECTION_TITLES.get(key, key)}")
+        lines.append("")
+        lines.extend(_render(value, 0))
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
+def _render(value: Any, depth: int) -> list[str]:
+    """Rend une valeur en Markdown : listes à puces et paires clé-valeur, sans rien résumer."""
+    pad = "  " * depth
+    if isinstance(value, dict):
+        lines: list[str] = []
+        for key, item in value.items():
+            if isinstance(item, dict | list) and item:
+                lines.append(f"{pad}- **{key}** :")
+                lines.extend(_render(item, depth + 1))
+            else:
+                lines.append(f"{pad}- **{key}** : {_scalar(item)}")
+        return lines
+    if isinstance(value, list):
+        lines = []
+        for item in value:
+            if isinstance(item, dict | list) and item:
+                lines.append(f"{pad}-")
+                lines.extend(_render(item, depth + 1))
+            else:
+                lines.append(f"{pad}- {_scalar(item)}")
+        return lines
+    return [f"{pad}{_scalar(value)}"]
+
+
+def _scalar(value: Any) -> str:
+    if value is None:
+        return "aucun"
+    if isinstance(value, bool):
+        return "oui" if value else "non"
+    if isinstance(value, list | dict) and not value:
+        return "aucun"
+    return str(value)

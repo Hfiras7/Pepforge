@@ -1,0 +1,510 @@
+"""Enchaînement complet d'une préparation en voie séquence (étape 10, M10.1).
+
+C'est l'orchestration qui manquait : jusqu'ici chaque étape existait et se laissait exécuter
+par `run_stage`, mais rien ne les enchaînait, et la CLI n'offrait aucune commande pour les
+lancer toutes (`pepforge prepare`). L'ordre est celui relevé en M10.0 :
+
+    séquence → protonation → construction 3D → adaptateur CHARMM36m → topologie NAMD
+    → solvatation → protocole NAMD
+
+puis l'audit et le verdict de chaque niveau jusqu'au niveau demandé.
+
+Règles tenues ici :
+
+- **Voie séquence seule** (Q-M10-1 (a)) : une structure importée est refusée par une erreur
+  nommée, parce que sa correction (étape 5R-b) n'est pas commencée.
+- **Aucune décision prise à la place de l'utilisateur** : la configuration incomplète est
+  refusée avant la première étape, avec la liste de ce qui manque (`missing_decisions`, notes
+  obligatoires comprises).
+- **Rapport partiel** (Q-M10-5 (a)) : chaque étape verse sa section dès qu'elle se termine, et
+  le rapport est réécrit sur le disque après chacune. À un échec, le rapport nomme l'étape, le
+  type d'erreur et son message, et l'audit rend les contrôles demandés « demandé mais non
+  exécuté ».
+- **Outils hors du YAML** (Q-M10-3 (a)) : les chemins de psfgen, de NAMD et de la boîte d'eau,
+  et la plateforme, arrivent par la CLI (`PreparationTools`), jamais par la configuration, pour
+  qu'un même YAML se relance sous Linux comme sous Windows.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.metadata
+import os
+import platform
+import subprocess
+import sys
+from collections.abc import Callable, Sequence
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS
+from pepforge.checks.base import CheckResult, Status
+from pepforge.checks.levels import audit, level_verdict
+from pepforge.config import (
+    SOLVATION_NOTE_LABELS,
+    InputRoute,
+    PrepConfig,
+    SimulationGoal,
+    ValidationLevel,
+)
+from pepforge.core.peptide import Peptide
+from pepforge.engines.namd import NamdWriter
+from pepforge.engines.namd_tools import NamdToolchain
+from pepforge.exceptions import ConfigurationError, PepForgeError, UnsupportedFeatureError
+from pepforge.forcefields.charmm36m import Charmm36mAdapter
+from pepforge.io.sequence import SequenceNotation
+from pepforge.pipeline.build_checks import BUILD_CHECKS, BuildInput, BuildOutput, BuildStage
+from pepforge.pipeline.protocol_checks import ProtocolStage, protocol_stage_checks
+from pepforge.pipeline.solvation_checks import SOLVATION_CHECKS, SolvationOutput, SolvationStage
+from pepforge.pipeline.stage import StageContext, run_stage
+from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+from pepforge.pipeline.topology_checks import (
+    TopologyInput,
+    TopologyOutput,
+    TopologyStage,
+    stage_checks,
+)
+from pepforge.report.journal import Journal
+from pepforge.report.preparation import REPORT_FILES, write_report
+
+STRUCTURE_ROUTE_REFUSED = (
+    "voie structure 3D : `pepforge prepare` ne prépare aujourd'hui qu'un peptide bâti depuis "
+    "une séquence (étape 10, Q-M10-1 (a)). La correction d'une structure importée et la "
+    "substitution dans un peptide tiré d'un complexe sont l'étape 5R-b, non commencée ; "
+    "`pepforge inspect` lit et juge déjà une structure importée."
+)
+
+CHEMICAL_ROUTE_REFUSED = (
+    "voie structure chimique : non disponible avant l'étape 11A (aucune configuration ne peut "
+    "la déclarer)"
+)
+
+ION_DISTANCE_LIMITATION = (
+    "règle provisoire, à sourcer : les distances minimales de placement des ions n'ont aucune "
+    "source publiée ; la note de la configuration les justifie mais ne les source pas "
+    "(arbitrage de Firas du 23 décembre 2026, Q-M10.0-6)"
+)
+"""Une note ne vaut jamais source : écrit dans le rapport à côté de ces deux valeurs."""
+
+
+@dataclass(frozen=True)
+class PreparationTools:
+    """Outils et matériel passés par la ligne de commande, jamais par le YAML (Q-M10-3 (a))."""
+
+    psfgen: Path | None = None
+    namd3: Path | None = None
+    platform: str | None = None
+    water_box: Path | None = None
+
+    def toolchain(self) -> NamdToolchain | None:
+        """Chaîne d'outils figée, ou `None` si l'option psfgen et NAMD n'est pas demandée.
+
+        Les trois vont ensemble : sans plateforme déclarée, aucun SHA-256 figé ne peut être
+        vérifié, donc aucun outil n'est lancé (arbitrage de Firas du 9 décembre 2026).
+        """
+        if self.psfgen is None and self.namd3 is None:
+            return None
+        if self.psfgen is None or self.namd3 is None or self.platform is None:
+            raise ConfigurationError(
+                "option psfgen et NAMD : les trois valeurs vont ensemble "
+                "(--psfgen, --namd3, --platform) ; "
+                f"donné : psfgen={self.psfgen}, namd3={self.namd3}, plateforme={self.platform}"
+            )
+        return NamdToolchain(self.platform, psfgen=self.psfgen, namd3=self.namd3)
+
+
+@dataclass
+class PreparationResult:
+    """Ce qu'une préparation a produit : ses sections de rapport, son contexte, son échec."""
+
+    config: PrepConfig
+    context: StageContext
+    sections: dict[str, Any]
+    failure: dict[str, str] | None = None
+    report_paths: dict[str, Path] = field(default_factory=dict)
+    outputs: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def succeeded(self) -> bool:
+        return self.failure is None
+
+    def results(self) -> list[CheckResult]:
+        return [r for rs in self.context.check_results.values() for r in rs]
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _git(workdir: Path, *args: str) -> str:
+    """Sortie d'une commande git dans le dépôt de PepForge, ou `non relevé`."""
+    try:
+        done = subprocess.run(
+            ["git", *args],
+            cwd=Path(__file__).resolve().parents[3],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "non relevé"
+    return done.stdout.strip() if done.returncode == 0 else "non relevé"
+
+
+def _versions() -> dict[str, str]:
+    versions: dict[str, str] = {}
+    for dist in ("pepforge", "gemmi", "PyYAML", "numpy"):
+        try:
+            versions[dist] = importlib.metadata.version(dist)
+        except importlib.metadata.PackageNotFoundError:
+            versions[dist] = "absent"
+    return versions
+
+
+def _tool_section(tools: PreparationTools, workdir: Path) -> dict[str, Any]:
+    """Section 6 : outils figés (chemin et SHA-256 relus), machine et versions.
+
+    Le matériel vient de la bibliothèque standard (Q-M10-3 (a)) : ce qu'elle ne donne pas est
+    écrit « non relevé », jamais deviné ni complété par une dépendance nouvelle.
+    """
+    section: dict[str, Any] = {
+        "python": sys.version.split()[0],
+        "plateforme_python": platform.platform(),
+        "machine": platform.machine() or "non relevé",
+        "processeur": platform.processor() or "non relevé",
+        "coeurs_logiques": os.cpu_count() or "non relevé",
+        "paquets": _versions(),
+        "git_head": _git(workdir, "rev-parse", "HEAD"),
+        "git_arbre_propre": _git(workdir, "status", "--porcelain") == "",
+        "plateforme_namd_declaree": tools.platform or "aucune (option désactivée)",
+    }
+    declared = (
+        ("psfgen", tools.psfgen),
+        ("namd3", tools.namd3),
+        ("boite_eau", tools.water_box),
+    )
+    for name, path in declared:
+        if path is None:
+            section[name] = "non fourni (option désactivée)"
+        elif path.exists():
+            section[name] = {"chemin": str(path), "sha256": _sha256(path)}
+        else:
+            section[name] = {"chemin": str(path), "sha256": "fichier absent"}
+    return section
+
+
+def _results_section(context: StageContext) -> dict[str, Any]:
+    """Section 4 : tous les résultats de contrôle, étape par étape, dans l'ordre d'exécution."""
+    return {
+        stage: [
+            {
+                "check_id": r.check_id,
+                "status": r.status.value,
+                "message": r.message,
+                "details": dict(r.details),
+            }
+            for r in results
+        ]
+        for stage, results in context.check_results.items()
+    }
+
+
+def _audit_section(config: PrepConfig, results: Sequence[CheckResult]) -> dict[str, Any]:
+    """Section 5 : audit du niveau demandé et verdict de chaque niveau jusqu'à lui."""
+    route, goal = config.input_route(), config.goal
+    # `run_preparation` a déjà refusé une voie absente et un objectif autre que le peptide libre.
+    assert route is not None and goal is not None
+    level = config.validation_level
+    verdicts: dict[int, Any] = {}
+    for value in range(int(level) + 1):
+        verdict = level_verdict(ValidationLevel(value), results, route, goal)
+        verdicts[value] = {
+            "atteint": verdict.reached,
+            "bloqué": verdict.blocked,
+            "applicables": verdict.applicable,
+            "comptes": {status.value: count for status, count in verdict.counts.items()},
+            "message": verdict.message,
+            "étapes_attendues": {k: list(v) for k, v in verdict.awaiting_steps.items()},
+        }
+    return {
+        "niveau_demandé": int(level),
+        "audit": [
+            {
+                "check_id": r.check_id,
+                "status": r.status.value,
+                "message": r.message,
+                "details": dict(r.details),
+            }
+            for r in audit(level, results, route, goal)
+        ],
+        "verdicts_par_niveau": verdicts,
+    }
+
+
+def _manual_section(result_list: Sequence[CheckResult], notes: Sequence[str]) -> dict[str, Any]:
+    """Section 9 : ce qu'il reste à relire à la main, jamais un verdict.
+
+    Trois sources, nommées séparément : les avertissements et les « non vérifié » des contrôles,
+    les notes sans verdict des étapes (termes à joker, NBFIX, `CT2` sans CMAP, pavage, densité
+    finale, exception versionnée appliquée à un lancement), et les limitations déclarées par les
+    étapes de construction.
+    """
+    return {
+        "avertissements": [
+            f"{r.check_id} : {r.message}" for r in result_list if r.status is Status.WARN
+        ],
+        "non_vérifiés": [
+            f"{r.check_id} : {r.message}" for r in result_list if r.status is Status.NOT_VERIFIED
+        ],
+        "notes_sans_verdict": list(notes),
+    }
+
+
+def _files_section(workdir: Path) -> list[dict[str, Any]]:
+    """Section 10 : inventaire des fichiers produits, taille et SHA-256.
+
+    Le rapport lui-même en est exclu : il est écrit après chaque étape, donc son empreinte
+    changerait à chaque écriture, et il ne peut pas porter la sienne.
+    """
+    entries: list[dict[str, Any]] = []
+    for path in sorted(p for p in workdir.rglob("*") if p.is_file()):
+        relative = path.relative_to(workdir)
+        if str(relative) in REPORT_FILES:
+            continue
+        entries.append(
+            {"fichier": str(relative), "octets": path.stat().st_size, "sha256": _sha256(path)}
+        )
+    return entries
+
+
+def _solvation_section(output: SolvationOutput | None, config: PrepConfig) -> dict[str, Any]:
+    """Section 7 : la solvatation demandée et le système réellement placé."""
+    section: dict[str, Any] = {
+        "demandé": asdict(config.solvation),
+        "distances_des_ions": ION_DISTANCE_LIMITATION,
+    }
+    if output is None or output.system is None:
+        section["placé"] = "non exécuté"
+        return section
+    system = output.system
+    section["placé"] = {
+        "côté_angstrom": f"{system.side:.4f}",
+        "étendue_angstrom": f"{system.extent:.4f}",
+        "volume_soluté_angstrom3": f"{system.solute_volume:.2f}",
+        "paires_de_sel": system.salt_pairs,
+        "paires_de_sel_exactes": f"{system.salt_pairs_exact:.4f}",
+        "pavé": system.tiled,
+        "comptes": dict(system.counts),
+        "notes": list(system.notes),
+    }
+    return section
+
+
+def _notes_section(config: PrepConfig) -> dict[str, Any]:
+    """Les notes obligatoires et ce qu'elles justifient (Q-M10-7 (a), Q-M10.0-6).
+
+    Une note ne vaut pas source : les deux distances minimales des ions gardent leur mention
+    « règle provisoire, à sourcer » à côté de la note de l'utilisateur.
+    """
+    notes = {key: value for key, value in config.notes.items()}
+    sans_source = {
+        f"solvation.{key}": ION_DISTANCE_LIMITATION
+        for key in ("ion_solute_min_angstrom", "ion_ion_min_angstrom")
+        if getattr(config.solvation, key) is not None
+    }
+    return {
+        "notes_de_la_configuration": notes,
+        "décisions_sans_note": [
+            {"clé": key, "décision": label} for key, label in config.missing_notes()
+        ],
+        "une_note_ne_vaut_pas_source": sans_source,
+        "champs_de_solvatation_sans_source": list(SOLVATION_NOTE_LABELS),
+    }
+
+
+def _check_route(config: PrepConfig) -> None:
+    """Refuse toute voie que l'étape 10 ne couvre pas, par une erreur nommée."""
+    route = config.input_route()
+    if route is InputRoute.STRUCTURE_3D:
+        raise UnsupportedFeatureError(STRUCTURE_ROUTE_REFUSED)
+    if route is InputRoute.CHEMICAL_STRUCTURE:
+        raise UnsupportedFeatureError(CHEMICAL_ROUTE_REFUSED)
+    if route is None:
+        raise ConfigurationError(
+            "aucune entrée dans la configuration : ni `sequence` ni `input_structure`"
+        )
+
+
+def run_preparation(
+    config: PrepConfig,
+    workdir: Path,
+    tools: PreparationTools | None = None,
+    *,
+    journal: Journal | None = None,
+    write: bool = True,
+) -> PreparationResult:
+    """Enchaîne toutes les étapes d'une préparation et écrit son rapport.
+
+    Ne corrige rien et ne complète rien : la première étape qui échoue arrête l'enchaînement, et
+    le rapport partiel nomme l'étape, le type d'erreur et son message. Le `PepForgeError` n'est
+    pas relancé : il est rapporté, et `PreparationResult.succeeded` dit si la préparation est
+    allée au bout. Toute autre exception (défaut de PepForge) remonte telle quelle.
+    """
+    tools = tools or PreparationTools()
+    _check_route(config)
+    config.require_complete()
+    if config.goal is not SimulationGoal.FREE_PEPTIDE:
+        raise UnsupportedFeatureError(
+            f"objectif {config.goal.value if config.goal else 'absent'} : `pepforge prepare` ne "
+            "prépare qu'un peptide libre (le complexe peptide–récepteur est l'étape 12)"
+        )
+    workdir.mkdir(parents=True, exist_ok=True)
+    context = StageContext(config=config, workdir=workdir, journal=journal or Journal())
+    toolchain = tools.toolchain()
+    sections: dict[str, Any] = {
+        "1_configuration": config.to_dict(),
+        "2_voie_et_objectif": {
+            "voie_d_entrée": route.value if (route := config.input_route()) else None,
+            "objectif": config.goal.value if config.goal else None,
+            "niveau_demandé": int(config.validation_level),
+            "option_psfgen_et_namd": toolchain is not None,
+            "boîte_d_eau_fournie": tools.water_box is not None,
+        },
+        "7_solvatation": _solvation_section(None, config),
+        "notes_obligatoires": _notes_section(config),
+    }
+    result = PreparationResult(config=config, context=context, sections=sections)
+    notes: list[str] = []
+
+    def finish(stage: str) -> None:
+        """Verse les sections qui dépendent du contexte, après chaque étape (rapport partiel)."""
+        sections["3_journal"] = context.journal.as_list()
+        sections["4_contrôles_par_étape"] = _results_section(context)
+        sections["5_audit_et_niveaux"] = _audit_section(config, result.results())
+        sections["6_outils_et_matériel"] = _tool_section(tools, workdir)
+        sections["8_contrôles_de_dernier_recours"] = _last_resort(result.results())
+        sections["9_à_vérifier_à_la_main"] = _manual_section(result.results(), notes)
+        sections["10_fichiers_produits"] = _files_section(workdir)
+        sections["dernière_étape_terminée"] = stage
+        if write:
+            result.report_paths = write_report(sections, workdir)
+
+    def step(name: str, action: Callable[[], Any]) -> Any:
+        try:
+            value = action()
+        except PepForgeError as error:
+            result.failure = {
+                "étape": name,
+                "type": type(error).__name__,
+                "message": str(error),
+            }
+            context.journal.record(
+                "preparation_failed",
+                "préparation arrêtée : l'étape a échoué",
+                stage=name,
+                error_type=type(error).__name__,
+                error=str(error),
+            )
+            sections["échec"] = result.failure
+            finish(name)
+            raise _StopError from None
+        result.outputs[name] = value
+        finish(name)
+        return value
+
+    try:
+        sequence = config.sequence
+        assert sequence is not None  # voie séquence : `_check_route` l'a déjà exigée
+        peptide: Peptide = step(
+            "séquence",
+            lambda: run_stage(
+                SequenceInputStage(SequenceNotation(config.sequence_notation or "")),
+                sequence,
+                context,
+                PEPTIDE_CHECKS,
+            ),
+        )
+        protonated = step(
+            "protonation",
+            lambda: run_stage(ProtonationStage(), peptide, context, PROTONATION_CHECKS),
+        )
+        built: BuildOutput = step(
+            "construction 3D",
+            lambda: run_stage(BuildStage(), BuildInput(peptide, protonated), context, BUILD_CHECKS),
+        )
+        parameters = step(
+            "adaptateur CHARMM36m",
+            lambda: Charmm36mAdapter().parametrize(protonated),
+        )
+        topology: TopologyOutput = step(
+            "topologie NAMD",
+            lambda: run_stage(
+                TopologyStage(NamdWriter(toolchain)),
+                TopologyInput(built.built.structure, protonated, parameters),
+                context,
+                stage_checks(config.validation_level),
+            ),
+        )
+        notes.extend(topology.files.notes)
+        solvated: SolvationOutput = step(
+            "solvatation NAMD",
+            lambda: run_stage(
+                SolvationStage(NamdWriter(toolchain), tools.water_box),
+                topology.files,
+                context,
+                SOLVATION_CHECKS,
+            ),
+        )
+        notes.extend(solvated.files.notes)
+        sections["7_solvatation"] = _solvation_section(solvated, config)
+        protocol = step(
+            "protocole NAMD",
+            lambda: run_stage(
+                ProtocolStage(toolchain),
+                solvated,
+                context,
+                protocol_stage_checks(config.validation_level),
+            ),
+        )
+        if protocol.files is not None:
+            notes.extend(protocol.files.notes)
+        finish("protocole NAMD")
+    except _StopError:
+        return result
+    return result
+
+
+class _StopError(Exception):
+    """Arrêt interne de l'enchaînement : l'échec est déjà rapporté dans le rapport partiel."""
+
+
+def _last_resort(results: Sequence[CheckResult]) -> dict[str, Any]:
+    """Section 8 : les contrôles de dernier recours, relus sur ce que les outils ont produit.
+
+    Ce sont ceux qui ne croient aucun calcul interne : la charge relue dans le `.psf`, celle
+    qu'attend le script, et les énergies rendues par NAMD. Un contrôle absent des résultats est
+    écrit « non exécuté », jamais passé sous silence.
+    """
+    wanted = (
+        "inventory.net_charge",
+        "script.net_charge",
+        "energy.single_point",
+        "energy.single_point_pme",
+        "energy.minimization",
+    )
+    found = {r.check_id: r for r in results}
+    out: dict[str, Any] = {}
+    for control in wanted:
+        result = found.get(control)
+        out[control] = (
+            "non exécuté par cette préparation"
+            if result is None
+            else {
+                "status": result.status.value,
+                "message": result.message,
+                "details": dict(result.details),
+            }
+        )
+    return out

@@ -37,8 +37,10 @@ from pepforge.io.sequence import SequenceNotation, format_sequence, parse_sequen
 from pepforge.io.structure import declared_revision, read_structure, read_structure_url
 from pepforge.io.structure_inventory import inventory
 from pepforge.pipeline import StageContext, StructureInput, StructureInputStage
+from pepforge.pipeline.preparation import PreparationTools, run_preparation
 from pepforge.pipeline.protocol_checks import analyse_equilibration, check_run, write_check
 from pepforge.report.journal import Journal
+from pepforge.report.preparation import read_config_section
 
 _NOTATION_CHOICES: dict[str, SequenceNotation] = {
     "1": SequenceNotation.ONE_LETTER,
@@ -413,6 +415,38 @@ def _cmd_config_template(_: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_prepare(args: argparse.Namespace) -> int:
+    """Préparation complète depuis une configuration (ou depuis le rapport d'une préparation).
+
+    0 : préparation terminée, rapport écrit. 1 : arrêt sur un échec, **rapport partiel écrit**
+    (Q-M10-5 (a)) ; la cause est imprimée, jamais une trace Python.
+    """
+    path = Path(args.config)
+    config = PrepConfig.from_dict(read_config_section(path))
+    tools = PreparationTools(
+        psfgen=Path(args.psfgen) if args.psfgen else None,
+        namd3=Path(args.namd3) if args.namd3 else None,
+        platform=args.platform,
+        water_box=Path(args.water_box) if args.water_box else None,
+    )
+    result = run_preparation(config, Path(args.workdir), tools)
+    for name, report in result.report_paths.items():
+        print(f"rapport ({name}) : {report}")
+    verdicts = result.sections.get("5_audit_et_niveaux", {}).get("verdicts_par_niveau", {})
+    for level, verdict in verdicts.items():
+        state = "atteint" if verdict["atteint"] else "non atteint"
+        print(f"niveau {level} : {state} ({verdict['comptes']})")
+    if result.failure is not None:
+        print(
+            f"Échec à l'étape « {result.failure['étape']} » "
+            f"({result.failure['type']}) : {result.failure['message']}",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"préparation terminée : {len(result.sections['10_fichiers_produits'])} fichiers écrits")
+    return 0
+
+
 def _result_dict(result: CheckResult) -> dict[str, object]:
     return {
         "check_id": result.check_id,
@@ -582,6 +616,23 @@ def build_parser() -> argparse.ArgumentParser:
         "--platform", required=True, help="plateforme NAMD figée, ex. Linux-x86_64-multicore"
     )
     p_eq.set_defaults(func=_cmd_analyse_equilibration)
+
+    p_prep = sub.add_parser(
+        "prepare",
+        help="Préparer un peptide depuis une séquence : toutes les étapes, puis le rapport",
+    )
+    p_prep.add_argument(
+        "config",
+        help="configuration YAML, ou rapport d'une préparation (`rapport.yaml`, relance)",
+    )
+    p_prep.add_argument("--workdir", required=True, help="dossier de travail (créé au besoin)")
+    p_prep.add_argument(
+        "--psfgen", help="chemin de psfgen figé (option psfgen et NAMD ; jamais dans le YAML)"
+    )
+    p_prep.add_argument("--namd3", help="chemin de NAMD figé (avec --psfgen et --platform)")
+    p_prep.add_argument("--platform", help="plateforme NAMD figée, ex. Linux-x86_64-multicore")
+    p_prep.add_argument("--water-box", help="chemin de la boîte d'eau déclarée (hors dépôt)")
+    p_prep.set_defaults(func=_cmd_prepare)
 
     p_tpl = sub.add_parser("config-template", help="Afficher un modèle de configuration")
     p_tpl.set_defaults(func=_cmd_config_template)
