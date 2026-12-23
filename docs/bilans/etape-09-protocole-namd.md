@@ -1,10 +1,10 @@
 # Bilan de l'étape 9 : protocole de simulation NAMD du peptide libre
 
-> Bilan ouvert à la sous-étape M9.3.2 (23 décembre 2026, branche `claude/project-thread-izapqg` repartie de `main` à `b71989b`), documents seuls (arbitrage du cadrage M9.3.2 par Firas, 23 décembre 2026, 00 h 15 UTC). M9.1 et M9.2 fusionnées par la PR #54 le 22 décembre 2026 (11 h 58 UTC) : commit `763626e`, parents `451d4fe` et `bc9ebbb`, arbre identique à `bc9ebbb`. M9.3.1 fusionnée par la PR #55 le 23 décembre 2026 (00 h 16 UTC, fusion accordée par Firas à 00 h 15 UTC) : commit `b71989bb2d858291fae75d053d480b528767a699`, parents `763626e` et `4f464ef`, arbre identique à `4f464ef` (`695f6685…`), CI 5/5 sur `4f464ef`. M9.3.3 (valeurs des phases d'installation lues dans la table, tests des deux lacunes de la section 3.1 ; consigne de Firas du 23 décembre 2026, 01 h 08 UTC, après la revue de code de ce bilan) fusionnée par la PR #57 le 23 décembre 2026 (08 h 26 UTC, fusion accordée par Firas à 08 h 24 UTC) : commit `3fb7afc113fa2b38ad1bed1323c15d961999fdfa`, parents `b71989b` et `6b0246a`, arbre identique à `6b0246a` (`6d5976c1…`), CI 5/5 sur `6b0246a` et sur `main` ; `main` reporté dans cette branche le même jour (`67fd2ba`). Arbitrages de Firas : cadrage de l'étape (Q-M9-1 à 18, 21 décembre 2026, 10 h 59 UTC), M9.0 (Q-M9-19 à 30, 21 décembre, 12 h 27 UTC), revue de M9.1 (Q-M9-31 à 33, 22 décembre, 08 h 57 et 11 h 37 UTC), cadrage M9.3 (Q-M9.3-1 à 15, 22 décembre, 12 h 33 UTC), M9.3.0 (Q-M9.3.0-1 à 3, 13 h 00 UTC), campagne de M9.3.1 (14 h 52 et 21 h 59 UTC), cadrage M9.3.2 (Q-M9.3.2-1 à 5, 23 décembre, 00 h 15 UTC), critère 1 et lacunes de tests (option A, 01 h 08 UTC), retour sur M9.3.3 (08 h 24 UTC), revue de ce bilan (09 h 45 et 11 h 05 UTC, section 9).
+> Bilan ouvert à la sous-étape M9.3.2 (23 décembre 2026, branche `claude/project-thread-izapqg` repartie de `main` à `b71989b`), documents seuls (arbitrage du cadrage M9.3.2 par Firas, 23 décembre 2026, 00 h 15 UTC). M9.1 et M9.2 fusionnées par la PR #54 le 22 décembre 2026 (11 h 58 UTC) : commit `763626e`, parents `451d4fe` et `bc9ebbb`, arbre identique à `bc9ebbb`. M9.3.1 fusionnée par la PR #55 le 23 décembre 2026 (00 h 16 UTC, fusion accordée par Firas à 00 h 15 UTC) : commit `b71989bb2d858291fae75d053d480b528767a699`, parents `763626e` et `4f464ef`, arbre identique à `4f464ef` (`695f6685…`), CI 5/5 sur `4f464ef`. M9.3.3 (valeurs des phases d'installation lues dans la table, tests des deux lacunes de la section 3.1 ; consigne de Firas du 23 décembre 2026, 01 h 08 UTC, après la revue de code de ce bilan) fusionnée par la PR #57 le 23 décembre 2026 (08 h 26 UTC, fusion accordée par Firas à 08 h 24 UTC) : commit `3fb7afc113fa2b38ad1bed1323c15d961999fdfa`, parents `b71989b` et `6b0246a`, arbre identique à `6b0246a` (`6d5976c1…`), CI 5/5 sur `6b0246a` et sur `main` ; `main` reporté dans cette branche le même jour (`67fd2ba`). Arbitrages de Firas : cadrage de l'étape (Q-M9-1 à 18, 21 décembre 2026, 10 h 59 UTC), M9.0 (Q-M9-19 à 30, 21 décembre, 12 h 27 UTC), revue de M9.1 (Q-M9-31 à 33, 22 décembre, 08 h 57 et 11 h 37 UTC), cadrage M9.3 (Q-M9.3-1 à 15, 22 décembre, 12 h 33 UTC), M9.3.0 (Q-M9.3.0-1 à 3, 13 h 00 UTC), campagne de M9.3.1 (14 h 52 et 21 h 59 UTC), cadrage M9.3.2 (Q-M9.3.2-1 à 5, 23 décembre, 00 h 15 UTC), critère 1 et lacunes de tests (option A, 01 h 08 UTC), retour sur M9.3.3 (08 h 24 UTC), revue de ce bilan (09 h 45 et 11 h 05 UTC, section 9), changement de statut et transfert vers l'étape 9E (11 h 20 et 11 h 49 UTC, section 10).
 
 Le bilan porte sur le protocole NAMD du **peptide libre** (le complexe est l'étape 12), appliqué aux douze systèmes solvatés de l'étape 8, avec le `ProtocolSpec` **de test** (`tests/protocol_test_spec.py`, `purpose: test`). Aucune valeur de ce bilan ne vaut pour une étude, aucune configuration d'étude n'a été écrite, et aucun cas n'est déclaré prêt pour une dynamique moléculaire.
 
-**Statut : INCOMPLET** (décision de Firas du 23 décembre 2026, Q-M9.3-14 (a), confirmée à sa revue du même jour, 11 h 05 UTC ; sections 8 et 9).
+**Statut : TERMINÉ MAIS NON VALIDÉ** (décision de Firas du 23 décembre 2026, 11 h 20 UTC, Q-M9.3-14 (b) : critère 2 et configuration d'étude transférés à l'étape 9E ; critères 4 et 6 non cochés, en attente d'une exécution réelle ; sections 8 à 10).
 
 ## Limitations
 
@@ -15,9 +15,9 @@ Les dix limitations du [document M9.1](../etape-09/m9.1/M9.1-protocole.md) (sect
 | 1 | **Règles de construction de Firas, à sourcer** : minimisation (Q-M9-26 (b)), effacement du pavage et stabilité (Q-M9-13) (M9.1, 1) | dépôt d'une source |
 | 2 | **Erreur-type de la règle de stabilité** calculée sur des valeurs supposées indépendantes, donc sous-estimée : seuil trop serré ; l'échec du cas 1 de M9.0 ne dépasse le seuil que de 1,8 % (48,63 contre 47,76). Table des niveaux de la méthode des blocs rapportée à côté, sans verdict (Q-M9.3-8 (a)) ; méthode décrite sans citation tant que sa référence n'est pas déposée (M9.1, 2) | dépôt de la référence ; durées d'étude |
 | 3 | **Motif de violation de marge non provoqué** (Q-M9-27 (b)), après l'essai de M9.0 et celui de M9.1 (M9.1, 3) | aucune prévue |
-| 4 | **Valeurs d'étude en attente** : `PMEInterpOrder` (`ewald.doc`, Q-M9-25), température, pression et sel (conditions RMN), durées et répliques (débit et budget, critère 2), contraintes de position (job Solution Builder, Q-M9-6) ; aucune configuration d'étude n'est écrite (M9.1, 4) | éléments de Firas |
-| 5 | **Production d'étude bloquée** (`nbxmod 5`, Q-M9-16) (M9.1, 5) | documentation de CHARMM |
-| 6 | **Windows** : bannière Win64 non relevée, donc tout `pepforge check-run` sous Windows échoue ; débit non mesuré ; `lancer.ps1` jamais exécuté (M9.1, 7, complétée) | bannière, puis exécution chez Firas |
+| 4 | **Valeurs d'étude en attente** : `PMEInterpOrder` (`ewald.doc`, Q-M9-25), température, pression et sel (conditions RMN), durées et répliques (débit et budget, critère 2), contraintes de position (job Solution Builder, Q-M9-6) ; aucune configuration d'étude n'est écrite (M9.1, 4) | étape 9E (éléments de Firas) |
+| 5 | **Production d'étude bloquée** (`nbxmod 5`, Q-M9-16) (M9.1, 5) | étape 9E (documentation de CHARMM) |
+| 6 | **Windows** : bannière Win64 non relevée, donc tout `pepforge check-run` sous Windows échoue ; débit non mesuré ; `lancer.ps1` jamais exécuté (M9.1, 7, complétée) | étape 9E pour la bannière (journaux du paquet de débit v2), puis exécution de `lancer.ps1` chez Firas |
 | 7 | **Reproductibilité** octet pour octet à `+p1` et pour le point unique seulement (guide p. 87-88, Q-M9-30) ; avec `FFTWEstimate yes`, cinq validations complètes donnent les mêmes colonnes ENERGY du point unique, cause des écarts sans ce réglage non établie (Q-M9-33) (M9.1, 8) | aucune prévue |
 | 8 | **Coût de `equilibration.box_margin`** : réduit par trame en M9.3.1 (0,03 à 0,14 s pour 1 600 atomes au lieu d'environ 4,6 s), toutes les trames jugées ; durée sur une équilibration d'étude non mesurée (M9.1, 9, mise à jour) | durées d'étude |
 | 9 | **Minimisation de 10 000 pas non reproductible** : un cas sur douze diffère entre deux passages ; diagnostic du cas 8 : deux suites de valeurs pour les mêmes entrées, aucune cause nommée ; déplacements et RMSD après minimisation tirés d'un seul passage, non figés (M9.1, 10) | aucune prévue |
@@ -41,8 +41,10 @@ Les dix limitations du [document M9.1](../etape-09/m9.1/M9.1-protocole.md) (sect
 | M9.3.0 | tables attendues de `geometry.after_minimization` et noms des atomes des groupes terminaux, sans code (hors dépôt, `etape-09/m9.3/m9.3.0/`) ; Q-M9.3.0-1 à 3 | — | — |
 | M9.3.1 | `geometry.after_minimization`, borne du pas dans la table, fin des scripts, méthode des blocs sans verdict, marge exacte ([document](../etape-09/m9.3/M9.3.1-geometrie-et-corrections.md)) | #55 | `b71989b` (23 décembre 2026) |
 | Cadrage M9.3.2 | Q-M9.3.2-1 à 5 (hors dépôt, `etape-09/m9.3/m9.3.2/cadrage-M9.3.2.md`) | — | — |
-| M9.3.2 | ce bilan, documents seuls ; revue de Firas (section 9) | #56 | fusion accordée par Firas le 23 décembre 2026 (11 h 05 UTC), après le vérificateur et la CI |
+| M9.3.2 | ce bilan, documents seuls ; revue de Firas (section 9) | #56 | `b600399` (23 décembre 2026) |
 | M9.3.3 | valeurs des phases d'installation (`temperature 0`, `run 0`) lues dans `namd_protocol.yaml`, tests des deux lacunes de la section 3.1, petite campagne de défauts (consigne de Firas du 23 décembre 2026, 01 h 08 UTC, après la revue de code de ce bilan ; [document](../etape-09/m9.3/M9.3.3-valeurs-et-lacunes.md)) | #57 | `3fb7afc` (23 décembre 2026) |
+| Cadrage du transfert | étape d'accueil, critères transférés, statut ; Q-T1 à Q-T4 (hors dépôt, `etape-10/cadrage-etape-10.md`, partie A) | — | — |
+| Transfert vers l'étape 9E | statut `TERMINÉ MAIS NON VALIDÉ`, section 10, étape 9E inscrite au plan, documents seuls | #58 | fusion accordée par Firas le 23 décembre 2026 (11 h 49 UTC), après la revue de code, le vérificateur et la CI |
 
 ## 2. Fonctionnalités
 
@@ -65,19 +67,19 @@ Fichiers créés ou modifiés par l'étape 9 (de `451d4fe` à `3fb7afc`, 68 fich
 
 ## 3. Critères d'acceptation du plan
 
-Textes et états arbitrés par Firas (Q-M9.3-3 à 5, 22 décembre 2026 ; Q-M9.3.2-1 et 2, précisions du critère 5, 23 décembre 2026) ; critère 1 décoché après la revue de code de cette PR, puis coché après M9.3.3, sur consigne de Firas (section 3.3) :
+Textes et états arbitrés par Firas (Q-M9.3-3 à 5, 22 décembre 2026 ; Q-M9.3.2-1 et 2, précisions du critère 5, 23 décembre 2026) ; critère 1 décoché après la revue de code de cette PR, puis coché après M9.3.3, sur consigne de Firas (section 3.3) ; critère 2 transféré à l'étape 9E (décision de Firas du 23 décembre 2026, 11 h 20 UTC, et son arbitrage de 11 h 49 UTC, Q-T1 (a) ; section 10) :
 
 | # | Critère (résumé) | État | Preuve |
 |---|---|---|---|
 | 1 | Aucune valeur numérique du protocole dans le code | **coché** après M9.3.3 (PR #57, `3fb7afc`), texte précisé (Q-M9.3.2-1 (b)) : décoché à la revue de cette PR pour trois valeurs écrites comme texte dans le code, depuis lues dans la table (section 3.3) | relevé par l'arbre syntaxique des dix modules Python modifiés par l'étape 9 (cadrage M9.3.2), complété à la revue ; borne de 2 fs dans `check_bounds` (M9.3.1) ; `temperature 0` et `run 0` dans `setup_phases` (M9.3.3) : `test_setup_values_are_read_from_the_table_with_their_source`, `test_setup_values_written_follow_the_table`, refus au chargement par `test_setup_entry_missing_or_malformed_is_refused_at_load` (13 cas) |
-| 2 | Durées et répliques tirées du débit réel, matériel consigné | **non coché** | budget, simultanées et cœurs non donnés (Q-M9.3-7) ; `resultats.txt` non déposé |
+| 2 | Durées et répliques tirées du débit réel, matériel consigné | **non coché à l'étape 9, transféré à l'étape 9E** (section 10) | budget, simultanées et cœurs non donnés (Q-M9.3-7) ; `resultats.txt` non déposé ; règle de validité de la mesure du paquet de débit v2 écrite à l'étape 9E (Q-T4) |
 | 3 | Contrôles de la checklist 04, section « Protocole de simulation » | **coché** | `PASS` : `test_protocol_controls_pass_on_written_files` ; `FAIL` : `test_each_control_fails_on_its_own_keyword` (C06 et C07 pour le pas, C08 et C09 pour l'électrostatique, C11 pour les graines), `test_c10_repeated_seeds_between_phases_fail`, `test_plan_refuses_named` (une seule réplique refusée) ; validation des 12 cas (`8e1524a`, 156 sur 156) |
 | 4 | Les scripts se terminent par leurs propres contrôles | **non coché** (Q-M9.3.2-2 (b)) | `lancer.sh` exécuté dans le cloud ; `lancer.ps1` et deux chemins de `lancer.sh` non exécutés (limitations 6 et 11) |
 | 5 | Système solvaté de l'étape 8 | **coché**, densité réécrite (Q-M9.3-3 (a)) | `energy.single_point_pme`, `equilibration.box_margin`, `equilibration.tiling_erased`, densité rapportée sans verdict, exception TIP3, refus de `neutralize: false` |
 | 6 | Marge de `pairlistdist` revue pour la dynamique | **non coché** (Q-M9.3-4 (a)) | en attente d'une équilibration réelle |
 | 7 | Minimisation courte qui doit converger | **à part** : « fait, règle à sourcer » (Q-M9.3-5 (a)) | `energy.minimization` ; aucune source déposée ne donne de critère (guide p. 86) |
 
-Décompte : **3 critères cochés** (1, 3, 5), **3 non cochés** (2, 4, 6), **1 à part** (7), ni coché ni compté en échec (même traitement que les jokers, les 1-4 et les NBFIX à l'étape X1). Les textes et notes sont recopiés dans l'étape 9 du plan ; la ligne « Tests » y reçoit : U fait ; V fait pour le point unique PME, la minimisation et `lancer.sh` (tests `external`, NAMD réel) ; `lancer.ps1` non exécuté. La ligne de l'étape X1 qui renvoyait la minimisation à l'étape 9 renvoie maintenant à ce critère 7.
+Décompte : **3 critères cochés** (1, 3, 5), **2 non cochés** (4, 6), **1 à part** (7), ni coché ni compté en échec, et **1 transféré** (2, à l'étape 9E, depuis le 23 décembre 2026 ; jusque-là, 3 non cochés : 2, 4 et 6) (même traitement que les jokers, les 1-4 et les NBFIX à l'étape X1). Les textes et notes sont recopiés dans l'étape 9 du plan ; la ligne « Tests » y reçoit : U fait ; V fait pour le point unique PME, la minimisation et `lancer.sh` (tests `external`, NAMD réel) ; `lancer.ps1` non exécuté. La ligne de l'étape X1 qui renvoyait la minimisation à l'étape 9 renvoie maintenant à ce critère 7.
 
 **Critère renvoyé à l'étape 11D** (Q-M9.3.2-5 (a)) : `dynamics.short_stability` (liaison N–N stable et ω proche de la planéité au cours d'une dynamique courte) est inscrit comme critère de l'étape 11D ; à l'étape 9, seule la classe cis/trans de ω après la minimisation est jugée. Le libellé du catalogue reste « 11 (aza-β³) » : ce bilan ne touche pas au code.
 
@@ -191,7 +193,7 @@ M3, N1, N2 et N3 sont classés « tués » par l'exécuteur, parce que des tests
 
 ## 6. Paquet d'inspection
 
-Aucun paquet (Q-M9.3.2-3 (b), décision de Firas du 23 décembre 2026) tant que le statut ne dépasse pas `INCOMPLET` : le statut n'en dépend pas, et une inspection faite sur le `ProtocolSpec` de test serait à refaire sur la configuration d'étude, où le paquet sera préparé.
+Aucun paquet à l'étape 9 : le paquet d'inspection est préparé à l'étape 9E, sur la configuration d'étude (Q-T3 (a), arbitrage de Firas du 23 décembre 2026, 11 h 49 UTC ; section 10). Jusqu'au transfert, la règle portait sur le statut : aucun paquet « tant que le statut ne dépasse pas `INCOMPLET` » (Q-M9.3.2-3 (b), décision de Firas du 23 décembre 2026). Une inspection faite sur le `ProtocolSpec` de test serait à refaire sur la configuration d'étude.
 
 ## 7. Références
 
@@ -209,15 +211,22 @@ La méthode des blocs et la définition de `geometry.after_minimization` sont d�
 
 ## 8. Statut final
 
-**INCOMPLET** (décision de Firas du 23 décembre 2026, 00 h 15 UTC ; Q-M9.3-14 (a) ; confirmée à sa revue du même jour, 11 h 05 UTC, section 9 : ni le critère 2 ni la configuration d'étude ne sont transférés à une autre étape, et les éléments à fournir n'ont pas de date pour l'instant). Aucun des éléments attendus de Firas n'a été déposé depuis le 21 décembre 2026. Ce qui manque :
+**TERMINÉ MAIS NON VALIDÉ** (décision de Firas du 23 décembre 2026, 11 h 20 UTC, Q-M9.3-14 (b), et son arbitrage du transfert à 11 h 49 UTC ; section 10). Ce statut remplace `INCOMPLET` (décision du même jour, 00 h 15 UTC, Q-M9.3-14 (a), confirmée à sa revue de 11 h 05 UTC ; section 9).
 
-- critère 2 : budget par peptide, simulations simultanées, cœurs (Q-M9.3-7), `resultats.txt` et journaux du débit ;
-- aucune configuration d'étude ne peut être écrite : `PMEInterpOrder` attend `ewald.doc` (Q-M9-25) ; température, pression et sel d'étude attendent les conditions RMN ; contraintes de position, le job Solution Builder (Q-M9-6) ;
-- production d'étude bloquée (`nbxmod 5`, Q-M9-16, documentation de CHARMM) ;
-- critère 4 : bannière Win64, puis exécution de `lancer.ps1` chez Firas ; chemin où l'analyse réelle réussit ; arrêt sur un `check-run` en échec ;
+Transférés à l'**étape 9E**, « Configuration d'étude du peptide libre » (plan) :
+
+- critère 2 : budget par peptide, simulations simultanées, cœurs (Q-M9.3-7), et le débit mesuré par Firas avec le paquet de débit v2, selon la règle de validité écrite à l'étape 9E (Q-T4) ;
+- configuration d'étude : `PMEInterpOrder` (`ewald.doc`, Q-M9-25) ; température, pression et sel d'étude (conditions RMN) ; contraintes de position (job Solution Builder, Q-M9-6) ; production d'étude débloquée (`nbxmod 5`, Q-M9-16, documentation de CHARMM) ;
+- paquet d'inspection, préparé sur la configuration d'étude (Q-T3 (a)) ; bannière Win64, relevée dans les journaux du paquet de débit v2 et inscrite dans `namd_tools.yaml` avec son test (Q-T2 (a)).
+
+Restent à l'étape 9, non cochés (Q-T2 (a)) ; ce sont eux qui font le « non validé » :
+
+- critère 4 : exécution de `lancer.ps1` chez Firas ; chemin où l'analyse réelle réussit ; arrêt sur un `check-run` en échec ;
 - critère 6 : une équilibration réelle.
 
-L'objectif de l'étape (« scripts de minimisation, d'équilibration et de production ») n'est donc atteint que pour le `ProtocolSpec` de test. Conséquence de méthode : un statut `INCOMPLET` laisse l'étape 9 non terminée, et la règle 1 de la méthode (« pas de module suivant avant que le précédent soit terminé ») n'ouvre pas l'étape suivante sans décision de Firas. Les autres statuts restent ceux de Q-M9.3-14 : `TERMINÉ MAIS NON VALIDÉ` si le critère 2 et la configuration d'étude sont transférés à une étape nommée, `TERMINÉ ET VALIDÉ, avec limitations` avec ses éléments, une configuration d'étude écrite et jugée, et son inspection.
+Les deux ne peuvent être cochés qu'avec une équilibration de durée d'étude, donc avec la configuration de l'étape 9E. Leurs preuves viendront des exécutions de cette étape et seront reportées à ce bilan par une PR de documents, où Firas décidera d'un nouveau statut.
+
+L'objectif de l'étape (« scripts de minimisation, d'équilibration et de production ») est atteint pour le `ProtocolSpec` de test ; la configuration d'étude est l'objet de l'étape 9E. L'étape 9 étant terminée, la règle 1 de la méthode (« pas de module suivant avant que le précédent soit terminé ») ne retient plus l'étape 10, ouverte sur instruction de Firas (même arbitrage : M10.0 après la fusion de la PR du transfert).
 
 ## 9. Revue de Firas
 
@@ -232,3 +241,25 @@ Texte de Firas (23 décembre 2026, 11 h 05 UTC), repris mot pour mot :
 > 5. Éléments à fournir (débit, conditions RMN, ewald.doc, job Solution Builder, documentation de CHARMM, PDF) : pas de date pour l'instant.
 
 Dans le même message, hors du texte à reprendre : « Statut : INCOMPLET », puis la fusion de la PR 56 après le vérificateur et la CI. Plus tôt le même jour (09 h 45 UTC, PR 56 à `bbfa88c`) : « Ajout « section setup_phases » au critère 1 : confirmé. » (section 3.3).
+
+## 10. Changement de statut (23 décembre 2026, 11 h 20 UTC)
+
+Décision de Firas (23 décembre 2026, 11 h 20 UTC), reprise mot pour mot :
+
+> Étape 9 : je change ma décision de statut. Je transfère le critère 2 (durées et répliques tirées du débit) et la configuration d'étude (PMEInterpOrder, conditions RMN, contraintes de position, production débloquée) à une étape nommée, que tu me proposes.
+
+La suite de ce message demandait un cadrage court, sans code (hors dépôt, `etape-10/cadrage-etape-10.md`, partie A : étape d'accueil, critères transférés, ligne de statut, phrase de ce bilan). Arbitrage de Firas (23 décembre 2026, 11 h 49 UTC), qui nomme l'étape 9E, repris mot pour mot :
+
+> Arbitrage du transfert et du cadrage de l'étape 10 (23 décembre 2026).
+>
+> Partie A :
+> - Q-T1 : (a), étape 9E « Configuration d'étude du peptide libre ».
+> - Q-T2 : (a), critères 4 et 6 restent à l'étape 9.
+> - Q-T3 : (a), paquet d'inspection à l'étape 9E.
+> - Q-T4 : autre. Je ne lance pas le paquet de M9.0. Prépare un paquet de débit v2, écrit par PepForge avec le ProtocolSpec de test (FFTWEstimate yes, FFTWUseWisdom no, les deux ordres PME, cas 1 et cas 12), un script corrigé pour PowerShell 7 lancé dans sa fenêtre, journaux en UTF-8, et sa liste pas à pas. Je le mesurerai une seule fois. Cette mesure vaudra pour le critère 2 de l'étape 9E si la configuration d'étude ne diffère que par des valeurs sans effet sur le coût (température, pression, graines, durées) ; si elle change l'ordre PME, les coupures ou la taille du système, nouvelle mesure. Écris cette règle à l'étape 9E.
+> - Statut et phrases A.6 et A.7 acceptés, ainsi que les alignements A.8. Mon arbitrage nomme l'étape 9E : reprends-le mot pour mot en section 10 du bilan.
+> - PR de documents seuls, /code-review high, vérificateur, CI 5/5. Fusionne-la si tout est vert et donne-moi le SHA de main. Le paquet v2 est hors dépôt, joint à ton message.
+>
+> Partie B : Q-M10-1 à Q-M10-9 selon tes recommandations, (a) partout, découpage accepté. Après la fusion de la PR du transfert, lance M10.0, puis arrête-toi et présente-la-moi.
+
+Le 23 décembre 2026 à 11 h 20 UTC, Firas a changé sa décision de statut : le critère 2 (durées et répliques tirées du débit) et la configuration d'étude (`PMEInterpOrder`, conditions RMN, contraintes de position, production débloquée) sont transférés à l'étape 9E, et le statut de l'étape 9 passe de `INCOMPLET` à `TERMINÉ MAIS NON VALIDÉ` (Q-M9.3-14 (b)). Cette décision remplace le point 4 de sa revue (section 9), dont le texte reste inchangé.
