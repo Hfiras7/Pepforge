@@ -76,6 +76,22 @@ STRUCTURE_ROUTE_REFUSED = (
     "`pepforge inspect` lit et juge déjà une structure importée."
 )
 
+ENGINE_REFUSED = (
+    "moteur {value!r} : `pepforge prepare` n'écrit aujourd'hui que des entrées {engine} "
+    "(`NamdWriter`) ; un autre moteur viendra comme conversion vérifiée, jamais en écrivant des "
+    "fichiers {engine} sous un autre nom (règle 4 du projet : ne pas mélanger les formats)"
+)
+
+FORCEFIELD_REFUSED = (
+    "champ de force {value!r} : `pepforge prepare` ne paramètre aujourd'hui qu'avec {name} "
+    "(`Charmm36mAdapter`, étape 6) ; aucun autre adaptateur n'est enchaîné"
+)
+
+WATER_MODEL_REFUSED = (
+    "modèle d'eau {value!r} : seul(s) {known} inscrit(s) pour {name} ; les fichiers de l'eau "
+    "de la solvatation sont dérivés de ce modèle (étape 8), aucun autre n'est écrit"
+)
+
 CHEMICAL_ROUTE_REFUSED = (
     "voie structure chimique : non disponible avant l'étape 11A (aucune configuration ne peut "
     "la déclarer)"
@@ -421,6 +437,34 @@ def _check_route(config: PrepConfig) -> None:
         )
 
 
+def _check_chain(config: PrepConfig, adapter: Charmm36mAdapter) -> None:
+    """Refuse un moteur, un champ de force ou un modèle d'eau que l'enchaînement n'écrit pas.
+
+    Revue de code de M10.1 : l'enchaînement appelle toujours `Charmm36mAdapter`, `NamdWriter`
+    et les fichiers de l'eau CHARMM ; une configuration qui en demande d'autres serait sinon
+    préparée avec eux, et son rapport dirait le contraire de ce qui a été écrit. Les trois
+    valeurs sont lues dans la configuration, comparées à ce que déclarent l'adaptateur et
+    l'écrivain eux-mêmes (`name`, `supported_engines`, `compatible_water_models`,
+    `NamdWriter.engine`), jamais supposées.
+    """
+    engine = NamdWriter.engine
+    if config.engine != engine or engine not in adapter.supported_engines:
+        value = config.engine.value if config.engine is not None else None
+        raise UnsupportedFeatureError(ENGINE_REFUSED.format(value=value, engine=engine.value))
+    if config.forcefield != adapter.name:
+        raise UnsupportedFeatureError(
+            FORCEFIELD_REFUSED.format(value=config.forcefield, name=adapter.name)
+        )
+    if config.water_model not in adapter.compatible_water_models:
+        raise UnsupportedFeatureError(
+            WATER_MODEL_REFUSED.format(
+                value=config.water_model,
+                known=", ".join(sorted(adapter.compatible_water_models)),
+                name=adapter.name,
+            )
+        )
+
+
 def run_preparation(
     config: PrepConfig,
     workdir: Path,
@@ -439,6 +483,8 @@ def run_preparation(
     tools = tools or PreparationTools()
     _check_route(config)
     config.require_complete()
+    adapter = Charmm36mAdapter()
+    _check_chain(config, adapter)
     if config.goal is not SimulationGoal.FREE_PEPTIDE:
         raise UnsupportedFeatureError(
             f"objectif {config.goal.value if config.goal else 'absent'} : `pepforge prepare` ne "
@@ -531,7 +577,7 @@ def run_preparation(
         )
         parameters = step(
             "adaptateur CHARMM36m",
-            lambda: Charmm36mAdapter().parametrize(protonated),
+            lambda: adapter.parametrize(protonated),
         )
         topology: TopologyOutput = step(
             "topologie NAMD",

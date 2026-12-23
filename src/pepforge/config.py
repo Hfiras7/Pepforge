@@ -852,6 +852,10 @@ class PrepConfig:
                     expected.append((f"build.{key}", f"la {label}"))
             if self.build.proline_puckers:
                 expected.append(("build.proline_puckers", "les puckers de proline déclarés"))
+            if self.build.declared_rotamers:
+                # Choix par résidu, comme les puckers : le rotamère vient de la bibliothèque
+                # versionnée, son choix pour ce résidu non (revue de code de M10.1).
+                expected.append(("build.declared_rotamers", "les rotamères déclarés"))
         for key, label in SOLVATION_NOTE_LABELS.items():
             if getattr(self.solvation, key) is not None:
                 expected.append((f"solvation.{key}", label))

@@ -212,6 +212,17 @@ def test_each_decision_without_a_versioned_source_demands_a_note() -> None:
     assert _config().missing_notes() == []
 
 
+def test_declared_rotamers_demand_their_own_note_like_the_puckers() -> None:
+    """Revue de code de M10.1 : un rotamère déclaré est un choix par résidu, comme un pucker."""
+    build = BuildSpec(
+        conformation="alpha_helix", rotamers="declared", declared_rotamers={"A:LYS1": "mttt"}
+    )
+    config = _config("H-KG-OH", build=build)
+    assert ("build.declared_rotamers", "les rotamères déclarés") in config.missing_notes()
+    noted = _config("H-KG-OH", build=build, notes={**NOTES, "build.declared_rotamers": "essai"})
+    assert noted.missing_notes() == []
+
+
 def test_an_imposed_protonation_state_demands_its_own_note() -> None:
     config = _config("Ac-RGDS-NH2", protonation={"N": "nterm_neutral"})
     assert ("protonation.N", "l'état de protonation imposé N") in config.missing_notes()
@@ -337,6 +348,25 @@ def test_an_imported_structure_is_refused_with_its_reason(tmp_path: Path) -> Non
     with pytest.raises(UnsupportedFeatureError) as error:
         run_preparation(config, tmp_path / "prep")
     assert STRUCTURE_ROUTE_REFUSED in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "named"),
+    [
+        ("engine", Engine.GROMACS, "moteur 'gromacs'"),
+        ("forcefield", "amber_ff14sb", "champ de force 'amber_ff14sb'"),
+        ("water_model", "tip4p", "modèle d'eau 'tip4p'"),
+    ],
+)
+def test_an_engine_forcefield_or_water_model_not_written_is_refused_by_name(
+    tmp_path: Path, field: str, value: Any, named: str
+) -> None:
+    """Revue de code de M10.1 : l'enchaînement n'écrit que NAMD, CHARMM36m et son eau TIP3P
+    modifiée ; une configuration qui demande autre chose est refusée avant la première étape,
+    jamais préparée avec eux sous un autre nom."""
+    with pytest.raises(UnsupportedFeatureError, match=re.escape(named)):
+        run_preparation(_config(**{field: value}), tmp_path / "prep")
+    assert not (tmp_path / "prep").exists()
 
 
 def test_a_complex_is_refused_until_step_12(tmp_path: Path) -> None:

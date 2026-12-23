@@ -55,7 +55,12 @@ from provenance import git_output, modified_paths
 
 from pepforge.config import BuildSpec, Engine, PrepConfig, SimulationGoal, ValidationLevel
 from pepforge.pipeline.preparation import PreparationTools, run_preparation
-from pepforge.report.preparation import REPORT_FILES, load_excluded_elements, read_config_section
+from pepforge.report.preparation import (
+    REPORT_FILES,
+    load_excluded_elements,
+    read_config_section,
+    write_report,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
 from protocol_test_spec import make_test_spec
@@ -80,8 +85,6 @@ MINIMIZATION_OUTPUTS = (
 """Sorties de la minimisation : comparées, rapportées sans verdict (limitation 9 de l'étape 9)."""
 TOOL_LOGS = (*SINGLE_POINT_LOGS, "protocole/minimisation.log")
 """Journaux des outils, seuls fichiers dont une ligne peut appartenir à la table des exclus."""
-TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?\+00:00")
-SHA = re.compile(r"\b[0-9a-f]{64}\b")
 
 NOTES = {
     "ph": "pH physiologique de l'étude (validation M10.1)",
@@ -253,20 +256,32 @@ def _report_differences(first: Path, second: Path) -> list[str]:
     return [key for key in sorted(set(na) | set(nb)) if na.get(key) != nb.get(key)]
 
 
+def _rendered_markdown(sections: dict[str, Any]) -> list[str]:
+    """Le `rapport.md` que PepForge écrit pour ces sections (même rendu : `write_report`)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        return (
+            write_report(sections, Path(tmp))["markdown"].read_text(encoding="utf-8").splitlines()
+        )
+
+
+def _markdown_follows_yaml(folder: Path) -> bool:
+    """`rapport.md` est le rendu exact de `rapport.yaml` relu : même contenu, rien d'autre."""
+    written = (folder / "rapport.md").read_text(encoding="utf-8").splitlines()
+    return written == _rendered_markdown(_reread(folder))
+
+
 def _markdown_differences(first: Path, second: Path) -> list[str]:
-    """Lignes de `rapport.md` qui diffèrent après la même normalisation (aucune attendue)."""
-    variable = _variable_files()
+    """Lignes du Markdown des deux rapports, rendus depuis leur YAML normalisé, qui diffèrent
+    (aucune attendue).
 
-    def lines(folder: Path) -> list[str]:
-        out = []
-        for line in (folder / "rapport.md").read_text(encoding="utf-8").splitlines():
-            line = TIMESTAMP.sub("<horodatage>", line.replace(str(folder), "<dossier de travail>"))
-            if any(name in line for name in variable):
-                line = NUMBER.sub("N", SHA.sub("<variable>", line))
-            out.append(line)
-        return out
-
-    la, lb = lines(first), lines(second)
+    Revue de code de M10.1 : le Markdown n'est pas normalisé ligne à ligne, parce qu'une entrée
+    de l'inventaire s'y écrit sur trois lignes (fichier, octets, sha256) dont deux ne nomment pas
+    le fichier, et que les valeurs de la minimisation y sont réparties sur plusieurs sections.
+    Il est rendu depuis le YAML normalisé par le même code que PepForge (`write_report`), et
+    `_markdown_follows_yaml` établit, pour chaque passage, que le fichier écrit est ce rendu.
+    """
+    la = _rendered_markdown(_normalised(_reread(first), str(first)))
+    lb = _rendered_markdown(_normalised(_reread(second), str(second)))
     return [
         line
         for line in difflib.unified_diff(la, lb, n=0, lineterm="")
@@ -342,6 +357,7 @@ def _compare(first: Path, second: Path) -> dict[str, Any]:
         "unknown_shapes": unknown,
         "report_sections_different": _report_differences(first, second),
         "markdown_lines_different": _markdown_differences(first, second),
+        "markdown_follows_yaml": [_markdown_follows_yaml(first), _markdown_follows_yaml(second)],
         "energy_lines": energies,
         "minimization_without_verdict": minimization,
     }
@@ -489,6 +505,11 @@ def judge(ledger: Ledger, entry: dict[str, Any], expected: dict[str, Any]) -> No
         f"{name} : rapport.yaml identique hors éléments de la table",
         comparison["report_sections_different"] == [],
         comparison["report_sections_different"],
+    )
+    ledger.check(
+        f"{name} : rapport.md de chaque passage = rendu de son rapport.yaml",
+        comparison["markdown_follows_yaml"] == [True, True],
+        comparison["markdown_follows_yaml"],
     )
     ledger.check(
         f"{name} : rapport.md identique hors éléments de la table",
