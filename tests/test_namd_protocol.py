@@ -1717,3 +1717,293 @@ def test_audit_at_level_2_names_the_namd_option_for_geometry() -> None:
     assert geometry.message.endswith(  # type: ignore[attr-defined]
         "demandé mais non exécuté par cette préparation (demande l'option psfgen et NAMD)"
     )
+
+
+# ------------------------------------------------------------------ M9.3.3 : valeurs et lacunes
+
+SETUP_EXPECTED = {
+    ("point_unique", "temperature"): (
+        "0",
+        "décision de Firas du 15 décembre 2026 (option a), gardée pour le point unique et la "
+        "minimisation (Q-M9-16) ; écart au guide p. 87 rapporté",
+    ),
+    ("point_unique", "run"): ("0", "point unique (cadrage 3.1, limitation 13 de l'étape 8)"),
+    ("minimisation", "temperature"): (
+        "0",
+        "décision de Firas du 15 décembre 2026 (option a), gardée pour le point unique et la "
+        "minimisation (Q-M9-16) ; écart au guide p. 87 rapporté",
+    ),
+}
+"""Valeurs et sources écrites jusqu'à M9.3.1 comme texte dans `engines/namd_protocol.py`,
+recopiées ici pour juger la table (critère 1 de l'étape 9, consigne de Firas du 23 décembre
+2026)."""
+
+
+def _table_copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw: object, name: str) -> None:
+    """Copie de `namd_protocol.yaml` modifiée, lue à la place de la table versionnée."""
+    path = tmp_path / name
+    path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    monkeypatch.setattr(namd_protocol, "DATA_FILE", path)
+    load_protocol_table.cache_clear()
+
+
+def _raw_table() -> dict[str, object]:
+    raw = yaml.safe_load(namd_protocol.DATA_FILE.read_text(encoding="utf-8"))
+    assert isinstance(raw, dict)
+    return raw
+
+
+def _source_before(path: Path, keyword: str) -> list[str]:
+    """Commentaire de source écrit juste avant chaque ligne du mot-clé dans une configuration."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [
+        lines[k - 1].removeprefix(f"# {keyword} : ")
+        for k, line in enumerate(lines)
+        if line.split()[:1] == [keyword] and lines[k - 1].startswith(f"# {keyword} : ")
+    ]
+
+
+def test_setup_values_are_read_from_the_table_with_their_source(tmp_path: Path) -> None:
+    """Critère 1 de l'étape 9 (M9.3.3) : `temperature 0` (point unique, minimisation) et
+    `run 0` (point unique) viennent de `setup_phases`, chacun avec sa source, et sont écrits à la
+    position qu'ils avaient (temperature juste avant la graine ; run en dernier)."""
+    table = load_protocol_table()
+    read = {
+        (phase, keyword): (setting.value, setting.source)
+        for phase, settings in table.setup.items()
+        for keyword, setting in settings.items()
+    }
+    assert read == SETUP_EXPECTED
+    assert not hasattr(namd_protocol, "ZERO_TEMPERATURE_SOURCE")
+    outdir = _write(tmp_path)
+    for (phase, keyword), (value, source) in SETUP_EXPECTED.items():
+        path = outdir / f"{phase}.namd"
+        assert [v for k, v in read_namd_config(path) if k == keyword] == [value], (phase, keyword)
+        assert _source_before(path, keyword) == [source], (phase, keyword)
+    for phase in ("point_unique", "minimisation"):
+        keywords = [k for k, _ in read_namd_config(outdir / f"{phase}.namd")]
+        assert keywords[keywords.index("temperature") + 1] == "seed", phase
+    assert [k for k, _ in read_namd_config(outdir / "point_unique.namd")][-1] == "run"
+
+
+def test_setup_values_written_follow_the_table(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Les trois valeurs sont relues par le code : une table où elles changent change les
+    configurations écrites, phase par phase (valeurs et sources témoins, jamais retenues)."""
+    raw = _raw_table()
+    marks = {
+        ("point_unique", "temperature"): ("11", "témoin P-T"),
+        ("point_unique", "run"): ("12", "témoin P-R"),
+        ("minimisation", "temperature"): ("13", "témoin M-T"),
+    }
+    setup = raw["setup_phases"]
+    assert isinstance(setup, dict)
+    for (phase, keyword), (value, source) in marks.items():
+        (entry,) = [e for e in setup[phase] if e["keyword"] == keyword]
+        entry["value"], entry["source"] = value, source
+    _table_copy(tmp_path, monkeypatch, raw, "namd_protocol.yaml")
+    try:
+        outdir = _write(tmp_path)
+    finally:
+        load_protocol_table.cache_clear()
+    for (phase, keyword), (value, source) in marks.items():
+        path = outdir / f"{phase}.namd"
+        assert [v for k, v in read_namd_config(path) if k == keyword] == [value], (phase, keyword)
+        assert _source_before(path, keyword) == [source], (phase, keyword)
+
+
+def _drop(raw: dict[str, object], phase: str, keyword: str) -> None:
+    setup = raw["setup_phases"]
+    assert isinstance(setup, dict)
+    kept = [e for e in setup[phase] if e["keyword"] != keyword]
+    assert len(kept) == len(setup[phase]) - 1, (phase, keyword)
+    setup[phase] = kept
+
+
+def _entry(raw: dict[str, object], phase: str, keyword: str) -> dict[str, object]:
+    setup = raw["setup_phases"]
+    assert isinstance(setup, dict)
+    (entry,) = [e for e in setup[phase] if e["keyword"] == keyword]
+    assert isinstance(entry, dict)
+    return entry
+
+
+def _setup_case(name: str, raw: dict[str, object]) -> str:
+    """Applique le cas `name` à la copie `raw` ; rend le texte attendu dans le refus."""
+    setup = raw["setup_phases"]
+    assert isinstance(setup, dict)
+    if name == "section absente":
+        del raw["setup_phases"]
+        return "setup_phases : section absente ou mal formée"
+    if name == "phase absente":
+        del setup["minimisation"]
+        return "setup_phases.minimisation absente ou mal formée"
+    if name == "phase inconnue":
+        setup["nvt"] = list(setup["minimisation"])
+        return "setup_phases : phase inconnue nvt"
+    if name.startswith("absent "):
+        phase, keyword = name.removeprefix("absent ").split(".")
+        _drop(raw, phase, keyword)
+        return f"setup_phases.{phase} : {keyword} absent"
+    if name == "valeur absente":
+        del _entry(raw, "point_unique", "run")["value"]
+        return "setup_phases.point_unique.run sans valeur ou sans source"
+    if name == "valeur vide":
+        _entry(raw, "minimisation", "temperature")["value"] = " "
+        return "setup_phases.minimisation.temperature sans valeur ou sans source"
+    if name == "source absente":
+        del _entry(raw, "point_unique", "temperature")["source"]
+        return "setup_phases.point_unique.temperature sans valeur ou sans source"
+    if name == "source vide":
+        _entry(raw, "point_unique", "run")["source"] = " "
+        return "setup_phases.point_unique.run sans valeur ou sans source"
+    if name == "en double":
+        setup["point_unique"].append(dict(_entry(raw, "point_unique", "run")))
+        return "setup_phases.point_unique.run en double"
+    if name == "mot-clé que le code n'écrit pas":
+        _entry(raw, "minimisation", "temperature")["keyword"] = "Temperature"
+        return "setup_phases.minimisation : mot-clé Temperature que le code n'écrit pas"
+    if name == "déjà écrit par les réglages communs":
+        excluded = raw["single_point_settings_excluded"]
+        assert isinstance(excluded, list) and "temperature" in excluded
+        excluded.remove("temperature")
+        return "setup_phases.point_unique.temperature : mot-clé en double"
+    raise AssertionError(name)
+
+
+SETUP_CASES = (
+    "section absente",
+    "phase absente",
+    "phase inconnue",
+    "absent point_unique.temperature",
+    "absent point_unique.run",
+    "absent minimisation.temperature",
+    "valeur absente",
+    "valeur vide",
+    "source absente",
+    "source vide",
+    "en double",
+    "mot-clé que le code n'écrit pas",
+    "déjà écrit par les réglages communs",
+)
+
+
+@pytest.mark.parametrize("case", SETUP_CASES)
+def test_setup_entry_missing_or_malformed_is_refused_at_load(
+    case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Consigne de Firas du 23 décembre 2026 : les valeurs des phases d'installation sont
+    refusées au chargement si elles manquent ; refus nommé (fichier, phase, mot-clé), vérifié
+    par son type."""
+    raw = _raw_table()
+    expected = _setup_case(case, raw)
+    _table_copy(tmp_path, monkeypatch, raw, "namd_protocol.yaml")
+    try:
+        with pytest.raises(Exception) as caught:
+            load_protocol_table()
+    finally:
+        load_protocol_table.cache_clear()
+    assert isinstance(caught.value, ReferenceDataError), type(caught.value)
+    assert f"namd_protocol.yaml : {expected}" in str(caught.value), str(caught.value)
+
+
+def _fftw_estimate_problems(outdir: Path) -> list[str]:
+    """Configurations écrites où `FFTWEstimate` n'est pas relu une seule fois à `yes` (guide
+    p. 59 ; essai du 22 décembre 2026, Q-M9-33 : sans lui, le point unique n'est pas
+    reproductible octet pour octet)."""
+    out = []
+    for path in sorted(outdir.glob("*.namd")):
+        values = [v for k, v in read_namd_config(path) if k.lower() == "fftwestimate"]
+        if values != ["yes"]:
+            out.append(f"{path.stem} : {values}")
+    return out
+
+
+CONFIGS_OF_THE_TEST_SPEC = (
+    "minimisation",
+    "npt_r1",
+    "npt_r2",
+    "nvt_r1",
+    "nvt_r2",
+    "point_unique",
+    "production_r1",
+    "production_r2",
+)
+
+
+def test_fftw_estimate_is_reread_in_every_written_config(tmp_path: Path) -> None:
+    """Lacune 1 du bilan de l'étape 9 (défaut M2 de M9.3.2) : `FFTWEstimate yes` relu dans
+    chacune des huit configurations écrites, valeur attendue tenue par le test."""
+    outdir = _write(tmp_path)
+    assert tuple(sorted(p.stem for p in outdir.glob("*.namd"))) == CONFIGS_OF_THE_TEST_SPEC
+    assert _fftw_estimate_problems(outdir) == []
+
+
+@pytest.mark.parametrize("case", ["retiré de la table entière", "mis à no"])
+def test_fftw_estimate_removed_or_set_to_no_is_reported_in_every_config(
+    case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Face FAIL de la lacune 1 : table où `FFTWEstimate` est retiré de `common` et de
+    `required_keywords`, ou mis à `no` ; la relecture signale chacune des huit configurations."""
+    raw = _raw_table()
+    common, required = raw["common"], raw["required_keywords"]
+    assert isinstance(common, list) and isinstance(required, list)
+    (entry,) = [e for e in common if e["keyword"] == "FFTWEstimate"]
+    if case == "mis à no":
+        entry["value"] = "no"
+        expected = "['no']"
+    else:
+        common.remove(entry)
+        required.remove("FFTWEstimate")
+        expected = "[]"
+    _table_copy(tmp_path, monkeypatch, raw, "namd_protocol.yaml")
+    try:
+        outdir = _write(tmp_path)
+    finally:
+        load_protocol_table.cache_clear()
+    assert _fftw_estimate_problems(outdir) == [
+        f"{name} : {expected}" for name in CONFIGS_OF_THE_TEST_SPEC
+    ]
+
+
+PATCH_GRID_RELEVE = "Info: PATCH GRID IS 1 (PERIODIC) BY 1 (PERIODIC) BY 1 (PERIODIC)"
+PATCH_GRID_2 = "Info: PATCH GRID IS 2 (PERIODIC) BY 2 (PERIODIC) BY 2 (PERIODIC)"
+
+
+def _synthetic_xst(path: Path, sides: list[float]) -> None:
+    """.xst synthétique au format de NAMD 3.0.3 (en-tête du relevé M9.1), cellule cubique."""
+    lines = [
+        "# NAMD extended system trajectory file",
+        "#$LABELS step a_x a_y a_z b_x b_y b_z c_x c_y c_z o_x o_y o_z s_x s_y s_z s_u s_v s_w",
+    ]
+    lines += [f"{10 * k} {s} 0 0 0 {s} 0 0 0 {s} 0 0 0 0 0 0 0 0 0" for k, s in enumerate(sides)]
+    path.write_text("\n".join(lines) + "\n", encoding="ascii")
+
+
+def test_box_margin_patch_grid_guard_fails_on_a_synthetic_xst(tmp_path: Path) -> None:
+    """Lacune 2 du bilan de l'étape 9 (défaut M1 de M9.3.2) : garde de la grille de patchs
+    (interprétation du guide p. 197, Q-M9-22) jugée seule. Journal NPT du relevé M9.1, grille
+    portée à 2 × 2 × 2 (PATCH DIMENSION 16.995 et 1-AWAY relus tels quels) : seuil 33,99 Å,
+    au-dessus de la garde 2 × pairlistdist (28 Å). Face PASS à 34,5 Å partout ; une ligne de la
+    NPT à 33,5 Å ne passe que sous la garde des patchs, que le message nomme."""
+    outdir = _with_runs(tmp_path)
+    log = outdir / "npt_r1.log"
+    lines = log.read_text(encoding="utf-8").splitlines()
+    assert lines.count(PATCH_GRID_RELEVE) == 1
+    lines[lines.index(PATCH_GRID_RELEVE)] = PATCH_GRID_2
+    log.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    nvt, npt = (outdir / "sorties" / f"{phase}.xst" for phase in ("nvt_r1", "npt_r1"))
+    _synthetic_xst(nvt, [34.5] * 3)
+    _synthetic_xst(npt, [34.5] * 5)
+    passed = _by_id(analyse_equilibration(outdir, 1, LINUX))[BOX_MARGIN]
+    assert passed.status is Status.PASS, passed.message  # type: ignore[attr-defined]
+    _synthetic_xst(npt, [34.5, 34.5, 33.5, 34.5, 34.5])
+    failed = _by_id(analyse_equilibration(outdir, 1, LINUX))[BOX_MARGIN]
+    assert failed.status is Status.FAIL  # type: ignore[attr-defined]
+    message = failed.message  # type: ignore[attr-defined]
+    assert (
+        "1 ligne(s) du .xst : côté / patchs (2, 2, 2) ≤ PATCH DIMENSION 16.995 / (1, 1, 1) "
+        "(interprétation du guide p. 197, Q-M9-22)"
+    ) in message, message
+    assert "2 × pairlistdist" not in message, message
