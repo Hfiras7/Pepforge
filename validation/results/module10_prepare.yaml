@@ -1,0 +1,644 @@
+module: M10.1
+git_head: 6bb48d1bd406814c51939fce501ee5b12cb53c92
+modified_paths: []
+cases:
+- case: 9
+  sequence: H-CG-OH
+  first_pass_succeeded: true
+  failure: null
+  observed:
+    structure_controls: &id003
+      structure.missing_heavy_atoms: pass
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: pass
+    structure_scopes: &id004
+      structure.terminal_caps: aucun groupe terminal à juger
+      structure.chirality: '1 centre(s) jugé(s) ; borne de planéité : à déterminer (aucune source vérifiée) : le signe seul décide'
+    levels: &id005
+      '0':
+        reached: true
+        applicable: 38
+        counts:
+          pass: 37
+          warn: 1
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+      '1':
+        reached: true
+        applicable: 41
+        counts:
+          pass: 40
+          warn: 1
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+    files: 49
+    net_charge: '0.0'
+    box_side: '32.6784'
+    waters: 1032
+    salt_pairs: 3
+    launches: &id006
+    - control: energy.single_point
+      raw: PASS
+      kept: pass
+      exception: false
+    - control: energy.single_point_pme
+      raw: FAIL
+      kept: pass
+      exception: true
+    - control: energy.minimization
+      raw: FAIL
+      kept: pass
+      exception: true
+    stages: &id007
+    - input.sequence
+    - normalize.protonation
+    - build.construct
+    - topologie NAMD
+    - solvatation NAMD
+    - protocole NAMD
+  minimization_without_verdict:
+    status: pass
+    potentiel_initial: '-8663.5804'
+    potentiel_final: '-13781.3797'
+    reducing_gradient: 1643 recherches ; première 1.72451e+06, dernière 16.9203 (rapporté sans verdict)
+  config_read_back_equals_written: true
+  second_pass_succeeded: true
+  second_failure: null
+  observed_second: &id008
+    structure_controls:
+      structure.missing_heavy_atoms: pass
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: pass
+    structure_scopes:
+      structure.terminal_caps: aucun groupe terminal à juger
+      structure.chirality: '1 centre(s) jugé(s) ; borne de planéité : à déterminer (aucune source vérifiée) : le signe seul décide'
+    levels:
+      '0':
+        reached: true
+        applicable: 38
+        counts:
+          pass: 37
+          warn: 1
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+      '1':
+        reached: true
+        applicable: 41
+        counts:
+          pass: 40
+          warn: 1
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+    files: 49
+    net_charge: '0.0'
+    box_side: '32.6784'
+    waters: 1032
+    salt_pairs: 3
+    launches:
+    - control: energy.single_point
+      raw: PASS
+      kept: pass
+      exception: false
+    - control: energy.single_point_pme
+      raw: FAIL
+      kept: pass
+      exception: true
+    - control: energy.minimization
+      raw: FAIL
+      kept: pass
+      exception: true
+    stages:
+    - input.sequence
+    - normalize.protonation
+    - build.construct
+    - topologie NAMD
+    - solvatation NAMD
+    - protocole NAMD
+  minimization_without_verdict_second:
+    status: pass
+    potentiel_initial: '-8663.5804'
+    potentiel_final: '-13781.3797'
+    reducing_gradient: 1643 recherches ; première 1.72451e+06, dernière 16.9203 (rapporté sans verdict)
+  comparison:
+    files_common: 51
+    files_only_first: &id009 []
+    files_only_second: &id010 []
+    identical: 43
+    different: &id011
+    - namd/namd.log
+    - protocole/point_unique.log
+    - rapport.md
+    - rapport.yaml
+    unexplained: &id012 []
+    shapes:
+      'Info: Charm++/Converse parallel runtime startup completed at N s': 4
+      'Info: Working in the current directory <dossier de travail>': 4
+      'Info: TIME FOR READING PSF FILE: N': 4
+      'Info: TIME FOR READING PDB FILE: N': 4
+      'Info: Entering startup at N s, N MB of memory in use': 4
+      'Info: Startup phase N took N s, N MB of memory in use': 64
+      'Info: Finished startup at N s, N MB of memory in use': 4
+      The last position output (seq=-N) takes N seconds, N MB of memory in use: 4
+      The last velocity output (seq=-N) takes N seconds, N MB of memory in use: 4
+      'WallClock: N  CPUTime: N  Memory: N MB': 4
+    unknown_shapes: &id013 []
+    report_sections_different: &id014 []
+    markdown_lines_different: []
+    markdown_follows_yaml: &id015
+    - true
+    - true
+    energy_lines:
+      namd/namd.log: &id016
+        lines: 1
+        identical: true
+      protocole/point_unique.log: &id017
+        lines: 1
+        identical: true
+    minimization_without_verdict:
+      protocole/minimisation.log:
+        identical: false
+        sha256:
+        - 3ba3f2dbe72b454b7cb9e2684b23f2844618cffa6e801ddcbc32a698034565c6
+        - 7c3f1c02b40562a32bc612f21f456d6f4f407118322359449f854c84df5efdc8
+      protocole/sorties/minimisation.coor:
+        identical: true
+        sha256:
+        - 1fa9cab76cd0dcabdc349bcb944853d9ee1a0cef2fdd4d29c6e67388a639f45f
+        - 1fa9cab76cd0dcabdc349bcb944853d9ee1a0cef2fdd4d29c6e67388a639f45f
+      protocole/sorties/minimisation.vel:
+        identical: true
+        sha256:
+        - e4b1fa052212d90d86c4b2576da1226ee59f5fd9d5796d8e70a048364f579b5e
+        - e4b1fa052212d90d86c4b2576da1226ee59f5fd9d5796d8e70a048364f579b5e
+      protocole/sorties/minimisation.xsc:
+        identical: true
+        sha256:
+        - 5774824c5b27d79e59186f84e69f186f9fa4d22a4afdb93a87d8f2a8ff0ae99b
+        - 5774824c5b27d79e59186f84e69f186f9fa4d22a4afdb93a87d8f2a8ff0ae99b
+      lignes ENERGY:
+        lines:
+        - 10001
+        - 10001
+        identical: true
+        first_difference: null
+- case: 10
+  sequence: Ac-RGDS-NH2
+  first_pass_succeeded: true
+  failure: null
+  observed:
+    structure_controls: &id020
+      structure.missing_heavy_atoms: pass
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: pass
+    structure_scopes: &id021
+      structure.terminal_caps: 2 groupe(s) terminal(aux) jugé(s)
+      structure.chirality: '3 centre(s) jugé(s) ; borne de planéité : à déterminer (aucune source vérifiée) : le signe seul décide'
+    levels: &id022
+      '0':
+        reached: true
+        applicable: 38
+        counts:
+          pass: 38
+          warn: 0
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+      '1':
+        reached: true
+        applicable: 41
+        counts:
+          pass: 41
+          warn: 0
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+    files: 49
+    net_charge: '0.0'
+    box_side: '39.1241'
+    waters: 1688
+    salt_pairs: 5
+    launches: &id023
+    - control: energy.single_point
+      raw: PASS
+      kept: pass
+      exception: false
+    - control: energy.single_point_pme
+      raw: FAIL
+      kept: pass
+      exception: true
+    - control: energy.minimization
+      raw: FAIL
+      kept: pass
+      exception: true
+    stages: &id024
+    - input.sequence
+    - normalize.protonation
+    - build.construct
+    - topologie NAMD
+    - solvatation NAMD
+    - protocole NAMD
+  minimization_without_verdict:
+    status: pass
+    potentiel_initial: '-15419.7041'
+    potentiel_final: '-22760.5390'
+    reducing_gradient: 1727 recherches ; première 2.89421e+06, dernière 146.642 (rapporté sans verdict)
+  config_read_back_equals_written: true
+  second_pass_succeeded: true
+  second_failure: null
+  observed_second: &id025
+    structure_controls:
+      structure.missing_heavy_atoms: pass
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: pass
+    structure_scopes:
+      structure.terminal_caps: 2 groupe(s) terminal(aux) jugé(s)
+      structure.chirality: '3 centre(s) jugé(s) ; borne de planéité : à déterminer (aucune source vérifiée) : le signe seul décide'
+    levels:
+      '0':
+        reached: true
+        applicable: 38
+        counts:
+          pass: 38
+          warn: 0
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+      '1':
+        reached: true
+        applicable: 41
+        counts:
+          pass: 41
+          warn: 0
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+    files: 49
+    net_charge: '0.0'
+    box_side: '39.1241'
+    waters: 1688
+    salt_pairs: 5
+    launches:
+    - control: energy.single_point
+      raw: PASS
+      kept: pass
+      exception: false
+    - control: energy.single_point_pme
+      raw: FAIL
+      kept: pass
+      exception: true
+    - control: energy.minimization
+      raw: FAIL
+      kept: pass
+      exception: true
+    stages:
+    - input.sequence
+    - normalize.protonation
+    - build.construct
+    - topologie NAMD
+    - solvatation NAMD
+    - protocole NAMD
+  minimization_without_verdict_second:
+    status: pass
+    potentiel_initial: '-15419.7041'
+    potentiel_final: '-22760.5390'
+    reducing_gradient: 1727 recherches ; première 2.89421e+06, dernière 146.642 (rapporté sans verdict)
+  comparison:
+    files_common: 51
+    files_only_first: &id026 []
+    files_only_second: &id027 []
+    identical: 43
+    different: &id028
+    - namd/namd.log
+    - protocole/point_unique.log
+    - rapport.md
+    - rapport.yaml
+    unexplained: &id029 []
+    shapes:
+      'Info: Charm++/Converse parallel runtime startup completed at N s': 4
+      'Info: Working in the current directory <dossier de travail>': 4
+      'Info: TIME FOR READING PSF FILE: N': 4
+      'Info: TIME FOR READING PDB FILE: N': 4
+      'Info: Entering startup at N s, N MB of memory in use': 4
+      'Info: Startup phase N took N s, N MB of memory in use': 64
+      'Info: Finished startup at N s, N MB of memory in use': 4
+      The last position output (seq=-N) takes N seconds, N MB of memory in use: 4
+      The last velocity output (seq=-N) takes N seconds, N MB of memory in use: 4
+      'WallClock: N  CPUTime: N  Memory: N MB': 4
+    unknown_shapes: &id030 []
+    report_sections_different: &id031 []
+    markdown_lines_different: []
+    markdown_follows_yaml: &id032
+    - true
+    - true
+    energy_lines:
+      namd/namd.log: &id033
+        lines: 1
+        identical: true
+      protocole/point_unique.log: &id034
+        lines: 1
+        identical: true
+    minimization_without_verdict:
+      protocole/minimisation.log:
+        identical: false
+        sha256:
+        - 36901264901e60a9a893d1820c52c334aba48399517e5b6d798a3e1fb7faa30a
+        - 5516fad7725f7a8834d07cdd44a10ec7196d4b9dc135cecf56faf97e2237d5c8
+      protocole/sorties/minimisation.coor:
+        identical: true
+        sha256:
+        - 6197cf0cb97e7ac0316e25d49fee6331c5f9eecf3eda19c3971dd4a8a511cb6a
+        - 6197cf0cb97e7ac0316e25d49fee6331c5f9eecf3eda19c3971dd4a8a511cb6a
+      protocole/sorties/minimisation.vel:
+        identical: true
+        sha256:
+        - 336bdc18b0598dab8558345fc33198ac2d3018ece664ba556daf553702cd9d5c
+        - 336bdc18b0598dab8558345fc33198ac2d3018ece664ba556daf553702cd9d5c
+      protocole/sorties/minimisation.xsc:
+        identical: true
+        sha256:
+        - 1aa341abdee2f7f8cc48ea59d06a31d4d5ac6064dd47f1f9ec753e19d26760ae
+        - 1aa341abdee2f7f8cc48ea59d06a31d4d5ac6064dd47f1f9ec753e19d26760ae
+      lignes ENERGY:
+        lines:
+        - 10001
+        - 10001
+        identical: true
+        first_difference: null
+outdir: /tmp/m101/validation-6bb48d1
+summary:
+  checks: 56
+  passed: 56
+  failed: []
+ledger:
+- check: 'cas 9 (H-CG-OH) : premier passage, niveau 0 relu dans rapport.yaml égal à la projection de M10.0'
+  ok: true
+  detail:
+    relu:
+      atteint: true
+      applicables: 38
+      pass: 37
+      warn: 1
+      fail: 0
+      not_verified: 0
+    projeté: &id001
+      atteint: true
+      applicables: 38
+      pass: 37
+      warn: 1
+      fail: 0
+      not_verified: 0
+- check: 'cas 9 (H-CG-OH) : premier passage, niveau 1 relu dans rapport.yaml égal à la projection de M10.0'
+  ok: true
+  detail:
+    relu:
+      atteint: true
+      applicables: 41
+      pass: 40
+      warn: 1
+      fail: 0
+      not_verified: 0
+    projeté: &id002
+      atteint: true
+      applicables: 41
+      pass: 40
+      warn: 1
+      fail: 0
+      not_verified: 0
+- check: 'cas 9 (H-CG-OH) : relance, niveau 0 relu dans rapport.yaml égal à la projection de M10.0'
+  ok: true
+  detail:
+    relu:
+      atteint: true
+      applicables: 38
+      pass: 37
+      warn: 1
+      fail: 0
+      not_verified: 0
+    projeté: *id001
+- check: 'cas 9 (H-CG-OH) : relance, niveau 1 relu dans rapport.yaml égal à la projection de M10.0'
+  ok: true
+  detail:
+    relu:
+      atteint: true
+      applicables: 41
+      pass: 40
+      warn: 1
+      fail: 0
+      not_verified: 0
+    projeté: *id002
+- check: 'cas 9 (H-CG-OH) : premier passage terminé'
+  ok: true
+  detail: null
+- check: 'cas 9 (H-CG-OH) : cinq contrôles structure.*'
+  ok: true
+  detail: *id003
+- check: 'cas 9 (H-CG-OH) : portée écrite des verdicts (terminal_caps, chirality)'
+  ok: true
+  detail: *id004
+- check: 'cas 9 (H-CG-OH) : verdicts de niveaux'
+  ok: true
+  detail: *id005
+- check: 'cas 9 (H-CG-OH) : fichiers produits'
+  ok: true
+  detail: 49
+- check: 'cas 9 (H-CG-OH) : charge relue dans le .psf'
+  ok: true
+  detail: '0.0'
+- check: 'cas 9 (H-CG-OH) : côté de la boîte'
+  ok: true
+  detail: '32.6784'
+- check: 'cas 9 (H-CG-OH) : eaux placées'
+  ok: true
+  detail: 1032
+- check: 'cas 9 (H-CG-OH) : paires de sel'
+  ok: true
+  detail: 3
+- check: 'cas 9 (H-CG-OH) : verdict de chaque lancement (Q-M10.0-4)'
+  ok: true
+  detail: *id006
+- check: 'cas 9 (H-CG-OH) : étapes du rapport'
+  ok: true
+  detail: *id007
+- check: 'cas 9 (H-CG-OH) : configuration relue du rapport identique'
+  ok: true
+  detail: true
+- check: 'cas 9 (H-CG-OH) : relance terminée'
+  ok: true
+  detail: null
+- check: 'cas 9 (H-CG-OH) : relance, mêmes valeurs qu''au premier passage'
+  ok: true
+  detail: *id008
+- check: 'cas 9 (H-CG-OH) : mêmes fichiers aux deux passages'
+  ok: true
+  detail:
+  - *id009
+  - *id010
+- check: 'cas 9 (H-CG-OH) : fichiers identiques octet pour octet (hors sorties de la minimisation)'
+  ok: true
+  detail: 43
+- check: 'cas 9 (H-CG-OH) : fichiers différents'
+  ok: true
+  detail: *id011
+- check: 'cas 9 (H-CG-OH) : aucun fichier différent hors des journaux des outils et du rapport'
+  ok: true
+  detail: *id012
+- check: 'cas 9 (H-CG-OH) : aucune forme de ligne hors de la table versionnée'
+  ok: true
+  detail: *id013
+- check: 'cas 9 (H-CG-OH) : rapport.yaml identique hors éléments de la table'
+  ok: true
+  detail: *id014
+- check: 'cas 9 (H-CG-OH) : rapport.md de chaque passage = rendu de son rapport.yaml'
+  ok: true
+  detail: *id015
+- check: 'cas 9 (H-CG-OH) : rapport.md identique hors éléments de la table'
+  ok: true
+  detail: []
+- check: 'cas 9 (H-CG-OH) : lignes ENERGY identiques (namd/namd.log)'
+  ok: true
+  detail: *id016
+- check: 'cas 9 (H-CG-OH) : lignes ENERGY identiques (protocole/point_unique.log)'
+  ok: true
+  detail: *id017
+- check: 'cas 10 (Ac-RGDS-NH2) : premier passage, niveau 0 relu dans rapport.yaml égal à la projection de M10.0'
+  ok: true
+  detail:
+    relu:
+      atteint: true
+      applicables: 38
+      pass: 38
+      warn: 0
+      fail: 0
+      not_verified: 0
+    projeté: &id018
+      atteint: true
+      applicables: 38
+      pass: 38
+      warn: 0
+      fail: 0
+      not_verified: 0
+- check: 'cas 10 (Ac-RGDS-NH2) : premier passage, niveau 1 relu dans rapport.yaml égal à la projection de M10.0'
+  ok: true
+  detail:
+    relu:
+      atteint: true
+      applicables: 41
+      pass: 41
+      warn: 0
+      fail: 0
+      not_verified: 0
+    projeté: &id019
+      atteint: true
+      applicables: 41
+      pass: 41
+      warn: 0
+      fail: 0
+      not_verified: 0
+- check: 'cas 10 (Ac-RGDS-NH2) : relance, niveau 0 relu dans rapport.yaml égal à la projection de M10.0'
+  ok: true
+  detail:
+    relu:
+      atteint: true
+      applicables: 38
+      pass: 38
+      warn: 0
+      fail: 0
+      not_verified: 0
+    projeté: *id018
+- check: 'cas 10 (Ac-RGDS-NH2) : relance, niveau 1 relu dans rapport.yaml égal à la projection de M10.0'
+  ok: true
+  detail:
+    relu:
+      atteint: true
+      applicables: 41
+      pass: 41
+      warn: 0
+      fail: 0
+      not_verified: 0
+    projeté: *id019
+- check: 'cas 10 (Ac-RGDS-NH2) : premier passage terminé'
+  ok: true
+  detail: null
+- check: 'cas 10 (Ac-RGDS-NH2) : cinq contrôles structure.*'
+  ok: true
+  detail: *id020
+- check: 'cas 10 (Ac-RGDS-NH2) : portée écrite des verdicts (terminal_caps, chirality)'
+  ok: true
+  detail: *id021
+- check: 'cas 10 (Ac-RGDS-NH2) : verdicts de niveaux'
+  ok: true
+  detail: *id022
+- check: 'cas 10 (Ac-RGDS-NH2) : fichiers produits'
+  ok: true
+  detail: 49
+- check: 'cas 10 (Ac-RGDS-NH2) : charge relue dans le .psf'
+  ok: true
+  detail: '0.0'
+- check: 'cas 10 (Ac-RGDS-NH2) : côté de la boîte'
+  ok: true
+  detail: '39.1241'
+- check: 'cas 10 (Ac-RGDS-NH2) : eaux placées'
+  ok: true
+  detail: 1688
+- check: 'cas 10 (Ac-RGDS-NH2) : paires de sel'
+  ok: true
+  detail: 5
+- check: 'cas 10 (Ac-RGDS-NH2) : verdict de chaque lancement (Q-M10.0-4)'
+  ok: true
+  detail: *id023
+- check: 'cas 10 (Ac-RGDS-NH2) : étapes du rapport'
+  ok: true
+  detail: *id024
+- check: 'cas 10 (Ac-RGDS-NH2) : configuration relue du rapport identique'
+  ok: true
+  detail: true
+- check: 'cas 10 (Ac-RGDS-NH2) : relance terminée'
+  ok: true
+  detail: null
+- check: 'cas 10 (Ac-RGDS-NH2) : relance, mêmes valeurs qu''au premier passage'
+  ok: true
+  detail: *id025
+- check: 'cas 10 (Ac-RGDS-NH2) : mêmes fichiers aux deux passages'
+  ok: true
+  detail:
+  - *id026
+  - *id027
+- check: 'cas 10 (Ac-RGDS-NH2) : fichiers identiques octet pour octet (hors sorties de la minimisation)'
+  ok: true
+  detail: 43
+- check: 'cas 10 (Ac-RGDS-NH2) : fichiers différents'
+  ok: true
+  detail: *id028
+- check: 'cas 10 (Ac-RGDS-NH2) : aucun fichier différent hors des journaux des outils et du rapport'
+  ok: true
+  detail: *id029
+- check: 'cas 10 (Ac-RGDS-NH2) : aucune forme de ligne hors de la table versionnée'
+  ok: true
+  detail: *id030
+- check: 'cas 10 (Ac-RGDS-NH2) : rapport.yaml identique hors éléments de la table'
+  ok: true
+  detail: *id031
+- check: 'cas 10 (Ac-RGDS-NH2) : rapport.md de chaque passage = rendu de son rapport.yaml'
+  ok: true
+  detail: *id032
+- check: 'cas 10 (Ac-RGDS-NH2) : rapport.md identique hors éléments de la table'
+  ok: true
+  detail: []
+- check: 'cas 10 (Ac-RGDS-NH2) : lignes ENERGY identiques (namd/namd.log)'
+  ok: true
+  detail: *id033
+- check: 'cas 10 (Ac-RGDS-NH2) : lignes ENERGY identiques (protocole/point_unique.log)'
+  ok: true
+  detail: *id034
