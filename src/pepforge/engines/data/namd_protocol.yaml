@@ -95,6 +95,29 @@ pressure:
   - keyword: langevinPiston
     value: "on"
     source: "guide p. 96-98 ; Huang 2017 suppl. p. 46 ; arbitrage Q-M9-7"
+# Valeurs des phases d'installation (point unique avec PME, minimisation) qui ne viennent ni du
+# ProtocolSpec ni de namd_single_point.yaml. Écrites jusqu'à M9.3.1 comme texte dans
+# engines/namd_protocol.py, elles sont lues ici depuis M9.3.3 (consigne de Firas du 23 décembre
+# 2026, 01 h 08 UTC, option A, critère 1 de l'étape 9) ; chacune est placée par le code à la
+# position qu'elle avait. Chaque mot-clé attendu est exigé au chargement, avec sa valeur et sa
+# source ; un mot-clé absent, en double ou que le code n'écrit pas est refusé, fichier et clé
+# nommés.
+setup_phases:
+  point_unique:
+    - keyword: temperature
+      value: "0"
+      source: >-
+        décision de Firas du 15 décembre 2026 (option a), gardée pour le point unique et la
+        minimisation (Q-M9-16) ; écart au guide p. 87 rapporté
+    - keyword: run
+      value: "0"
+      source: "point unique (cadrage 3.1, limitation 13 de l'étape 8)"
+  minimisation:
+    - keyword: temperature
+      value: "0"
+      source: >-
+        décision de Firas du 15 décembre 2026 (option a), gardée pour le point unique et la
+        minimisation (Q-M9-16) ; écart au guide p. 87 rapporté
 # Mots-clés qui doivent figurer ci-dessus, chacun fixé par un arbitrage ou par le guide : un
 # renommage ou un retrait est refusé au chargement, en nommant le fichier et la clé (revue de la
 # campagne de défauts, B12, arbitrage de Firas du 22 décembre 2026).
