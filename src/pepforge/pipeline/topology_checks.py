@@ -101,7 +101,7 @@ from pepforge.pipeline.single_point_checks import (
     single_point_not_executed,
     with_namd_parameters,
 )
-from pepforge.pipeline.stage import StageContext
+from pepforge.pipeline.stage import StageContext, raw_verdict_mention
 from pepforge.residues.ccd import CcdTable, load_ccd_components
 from pepforge.residues.structure_components import (
     StructureComponents,
@@ -628,6 +628,7 @@ class TopologyStage:
             "namd_single_point",
             "énergie en point unique par NAMD (M7.2a), aucun jugement d'une énergie",
             verdict=run.verdict.describe(),
+            **raw_verdict_mention(ENERGY_SINGLE_POINT, run.verdict.status.value),
             energy=run.log.energy_line if run.log else "aucune",
             outputs=dict(run.outputs or {}),
         )

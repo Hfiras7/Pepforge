@@ -20,7 +20,7 @@ import pytest
 import yaml
 
 from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS
-from pepforge.checks.base import Status
+from pepforge.checks.base import CheckResult, Status
 from pepforge.config import (
     BuildSpec,
     Engine,
@@ -33,14 +33,17 @@ from pepforge.config import (
 )
 from pepforge.exceptions import ConfigurationError, PepForgeError, UnsupportedFeatureError
 from pepforge.io.sequence import SequenceNotation
+from pepforge.pipeline import preparation as preparation_module
 from pepforge.pipeline.build_checks import BUILD_CHECKS, BuildInput, BuildStage, built_ends
 from pepforge.pipeline.preparation import (
+    NOT_RECORDED,
     STRUCTURE_ROUTE_REFUSED,
     PreparationTools,
     run_preparation,
 )
-from pepforge.pipeline.stage import StageContext, run_stage
+from pepforge.pipeline.stage import StageContext, raw_verdict_mention, run_stage
 from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+from pepforge.report.journal import Journal
 from pepforge.report.preparation import (
     EXCLUDED_KEY,
     REPORT_MARKDOWN,
@@ -424,7 +427,7 @@ def test_the_excluded_elements_table_holds_the_relevé_and_the_closed_shape() ->
     """La seule forme qui ne varie plus est la graine, fixée en M10.1 (Q-M10.0-3 (a))."""
     table = load_excluded_elements()
     shapes = [shape for family in table["families"] for shape in family["shapes"]]
-    assert len(shapes) == len(set(shapes)) == 19
+    assert len(shapes) == len(set(shapes)) == 20
     assert "Info: RANDOM NUMBER SEED     N" not in shapes
     assert [entry["shape"] for entry in table["closed"]] == ["Info: RANDOM NUMBER SEED     N"]
 
@@ -465,6 +468,75 @@ def test_the_report_says_that_a_note_is_not_a_source(tmp_path: Path) -> None:
     for text in section["une_note_ne_vaut_pas_source"].values():
         assert "à sourcer" in text
     assert "à sourcer" in result.sections["7_solvatation"]["distances_des_ions"]
+
+
+def test_a_git_command_that_fails_is_not_read_as_a_modified_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Hors d'un dépôt git (paquet installé), l'état de l'arbre est « non relevé », jamais faux."""
+    monkeypatch.setattr(preparation_module, "_git", lambda *args: NOT_RECORDED)
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    tools = result.sections["6_outils_et_matériel"]
+    assert tools["git_head"] == NOT_RECORDED
+    assert tools["git_arbre_propre"] == NOT_RECORDED
+
+
+def test_a_clean_tree_is_read_as_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    answers = {("rev-parse", "HEAD"): "0" * 40, ("status", "--porcelain"): ""}
+    monkeypatch.setattr(preparation_module, "_git", lambda *args: answers[args])
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    assert result.sections["6_outils_et_matériel"]["git_arbre_propre"] is True
+
+
+def test_each_launch_shows_its_raw_verdict_and_the_verdict_kept_after_the_exception() -> None:
+    """Q-M10.0-4 (a) : verdict brut du journal, verdict retenu du contrôle, exception nommée."""
+    journal = Journal()
+    journal.record(
+        "namd_protocol_run",
+        "point_unique lancé par NAMD (+p1)",
+        verdict="namd3 : FAIL ; catégorie unexpected_warning ; code 0",
+        **raw_verdict_mention("energy.single_point_pme", "FAIL"),
+    )
+    journal.record(
+        "namd_single_point",
+        "énergie en point unique par NAMD (M7.2a)",
+        verdict="namd3 : PASS ; code 0",
+        **raw_verdict_mention("energy.single_point", "PASS"),
+    )
+    journal.record(
+        "namd_protocol_run",
+        "minimisation lancé par NAMD (+p1)",
+        verdict="namd3 : FAIL ; code 1",
+        **raw_verdict_mention("energy.minimization", "FAIL"),
+    )
+    journal.record("solvation", "une entrée sans verdict n'est pas un lancement")
+    results = [
+        CheckResult(
+            "energy.single_point_pme",
+            Status.PASS,
+            "conforme",
+            details={"exception_eau": "2 lignes acceptées", "exception_eau_motif": "TIP3, étape 8"},
+        ),
+        CheckResult("energy.single_point", Status.PASS, "conforme"),
+    ]
+    launches = preparation_module._launches(journal, results)
+    assert [launch["contrôle"] for launch in launches] == [
+        "energy.single_point_pme",
+        "energy.single_point",
+        "energy.minimization",
+    ]
+    pme, vacuum, minimization = launches
+    assert (pme["verdict_brut_statut"], pme["verdict_retenu"]) == ("FAIL", "pass")
+    assert pme["exception_appliquée"] == "2 lignes acceptées"
+    assert pme["motif_de_l_exception"] == "TIP3, étape 8"
+    assert vacuum["exception_appliquée"] == preparation_module.NO_EXCEPTION
+    # Un lancement sans résultat de son contrôle n'est jamais réussi.
+    assert minimization["verdict_retenu"] == "non jugé"
+    manual = preparation_module._manual_section(results, [], launches)
+    assert manual["exceptions_appliquées"] == [
+        "point_unique lancé par NAMD (+p1) : 2 lignes acceptées "
+        "(verdict brut FAIL, retenu pass par energy.single_point_pme)"
+    ]
 
 
 # ------------------------------------------------------------------- tests external
@@ -526,3 +598,17 @@ def test_level_1_is_reached_on_a_reference_peptide(tmp_path: Path) -> None:
     assert verdicts[0]["atteint"] is True
     assert verdicts[1]["atteint"] is True
     assert verdicts[1]["comptes"]["fail"] == 0
+    # Q-M10.0-4 (a) : chaque lancement de NAMD, verdict brut et verdict retenu après exception.
+    launches = result.sections["6_outils_et_matériel"]["lancements"]
+    assert [launch["contrôle"] for launch in launches] == [
+        "energy.single_point",
+        "energy.single_point_pme",
+        "energy.minimization",
+    ]
+    assert all(launch["verdict_retenu"] == "pass" for launch in launches)
+    assert launches[0]["verdict_brut_statut"] == "PASS"
+    for launch in launches[1:]:
+        # La ligne TIP3 rend le verdict brut FAIL ; l'exception versionnée de l'étape 8 l'accepte.
+        assert launch["verdict_brut_statut"] == "FAIL"
+        assert launch["exception_appliquée"] != "aucune"
+    assert len(result.sections["9_à_vérifier_à_la_main"]["exceptions_appliquées"]) == 2

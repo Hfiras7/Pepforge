@@ -862,15 +862,21 @@ Ordre : **M5.3** (chevauchements : `structure.clashes_intrachain` jugé à parti
 
 **Modules** : `report`, `pipeline`, `cli`.
 
+**Découpage** (accepté par Firas le 23 décembre 2026, Q-M10-9 (a)) : M10.0 relevé et questions (hors dépôt), **M10.1 code, tests et validation**, M10.2 bilan et statut. Voie séquence et peptide libre seuls : la voie structure 3D est refusée par une erreur nommée (Q-M10-1 (a)), la substitution aza-β³ est l'étape 11C.
+
 **Critères d'acceptation**
 
-- [ ] Le rapport contient : configuration complète, journal, résultats de tous les contrôles, versions des outils, objectif de simulation, points à vérifier manuellement.
-- [ ] Relancer avec le YAML du rapport donne des fichiers identiques (hors horodatages).
-- [ ] Un échec à n'importe quelle étape produit un rapport partiel lisible.
-- [ ] La séquence de la configuration est lue dans le mode déclaré (`PrepConfig.sequence_notation`), jamais deviné.
-- [ ] Les valeurs des contrôles de dernier recours (charge nette relue, énergie en point unique, minimisation) sont consignées dans le rapport, avec le matériel et les versions d'outils ([section 17.4](ARCHITECTURE.md#174-contrôles-de-dernier-recours)) ; à l'étape X1, l'énergie n'est que dans le journal NAMD (C4, Firas, 16 décembre 2026).
-- [ ] **Solvatation dans le rapport** (critère transféré de l'étape 8, décision de Firas du 21 décembre 2026, première partie) : le rapport reprend la marge, le sel, la boîte d'eau (SHA-256), le pavage, la graine et la décision ou la source de chaque règle de `residues/data/solvation.yaml` ([bilan de l'étape 8](bilans/etape-08-solvatation.md), section 3).
-- [ ] **Note obligatoire pour une décision de l'utilisateur ?** (même critère, seconde partie) : l'étape 10 décide si une note de `PrepConfig.notes` devient obligatoire pour chaque décision de l'utilisateur (solvatation comme protonation), listée alors par `missing_decisions()`.
+- [x] Le rapport contient : configuration complète, journal, résultats de tous les contrôles, versions des outils, objectif de simulation, points à vérifier manuellement. *(M10.1 : dix sections dans `rapport.yaml` et `rapport.md`.)*
+- [x] Relancer avec le YAML du rapport donne des fichiers identiques (hors horodatages). *(M10.1 : `pepforge prepare rapport.yaml` rejoue la préparation ; chaque différence entre deux passages est une forme de ligne de la table versionnée `report/data/excluded_elements.yaml` — durées et mémoire, répartition de charge, chemin du dossier de travail, horodatages écrits par PepForge — et toute autre différence est un écart de la validation.)*
+- [x] Un échec à n'importe quelle étape produit un rapport partiel lisible. *(M10.1 : le rapport est écrit après chaque étape et nomme l'étape, le type d'erreur et son message.)*
+- [x] La séquence de la configuration est lue dans le mode déclaré (`PrepConfig.sequence_notation`), jamais deviné.
+- [x] Les valeurs des contrôles de dernier recours (charge nette relue, énergie en point unique, minimisation) sont consignées dans le rapport, avec le matériel et les versions d'outils ([section 17.4](ARCHITECTURE.md#174-contrôles-de-dernier-recours)) ; à l'étape X1, l'énergie n'est que dans le journal NAMD (C4, Firas, 16 décembre 2026).
+- [x] **Solvatation dans le rapport** (critère transféré de l'étape 8, décision de Firas du 21 décembre 2026, première partie) : le rapport reprend la marge, le sel, la boîte d'eau (SHA-256), le pavage, la graine et la décision ou la source de chaque règle de `residues/data/solvation.yaml` ([bilan de l'étape 8](bilans/etape-08-solvatation.md), section 3).
+- [x] **Note obligatoire pour une décision de l'utilisateur ?** (même critère, seconde partie) : **oui** (Q-M10-7 (a), confirmé par Q-M10.0-6 (a)) : `PrepConfig.missing_notes()` réclame une note pour chaque décision **prise** qu'aucune source versionnée ne justifie (pH, chaque état de protonation imposé, décisions de construction, quatre valeurs de solvatation), et `missing_decisions()` les liste. Une note ne vaut jamais source : les distances minimales de placement des ions restent « règle provisoire, à sourcer » dans le rapport.
+
+**Fait en M10.1** (ne figurait dans aucun critère) : les cinq contrôles `structure.*` applicables en voie séquence sont jugés par une étape du pipeline (`BuildStage`, Q-M10.0-1 (a)). Avant M10.1 l'audit les rendait tous « demandé mais non exécuté » et **aucune préparation n'atteignait le niveau 0** ; les niveaux 0 et 1 sont désormais atteints sur les deux cas de référence, option psfgen et NAMD (Q-M10-6 (a)). Le rapport présente, pour chaque lancement de NAMD, le verdict brut du journal, le verdict retenu par son contrôle et l'exception versionnée appliquée (Q-M10.0-4 (a)). La graine du point unique dans le vide de l'étape X1 est déclarée avec sa source (`seed 7`, Q-M10.0-3 (a)) : reprise du périmètre de X1, relevé avant/après joint, colonnes ENERGY identiques.
+
+**Statut de l'étape 10** : à déclarer en M10.2, après la revue de Firas.
 
 **Tests** : I de bout en bout sur `Ac-RGDS-NH2` **et sur son analogue aza-β³ en une position** (dès que l'étape 11C est passée) ; test de reproductibilité (deux exécutions, fichiers comparés) ; V : courte simulation lancée et relue par Firas.
 

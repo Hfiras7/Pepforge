@@ -88,6 +88,10 @@ ION_DISTANCE_LIMITATION = (
 """Une note ne vaut jamais source : écrit dans le rapport à côté de ces deux valeurs."""
 
 
+NOT_RECORDED = "non relevé"
+"""Ce que la bibliothèque standard ou git ne donnent pas : écrit tel quel, jamais deviné."""
+
+
 @dataclass(frozen=True)
 class PreparationTools:
     """Outils et matériel passés par la ligne de commande, jamais par le YAML (Q-M10-3 (a))."""
@@ -137,8 +141,12 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _git(workdir: Path, *args: str) -> str:
-    """Sortie d'une commande git dans le dépôt de PepForge, ou `non relevé`."""
+def _git(*args: str) -> str:
+    """Sortie d'une commande git dans le dépôt de PepForge (pas le dossier de travail).
+
+    `non relevé` si git est absent, ou si PepForge n'est pas lancé depuis un dépôt git (paquet
+    installé) : rien n'est déduit d'une commande qui n'a pas abouti.
+    """
     try:
         done = subprocess.run(
             ["git", *args],
@@ -149,8 +157,8 @@ def _git(workdir: Path, *args: str) -> str:
             timeout=30,
         )
     except (OSError, subprocess.SubprocessError):
-        return "non relevé"
-    return done.stdout.strip() if done.returncode == 0 else "non relevé"
+        return NOT_RECORDED
+    return done.stdout.strip() if done.returncode == 0 else NOT_RECORDED
 
 
 def _versions() -> dict[str, str]:
@@ -169,15 +177,17 @@ def _tool_section(tools: PreparationTools, workdir: Path) -> dict[str, Any]:
     Le matériel vient de la bibliothèque standard (Q-M10-3 (a)) : ce qu'elle ne donne pas est
     écrit « non relevé », jamais deviné ni complété par une dépendance nouvelle.
     """
+    head = _git("rev-parse", "HEAD")
+    status = _git("status", "--porcelain")
     section: dict[str, Any] = {
         "python": sys.version.split()[0],
         "plateforme_python": platform.platform(),
-        "machine": platform.machine() or "non relevé",
-        "processeur": platform.processor() or "non relevé",
-        "coeurs_logiques": os.cpu_count() or "non relevé",
+        "machine": platform.machine() or NOT_RECORDED,
+        "processeur": platform.processor() or NOT_RECORDED,
+        "coeurs_logiques": os.cpu_count() or NOT_RECORDED,
         "paquets": _versions(),
-        "git_head": _git(workdir, "rev-parse", "HEAD"),
-        "git_arbre_propre": _git(workdir, "status", "--porcelain") == "",
+        "git_head": head,
+        "git_arbre_propre": NOT_RECORDED if NOT_RECORDED in (head, status) else status == "",
         "plateforme_namd_declaree": tools.platform or "aucune (option désactivée)",
     }
     declared = (
@@ -243,13 +253,16 @@ def _audit_section(config: PrepConfig, results: Sequence[CheckResult]) -> dict[s
     }
 
 
-def _manual_section(result_list: Sequence[CheckResult], notes: Sequence[str]) -> dict[str, Any]:
+def _manual_section(
+    result_list: Sequence[CheckResult],
+    notes: Sequence[str],
+    launches: Sequence[dict[str, Any]] = (),
+) -> dict[str, Any]:
     """Section 9 : ce qu'il reste à relire à la main, jamais un verdict.
 
     Trois sources, nommées séparément : les avertissements et les « non vérifié » des contrôles,
     les notes sans verdict des étapes (termes à joker, NBFIX, `CT2` sans CMAP, pavage, densité
-    finale, exception versionnée appliquée à un lancement), et les limitations déclarées par les
-    étapes de construction.
+    finale), et chaque exception versionnée appliquée à un lancement (Q-M10.0-4 (a)).
     """
     return {
         "avertissements": [
@@ -259,7 +272,50 @@ def _manual_section(result_list: Sequence[CheckResult], notes: Sequence[str]) ->
             f"{r.check_id} : {r.message}" for r in result_list if r.status is Status.NOT_VERIFIED
         ],
         "notes_sans_verdict": list(notes),
+        "exceptions_appliquées": [
+            f"{launch['lancement']} : {launch['exception_appliquée']} "
+            f"(verdict brut {launch['verdict_brut_statut']}, retenu {launch['verdict_retenu']} "
+            f"par {launch['contrôle']})"
+            for launch in launches
+            if launch["exception_appliquée"] != NO_EXCEPTION
+        ],
     }
+
+
+NO_EXCEPTION = "aucune"
+"""Lancement dont le verdict brut n'a demandé aucune exception versionnée."""
+
+
+def _launches(journal: Journal, results: Sequence[CheckResult]) -> list[dict[str, Any]]:
+    """Chaque lancement d'un outil, avec son verdict brut et le verdict retenu (Q-M10.0-4 (a)).
+
+    Le verdict brut est celui que le journal a relevé, tel que l'outil l'a rendu. Le verdict
+    retenu est le statut du contrôle qui juge ce lancement, nommé par la mention du journal
+    (`pipeline.stage.raw_verdict_mention`) : jamais déduit du texte du verdict brut. L'exception
+    versionnée appliquée, s'il y en a une, est lue dans les détails de ce contrôle ; un
+    lancement dont le contrôle n'a rendu aucun résultat est écrit « non jugé », jamais réussi.
+    """
+    by_id = {r.check_id: r for r in results}
+    launches: list[dict[str, Any]] = []
+    for entry in journal.entries:
+        control = entry.parameters.get("control")
+        raw = entry.parameters.get("verdict")
+        if control is None or raw is None:
+            continue
+        judged = by_id.get(str(control))
+        details = dict(judged.details) if judged is not None else {}
+        launches.append(
+            {
+                "lancement": entry.reason,
+                "verdict_brut": str(raw),
+                "verdict_brut_statut": str(entry.parameters.get("verdict_status", NOT_RECORDED)),
+                "contrôle": str(control),
+                "verdict_retenu": judged.status.value if judged is not None else "non jugé",
+                "exception_appliquée": str(details.get("exception_eau", NO_EXCEPTION)),
+                "motif_de_l_exception": details.get("exception_eau_motif"),
+            }
+        )
+    return launches
 
 
 def _files_section(workdir: Path) -> list[dict[str, Any]]:
@@ -383,9 +439,10 @@ def run_preparation(
         sections["3_journal"] = context.journal.as_list()
         sections["4_contrôles_par_étape"] = _results_section(context)
         sections["5_audit_et_niveaux"] = _audit_section(config, result.results())
-        sections["6_outils_et_matériel"] = _tool_section(tools, workdir)
+        launches = _launches(context.journal, result.results())
+        sections["6_outils_et_matériel"] = {**_tool_section(tools, workdir), "lancements": launches}
         sections["8_contrôles_de_dernier_recours"] = _last_resort(result.results())
-        sections["9_à_vérifier_à_la_main"] = _manual_section(result.results(), notes)
+        sections["9_à_vérifier_à_la_main"] = _manual_section(result.results(), notes, launches)
         sections["10_fichiers_produits"] = _files_section(workdir)
         sections["dernière_étape_terminée"] = stage
         if write:

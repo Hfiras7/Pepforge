@@ -63,6 +63,33 @@ class JudgedOutput(Protocol):
     def stage_results(self) -> tuple[CheckResult, ...]: ...
 
 
+RAW_VERDICT_MENTION = (
+    "verdict brut de l'outil, avant toute exception versionnée : le verdict retenu est celui du "
+    "contrôle {control}, dont les détails nomment l'exception appliquée, s'il y en a une "
+    "(arbitrage de Firas du 23 décembre 2026, Q-M10.0-4 (a))"
+)
+"""Mention écrite à côté du verdict brut d'un lancement, dans le journal (Q-M10.0-4 (a)).
+
+Le journal reste le relevé brut de ce que l'outil a dit : un `FAIL unexpected_warning` sur une
+ligne de l'eau TIP3 y reste tel quel. La mention renvoie au contrôle qui juge ce lancement, et
+c'est le rapport qui présente le verdict retenu après l'exception, en la nommant
+(`pipeline.preparation`).
+"""
+
+
+def raw_verdict_mention(control: str, raw_status: str) -> dict[str, str]:
+    """Paramètres de journal qui renvoient un verdict brut au contrôle qui le juge.
+
+    `raw_status` est l'issue brute rendue par l'outil (`PASS`, `FAIL`, `SKIPPED`), écrite à part
+    pour que le rapport ne la relise jamais dans le texte du verdict.
+    """
+    return {
+        "control": control,
+        "verdict_status": raw_status,
+        "verdict_note": RAW_VERDICT_MENTION.format(control=control),
+    }
+
+
 def unjudged_results(output: object, checks: Sequence[Check[Out]]) -> list[str]:
     """Identifiants des résultats portés par la sortie et qu'aucun contrôle ne juge."""
     if not isinstance(output, JudgedOutput):
