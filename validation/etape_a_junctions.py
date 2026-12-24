@@ -59,12 +59,17 @@ from typing import Any
 import Bio
 import module03_structures as m3
 import yaml
+from assertion_guard import require_assertions
 
 from pepforge.exceptions import ExtractionRefusedError, PepForgeError, StructureError
 from pepforge.io import ExtractionReport, extract_peptides, read_structure
 from pepforge.io.retrieval import download_file
 from pepforge.io.structure_formats import GEMMI_VERSION
 from pepforge.report.journal import Journal
+
+# Un verdict de ce script dépend d'au moins une assertion : le lancement est refusé quand
+# les assertions ne sont pas exécutées (décision de Firas du 24 décembre 2026, 18 h 07 UTC).
+require_assertions(__file__)
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED_TABLE = ROOT / "validation" / "data" / "etape_a_junctions_expected.yaml"

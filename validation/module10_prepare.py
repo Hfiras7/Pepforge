@@ -48,6 +48,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from assertion_guard import require_assertions
 from module07_psfgen import Ledger
 from module08_solvation import EXPECTED_TABLE as M8_TABLE
 from module08_solvation import _spec
@@ -64,6 +65,10 @@ from pepforge.report.preparation import (
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
 from protocol_test_spec import make_test_spec
+
+# Un verdict de ce script dépend d'au moins une assertion : le lancement est refusé quand
+# les assertions ne sont pas exécutées (décision de Firas du 24 décembre 2026, 18 h 07 UTC).
+require_assertions(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES_TABLE = ROOT / "validation" / "data" / "module07_psfgen_expected.yaml"
