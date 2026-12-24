@@ -1206,13 +1206,16 @@ def test_a_git_command_that_fails_is_not_read_as_a_modified_tree(
     assert tools["git_arbre_propre"] == NOT_RECORDED
 
 
-def _git_repository(root: Path) -> None:
-    """Dépôt git jetable, un fichier suivi et validé, arbre propre."""
-    root.mkdir()
+def _git_repository(root: Path, sources: str = ".") -> None:
+    """Dépôt git jetable, arbre propre : un fichier suivi, et les sources de PepForge (le seul
+    fichier `OWN_SOURCE`) suivies dans le sous-dossier `sources` (revue de code n° 11)."""
+    own = root / sources / preparation_module.OWN_SOURCE
+    own.parent.mkdir(parents=True)
+    own.write_text("# sources de PepForge\n", encoding="utf-8")
     (root / "suivi.txt").write_text("suivi\n", encoding="utf-8")
     for command in (
         ["init", "-q"],
-        ["add", "suivi.txt"],
+        ["add", "suivi.txt", str(own.relative_to(root))],
         ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-qm", "0"],
     ):
         subprocess.run(["git", *command], cwd=root, check=True, capture_output=True)
@@ -1258,13 +1261,49 @@ def test_pepforge_in_a_subfolder_of_a_larger_repository(
     dossier de travail est exclu depuis la racine du dépôt git, et un fichier modifié hors du
     sous-dossier de PepForge compte toujours."""
     root = tmp_path / "these"
-    _git_repository(root)
-    (root / "pep").mkdir()
+    _git_repository(root, "pep")
     if modified:
         (root / "suivi.txt").write_text("modifié\n", encoding="utf-8")
     monkeypatch.setattr(preparation_module, "_repository_root", lambda: (root / "pep").resolve())
     result = run_preparation(_config("H-CG-OH"), root / "pep" / "prep", PreparationTools())
     assert result.sections["6_outils_et_matériel"]["git_arbre_propre"] is (not modified)
+
+
+def test_an_installed_package_records_no_git_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 11 de M10.1 : PepForge installé (`site-packages`) dans un environnement
+    virtuel placé dans un dépôt git (celui de la thèse) ; la tête et l'état de ce dépôt-là ne sont
+    jamais écrits à la place de « non relevé »."""
+    root = tmp_path / "these"
+    _git_repository(root)
+    installed = root / ".venv/lib/python3.13/site-packages/pepforge/pipeline/preparation.py"
+    installed.parent.mkdir(parents=True)
+    installed.write_text("# installé\n", encoding="utf-8")
+    monkeypatch.setattr(preparation_module, "__file__", str(installed))
+    assert preparation_module._repository_root() is None
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    section = result.sections["6_outils_et_matériel"]
+    assert section["git_head"] == NOT_RECORDED
+    assert section["git_arbre_propre"] == NOT_RECORDED
+
+
+def test_sources_not_tracked_by_the_enclosing_repository_record_no_git_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 11 de M10.1 : des sources copiées dans un dossier ignoré d'un autre dépôt
+    ne sont pas suivies par lui ; sa tête ne désigne pas le code lancé, et n'est pas écrite."""
+    root = tmp_path / "these"
+    _git_repository(root)
+    (root / ".gitignore").write_text("outils/\n", encoding="utf-8")
+    copied = root / "outils" / "pepforge"
+    (copied / preparation_module.OWN_SOURCE).parent.mkdir(parents=True)
+    (copied / preparation_module.OWN_SOURCE).write_text("# copie\n", encoding="utf-8")
+    monkeypatch.setattr(preparation_module, "_repository_root", lambda: copied.resolve())
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    section = result.sections["6_outils_et_matériel"]
+    assert section["git_head"] == NOT_RECORDED
+    assert section["git_arbre_propre"] == NOT_RECORDED
 
 
 def test_another_untracked_file_of_the_repository_still_counts(
@@ -1281,7 +1320,9 @@ def test_another_untracked_file_of_the_repository_still_counts(
 
 def test_a_clean_tree_is_read_as_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Racine du dépôt hors du dossier de travail : l'état est celui du dépôt entier.
+    own = preparation_module.OWN_SOURCE
     answers = {
+        ("ls-files", "--error-unmatch", "--", own): own,
         ("rev-parse", "HEAD"): "0" * 40,
         ("rev-parse", "--show-toplevel"): str(tmp_path / "depot-ailleurs"),
         ("status", "--porcelain"): "",

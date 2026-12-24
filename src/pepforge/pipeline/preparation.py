@@ -200,21 +200,37 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _repository_root() -> Path:
-    """Racine du dépôt de PepForge quand il est lancé depuis ses sources (`src/pepforge/…`)."""
-    return Path(__file__).resolve().parents[3]
+OWN_SOURCE = "src/pepforge/pipeline/preparation.py"
+"""Ce fichier, relatif à la racine des sources ; git doit le suivre pour que l'état soit relevé."""
+
+
+def _repository_root() -> Path | None:
+    """Racine des sources de PepForge (`<racine>/src/pepforge/…`), ou `None` (paquet installé).
+
+    Revue de code n° 11 de M10.1 : installé (`site-packages`), `parents[3]` désignait
+    `lib/pythonX.Y`, et git y trouvait le dépôt qui contient l'environnement virtuel (celui de la
+    thèse, par exemple), dont la tête et l'état étaient écrits dans le rapport à la place de
+    « non relevé ».
+    """
+    here = Path(__file__).resolve()
+    if here.parents[2].name != "src":
+        return None
+    return here.parents[3]
 
 
 def _git(*args: str) -> str:
     """Sortie d'une commande git dans le dépôt de PepForge (pas le dossier de travail).
 
-    `non relevé` si git est absent, ou si PepForge n'est pas lancé depuis un dépôt git (paquet
+    `non relevé` si git est absent, ou si PepForge n'est pas lancé depuis ses sources (paquet
     installé) : rien n'est déduit d'une commande qui n'a pas abouti.
     """
+    root = _repository_root()
+    if root is None:
+        return NOT_RECORDED
     try:
         done = subprocess.run(
             ["git", *args],
-            cwd=_repository_root(),
+            cwd=root,
             capture_output=True,
             text=True,
             check=False,
@@ -258,14 +274,26 @@ def _git_status(workdir: Path) -> str:
     return _git("status", "--porcelain", "--", f":(top,literal,exclude){inside.as_posix()}")
 
 
+def _git_state(workdir: Path) -> tuple[str, str]:
+    """Tête et état du dépôt, seulement si git suit les sources de PepForge elles-mêmes.
+
+    Revue de code n° 11 de M10.1 : des sources copiées (non clonées) dans un dossier ignoré d'un
+    autre dépôt faisaient relever la tête et l'état de ce dépôt-là, qui ne contient pas le code
+    lancé. Git doit suivre ce fichier même (`OWN_SOURCE`, relatif à la racine des sources), sinon
+    la tête et l'état sont « non relevé ».
+    """
+    if _git("ls-files", "--error-unmatch", "--", OWN_SOURCE) == NOT_RECORDED:
+        return NOT_RECORDED, NOT_RECORDED
+    return _git("rev-parse", "HEAD"), _git_status(workdir)
+
+
 def _tool_section(tools: PreparationTools, workdir: Path) -> dict[str, Any]:
     """Section 6 : outils figés (chemin et SHA-256 relus), machine et versions.
 
     Le matériel vient de la bibliothèque standard (Q-M10-3 (a)) : ce qu'elle ne donne pas est
     écrit « non relevé », jamais deviné ni complété par une dépendance nouvelle.
     """
-    head = _git("rev-parse", "HEAD")
-    status = _git_status(workdir)
+    head, status = _git_state(workdir)
     section: dict[str, Any] = {
         "python": sys.version.split()[0],
         "plateforme_python": platform.platform(),
