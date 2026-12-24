@@ -99,15 +99,24 @@ def read_config_section(path: Path) -> dict[str, Any]:
     """Configuration rejouable lue dans un rapport (`rapport.yaml`), pour relancer la préparation.
 
     Accepte aussi un fichier de configuration ordinaire : si la section du rapport n'y est pas,
-    le document entier **est** la configuration. Un fichier illisible, un YAML mal formé, un
-    document qui n'est pas un dictionnaire, ou dont la section de configuration n'en est pas
-    un, est refusé par `ConfigurationError` qui nomme le fichier, sans être deviné.
+    le document entier **est** la configuration. Un fichier illisible, un contenu qui n'est pas
+    de l'UTF-8 (un YAML enregistré en Latin-1 ou en ANSI de Windows, par exemple), un YAML mal
+    formé, un document qui n'est pas un dictionnaire, ou dont la section de configuration n'en
+    est pas un, est refusé par `ConfigurationError` qui nomme le fichier, sans être deviné ni
+    relu dans un autre encodage.
     """
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     except OSError as error:
         raise ConfigurationError(
             f"{path} : fichier illisible ({error.strerror or error})"
+        ) from error
+    except UnicodeDecodeError as error:
+        # Revue de code n° 3 de M10.1 : `UnicodeDecodeError` est une `ValueError`, pas une
+        # `OSError`, et traversait la CLI sous forme de trace.
+        raise ConfigurationError(
+            f"{path} : fichier illisible, contenu non UTF-8 (octet {error.start} : "
+            f"{error.reason}) ; la configuration s'enregistre en UTF-8"
         ) from error
     except yaml.YAMLError as error:
         raise ConfigurationError(f"{path} : YAML illisible ({error})") from error

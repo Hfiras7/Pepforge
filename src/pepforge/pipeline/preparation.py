@@ -38,6 +38,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS
 from pepforge.checks.base import CheckResult, Status
 from pepforge.checks.levels import audit, level_verdict
@@ -68,6 +70,7 @@ from pepforge.pipeline.topology_checks import (
 )
 from pepforge.report.journal import Journal
 from pepforge.report.preparation import REPORT_FILES, write_report
+from pepforge.residues.solvation_rules import SOLVATION, solvation_rules_bytes
 
 STRUCTURE_ROUTE_REFUSED = (
     "voie structure 3D : `pepforge prepare` ne prépare aujourd'hui qu'un peptide bâti depuis "
@@ -117,6 +120,15 @@ AUDIT_IMPOSSIBLE = (
     "`run_preparation` les exige avant la première étape"
 )
 """Garde de `_audit_section` ; la voie et l'objectif absents sont nommés après ce texte."""
+
+UNNAMED_FAILURE = (
+    "préparation arrêtée : exception Python qui n'est pas un refus nommé de PepForge (défaut à "
+    "corriger), relancée après l'écriture du rapport partiel"
+)
+"""Entrée `preparation_failed` du journal pour une exception hors de `PepForgeError`."""
+
+REPORT_NOT_WRITTEN = "rapport partiel non écrit"
+"""Note attachée à l'erreur d'une étape quand le rapport partiel ne peut pas s'écrire."""
 
 NO_STAGE_FINISHED = "aucune"
 """Dernière étape terminée quand la première étape échoue."""
@@ -231,11 +243,29 @@ def _tool_section(tools: PreparationTools, workdir: Path) -> dict[str, Any]:
     for name, path in declared:
         if path is None:
             section[name] = "non fourni (option désactivée)"
-        elif path.exists():
-            section[name] = {"chemin": str(path), "sha256": _sha256(path)}
         else:
-            section[name] = {"chemin": str(path), "sha256": "fichier absent"}
+            section[name] = {"chemin": str(path), "sha256": _declared_file_sha256(path)}
     return section
+
+
+def _declared_file_sha256(path: Path) -> str:
+    """SHA-256 d'un outil ou de la boîte déclarés, ou la raison écrite de son absence.
+
+    Revues de code n° 3 et 4 de M10.1 : un dossier (la boîte de CHARMM-GUI décompressée au
+    lieu de son fichier), un fichier illisible, ou un chemin dont un dossier parent refuse
+    l'accès (`Path.exists` relève alors l'erreur `EACCES` au lieu de rendre `False`) levait une
+    `OSError` pendant l'écriture du rapport, sans rapport partiel. La raison est écrite dans la
+    section 6 ; l'étape qui se sert de l'outil ou de la boîte échoue ensuite par son nom
+    (`WaterBoxError`, outil `SKIPPED`).
+    """
+    try:
+        if not path.exists():
+            return "fichier absent"
+        if not path.is_file():
+            return "pas un fichier"
+        return _sha256(path)
+    except OSError as error:
+        return f"fichier illisible ({error.strerror or type(error).__name__})"
 
 
 NO_CAP_TO_JUDGE = "aucun groupe terminal à juger"
@@ -397,11 +427,36 @@ def _files_section(workdir: Path) -> list[dict[str, Any]]:
     return entries
 
 
+def _solvation_rules() -> dict[str, Any]:
+    """Les règles de construction de la solvatation, chacune avec sa décision ou sa source.
+
+    Critère transféré de l'étape 8 (décision de Firas du 21 décembre 2026, première partie),
+    relevé non rempli par la revue de code n° 3 de M10.1 : le rapport recopie le fichier
+    versionné `residues/data/solvation.yaml` tel quel, son contenu lu (chaque règle avec le
+    texte de sa décision ou de sa source) et ses lignes de commentaire, qui portent aussi des
+    décisions (ordre canonique des eaux, pas de la grille du volume, tirage) ; rien n'est
+    résumé ni choisi, et le SHA-256 désigne le fichier relu.
+    """
+    raw = solvation_rules_bytes()
+    text = raw.decode("utf-8")
+    return {
+        "fichier": f"residues/data/{SOLVATION}",
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "règles_et_sources": yaml.safe_load(text),
+        "commentaires_du_fichier": [
+            line.strip().removeprefix("#").strip()
+            for line in text.splitlines()
+            if line.strip().startswith("#")
+        ],
+    }
+
+
 def _solvation_section(output: SolvationOutput | None, config: PrepConfig) -> dict[str, Any]:
-    """Section 7 : la solvatation demandée et le système réellement placé."""
+    """Section 7 : la solvatation demandée, ses règles avec leur source, le système placé."""
     section: dict[str, Any] = {
         "demandé": asdict(config.solvation),
         "distances_des_ions": ION_DISTANCE_LIMITATION,
+        "règles_de_construction": _solvation_rules(),
     }
     if output is None or output.system is None:
         section["placé"] = "non exécuté"
@@ -553,26 +608,47 @@ def run_preparation(
         if write:
             result.report_paths = write_report(sections, workdir)
 
+    def fail(name: str, error: Exception, summary: str) -> None:
+        """Nomme l'étape qui échoue dans le journal et dans `échec`, puis écrit le rapport.
+
+        Revue de code n° 5 de M10.1 : si le rapport partiel ne peut pas s'écrire, l'erreur de
+        l'étape reste celle qui est relevée, jamais l'erreur du rapport, qui lui est attachée
+        (note et contexte) : un défaut n'est jamais converti en refus nommé, ni un refus en
+        une autre erreur.
+        """
+        result.failure = {
+            "étape": name,
+            "type": type(error).__name__,
+            "message": str(error),
+        }
+        context.journal.record(
+            "preparation_failed",
+            summary,
+            stage=name,
+            error_type=type(error).__name__,
+            error=str(error),
+        )
+        sections["échec"] = result.failure
+        try:
+            # L'étape qui échoue n'est jamais « terminée » : elle est nommée dans `échec`.
+            finish(done[-1] if done else NO_STAGE_FINISHED)
+        except Exception as report_error:
+            error.add_note(f"{REPORT_NOT_WRITTEN} ({type(report_error).__name__} : {report_error})")
+            raise error  # noqa: B904 : l'erreur de l'étape, jamais celle du rapport
+
     def step(name: str, action: Callable[[], Any]) -> Any:
         try:
             value = action()
         except PepForgeError as error:
-            result.failure = {
-                "étape": name,
-                "type": type(error).__name__,
-                "message": str(error),
-            }
-            context.journal.record(
-                "preparation_failed",
-                "préparation arrêtée : l'étape a échoué",
-                stage=name,
-                error_type=type(error).__name__,
-                error=str(error),
-            )
-            sections["échec"] = result.failure
-            # L'étape qui échoue n'est jamais « terminée » : elle est nommée dans `échec`.
-            finish(done[-1] if done else NO_STAGE_FINISHED)
+            fail(name, error, "préparation arrêtée : l'étape a échoué")
             raise _StopError from None
+        except Exception as error:
+            # Revue de code n° 4 de M10.1 : une exception Python qui n'est pas un refus nommé
+            # (un défaut de PepForge) laissait sur le disque le rapport de l'étape précédente,
+            # sans section `échec`. Le rapport partiel la nomme, puis elle est relancée telle
+            # quelle : un défaut reste visible, jamais converti en refus nommé.
+            fail(name, error, UNNAMED_FAILURE)
+            raise
         result.outputs[name] = value
         done.append(name)
         finish(name)

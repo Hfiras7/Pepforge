@@ -10,6 +10,7 @@ boîte déclarée (`PEPFORGE_WATER_BOX`) et ne tournent qu'avec `--run-external`
 
 from __future__ import annotations
 
+import hashlib
 import inspect
 import os
 import re
@@ -78,6 +79,8 @@ from pepforge.report.preparation import (
     read_config_section,
     write_report,
 )
+from pepforge.residues import solvation_rules
+from pepforge.residues.library import read_data_file
 from protocol_test_spec import make_test_spec
 
 NOTES = {
@@ -208,6 +211,15 @@ def test_an_unknown_build_key_is_refused_never_ignored() -> None:
         BuildSpec.from_dict({"conformation": "extended", "rotamer": "rule"})
 
 
+@pytest.mark.parametrize("conformation", [["extended"], {"nom": "extended"}, 3])
+def test_a_conformation_that_is_not_a_name_is_refused_by_name(conformation: Any) -> None:
+    """Revue de code n° 4 de M10.1 : une liste arrivait jusqu'au constructeur (`TypeError`)."""
+    with pytest.raises(Exception) as raised:
+        BuildSpec.from_dict({"conformation": conformation, "rotamers": "rule"})
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert "`build.conformation` doit être le nom d'une conformation" in str(raised.value)
+
+
 # ------------------------------------------------------------- notes obligatoires (Q-M10-7)
 
 
@@ -252,6 +264,45 @@ def test_an_imposed_protonation_state_demands_its_own_note() -> None:
 def test_an_empty_note_does_not_count_as_a_note() -> None:
     config = _config(notes={**NOTES, "ph": "   "})
     assert [key for key, _ in config.missing_notes()] == ["ph"]
+
+
+def test_a_null_note_does_not_count_as_a_note() -> None:
+    """Revue de code n° 3 de M10.1 : `notes: {ph: }` donnait le texte « None », compté comme une
+    note ; une note nulle manque, et `missing_decisions` la nomme."""
+    data = {**_config().to_dict(), "notes": {**NOTES, "ph": None}}
+    config = PrepConfig.from_dict(data)
+    assert [key for key, _ in config.missing_notes()] == ["ph"]
+    with pytest.raises(Exception) as raised:
+        config.require_complete()
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert "note pour le pH de référence" in str(raised.value)
+
+
+def test_an_empty_notes_block_reads_as_no_note() -> None:
+    """`notes:` sans valeur vaut l'absence de notes, comme `protonation` ; chaque décision prise
+    réclame alors la sienne, par son nom (revue de code n° 3 de M10.1 : `AttributeError`)."""
+    config = PrepConfig.from_dict({**_config().to_dict(), "notes": None})
+    assert config.notes == {}
+    assert len(config.missing_notes()) == 8
+    with pytest.raises(Exception) as raised:
+        config.require_complete()
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+
+
+@pytest.mark.parametrize(
+    ("notes", "expected"),
+    [
+        (["une", "liste"], "`notes` doit être un dictionnaire de textes (valeur lue : list)"),
+        ("une phrase", "`notes` doit être un dictionnaire de textes (valeur lue : str)"),
+        ({**NOTES, "ph": 7.4}, "`notes['ph']` doit être un texte (valeur lue : 7.4)"),
+    ],
+)
+def test_a_notes_block_that_is_not_texts_is_refused_by_name(notes: Any, expected: str) -> None:
+    """Revue de code n° 3 de M10.1 : refus nommé à la lecture, jamais une `AttributeError`."""
+    with pytest.raises(Exception) as raised:
+        PrepConfig.from_dict({**_config().to_dict(), "notes": notes})
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert expected in str(raised.value)
 
 
 def test_a_decision_not_yet_taken_asks_for_no_note() -> None:
@@ -713,6 +764,184 @@ def test_the_report_says_that_a_note_is_not_a_source(tmp_path: Path) -> None:
     assert "à sourcer" in result.sections["7_solvatation"]["distances_des_ions"]
 
 
+def test_the_report_carries_each_solvation_rule_with_its_source(tmp_path: Path) -> None:
+    """Critère transféré de l'étape 8 (décision de Firas du 21 décembre 2026), relevé non rempli
+    par la revue de code n° 3 de M10.1 : la décision ou la source de chaque règle de
+    `residues/data/solvation.yaml` est dans le rapport, lue dans le fichier versionné, son
+    SHA-256 à côté, et ses commentaires recopiés."""
+    run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    rules = written["7_solvatation"]["règles_de_construction"]
+    assert rules["fichier"] == "residues/data/solvation.yaml"
+    assert rules["sha256"] == hashlib.sha256(solvation_rules.solvation_rules_bytes()).hexdigest()
+    assert rules["règles_et_sources"] == read_data_file(solvation_rules.SOLVATION)
+    comments = [
+        line.strip().removeprefix("#").strip()
+        for line in solvation_rules.solvation_rules_bytes().decode("utf-8").splitlines()
+        if line.strip().startswith("#")
+    ]
+    assert comments and rules["commentaires_du_fichier"] == comments
+    sources = rules["règles_et_sources"]
+    assert sources["box"]["shape_source"].startswith("Q-M8-3")
+    assert "à sourcer" in sources["ions"]["avogadro_source"]
+    markdown = (tmp_path / "prep" / REPORT_MARKDOWN).read_text(encoding="utf-8")
+    assert f"- **shape_source** : {sources['box']['shape_source']}" in markdown
+
+
+def test_a_water_box_that_is_a_directory_is_named_in_a_partial_report(tmp_path: Path) -> None:
+    """Revue de code n° 3 de M10.1 : un dossier donné pour la boîte (la boîte de CHARMM-GUI
+    décompressée au lieu de son fichier) levait une `IsADirectoryError` sans rapport. La raison
+    est écrite dans la section 6 et la préparation s'arrête sur l'échec nommé d'une étape."""
+    box = tmp_path / "boite-decompressee"
+    box.mkdir()
+    try:
+        result = run_preparation(
+            _config("H-CG-OH"), tmp_path / "prep", PreparationTools(water_box=box)
+        )
+    except Exception as error:
+        raise AssertionError(f"exception non nommée : {type(error).__name__} : {error}") from error
+    assert result.failure is not None
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["6_outils_et_matériel"]["boite_eau"] == {
+        "chemin": str(box),
+        "sha256": "pas un fichier",
+    }
+
+
+def test_an_unreadable_declared_file_is_named_in_the_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 3 de M10.1 : une `OSError` à la lecture d'un fichier déclaré est écrite
+    dans la section 6, jamais levée pendant l'écriture du rapport."""
+    box = tmp_path / "boite.crd"
+    box.write_text("boîte\n", encoding="utf-8")
+    real = preparation_module._sha256
+
+    def refused(path: Path) -> str:
+        # Seule la boîte déclarée est illisible ; les fichiers produits se lisent toujours.
+        if path == box:
+            raise PermissionError(13, "Permission denied", str(path))
+        return real(path)
+
+    monkeypatch.setattr(preparation_module, "_sha256", refused)
+    try:
+        result = run_preparation(
+            _config("H-CG-OH"), tmp_path / "prep", PreparationTools(water_box=box)
+        )
+    except Exception as error:
+        raise AssertionError(f"exception non nommée : {type(error).__name__} : {error}") from error
+    assert result.failure is not None
+    section = result.sections["6_outils_et_matériel"]
+    assert section["boite_eau"]["sha256"] == "fichier illisible (Permission denied)"
+
+
+def test_a_declared_path_that_cannot_be_examined_is_named_in_the_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 4 de M10.1 : un dossier parent qui refuse l'accès fait relever
+    `EACCES` par `Path.exists` lui-même ; la raison est écrite, jamais levée."""
+    box = tmp_path / "verrouille" / "boite.crd"
+    real_stat = Path.stat
+
+    def stat(self: Path, *args: Any, **kwargs: Any) -> Any:
+        if self == box:
+            raise PermissionError(13, "Permission denied", str(self))
+        return real_stat(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", stat)
+    try:
+        result = run_preparation(
+            _config("H-CG-OH"), tmp_path / "prep", PreparationTools(water_box=box)
+        )
+    except Exception as error:
+        raise AssertionError(f"exception non nommée : {type(error).__name__} : {error}") from error
+    assert result.failure is not None
+    section = result.sections["6_outils_et_matériel"]
+    assert section["boite_eau"]["sha256"] == "fichier illisible (Permission denied)"
+
+
+def test_an_unnamed_exception_is_named_in_the_partial_report_then_raised(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 4 de M10.1 : une exception Python hors de `PepForgeError` (un défaut de
+    PepForge) laissait le rapport de l'étape précédente, sans `échec`. Le rapport partiel la
+    nomme, puis elle est relancée telle quelle, jamais convertie en refus nommé."""
+
+    def broken(self: BuildStage, data: BuildInput, context: StageContext) -> Any:
+        raise RuntimeError("défaut simulé du constructeur")
+
+    monkeypatch.setattr(BuildStage, "run", broken)
+    with pytest.raises(RuntimeError, match="défaut simulé du constructeur"):
+        run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["échec"] == {
+        "étape": "construction 3D",
+        "type": "RuntimeError",
+        "message": "défaut simulé du constructeur",
+    }
+    assert written["dernière_étape_terminée"] == "protonation"
+    failed = [e for e in written["3_journal"] if e["action"] == "preparation_failed"]
+    assert [e.get("reason") for e in failed] == [preparation_module.UNNAMED_FAILURE]
+    assert failed[0]["parameters"]["error_type"] == "RuntimeError"
+
+
+def _failing_report_after_the_stage(
+    monkeypatch: pytest.MonkeyPatch, stage_error: Exception
+) -> dict[str, bool]:
+    """La construction échoue, puis l'écriture du rapport partiel échoue à son tour ; l'état
+    rendu se remet à zéro entre deux préparations."""
+    state = {"broken": False}
+    real_files_section = preparation_module._files_section
+
+    def broken(self: BuildStage, data: BuildInput, context: StageContext) -> Any:
+        state["broken"] = True
+        raise stage_error
+
+    def files_section(workdir: Path) -> Any:
+        if state["broken"]:
+            raise OSError(28, "No space left on device")
+        return real_files_section(workdir)
+
+    monkeypatch.setattr(BuildStage, "run", broken)
+    monkeypatch.setattr(preparation_module, "_files_section", files_section)
+    return state
+
+
+def test_a_report_failure_never_replaces_an_unnamed_exception(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 5 de M10.1 : l'erreur du rapport partiel est attachée au défaut de
+    l'étape, qui reste l'exception relevée."""
+    _failing_report_after_the_stage(monkeypatch, RuntimeError("défaut simulé du constructeur"))
+    with pytest.raises(Exception) as raised:
+        run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    assert type(raised.value) is RuntimeError, repr(raised.value)
+    assert str(raised.value) == "défaut simulé du constructeur"
+    assert getattr(raised.value, "__notes__", []) == [
+        f"{preparation_module.REPORT_NOT_WRITTEN} (OSError : [Errno 28] No space left on device)"
+    ]
+
+
+def test_a_report_failure_never_replaces_a_named_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Revue de code n° 5 de M10.1 : un refus nommé reste le refus relevé, et la CLI écrit la
+    note qui dit que le rapport partiel n'a pas pu s'écrire."""
+    state = _failing_report_after_the_stage(monkeypatch, ConfigurationError("refus simulé"))
+    with pytest.raises(Exception) as raised:
+        run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    assert type(raised.value) is ConfigurationError, repr(raised.value)
+    assert str(raised.value) == "refus simulé"
+    state["broken"] = False
+    path = tmp_path / "config.yaml"
+    _config("H-CG-OH").to_yaml(path)
+    code = cli_main(["prepare", str(path), "--workdir", str(tmp_path / "cli")])
+    err = capsys.readouterr().err
+    assert code == 1
+    assert err.startswith("Erreur : refus simulé\n"), err
+    assert f"  {preparation_module.REPORT_NOT_WRITTEN} (OSError : " in err, err
+
+
 def test_a_git_command_that_fails_is_not_read_as_a_modified_tree(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -879,6 +1108,22 @@ def test_the_cli_names_an_unreadable_configuration_without_a_traceback(
     assert "Traceback" not in done.stderr, done.stderr
     assert done.returncode == 1, done.stderr
     assert done.stderr.startswith("Erreur : ") and expected in done.stderr, done.stderr
+
+
+def test_the_cli_names_a_configuration_that_is_not_utf8(tmp_path: Path) -> None:
+    """Revue de code n° 3 de M10.1 : un YAML enregistré en Latin-1 (ou en ANSI de Windows)
+    traversait la CLI sous forme de trace (`UnicodeDecodeError`)."""
+    path = tmp_path / "config.yaml"
+    path.write_bytes("notes:\n  ph: pH de l'étude\n".encode("latin-1"))
+    done = _cli("prepare", str(path), "--workdir", str(tmp_path / "prep"))
+    assert "Traceback" not in done.stderr, done.stderr
+    assert done.returncode == 1, done.stderr
+    assert done.stderr.startswith("Erreur : "), done.stderr
+    assert "contenu non UTF-8" in done.stderr, done.stderr
+    with pytest.raises(Exception) as raised:
+        read_config_section(path)
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert f"{path} : fichier illisible, contenu non UTF-8" in str(raised.value)
 
 
 def test_the_cli_names_a_missing_configuration_file(tmp_path: Path) -> None:
@@ -1057,6 +1302,27 @@ def test_the_solvation_fails_without_its_water_box(tmp_path: Path) -> None:
     assert result.failure is not None
     assert result.failure["étape"] == "solvatation NAMD"
     assert "non exécuté" in result.failure["message"]
+
+
+@pytest.mark.external
+def test_a_water_box_directory_stops_the_solvation_by_name(tmp_path: Path) -> None:
+    """Revue de code n° 3 de M10.1 : psfgen réel, un dossier donné pour la boîte. La section 6
+    écrit « pas un fichier » et la solvatation s'arrête par le refus nommé de la boîte."""
+    psfgen, namd3 = os.environ.get("PEPFORGE_PSFGEN"), os.environ.get("PEPFORGE_NAMD3")
+    if not psfgen or not namd3:
+        pytest.skip("PEPFORGE_PSFGEN ou PEPFORGE_NAMD3 non déclaré : outils figés introuvables")
+    box = tmp_path / "boite-decompressee"
+    box.mkdir()
+    tools = PreparationTools(
+        psfgen=Path(psfgen), namd3=Path(namd3), platform="Linux-x86_64-multicore", water_box=box
+    )
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", tools)
+    assert result.failure is not None
+    assert result.failure["étape"] == "solvatation NAMD"
+    assert result.failure["type"] == "WaterBoxError", result.failure
+    assert f"{box} illisible" in result.failure["message"]
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["6_outils_et_matériel"]["boite_eau"]["sha256"] == "pas un fichier"
 
 
 @pytest.mark.external

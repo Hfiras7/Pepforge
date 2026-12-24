@@ -278,6 +278,14 @@ class BuildSpec:
                 f"(clés possibles : {', '.join(cls.__dataclass_fields__)})"
             )
         values = dict(data)
+        conformation = values.get("conformation")
+        if conformation is not None and not isinstance(conformation, str):
+            # Revue de code n° 4 de M10.1 : une liste ou un dictionnaire arrivait jusqu'au
+            # constructeur et levait une `TypeError` ; le nom est vérifié par l'étape elle-même.
+            raise ConfigurationError(
+                f"`build.conformation` doit être le nom d'une conformation (valeur lue : "
+                f"{conformation!r})"
+            )
         for key in ("declared_rotamers", "proline_puckers"):
             raw = values.get(key)
             if raw is None:
@@ -859,7 +867,9 @@ class PrepConfig:
         for key, label in SOLVATION_NOTE_LABELS.items():
             if getattr(self.solvation, key) is not None:
                 expected.append((f"solvation.{key}", label))
-        return [(key, label) for key, label in expected if not str(self.notes.get(key, "")).strip()]
+        # Une note absente, nulle, qui n'est pas un texte, ou blanche, manque (revue de code n° 3
+        # de M10.1 : `str(None)` donnait le texte « None », compté comme une note).
+        return [(key, label) for key, label in expected if not _is_written(self.notes.get(key))]
 
     def require_complete(self) -> None:
         """Lève `ConfigurationError` si un choix manque."""
@@ -904,6 +914,7 @@ class PrepConfig:
             if not isinstance(values["protonation"], dict):
                 raise ConfigurationError("`protonation` doit être un dictionnaire")
             values["protonation"] = {str(k): v for k, v in values["protonation"].items()}
+            values["notes"] = _notes_from_yaml(values.get("notes"))
             if values.get("structure_selection") is not None:
                 values["structure_selection"] = StructureSelection.from_dict(
                     values["structure_selection"]
@@ -940,6 +951,34 @@ class PrepConfig:
         if not isinstance(data, dict):
             raise ConfigurationError(f"{path} ne contient pas un dictionnaire YAML")
         return cls.from_dict(data)
+
+
+def _is_written(note: object) -> bool:
+    """Une note compte si elle est un texte non blanc ; rien d'autre n'en tient lieu."""
+    return isinstance(note, str) and bool(note.strip())
+
+
+def _notes_from_yaml(notes: object) -> dict[str, Any]:
+    """Bloc `notes` lu dans un YAML : un dictionnaire de textes.
+
+    Un bloc vide (`notes:` sans valeur) vaut l'absence de notes, comme pour `protonation` ; un
+    bloc qui n'est pas un dictionnaire, ou une note qui n'est ni un texte ni vide, est refusé
+    par son nom (revue de code n° 3 de M10.1 : `missing_notes` levait une `AttributeError`).
+    Une note vide est gardée telle quelle : `missing_notes` la compte comme manquante et
+    `missing_decisions` la nomme.
+    """
+    if notes is None:
+        return {}
+    if not isinstance(notes, dict):
+        raise ConfigurationError(
+            f"`notes` doit être un dictionnaire de textes (valeur lue : {type(notes).__name__})"
+        )
+    for key, note in notes.items():
+        if note is not None and not isinstance(note, str):
+            raise ConfigurationError(
+                f"`notes[{str(key)!r}]` doit être un texte (valeur lue : {note!r})"
+            )
+    return {str(key): note for key, note in notes.items()}
 
 
 def _check_declared_route(declared: object, derived: InputRoute | None) -> None:

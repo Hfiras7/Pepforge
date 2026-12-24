@@ -646,6 +646,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         code: int = args.func(args)
     except PepForgeError as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
+        # Notes attachées à l'erreur, par exemple « rapport partiel non écrit » (M10.1).
+        for note in getattr(exc, "__notes__", ()):
+            print(f"  {note}", file=sys.stderr)
         return 1
     return code
 
