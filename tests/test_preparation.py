@@ -68,7 +68,12 @@ from pepforge.pipeline.preparation import (
     run_preparation,
     verdict_scope,
 )
-from pepforge.pipeline.solvation_checks import SOLVATION_CHECKS, SolvationOutput, SolvationStage
+from pepforge.pipeline.solvation_checks import (
+    NO_BOX_CAUSE,
+    SOLVATION_CHECKS,
+    SolvationOutput,
+    SolvationStage,
+)
 from pepforge.pipeline.stage import StageContext, raw_verdict_mention, run_stage
 from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
 from pepforge.pipeline.structure_checks import (
@@ -78,6 +83,7 @@ from pepforge.pipeline.structure_checks import (
     judge_cap,
     judge_peptide_ends,
 )
+from pepforge.pipeline.topology_checks import TopologyOutput, TopologyStage
 from pepforge.report import preparation as report_module
 from pepforge.report.journal import Journal
 from pepforge.report.preparation import (
@@ -1238,6 +1244,17 @@ def test_a_failed_topology_check_keeps_the_notes_of_the_stage(tmp_path: Path) ->
     assert written["9_à_vérifier_à_la_main"]["notes_sans_verdict"] == [OPTION_DISABLED]
 
 
+def test_only_the_notes_a_stage_adds_are_recorded() -> None:
+    """Revue de code n° 14 de M10.1 : une étape qui rend les fichiers reçus, notes comprises,
+    suivis des siennes (solvatation non exécutée) ne fait verser que les siennes ; des fichiers
+    produits par l'étape elle-même font verser toutes leurs notes."""
+    added = preparation_module._added_notes
+    assert added(("reçue 1", "reçue 2", "cause"), ("reçue 1", "reçue 2")) == ["cause"]
+    assert added(("assemblé", "densité"), ("reçue 1", "reçue 2")) == ["assemblé", "densité"]
+    assert added(("reçue 1",), ("reçue 1", "reçue 2")) == ["reçue 1"]
+    assert added(("propre",), ()) == ["propre"]
+
+
 def _write_config(directory: Path) -> Path:
     path = directory / "config.yaml"
     _config("H-CG-OH").to_yaml(path)
@@ -1944,3 +1961,35 @@ def test_a_failed_protocol_check_keeps_the_notes_of_the_protocol(
     written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
     assert written["dernière_étape_terminée"] == "solvatation NAMD"
     assert written["9_à_vérifier_à_la_main"]["notes_sans_verdict"].count(PRODUCTION_BLOCKED) == 1
+
+
+@pytest.mark.external
+def test_a_solvation_without_its_box_records_the_topology_notes_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 14 de M10.1 : psfgen et NAMD réels, boîte absente. La solvatation rend
+    les fichiers de la topologie, notes comprises, suivis de sa cause ; chaque note de la
+    topologie figure une seule fois au rapport partiel relu, suivie de la cause."""
+    psfgen, namd3 = os.environ.get("PEPFORGE_PSFGEN"), os.environ.get("PEPFORGE_NAMD3")
+    if not psfgen or not namd3:
+        pytest.skip("PEPFORGE_PSFGEN ou PEPFORGE_NAMD3 non déclaré : outils figés introuvables")
+    tools = PreparationTools(
+        psfgen=Path(psfgen), namd3=Path(namd3), platform="Linux-x86_64-multicore"
+    )
+    produced: list[TopologyOutput] = []
+    original = TopologyStage.run
+
+    def run(self: TopologyStage, data: Any, context: StageContext) -> TopologyOutput:
+        output = original(self, data, context)
+        produced.append(output)
+        return output
+
+    monkeypatch.setattr(TopologyStage, "run", run)
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", tools)
+    assert result.failure is not None
+    assert result.failure["étape"] == "solvatation NAMD"
+    assert len(produced) == 1
+    expected = list(produced[0].files.notes)
+    assert expected
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["9_à_vérifier_à_la_main"]["notes_sans_verdict"] == [*expected, NO_BOX_CAUSE]

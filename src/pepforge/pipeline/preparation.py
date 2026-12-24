@@ -51,6 +51,7 @@ from pepforge.config import (
     ValidationLevel,
 )
 from pepforge.core.peptide import Peptide
+from pepforge.engines.base import EngineFiles
 from pepforge.engines.namd import NamdWriter
 from pepforge.engines.namd_tools import NamdToolchain
 from pepforge.exceptions import (
@@ -774,8 +775,8 @@ def run_preparation(
     def record_topology(output: TopologyOutput) -> None:
         notes.extend(output.files.notes)
 
-    def record_solvation(output: SolvationOutput) -> None:
-        notes.extend(output.files.notes)
+    def record_solvation(output: SolvationOutput, received: EngineFiles) -> None:
+        notes.extend(_added_notes(output.files.notes, received.notes))
         sections["7_solvatation"] = _solvation_section(output, config)
 
     def record_protocol(output: Any) -> None:
@@ -814,7 +815,8 @@ def run_preparation(
             "solvatation NAMD",
             lambda: run_stage(
                 _RecordedStage(
-                    SolvationStage(NamdWriter(toolchain), tools.water_box), record_solvation
+                    SolvationStage(NamdWriter(toolchain), tools.water_box),
+                    lambda output: record_solvation(output, topology.files),
                 ),
                 topology.files,
                 context,
@@ -837,6 +839,21 @@ def run_preparation(
 
 class _StopError(Exception):
     """Arrêt interne de l'enchaînement : l'échec est déjà rapporté dans le rapport partiel."""
+
+
+def _added_notes(produced: Sequence[str], received: Sequence[str]) -> list[str]:
+    """Les notes qu'une étape ajoute à celles des fichiers qu'elle a reçus.
+
+    Revue de code n° 14 de M10.1 : une solvatation qui ne s'exécute pas (boîte d'eau ou soluté
+    absent) rend les fichiers reçus de la topologie, leurs notes comprises, suivis de sa cause
+    (`SolvationStage._unexecuted`). Ces notes sont déjà au rapport, versées par la topologie :
+    seules les suivantes le sont. Des fichiers que l'étape a produits elle-même ne commencent
+    pas par les notes reçues, et toutes leurs notes sont versées.
+    """
+    count = len(received)
+    if count and tuple(produced[:count]) == tuple(received):
+        return list(produced[count:])
+    return list(produced)
 
 
 class _RecordedStage(Generic[In, Out]):
