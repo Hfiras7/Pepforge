@@ -36,7 +36,12 @@ from pepforge.config import (
     StructureSelection,
     ValidationLevel,
 )
-from pepforge.exceptions import ConfigurationError, PepForgeError, UnsupportedFeatureError
+from pepforge.exceptions import (
+    ConfigurationError,
+    PepForgeError,
+    ReportWriteError,
+    UnsupportedFeatureError,
+)
 from pepforge.io.sequence import SequenceNotation, parse_sequence
 from pepforge.pipeline import build_checks as build_checks_module
 from pepforge.pipeline import preparation as preparation_module
@@ -69,6 +74,7 @@ from pepforge.pipeline.structure_checks import (
     judge_cap,
     judge_peptide_ends,
 )
+from pepforge.report import preparation as report_module
 from pepforge.report.journal import Journal
 from pepforge.report.preparation import (
     EXCLUDED_KEY,
@@ -217,7 +223,50 @@ def test_a_conformation_that_is_not_a_name_is_refused_by_name(conformation: Any)
     with pytest.raises(Exception) as raised:
         BuildSpec.from_dict({"conformation": conformation, "rotamers": "rule"})
     assert isinstance(raised.value, ConfigurationError), repr(raised.value)
-    assert "`build.conformation` doit être le nom d'une conformation" in str(raised.value)
+    assert str(raised.value) == (
+        f"`build.conformation` doit être un texte (valeur lue : {conformation!r})"
+    )
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "expected"),
+    [
+        ("sequence", 1234, "`sequence` doit être un texte (valeur lue : 1234)"),
+        ("input_structure", ["1KV0.cif"], "`input_structure` doit être un texte"),
+        ("forcefield", {"nom": "charmm36m"}, "`forcefield` doit être un texte"),
+        ("water_model", 3, "`water_model` doit être un texte"),
+        ("ph", "7.4", "`ph` doit être un nombre (valeur lue : '7.4')"),
+        ("ph", True, "`ph` doit être un nombre (valeur lue : True)"),
+        ("solvation.margin_angstrom", "12", "`solvation.margin_angstrom` doit être un nombre"),
+        ("solvation.seed", 1.5, "`solvation.seed` doit être un entier (valeur lue : 1.5)"),
+        ("solvation.seed", True, "`solvation.seed` doit être un entier (valeur lue : True)"),
+        ("solvation.water_box_tiling", "oui", "`solvation.water_box_tiling` doit être un booléen"),
+        ("solvation.neutralize", 1, "`solvation.neutralize` doit être un booléen"),
+        ("build.rotamers", 3, "`build.rotamers` doit être un texte (valeur lue : 3)"),
+    ],
+)
+def test_a_simple_value_of_the_wrong_type_is_refused_by_name(
+    key: str, value: Any, expected: str
+) -> None:
+    """Revue de code n° 6 de M10.1 : une valeur mal typée dans le YAML (`sequence: 1234`) levait
+    une exception Python dans l'étape qui s'en sert ; elle est refusée à la lecture, nommée."""
+    data = _config().to_dict()
+    block, _, field_name = key.rpartition(".")
+    target = data[block] if block else data
+    target[field_name] = value
+    with pytest.raises(Exception) as raised:
+        PrepConfig.from_dict(data)
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert expected in str(raised.value)
+
+
+def test_an_integer_is_read_as_a_number_where_a_number_is_expected() -> None:
+    """Un entier vaut un nombre (`ph: 7`, `margin_angstrom: 12`) ; rien d'autre n'est converti."""
+    data = _config().to_dict()
+    data["ph"] = 7
+    data["solvation"]["margin_angstrom"] = 12
+    config = PrepConfig.from_dict(data)
+    assert config.ph == 7 and config.solvation.margin_angstrom == 12
 
 
 # ------------------------------------------------------------- notes obligatoires (Q-M10-7)
@@ -874,7 +923,7 @@ def test_an_unnamed_exception_is_named_in_the_partial_report_then_raised(
     with pytest.raises(RuntimeError, match="défaut simulé du constructeur"):
         run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
     written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
-    assert written["échec"] == {
+    assert written.get("échec") == {
         "étape": "construction 3D",
         "type": "RuntimeError",
         "message": "défaut simulé du constructeur",
@@ -935,11 +984,211 @@ def test_a_report_failure_never_replaces_a_named_refusal(
     state["broken"] = False
     path = tmp_path / "config.yaml"
     _config("H-CG-OH").to_yaml(path)
-    code = cli_main(["prepare", str(path), "--workdir", str(tmp_path / "cli")])
+    try:
+        code = cli_main(["prepare", str(path), "--workdir", str(tmp_path / "cli")])
+    except Exception as error:
+        raise AssertionError(f"exception non nommée : {type(error).__name__} : {error}") from error
     err = capsys.readouterr().err
     assert code == 1
     assert err.startswith("Erreur : refus simulé\n"), err
     assert f"  {preparation_module.REPORT_NOT_WRITTEN} (OSError : " in err, err
+
+
+def _write_report_failing(monkeypatch: pytest.MonkeyPatch, failing_calls: set[int]) -> list[int]:
+    """`write_report` qui échoue (disque plein) aux appels numérotés donnés, à partir de 1."""
+    calls: list[int] = []
+    real_write_report = preparation_module.write_report
+
+    def write_report(sections: dict[str, Any], directory: Path) -> Any:
+        calls.append(len(calls) + 1)
+        if calls[-1] in failing_calls:
+            raise OSError(28, "No space left on device")
+        return real_write_report(sections, directory)
+
+    monkeypatch.setattr(preparation_module, "write_report", write_report)
+    return calls
+
+
+def test_a_report_that_fails_after_a_successful_step_is_named_on_the_second_attempt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 7 de M10.1 : le rapport de l'étape « protonation », réussie, ne s'écrit
+    pas une première fois ; la seconde tentative nomme l'échec du rapport, l'étape reste
+    terminée, et l'erreur d'écriture est relevée telle quelle."""
+    _write_report_failing(monkeypatch, {2})
+    try:
+        result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    except Exception as error:
+        raise AssertionError(f"exception non nommée : {type(error).__name__} : {error}") from error
+    assert result.failure == {
+        "étape": "rapport après l'étape « protonation »",
+        "type": "OSError",
+        "message": "[Errno 28] No space left on device",
+    }
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written.get("échec", {}).get("étape") == "rapport après l'étape « protonation »"
+    assert written.get("échec", {}).get("type") == "OSError"
+    assert written["dernière_étape_terminée"] == "protonation"
+    failed = [e for e in written["3_journal"] if e["action"] == "preparation_failed"]
+    assert [e.get("reason") for e in failed] == [preparation_module.REPORT_FAILURE]
+
+
+def test_a_report_that_cannot_be_written_again_keeps_the_previous_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revues de code n° 7 et 9 de M10.1 : si la seconde tentative échoue aussi, rien sur le
+    disque ne le dit : `ReportWriteError`, refus nommé, est levée, l'erreur d'écriture (avec sa
+    note « rapport partiel non écrit ») pour cause, et le rapport de l'étape précédente reste."""
+    _write_report_failing(monkeypatch, {2, 3})
+    with pytest.raises(Exception) as raised:
+        run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    assert type(raised.value) is ReportWriteError, repr(raised.value)
+    assert str(raised.value) == (
+        "rapport après l'étape « protonation » : non écrit ([Errno 28] No space left on device) "
+        "; la seconde tentative a échoué aussi, le rapport sur le disque est celui de l'étape "
+        "précédente"
+    )
+    cause = raised.value.__cause__
+    assert isinstance(cause, OSError)
+    assert getattr(cause, "__notes__", []) == [
+        f"{preparation_module.REPORT_NOT_WRITTEN} (OSError : [Errno 28] No space left on device)"
+    ]
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["dernière_étape_terminée"] == "séquence"
+    assert "échec" not in written
+
+
+def test_an_interrupted_report_write_leaves_the_previous_report_whole(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 7 de M10.1 : une écriture interrompue ne tronque jamais le rapport ; les
+    deux fichiers restent ceux du rapport précédent, ensemble, sans fichier `.partiel`."""
+    write_report({"1_configuration": {"premier": 1}}, tmp_path)
+    before = {name: (tmp_path / name).read_bytes() for name in (REPORT_YAML, REPORT_MARKDOWN)}
+    real_write_text = Path.write_text
+
+    def write_text(self: Path, *args: Any, **kwargs: Any) -> int:
+        if self.name == f"{REPORT_MARKDOWN}.partiel":
+            raise OSError(28, "No space left on device")
+        return real_write_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", write_text)
+    with pytest.raises(OSError):
+        write_report({"1_configuration": {"second": 2}}, tmp_path)
+    after = {name: (tmp_path / name).read_bytes() for name in (REPORT_YAML, REPORT_MARKDOWN)}
+    assert after == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted([REPORT_YAML, REPORT_MARKDOWN])
+
+
+def test_a_failed_replacement_leaves_no_partial_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 8 de M10.1 : un remplacement refusé (fichier verrouillé sous Windows) est
+    relevé tel quel, et aucun fichier `.partiel` ne reste dans le dossier."""
+    write_report({"1_configuration": {"premier": 1}}, tmp_path)
+    real_replace = os.replace
+
+    def replace(source: Any, target: Any) -> None:
+        if Path(target).name == REPORT_MARKDOWN:
+            raise PermissionError(13, "Permission denied", str(target))
+        real_replace(source, target)
+
+    monkeypatch.setattr(report_module.os, "replace", replace)
+    with pytest.raises(PermissionError):
+        write_report({"1_configuration": {"second": 2}}, tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted([REPORT_YAML, REPORT_MARKDOWN])
+
+
+def test_a_partial_file_that_cannot_be_removed_never_hides_the_first_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 9 de M10.1 : le remplacement échoue, puis le retrait d'un `.partiel`
+    (tenu par un antivirus) échoue aussi ; l'erreur relevée reste celle du remplacement, et
+    l'autre `.partiel` est quand même retiré."""
+    write_report({"1_configuration": {"premier": 1}}, tmp_path)
+    real_replace, real_unlink = os.replace, Path.unlink
+
+    def replace(source: Any, target: Any) -> None:
+        if Path(target).name == REPORT_MARKDOWN:
+            raise PermissionError(13, "remplacement refusé", str(target))
+        real_replace(source, target)
+
+    def unlink(self: Path, *args: Any, **kwargs: Any) -> None:
+        if self.name == f"{REPORT_YAML}.partiel":
+            raise PermissionError(13, "retrait refusé", str(self))
+        real_unlink(self, *args, **kwargs)
+
+    monkeypatch.setattr(report_module.os, "replace", replace)
+    monkeypatch.setattr(Path, "unlink", unlink)
+    with pytest.raises(PermissionError, match="remplacement refusé"):
+        write_report({"1_configuration": {"second": 2}}, tmp_path)
+    assert not (tmp_path / f"{REPORT_MARKDOWN}.partiel").exists()
+
+
+def test_a_partial_report_file_is_not_a_produced_file(tmp_path: Path) -> None:
+    """Revue de code n° 8 de M10.1 : un `.partiel` laissé là n'entre jamais dans la section 10."""
+    for name in ("produit.pdb", REPORT_YAML, f"{REPORT_MARKDOWN}.partiel", "sous/x.partiel"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("x\n", encoding="utf-8")
+    listed = [entry["fichier"] for entry in preparation_module._files_section(tmp_path)]
+    assert listed == ["produit.pdb"]
+
+
+def test_a_workdir_that_cannot_be_created_is_refused_by_name(tmp_path: Path) -> None:
+    """Revue de code n° 8 de M10.1 : un parent qui est un fichier levait une `OSError`."""
+    (tmp_path / "fichier").write_text("x\n", encoding="utf-8")
+    workdir = tmp_path / "fichier" / "prep"
+    with pytest.raises(Exception) as raised:
+        run_preparation(_config("H-CG-OH"), workdir, PreparationTools())
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert f"dossier de travail impossible à examiner ou à créer : {workdir}" in str(raised.value)
+    done = _cli("prepare", str(_write_config(tmp_path)), "--workdir", str(workdir))
+    assert "Traceback" not in done.stderr, done.stderr
+    assert done.returncode == 1, done.stderr
+    assert done.stderr.startswith("Erreur : dossier de travail impossible"), done.stderr
+
+
+def test_the_cli_names_a_report_that_cannot_be_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Revue de code n° 8 de M10.1 : disque plein pendant le rapport, sans trace Python."""
+    _write_report_failing(monkeypatch, {2, 3})
+    try:
+        code = cli_main(["prepare", str(_write_config(tmp_path)), "--workdir", str(tmp_path / "p")])
+    except Exception as error:
+        raise AssertionError(f"exception non nommée : {type(error).__name__} : {error}") from error
+    err = capsys.readouterr().err
+    assert code == 1
+    assert err.startswith(
+        "Erreur : rapport après l'étape « protonation » : non écrit ([Errno 28] No space left "
+        "on device)"
+    ), err
+    assert "Traceback" not in err
+
+
+def test_an_input_output_error_raised_by_a_stage_stays_a_defect(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 9 de M10.1 : une `OSError` levée par une étape elle-même (un fichier
+    produit absent) est un défaut, nommé dans le rapport partiel puis relancé avec sa trace,
+    jamais présenté comme une écriture du rapport impossible."""
+
+    def broken(self: BuildStage, data: BuildInput, context: StageContext) -> Any:
+        raise FileNotFoundError(2, "No such file or directory", "produit.pdb")
+
+    monkeypatch.setattr(BuildStage, "run", broken)
+    with pytest.raises(FileNotFoundError):
+        cli_main(["prepare", str(_write_config(tmp_path)), "--workdir", str(tmp_path / "p")])
+    written = yaml.safe_load((tmp_path / "p" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written.get("échec", {}).get("type") == "FileNotFoundError"
+    failed = [e for e in written["3_journal"] if e["action"] == "preparation_failed"]
+    assert [e.get("reason") for e in failed] == [preparation_module.UNNAMED_FAILURE]
+
+
+def _write_config(directory: Path) -> Path:
+    path = directory / "config.yaml"
+    _config("H-CG-OH").to_yaml(path)
+    return path
 
 
 def test_a_git_command_that_fails_is_not_read_as_a_modified_tree(
@@ -953,8 +1202,86 @@ def test_a_git_command_that_fails_is_not_read_as_a_modified_tree(
     assert tools["git_arbre_propre"] == NOT_RECORDED
 
 
+def _git_repository(root: Path) -> None:
+    """Dépôt git jetable, un fichier suivi et validé, arbre propre."""
+    root.mkdir()
+    (root / "suivi.txt").write_text("suivi\n", encoding="utf-8")
+    for command in (
+        ["init", "-q"],
+        ["add", "suivi.txt"],
+        ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-qm", "0"],
+    ):
+        subprocess.run(["git", *command], cwd=root, check=True, capture_output=True)
+
+
+def test_a_workdir_inside_the_repository_does_not_dirty_the_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 6 de M10.1 : les fichiers de la préparation, rapport compris, ne comptent
+    pas comme des modifications du dépôt, et l'état ne change pas d'un rapport au suivant."""
+    root = tmp_path / "depot"
+    _git_repository(root)
+    monkeypatch.setattr(preparation_module, "_repository_root", lambda: root.resolve())
+    run_preparation(_config("H-CG-OH"), root / "prep", PreparationTools())
+    written = yaml.safe_load((root / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["6_outils_et_matériel"]["git_arbre_propre"] is True
+    # Sans l'exclusion, git voit bien le dossier de travail : la mesure n'est pas vide par
+    # construction.
+    seen = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True, check=True
+    )
+    assert seen.stdout.strip() == "?? prep/"
+
+
+def test_a_workdir_name_is_never_read_as_a_pattern(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 7 de M10.1 : lu comme un motif, le nom `prep[1]` excluait aussi le
+    fichier non suivi `prep1`, et l'arbre était dit propre à tort."""
+    root = tmp_path / "depot"
+    _git_repository(root)
+    (root / "prep1").write_text("non suivi\n", encoding="utf-8")
+    monkeypatch.setattr(preparation_module, "_repository_root", lambda: root.resolve())
+    result = run_preparation(_config("H-CG-OH"), root / "prep[1]", PreparationTools())
+    assert result.sections["6_outils_et_matériel"]["git_arbre_propre"] is False
+
+
+@pytest.mark.parametrize("modified", [False, True])
+def test_pepforge_in_a_subfolder_of_a_larger_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, modified: bool
+) -> None:
+    """Revue de code n° 9 de M10.1 : PepForge dans un sous-dossier d'un dépôt plus grand. Le
+    dossier de travail est exclu depuis la racine du dépôt git, et un fichier modifié hors du
+    sous-dossier de PepForge compte toujours."""
+    root = tmp_path / "these"
+    _git_repository(root)
+    (root / "pep").mkdir()
+    if modified:
+        (root / "suivi.txt").write_text("modifié\n", encoding="utf-8")
+    monkeypatch.setattr(preparation_module, "_repository_root", lambda: (root / "pep").resolve())
+    result = run_preparation(_config("H-CG-OH"), root / "pep" / "prep", PreparationTools())
+    assert result.sections["6_outils_et_matériel"]["git_arbre_propre"] is (not modified)
+
+
+def test_another_untracked_file_of_the_repository_still_counts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Seul le dossier de travail est exclu : tout autre fichier non suivi compte toujours."""
+    root = tmp_path / "depot"
+    _git_repository(root)
+    (root / "autre.txt").write_text("non suivi\n", encoding="utf-8")
+    monkeypatch.setattr(preparation_module, "_repository_root", lambda: root.resolve())
+    result = run_preparation(_config("H-CG-OH"), root / "prep", PreparationTools())
+    assert result.sections["6_outils_et_matériel"]["git_arbre_propre"] is False
+
+
 def test_a_clean_tree_is_read_as_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    answers = {("rev-parse", "HEAD"): "0" * 40, ("status", "--porcelain"): ""}
+    # Racine du dépôt hors du dossier de travail : l'état est celui du dépôt entier.
+    answers = {
+        ("rev-parse", "HEAD"): "0" * 40,
+        ("rev-parse", "--show-toplevel"): str(tmp_path / "depot-ailleurs"),
+        ("status", "--porcelain"): "",
+    }
     monkeypatch.setattr(preparation_module, "_git", lambda *args: answers[args])
     result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
     assert result.sections["6_outils_et_matériel"]["git_arbre_propre"] is True
@@ -1124,6 +1451,19 @@ def test_the_cli_names_a_configuration_that_is_not_utf8(tmp_path: Path) -> None:
         read_config_section(path)
     assert isinstance(raised.value, ConfigurationError), repr(raised.value)
     assert f"{path} : fichier illisible, contenu non UTF-8" in str(raised.value)
+
+
+def test_the_cli_names_a_sequence_that_is_not_text(tmp_path: Path) -> None:
+    """Revue de code n° 6 de M10.1 : `sequence: 1234` donnait une `AttributeError` et sa trace."""
+    data = _config().to_dict()
+    data["sequence"] = 1234
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    done = _cli("prepare", str(path), "--workdir", str(tmp_path / "prep"))
+    assert "Traceback" not in done.stderr, done.stderr
+    assert done.returncode == 1, done.stderr
+    assert done.stderr.startswith("Erreur : `sequence` doit être un texte"), done.stderr
+    assert not (tmp_path / "prep").exists()
 
 
 def test_the_cli_names_a_missing_configuration_file(tmp_path: Path) -> None:
@@ -1323,6 +1663,35 @@ def test_a_water_box_directory_stops_the_solvation_by_name(tmp_path: Path) -> No
     assert f"{box} illisible" in result.failure["message"]
     written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
     assert written["6_outils_et_matériel"]["boite_eau"]["sha256"] == "pas un fichier"
+
+
+@pytest.mark.external
+def test_the_report_of_the_last_step_is_guarded_like_the_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 8 de M10.1 : outils et boîte réels, le rapport de la dernière étape
+    (« protocole NAMD », septième écriture) ne s'écrit pas une première fois ; la seconde
+    tentative nomme l'échec du rapport, et le rapport porte les notes du protocole."""
+    psfgen = os.environ.get("PEPFORGE_PSFGEN")
+    namd3 = os.environ.get("PEPFORGE_NAMD3")
+    box = os.environ.get("PEPFORGE_WATER_BOX")
+    if not psfgen or not namd3 or not box:
+        pytest.skip("PEPFORGE_PSFGEN, PEPFORGE_NAMD3 ou PEPFORGE_WATER_BOX non déclaré")
+    tools = PreparationTools(
+        psfgen=Path(psfgen),
+        namd3=Path(namd3),
+        platform="Linux-x86_64-multicore",
+        water_box=Path(box),
+    )
+    calls = _write_report_failing(monkeypatch, {7})
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", tools)
+    assert result.failure is not None
+    assert result.failure["étape"] == "rapport après l'étape « protocole NAMD »"
+    assert len(calls) == 8
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written.get("échec", {}).get("étape") == "rapport après l'étape « protocole NAMD »"
+    assert written["dernière_étape_terminée"] == "protocole NAMD"
+    assert written["7_solvatation"]["placé"] != "non exécuté"
 
 
 @pytest.mark.external

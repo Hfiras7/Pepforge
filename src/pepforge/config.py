@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from enum import IntEnum, StrEnum
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any, ClassVar, get_type_hints
 
 import yaml
 
@@ -278,14 +278,9 @@ class BuildSpec:
                 f"(clés possibles : {', '.join(cls.__dataclass_fields__)})"
             )
         values = dict(data)
-        conformation = values.get("conformation")
-        if conformation is not None and not isinstance(conformation, str):
-            # Revue de code n° 4 de M10.1 : une liste ou un dictionnaire arrivait jusqu'au
-            # constructeur et levait une `TypeError` ; le nom est vérifié par l'étape elle-même.
-            raise ConfigurationError(
-                f"`build.conformation` doit être le nom d'une conformation (valeur lue : "
-                f"{conformation!r})"
-            )
+        # Revue de code n° 4 de M10.1 : une conformation donnée comme liste arrivait jusqu'au
+        # constructeur (`TypeError`) ; le nom lui-même est vérifié par l'étape de construction.
+        _check_scalar_types(cls, values, "build.", checked_elsewhere=frozenset())
         for key in ("declared_rotamers", "proline_puckers"):
             raw = values.get(key)
             if raw is None:
@@ -902,6 +897,9 @@ class PrepConfig:
             raise ConfigurationError(f"Clés inconnues dans la configuration : {sorted(unknown)}")
         values = dict(data)
         declared_route = values.pop(ROUTE_KEY, None)
+        # `sequence_notation` : son propre contrôle (`__post_init__`, « Mode de lecture inconnu »)
+        # refuse déjà toute valeur hors des modes admis, texte ou non.
+        _check_scalar_types(cls, values, "", checked_elsewhere=frozenset({"sequence_notation"}))
         try:
             if values.get("engine") is not None:
                 values["engine"] = Engine(values["engine"])
@@ -923,6 +921,9 @@ class PrepConfig:
                 solvation = values["solvation"] or {}
                 if not isinstance(solvation, dict):
                     raise ConfigurationError("`solvation` doit être un dictionnaire")
+                _check_scalar_types(
+                    SolvationSpec, solvation, "solvation.", checked_elsewhere=frozenset()
+                )
                 values["solvation"] = SolvationSpec(**solvation)
             if "build" in values:
                 build = values["build"] or {}
@@ -951,6 +952,44 @@ class PrepConfig:
         if not isinstance(data, dict):
             raise ConfigurationError(f"{path} ne contient pas un dictionnaire YAML")
         return cls.from_dict(data)
+
+
+_SCALAR_TYPES: dict[object, tuple[tuple[type, ...], str]] = {
+    str | None: ((str,), "un texte"),
+    float | None: ((int, float), "un nombre"),
+    int | None: ((int,), "un entier"),
+    bool | None: ((bool,), "un booléen (true ou false)"),
+}
+"""Champs simples vérifiés à la lecture d'un YAML : types admis et libellé du refus."""
+
+
+def _check_scalar_types(
+    cls: type, values: Mapping[str, Any], prefix: str, *, checked_elsewhere: frozenset[str]
+) -> None:
+    """Valeur simple lue dans un YAML : du type de l'annotation de son champ, sinon refus nommé.
+
+    Revues de code n° 4 et 6 de M10.1 : une valeur mal typée (`sequence: 1234`,
+    `build.conformation: [extended]`, `solvation.margin_angstrom: "12"`) arrivait jusqu'à
+    l'étape qui s'en sert et levait une exception Python (`AttributeError`, `TypeError`) au lieu
+    d'un refus nommé. Seuls les champs simples (texte, nombre, entier, booléen) sont vérifiés
+    ici, et une valeur absente (`None`) reste une décision manquante ; les blocs et les
+    énumérations ont leur propre lecture. Un booléen n'est jamais lu comme un nombre, ni un
+    nombre comme un booléen. Le domaine des valeurs reste vérifié par l'étape qui s'en sert.
+    `checked_elsewhere` nomme les champs dont la valeur est déjà refusée, type compris, par
+    leur propre contrôle, qui garde alors son message.
+    """
+    hints = get_type_hints(cls)
+    for key, value in values.items():
+        expected = _SCALAR_TYPES.get(hints.get(key))
+        if expected is None or value is None or key in checked_elsewhere:
+            continue
+        accepted, label = expected
+        if isinstance(value, bool) and bool not in accepted:
+            valid = False
+        else:
+            valid = isinstance(value, accepted)
+        if not valid:
+            raise ConfigurationError(f"`{prefix}{key}` doit être {label} (valeur lue : {value!r})")
 
 
 def _is_written(note: object) -> bool:

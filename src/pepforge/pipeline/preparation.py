@@ -53,7 +53,12 @@ from pepforge.config import (
 from pepforge.core.peptide import Peptide
 from pepforge.engines.namd import NamdWriter
 from pepforge.engines.namd_tools import NamdToolchain
-from pepforge.exceptions import ConfigurationError, PepForgeError, UnsupportedFeatureError
+from pepforge.exceptions import (
+    ConfigurationError,
+    PepForgeError,
+    ReportWriteError,
+    UnsupportedFeatureError,
+)
 from pepforge.forcefields.charmm36m import Charmm36mAdapter
 from pepforge.io.sequence import SequenceNotation
 from pepforge.pipeline.build_checks import BUILD_CHECKS, BuildInput, BuildOutput, BuildStage
@@ -69,7 +74,7 @@ from pepforge.pipeline.topology_checks import (
     stage_checks,
 )
 from pepforge.report.journal import Journal
-from pepforge.report.preparation import REPORT_FILES, write_report
+from pepforge.report.preparation import PARTIAL_SUFFIX, REPORT_FILES, write_report
 from pepforge.residues.solvation_rules import SOLVATION, solvation_rules_bytes
 
 STRUCTURE_ROUTE_REFUSED = (
@@ -126,6 +131,15 @@ UNNAMED_FAILURE = (
     "corriger), relancée après l'écriture du rapport partiel"
 )
 """Entrée `preparation_failed` du journal pour une exception hors de `PepForgeError`."""
+
+REPORT_STAGE = "rapport après l'étape"
+"""Nom de l'« étape » en échec quand le rapport d'une étape réussie ne peut pas s'écrire."""
+
+REPORT_FAILURE = (
+    "préparation arrêtée : le rapport d'une étape réussie n'a pas pu s'écrire ; l'étape reste "
+    "terminée, le rapport est tenté une seconde fois"
+)
+"""Entrée `preparation_failed` du journal quand le rapport d'une étape réussie échoue."""
 
 REPORT_NOT_WRITTEN = "rapport partiel non écrit"
 """Note attachée à l'erreur d'une étape quand le rapport partiel ne peut pas s'écrire."""
@@ -186,6 +200,11 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _repository_root() -> Path:
+    """Racine du dépôt de PepForge quand il est lancé depuis ses sources (`src/pepforge/…`)."""
+    return Path(__file__).resolve().parents[3]
+
+
 def _git(*args: str) -> str:
     """Sortie d'une commande git dans le dépôt de PepForge (pas le dossier de travail).
 
@@ -195,7 +214,7 @@ def _git(*args: str) -> str:
     try:
         done = subprocess.run(
             ["git", *args],
-            cwd=Path(__file__).resolve().parents[3],
+            cwd=_repository_root(),
             capture_output=True,
             text=True,
             check=False,
@@ -216,6 +235,29 @@ def _versions() -> dict[str, str]:
     return versions
 
 
+def _git_status(workdir: Path) -> str:
+    """`git status --porcelain` du dépôt de PepForge, sans le dossier de travail.
+
+    Revue de code n° 6 de M10.1 : un dossier de travail placé dans le dépôt (hors d'un dossier
+    ignoré) faisait compter les fichiers de la préparation elle-même, rapport compris, comme
+    des modifications du dépôt, et l'état changeait d'un rapport partiel au suivant. Le dossier
+    de travail est exclu de l'état, et lui seul : tout autre fichier modifié ou non suivi du
+    dépôt compte toujours. Revue n° 7 : son chemin est lu tel quel (`literal`), jamais comme un
+    motif, pour qu'un nom qui porte `*`, `?` ou `[` n'exclue pas d'autres fichiers. Revue n° 9 :
+    il est compté depuis la racine du dépôt git lui-même (`--show-toplevel`, magie `top`), qui
+    peut contenir PepForge dans un sous-dossier, et l'état reste celui du dépôt entier (sans
+    autre motif, git applique l'exclusion à tout le dépôt).
+    """
+    top = _git("rev-parse", "--show-toplevel")
+    if top == NOT_RECORDED:
+        return NOT_RECORDED
+    try:
+        inside = workdir.resolve().relative_to(Path(top).resolve())
+    except ValueError:
+        return _git("status", "--porcelain")
+    return _git("status", "--porcelain", "--", f":(top,literal,exclude){inside.as_posix()}")
+
+
 def _tool_section(tools: PreparationTools, workdir: Path) -> dict[str, Any]:
     """Section 6 : outils figés (chemin et SHA-256 relus), machine et versions.
 
@@ -223,7 +265,7 @@ def _tool_section(tools: PreparationTools, workdir: Path) -> dict[str, Any]:
     écrit « non relevé », jamais deviné ni complété par une dépendance nouvelle.
     """
     head = _git("rev-parse", "HEAD")
-    status = _git("status", "--porcelain")
+    status = _git_status(workdir)
     section: dict[str, Any] = {
         "python": sys.version.split()[0],
         "plateforme_python": platform.platform(),
@@ -419,7 +461,9 @@ def _files_section(workdir: Path) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
     for path in sorted(p for p in workdir.rglob("*") if p.is_file()):
         relative = path.relative_to(workdir)
-        if str(relative) in REPORT_FILES:
+        if str(relative) in REPORT_FILES or path.name.endswith(PARTIAL_SUFFIX):
+            # Revue n° 8 : un fichier `.partiel` laissé par une écriture interrompue du rapport
+            # n'est pas un fichier produit.
             continue
         entries.append(
             {"fichier": str(relative), "octets": path.stat().st_size, "sha256": _sha256(path)}
@@ -568,14 +612,22 @@ def run_preparation(
             f"objectif {config.goal.value if config.goal else 'absent'} : `pepforge prepare` ne "
             "prépare qu'un peptide libre (le complexe peptide–récepteur est l'étape 12)"
         )
-    if workdir.exists() and (not workdir.is_dir() or any(workdir.iterdir())):
-        # L'inventaire des fichiers produits (section 10) compte tout ce que le dossier
-        # contient : un dossier qui porte déjà des fichiers y mêlerait ceux d'un autre passage.
+    try:
+        if workdir.exists() and (not workdir.is_dir() or any(workdir.iterdir())):
+            # L'inventaire des fichiers produits (section 10) compte tout ce que le dossier
+            # contient : un dossier qui porte déjà des fichiers y mêlerait ceux d'un autre passage.
+            raise ConfigurationError(
+                f"dossier de travail non vide : {workdir} (une préparation s'écrit dans un "
+                "dossier neuf ou vide, pour que le rapport ne compte que les fichiers qu'elle a "
+                "produits)"
+            )
+        workdir.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        # Revue de code n° 8 de M10.1 : un parent qui est un fichier, ou des droits refusés.
         raise ConfigurationError(
-            f"dossier de travail non vide : {workdir} (une préparation s'écrit dans un dossier "
-            "neuf ou vide, pour que le rapport ne compte que les fichiers qu'elle a produits)"
-        )
-    workdir.mkdir(parents=True, exist_ok=True)
+            f"dossier de travail impossible à examiner ou à créer : {workdir} "
+            f"({error.strerror or type(error).__name__})"
+        ) from error
     context = StageContext(config=config, workdir=workdir, journal=journal or Journal())
     toolchain = tools.toolchain()
     sections: dict[str, Any] = {
@@ -636,9 +688,17 @@ def run_preparation(
             error.add_note(f"{REPORT_NOT_WRITTEN} ({type(report_error).__name__} : {report_error})")
             raise error  # noqa: B904 : l'erreur de l'étape, jamais celle du rapport
 
-    def step(name: str, action: Callable[[], Any]) -> Any:
+    def step(name: str, action: Callable[[], Any], record: Callable[[Any], None] | None) -> Any:
+        """Lance une étape, verse ce qu'elle produit au rapport (`record`), puis l'écrit.
+
+        Revue de code n° 8 de M10.1 : les notes et la section que produit une étape sont versées
+        avant son rapport, dans l'étape elle-même ; aucun rapport ne s'écrit plus après la
+        dernière étape hors de la garde qui nomme l'échec d'une écriture.
+        """
         try:
             value = action()
+            if record is not None:
+                record(value)
         except PepForgeError as error:
             fail(name, error, "préparation arrêtée : l'étape a échoué")
             raise _StopError from None
@@ -651,8 +711,45 @@ def run_preparation(
             raise
         result.outputs[name] = value
         done.append(name)
-        finish(name)
+        report(name)
         return value
+
+    def report(name: str) -> None:
+        """Rapport d'une étape réussie ; s'il ne s'écrit pas, l'échec est nommé.
+
+        Revues de code n° 7 et 9 de M10.1 : l'étape a réussi, mais son rapport n'a pas pu
+        s'écrire. L'échec est nommé comme celui d'une étape et le rapport est tenté une seconde
+        fois. Une erreur d'entrée-sortie (disque plein, droits) arrête la préparation comme un
+        refus nommé quand la seconde tentative a écrit le rapport partiel, qui la nomme ; si
+        elle échoue aussi, rien sur le disque ne le dit, et `ReportWriteError` est levée. Un
+        refus nommé arrête la préparation ; toute autre exception, défaut d'une section du
+        rapport, est relancée telle quelle.
+        """
+        stage = f"{REPORT_STAGE} « {name} »"
+        try:
+            finish(name)
+        except OSError as error:
+            try:
+                fail(stage, error, REPORT_FAILURE)
+            except OSError:
+                raise ReportWriteError(
+                    f"{stage} : non écrit ({error}) ; la seconde tentative a échoué aussi, le "
+                    "rapport sur le disque est celui de l'étape précédente"
+                ) from error
+            raise _StopError from None
+        except Exception as error:
+            fail(stage, error, REPORT_FAILURE)
+            if isinstance(error, PepForgeError):
+                raise _StopError from None
+            raise
+
+    def record_solvation(output: SolvationOutput) -> None:
+        notes.extend(output.files.notes)
+        sections["7_solvatation"] = _solvation_section(output, config)
+
+    def record_protocol(output: Any) -> None:
+        if output.files is not None:
+            notes.extend(output.files.notes)
 
     try:
         peptide: Peptide = step(
@@ -663,18 +760,22 @@ def run_preparation(
                 context,
                 PEPTIDE_CHECKS,
             ),
+            None,
         )
         protonated = step(
             "protonation",
             lambda: run_stage(ProtonationStage(), peptide, context, PROTONATION_CHECKS),
+            None,
         )
         built: BuildOutput = step(
             "construction 3D",
             lambda: run_stage(BuildStage(), BuildInput(peptide, protonated), context, BUILD_CHECKS),
+            None,
         )
         parameters = step(
             "adaptateur CHARMM36m",
             lambda: adapter.parametrize(protonated),
+            None,
         )
         topology: TopologyOutput = step(
             "topologie NAMD",
@@ -684,8 +785,8 @@ def run_preparation(
                 context,
                 stage_checks(config.validation_level),
             ),
+            lambda output: notes.extend(output.files.notes),
         )
-        notes.extend(topology.files.notes)
         solvated: SolvationOutput = step(
             "solvatation NAMD",
             lambda: run_stage(
@@ -694,10 +795,9 @@ def run_preparation(
                 context,
                 SOLVATION_CHECKS,
             ),
+            record_solvation,
         )
-        notes.extend(solvated.files.notes)
-        sections["7_solvatation"] = _solvation_section(solvated, config)
-        protocol = step(
+        step(
             "protocole NAMD",
             lambda: run_stage(
                 ProtocolStage(toolchain),
@@ -705,10 +805,8 @@ def run_preparation(
                 context,
                 protocol_stage_checks(config.validation_level),
             ),
+            record_protocol,
         )
-        if protocol.files is not None:
-            notes.extend(protocol.files.notes)
-        finish("protocole NAMD")
     except _StopError:
         return result
     return result

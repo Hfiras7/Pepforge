@@ -17,6 +17,8 @@ rapport partiel, avec la dernière étape terminée et la cause de l'arrêt (Q-M
 
 from __future__ import annotations
 
+import contextlib
+import os
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -87,12 +89,43 @@ def write_report(sections: dict[str, Any], directory: Path) -> dict[str, Path]:
     directory.mkdir(parents=True, exist_ok=True)
     ordered = _ordered({**sections, EXCLUDED_KEY: load_excluded_elements()})
     yaml_path = directory / REPORT_YAML
-    yaml_path.write_text(
-        yaml.safe_dump(ordered, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8"
-    )
     md_path = directory / REPORT_MARKDOWN
-    md_path.write_text(_markdown(ordered), encoding="utf-8")
+    _replace_together(
+        {
+            yaml_path: yaml.safe_dump(ordered, allow_unicode=True, sort_keys=False, width=1000),
+            md_path: _markdown(ordered),
+        }
+    )
     return {"yaml": yaml_path, "markdown": md_path}
+
+
+PARTIAL_SUFFIX = ".partiel"
+"""Fichier écrit à côté du rapport, puis substitué à lui (revue de code n° 7 de M10.1)."""
+
+
+def _replace_together(texts: dict[Path, str]) -> None:
+    """Écrit chaque fichier entier à côté, puis les substitue aux anciens.
+
+    Revue de code n° 7 de M10.1 : une écriture interrompue (disque plein) tronquait
+    `rapport.yaml`. Les deux textes sont rendus puis écrits en entier dans des fichiers
+    `.partiel` avant qu'aucun rapport ne soit remplacé ; un échec d'écriture laisse le rapport
+    précédent intact, les deux fichiers ensemble. Revue n° 8 : un remplacement qui échoue
+    (fichier verrouillé sous Windows) est relevé tel quel ; le YAML peut alors être déjà neuf
+    et le Markdown, son rendu, l'ancien (limitation). Les fichiers `.partiel` sont retirés ;
+    revue n° 9 : un retrait qui échoue (fichier tenu par un antivirus) ne remplace jamais
+    l'erreur d'origine ni n'arrête le retrait des autres, et un `.partiel` resté n'est jamais
+    compté comme fichier produit (section 10).
+    """
+    partial = {path: path.with_name(path.name + PARTIAL_SUFFIX) for path in texts}
+    try:
+        for path, text in texts.items():
+            partial[path].write_text(text, encoding="utf-8")
+        for path, temporary in partial.items():
+            os.replace(temporary, path)
+    finally:
+        for temporary in partial.values():
+            with contextlib.suppress(OSError):
+                temporary.unlink(missing_ok=True)
 
 
 def read_config_section(path: Path) -> dict[str, Any]:

@@ -419,7 +419,10 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
     """Préparation complète depuis une configuration (ou depuis le rapport d'une préparation).
 
     0 : préparation terminée, rapport écrit. 1 : arrêt sur un échec, **rapport partiel écrit**
-    (Q-M10-5 (a)) ; la cause est imprimée, jamais une trace Python.
+    (Q-M10-5 (a)) ; la cause est imprimée, sans trace Python, pour tout refus nommé, dont un
+    rapport qui n'a pas pu s'écrire (`ReportWriteError` : disque plein, droits). Toute autre
+    exception Python, défaut de PepForge, est relancée avec sa trace, après le rapport partiel
+    qui la nomme (revues de code n° 4, 8 et 9 de M10.1).
     """
     path = Path(args.config)
     config = PrepConfig.from_dict(read_config_section(path))
