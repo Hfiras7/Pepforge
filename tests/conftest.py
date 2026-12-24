@@ -12,7 +12,9 @@ rien vérifier, alors que la règle 7 du projet en fait le mécanisme qui vérif
 implémentation d'interface. Il est donc déclaré ici, sous son nom d'import réel (les tests
 l'importent par `from contracts import …`), avant qu'aucun module de test ne l'importe.
 Démonstration : `tests/test_interfaces.py`, test lancé dans un sous-processus où
-`PYTHONOPTIMIZE=1`. La suite n'est jamais lancée sous `-O` ni sous `PYTHONOPTIMIZE`.
+`PYTHONOPTIMIZE=1` ; c'est le seul test qui le fasse. La suite n'est pas lancée sous
+`-O` ni sous `PYTHONOPTIMIZE`, sauf une fois le 24 décembre 2026, pour le relevé demandé
+par Firas.
 """
 
 from __future__ import annotations
