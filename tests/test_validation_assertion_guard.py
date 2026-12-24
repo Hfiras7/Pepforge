@@ -125,13 +125,54 @@ def _bare_assert_lines(tree: ast.Module) -> list[int]:
     return sorted(node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assert))
 
 
-def _imports_contracts(tree: ast.Module) -> bool:
+def _imported_modules(tree: ast.Module) -> set[str]:
+    names: set[str] = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module == "contracts":
-            return True
-        if isinstance(node, ast.Import) and any(alias.name == "contracts" for alias in node.names):
-            return True
-    return False
+        if isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+        elif isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+    return names
+
+
+def _tests_helpers() -> dict[str, Path]:
+    """Modules d'aide de `tests/`, importables par un script de validation qui insère ce dossier
+    dans `sys.path` (`module06_charmm36m.py`, `module09_protocol.py` et `module10_prepare.py` le
+    font). Leurs `assert` ne sont réécrits par pytest que dans un lancement de pytest : dans un
+    script de validation, ils disparaissent sous `-O`."""
+    tests = ROOT / "tests"
+    return {path.stem: path for path in tests.glob("*.py") if not path.name.startswith("test_")}
+
+
+def _helpers_with_assertions(tree: ast.Module) -> list[str]:
+    """Aides de `tests/` importées, directement ou par une autre aide, qui portent un `assert`."""
+    helpers = _tests_helpers()
+    found: list[str] = []
+    seen: set[str] = set()
+    queue = sorted(_imported_modules(tree) & set(helpers))
+    while queue:
+        name = queue.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        helper = _module(helpers[name])
+        if _bare_assert_lines(helper):
+            found.append(f"tests/{name}.py")
+        queue.extend(sorted((_imported_modules(helper) & set(helpers)) - seen))
+    return sorted(found)
+
+
+def _assertion_reasons(path: Path, tree: ast.Module) -> list[str]:
+    """Pourquoi un verdict de ce script dépendrait d'une assertion : les siennes, celles d'une aide
+    de `tests/` qu'il importe. Les scripts frères de `validation/` ne sont pas suivis : tout frère
+    porteur d'une assertion appelle lui-même la garde (test précédent), qui refuse le lancement dès
+    son import, et aucun script exclu n'est importé (vérifié ici aussi)."""
+    reasons = []
+    lines = _bare_assert_lines(tree)
+    if lines:
+        reasons.append(f"{path.name} : assert aux lignes {lines}")
+    reasons.extend(f"{path.name} importe {helper}" for helper in _helpers_with_assertions(tree))
+    return reasons
 
 
 def _guard_call_lines(tree: ast.Module) -> list[int]:
@@ -198,15 +239,19 @@ def test_no_other_validation_script_depends_on_an_assertion() -> None:
     C'est ce test qui empêche qu'une assertion ajoutée plus tard à un script de validation passe
     sans garde : le périmètre est déclaré ici, pas deviné à l'exécution.
     """
-    unexpected = []
+    unexpected: list[str] = []
+    imported_excluded: list[str] = []
     for path in _scripts():
         tree = _module(path)
-        depends = bool(_bare_assert_lines(tree)) or _imports_contracts(tree)
-        if depends and path.name not in GUARDED and path.name not in EXCLUDED:
-            unexpected.append(f"{path.name} : {_bare_assert_lines(tree)}")
-    assert unexpected == [], "scripts porteurs d'une assertion hors périmètre : " + ", ".join(
-        unexpected
-    )
+        reasons = _assertion_reasons(path, tree)
+        if reasons and path.name not in GUARDED and path.name not in EXCLUDED:
+            unexpected.extend(reasons)
+        imported = _imported_modules(tree)
+        imported_excluded.extend(
+            f"{path.name} importe {name}" for name in sorted(EXCLUDED) if name[:-3] in imported
+        )
+    assert unexpected == [], "dépendance à une assertion hors périmètre : " + ", ".join(unexpected)
+    assert imported_excluded == [], "script exclu importé : " + ", ".join(imported_excluded)
 
 
 def test_the_declared_scope_matches_the_scripts_on_disk() -> None:
@@ -216,7 +261,7 @@ def test_the_declared_scope_matches_the_scripts_on_disk() -> None:
     assert set(EXCLUDED) <= names, sorted(set(EXCLUDED) - names)
     for name in GUARDED:
         tree = _module(VALIDATION / name)
-        assert _bare_assert_lines(tree) or _imports_contracts(tree), (
+        assert _assertion_reasons(VALIDATION / name, tree), (
             f"{name} : plus aucune assertion, retirer la garde ou corriger le périmètre"
         )
     for name, reason in EXCLUDED.items():
