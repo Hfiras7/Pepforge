@@ -1,5 +1,5 @@
 module: M10.1
-git_head: 6bb48d1bd406814c51939fce501ee5b12cb53c92
+git_head: e4f74da664d96754da9876829d4cae6a4cc90a12
 modified_paths: []
 cases:
 - case: 9
@@ -166,8 +166,8 @@ cases:
       protocole/minimisation.log:
         identical: false
         sha256:
-        - 3ba3f2dbe72b454b7cb9e2684b23f2844618cffa6e801ddcbc32a698034565c6
-        - 7c3f1c02b40562a32bc612f21f456d6f4f407118322359449f854c84df5efdc8
+        - 1aca3c5617f237e79a9986a601b7c68cff8c86d3c20bed0b2f9cb9d721e6a14a
+        - 3856ee8c467eff7da4cc2472eaf21d65c6585e8a93c1ea2314328f77d5792058
       protocole/sorties/minimisation.coor:
         identical: true
         sha256:
@@ -353,8 +353,8 @@ cases:
       protocole/minimisation.log:
         identical: false
         sha256:
-        - 36901264901e60a9a893d1820c52c334aba48399517e5b6d798a3e1fb7faa30a
-        - 5516fad7725f7a8834d07cdd44a10ec7196d4b9dc135cecf56faf97e2237d5c8
+        - 9653eb0639dd9b7e9e0c4cab5966a73f115c8e1d4b1f4ad9b6c7c2cca2579cba
+        - cc466ca84be106436235aeea9439c6881ea493b7e83fd9cb0a3527c369b622a8
       protocole/sorties/minimisation.coor:
         identical: true
         sha256:
@@ -376,7 +376,7 @@ cases:
         - 10001
         identical: true
         first_difference: null
-outdir: /tmp/m101/validation-6bb48d1
+outdir: /tmp/m101/validation-e4f74da
 summary:
   checks: 56
   passed: 56
