@@ -23,6 +23,7 @@ from typing import Any
 import pytest
 import yaml
 
+from pepforge.build import PROLINE_REFUSAL
 from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS
 from pepforge.checks.base import Check, CheckResult, Status
 from pepforge.cli.main import main as cli_main
@@ -549,6 +550,42 @@ def test_the_two_declared_puckers_build_two_different_rings(tmp_path: Path) -> N
         entry = next(e for e in context.journal.entries if e.action == "build_peptide")
         chi2[pucker] = float(entry.parameters["proline_rings"][0]["chi2"])
     assert chi2["UP"] * chi2["DOWN"] < 0, chi2
+
+
+def test_a_proline_in_extended_form_stops_the_preparation_by_its_named_refusal(
+    tmp_path: Path,
+) -> None:
+    """A4 (décision de Firas du 24 décembre 2026, 13 h 29 UTC, point 3) : en forme étendue
+    (φ = 180°), le cycle de la proline n'a aucune solution de fermeture (Ho et al. 2005) ;
+    `pepforge prepare` s'arrête à la construction 3D sur ce refus nommé, que le rapport partiel
+    porte (étape, type, libellé du refus, identifiant `refusal` au journal), sans trace Python.
+    Limitation inscrite : aucun peptide portant une proline ne se prépare en forme étendue."""
+    config = _config(
+        "Ac-GPG-NH2",
+        build=BuildSpec(conformation="extended", rotamers="rule", proline_puckers={"PRO2": "UP"}),
+        notes={**NOTES, "build.proline_puckers": "pucker déclaré pour l'essai"},
+    )
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(config.to_dict(), allow_unicode=True), encoding="utf-8")
+    done = _cli("prepare", str(path), "--workdir", str(tmp_path / "prep"))
+    assert "Traceback" not in done.stderr, done.stderr
+    assert done.returncode == 1, done.stderr
+    named = f"Échec à l'étape « construction 3D » (BuildRefusedError) : {PROLINE_REFUSAL} : "
+    assert named in done.stderr, done.stderr
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    failure = written.get("échec") or {}
+    assert failure.get("étape") == "construction 3D", failure
+    assert failure.get("type") == "BuildRefusedError", failure
+    assert str(failure.get("message", "")).startswith(f"{PROLINE_REFUSAL} : A:PRO2, φ = 180.0°")
+    assert written.get("dernière_étape_terminée") == "protonation", written
+    refusals = [
+        entry.get("parameters", {}).get("refusal")
+        for entry in written.get("3_journal", [])
+        if entry.get("action") == "build_refused"
+    ]
+    assert refusals == ["proline_ring_no_closure"], refusals
+    markdown = (tmp_path / "prep" / REPORT_MARKDOWN).read_text(encoding="utf-8")
+    assert PROLINE_REFUSAL in markdown
 
 
 def test_a_refused_build_is_journalised_with_its_cause(tmp_path: Path) -> None:
@@ -1784,7 +1821,11 @@ def test_the_report_of_the_last_step_is_guarded_like_the_others(
 ) -> None:
     """Revue de code n° 8 de M10.1 : outils et boîte réels, le rapport de la dernière étape
     (« protocole NAMD », septième écriture) ne s'écrit pas une première fois ; la seconde
-    tentative nomme l'échec du rapport, et le rapport porte les notes du protocole."""
+    tentative nomme l'échec du rapport, et le rapport garde la section de la solvatation
+    (système placé). Les notes du protocole ne sont pas vérifiées ici : avec le `ProtocolSpec`
+    de test, le protocole n'en écrit aucune. Elles le sont, avec un `ProtocolSpec` d'étude, par
+    `test_a_failed_protocol_check_keeps_the_notes_of_the_protocol` (revue de code n° 13 ;
+    décision de Firas du 24 décembre 2026)."""
     psfgen = os.environ.get("PEPFORGE_PSFGEN")
     namd3 = os.environ.get("PEPFORGE_NAMD3")
     box = os.environ.get("PEPFORGE_WATER_BOX")
