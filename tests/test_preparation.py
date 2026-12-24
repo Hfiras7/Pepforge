@@ -1281,6 +1281,8 @@ def test_an_installed_package_records_no_git_state(
     installed.parent.mkdir(parents=True)
     installed.write_text("# installé\n", encoding="utf-8")
     monkeypatch.setattr(preparation_module, "__file__", str(installed))
+    # Lancé depuis le dépôt de la thèse : git, lancé sans dossier déclaré, y trouverait sa tête.
+    monkeypatch.chdir(root)
     assert preparation_module._repository_root() is None
     result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
     section = result.sections["6_outils_et_matériel"]
