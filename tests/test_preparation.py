@@ -330,7 +330,10 @@ def test_a_null_note_does_not_count_as_a_note() -> None:
 def test_an_empty_notes_block_reads_as_no_note() -> None:
     """`notes:` sans valeur vaut l'absence de notes, comme `protonation` ; chaque décision prise
     réclame alors la sienne, par son nom (revue de code n° 3 de M10.1 : `AttributeError`)."""
-    config = PrepConfig.from_dict({**_config().to_dict(), "notes": None})
+    try:
+        config = PrepConfig.from_dict({**_config().to_dict(), "notes": None})
+    except Exception as error:
+        raise AssertionError(f"bloc vide refusé : {type(error).__name__} : {error}") from error
     assert config.notes == {}
     assert len(config.missing_notes()) == 8
     with pytest.raises(Exception) as raised:
@@ -820,16 +823,17 @@ def test_the_report_carries_each_solvation_rule_with_its_source(tmp_path: Path) 
     SHA-256 à côté, et ses commentaires recopiés."""
     run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
     written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
-    rules = written["7_solvatation"]["règles_de_construction"]
-    assert rules["fichier"] == "residues/data/solvation.yaml"
-    assert rules["sha256"] == hashlib.sha256(solvation_rules.solvation_rules_bytes()).hexdigest()
-    assert rules["règles_et_sources"] == read_data_file(solvation_rules.SOLVATION)
+    rules = written["7_solvatation"].get("règles_de_construction", {})
+    assert rules.get("fichier") == "residues/data/solvation.yaml"
+    raw = solvation_rules.solvation_rules_bytes()
+    assert rules.get("sha256") == hashlib.sha256(raw).hexdigest()
+    assert rules.get("règles_et_sources") == read_data_file(solvation_rules.SOLVATION)
     comments = [
         line.strip().removeprefix("#").strip()
         for line in solvation_rules.solvation_rules_bytes().decode("utf-8").splitlines()
         if line.strip().startswith("#")
     ]
-    assert comments and rules["commentaires_du_fichier"] == comments
+    assert comments and rules.get("commentaires_du_fichier") == comments
     sources = rules["règles_et_sources"]
     assert sources["box"]["shape_source"].startswith("Q-M8-3")
     assert "à sourcer" in sources["ions"]["avogadro_source"]
