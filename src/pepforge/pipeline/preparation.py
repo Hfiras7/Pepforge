@@ -16,10 +16,10 @@ Règles tenues ici :
 - **Aucune décision prise à la place de l'utilisateur** : la configuration incomplète est
   refusée avant la première étape, avec la liste de ce qui manque (`missing_decisions`, notes
   obligatoires comprises).
-- **Rapport partiel** (Q-M10-5 (a)) : chaque étape verse sa section dès qu'elle se termine, et
-  le rapport est réécrit sur le disque après chacune. À un échec, le rapport nomme l'étape, le
-  type d'erreur et son message, et l'audit rend les contrôles demandés « demandé mais non
-  exécuté ».
+- **Rapport partiel** (Q-M10-5 (a)) : chaque étape verse sa section et ses notes dès qu'elle a
+  produit sa sortie, avant ses contrôles (revue de code n° 13), et le rapport est réécrit sur le
+  disque après chacune. À un échec, le rapport nomme l'étape, le type d'erreur et son message,
+  et l'audit rend les contrôles demandés « demandé mais non exécuté ».
 - **Outils hors du YAML** (Q-M10-3 (a)) : les chemins de psfgen, de NAMD et de la boîte d'eau,
   et la plateforme, arrivent par la CLI (`PreparationTools`), jamais par la configuration, pour
   qu'un même YAML se relance sous Linux comme sous Windows.
@@ -36,7 +36,7 @@ import sys
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Generic
 
 import yaml
 
@@ -64,7 +64,7 @@ from pepforge.io.sequence import SequenceNotation
 from pepforge.pipeline.build_checks import BUILD_CHECKS, BuildInput, BuildOutput, BuildStage
 from pepforge.pipeline.protocol_checks import ProtocolStage, protocol_stage_checks
 from pepforge.pipeline.solvation_checks import SOLVATION_CHECKS, SolvationOutput, SolvationStage
-from pepforge.pipeline.stage import StageContext, run_stage
+from pepforge.pipeline.stage import In, Out, Stage, StageContext, run_stage
 from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
 from pepforge.pipeline.structure_checks import CHIRALITY, TERMINAL_CAPS
 from pepforge.pipeline.topology_checks import (
@@ -716,17 +716,17 @@ def run_preparation(
             error.add_note(f"{REPORT_NOT_WRITTEN} ({type(report_error).__name__} : {report_error})")
             raise error  # noqa: B904 : l'erreur de l'étape, jamais celle du rapport
 
-    def step(name: str, action: Callable[[], Any], record: Callable[[Any], None] | None) -> Any:
-        """Lance une étape, verse ce qu'elle produit au rapport (`record`), puis l'écrit.
+    def step(name: str, action: Callable[[], Any]) -> Any:
+        """Lance une étape, puis écrit son rapport.
 
         Revue de code n° 8 de M10.1 : les notes et la section que produit une étape sont versées
         avant son rapport, dans l'étape elle-même ; aucun rapport ne s'écrit plus après la
-        dernière étape hors de la garde qui nomme l'échec d'une écriture.
+        dernière étape hors de la garde qui nomme l'échec d'une écriture. Revue de code n° 13 :
+        elles le sont dès que l'étape a produit sa sortie, avant ses contrôles
+        (`_RecordedStage`), pour que le rapport partiel les porte aussi quand un contrôle échoue.
         """
         try:
             value = action()
-            if record is not None:
-                record(value)
         except PepForgeError as error:
             fail(name, error, "préparation arrêtée : l'étape a échoué")
             raise _StopError from None
@@ -771,6 +771,9 @@ def run_preparation(
                 raise _StopError from None
             raise
 
+    def record_topology(output: TopologyOutput) -> None:
+        notes.extend(output.files.notes)
+
     def record_solvation(output: SolvationOutput) -> None:
         notes.extend(output.files.notes)
         sections["7_solvatation"] = _solvation_section(output, config)
@@ -788,52 +791,44 @@ def run_preparation(
                 context,
                 PEPTIDE_CHECKS,
             ),
-            None,
         )
         protonated = step(
             "protonation",
             lambda: run_stage(ProtonationStage(), peptide, context, PROTONATION_CHECKS),
-            None,
         )
         built: BuildOutput = step(
             "construction 3D",
             lambda: run_stage(BuildStage(), BuildInput(peptide, protonated), context, BUILD_CHECKS),
-            None,
         )
-        parameters = step(
-            "adaptateur CHARMM36m",
-            lambda: adapter.parametrize(protonated),
-            None,
-        )
+        parameters = step("adaptateur CHARMM36m", lambda: adapter.parametrize(protonated))
         topology: TopologyOutput = step(
             "topologie NAMD",
             lambda: run_stage(
-                TopologyStage(NamdWriter(toolchain)),
+                _RecordedStage(TopologyStage(NamdWriter(toolchain)), record_topology),
                 TopologyInput(built.built.structure, protonated, parameters),
                 context,
                 stage_checks(config.validation_level),
             ),
-            lambda output: notes.extend(output.files.notes),
         )
         solvated: SolvationOutput = step(
             "solvatation NAMD",
             lambda: run_stage(
-                SolvationStage(NamdWriter(toolchain), tools.water_box),
+                _RecordedStage(
+                    SolvationStage(NamdWriter(toolchain), tools.water_box), record_solvation
+                ),
                 topology.files,
                 context,
                 SOLVATION_CHECKS,
             ),
-            record_solvation,
         )
         step(
             "protocole NAMD",
             lambda: run_stage(
-                ProtocolStage(toolchain),
+                _RecordedStage(ProtocolStage(toolchain), record_protocol),
                 solvated,
                 context,
                 protocol_stage_checks(config.validation_level),
             ),
-            record_protocol,
         )
     except _StopError:
         return result
@@ -842,6 +837,31 @@ def run_preparation(
 
 class _StopError(Exception):
     """Arrêt interne de l'enchaînement : l'échec est déjà rapporté dans le rapport partiel."""
+
+
+class _RecordedStage(Generic[In, Out]):
+    """Étape dont la sortie est versée au rapport dès qu'elle est produite, avant ses contrôles.
+
+    Revue de code n° 13 de M10.1 : `run_stage` lève `QualityCheckError` après `stage.run` quand
+    un contrôle échoue, et la sortie de l'étape était alors perdue pour le rapport partiel, alors
+    que ses fichiers étaient écrits (section 10) : la section 7 disait « placé : non exécuté »
+    d'un système placé, et les notes sans verdict de l'étape manquaient à la section 9, dont
+    « psfgen non lancé (option désactivée) : fichiers non vérifiés ». Ce que l'étape a produit
+    est donc versé au rapport avant que ses contrôles soient jugés ; une étape dont un contrôle
+    échoue reste en échec, jamais « terminée ». Une erreur levée en versant la sortie arrête
+    l'étape comme toute autre erreur de l'étape. Le nom est celui de l'étape enveloppée : ses
+    résultats de contrôle et son journal restent rangés sous lui.
+    """
+
+    def __init__(self, stage: Stage[In, Out], record: Callable[[Out], None]) -> None:
+        self.stage = stage
+        self.name = stage.name
+        self.record = record
+
+    def run(self, data: In, context: StageContext) -> Out:
+        output = self.stage.run(data, context)
+        self.record(output)
+        return output
 
 
 def _last_resort(results: Sequence[CheckResult]) -> dict[str, Any]:

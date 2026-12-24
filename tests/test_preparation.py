@@ -24,7 +24,7 @@ import pytest
 import yaml
 
 from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS
-from pepforge.checks.base import CheckResult, Status
+from pepforge.checks.base import Check, CheckResult, Status
 from pepforge.cli.main import main as cli_main
 from pepforge.config import (
     BuildSpec,
@@ -36,9 +36,12 @@ from pepforge.config import (
     StructureSelection,
     ValidationLevel,
 )
+from pepforge.engines.namd import OPTION_DISABLED
+from pepforge.engines.namd_protocol import PRODUCTION_BLOCKED
 from pepforge.exceptions import (
     ConfigurationError,
     PepForgeError,
+    QualityCheckError,
     ReportWriteError,
     UnsupportedFeatureError,
 )
@@ -65,6 +68,7 @@ from pepforge.pipeline.preparation import (
     run_preparation,
     verdict_scope,
 )
+from pepforge.pipeline.solvation_checks import SOLVATION_CHECKS, SolvationOutput, SolvationStage
 from pepforge.pipeline.stage import StageContext, raw_verdict_mention, run_stage
 from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
 from pepforge.pipeline.structure_checks import (
@@ -1189,6 +1193,51 @@ def test_an_input_output_error_raised_by_a_stage_stays_a_defect(
     assert [e.get("reason") for e in failed] == [preparation_module.UNNAMED_FAILURE]
 
 
+def test_a_stage_output_is_recorded_before_its_checks_are_judged(tmp_path: Path) -> None:
+    """Revue de code n° 13 de M10.1 : la sortie d'une étape est versée au rapport dès qu'elle est
+    produite, avant ses contrôles ; un contrôle en échec ne la fait plus disparaître du rapport
+    partiel. L'étape enveloppée garde son nom : ses résultats restent rangés sous lui."""
+
+    class Produces:
+        name = "essai.produit"
+
+        def run(self, data: str, context: StageContext) -> str:
+            return f"sortie de {data}"
+
+    def judged(status: Status) -> Check[str]:
+        return Check(
+            "essai.contrôle",
+            "contrôle d'essai",
+            lambda subject: CheckResult("essai.contrôle", status, f"{status.value} sur {subject}"),
+        )
+
+    recorded: list[str] = []
+    stage = preparation_module._RecordedStage(Produces(), recorded.append)
+    context = StageContext(config=_config(), workdir=tmp_path)
+    with pytest.raises(Exception) as raised:
+        run_stage(stage, "l'entrée", context, (judged(Status.FAIL),))
+    assert isinstance(raised.value, QualityCheckError), repr(raised.value)
+    assert recorded == ["sortie de l'entrée"]
+    judged_results = context.check_results.get("essai.produit", [])
+    assert [r.check_id for r in judged_results] == ["essai.contrôle"]
+    recorded.clear()
+    again = StageContext(config=_config(), workdir=tmp_path)
+    assert run_stage(stage, "l'entrée", again, (judged(Status.PASS),)) == "sortie de l'entrée"
+    assert recorded == ["sortie de l'entrée"]
+
+
+def test_a_failed_topology_check_keeps_the_notes_of_the_stage(tmp_path: Path) -> None:
+    """Revue de code n° 13 de M10.1 : sans l'option psfgen, la topologie échoue (contrôles
+    « non exécuté ») après avoir écrit les entrées de psfgen. Sa note « psfgen non lancé (option
+    désactivée) : fichiers non vérifiés » reste au rapport partiel relu, une seule fois."""
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", PreparationTools())
+    assert result.failure is not None
+    assert result.failure["étape"] == "topologie NAMD"
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["dernière_étape_terminée"] == "adaptateur CHARMM36m"
+    assert written["9_à_vérifier_à_la_main"]["notes_sans_verdict"] == [OPTION_DISABLED]
+
+
 def _write_config(directory: Path) -> Path:
     path = directory / "config.yaml"
     _config("H-CG-OH").to_yaml(path)
@@ -1804,3 +1853,94 @@ def test_level_1_is_reached_on_a_reference_peptide(tmp_path: Path) -> None:
         assert launch["verdict_brut_statut"] == "FAIL"
         assert launch["exception_appliquée"] != "aucune"
     assert len(written["9_à_vérifier_à_la_main"]["exceptions_appliquées"]) == 2
+
+
+def _forced_failure(check: Check[Any]) -> Check[Any]:
+    """Le même contrôle, rendu en échec : la sortie de l'étape existe, son contrôle échoue."""
+
+    def forced(subject: Any) -> CheckResult:
+        return replace(check.function(subject), status=Status.FAIL, message="échec provoqué")
+
+    return replace(check, function=forced)
+
+
+@pytest.mark.external
+def test_a_failed_solvation_check_keeps_the_placed_system_and_its_notes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 13 de M10.1 : outils et boîte réels, un contrôle `solvation.*` forcé en
+    échec après le placement. La section 7 décrit le système placé, jamais « non exécuté », et
+    les notes de la solvatation (assemblage, densité finale) restent au rapport partiel relu."""
+    psfgen = os.environ.get("PEPFORGE_PSFGEN")
+    namd3 = os.environ.get("PEPFORGE_NAMD3")
+    box = os.environ.get("PEPFORGE_WATER_BOX")
+    if not psfgen or not namd3 or not box:
+        pytest.skip("PEPFORGE_PSFGEN, PEPFORGE_NAMD3 ou PEPFORGE_WATER_BOX non déclaré")
+    tools = PreparationTools(
+        psfgen=Path(psfgen),
+        namd3=Path(namd3),
+        platform="Linux-x86_64-multicore",
+        water_box=Path(box),
+    )
+    first, *others = SOLVATION_CHECKS
+    monkeypatch.setattr(preparation_module, "SOLVATION_CHECKS", (_forced_failure(first), *others))
+    produced: list[SolvationOutput] = []
+    original = SolvationStage.run
+
+    def run(self: SolvationStage, data: Any, context: StageContext) -> SolvationOutput:
+        output = original(self, data, context)
+        produced.append(output)
+        return output
+
+    monkeypatch.setattr(SolvationStage, "run", run)
+    result = run_preparation(_config("H-CG-OH"), tmp_path / "prep", tools)
+    assert result.failure is not None
+    assert result.failure["étape"] == "solvatation NAMD"
+    assert f"{first.check_id} : échec provoqué" in result.failure["message"]
+    assert len(produced) == 1
+    system = produced[0].system
+    assert system is not None
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["dernière_étape_terminée"] == "topologie NAMD"
+    placed = written["7_solvatation"]["placé"]
+    assert isinstance(placed, dict), placed
+    assert placed["comptes"] == dict(system.counts)
+    expected = list(produced[0].files.notes)
+    assert expected
+    notes = written["9_à_vérifier_à_la_main"]["notes_sans_verdict"]
+    assert [note for note in notes if note in expected] == expected
+
+
+@pytest.mark.external
+def test_a_failed_protocol_check_keeps_the_notes_of_the_protocol(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revue de code n° 13 de M10.1 : outils et boîte réels, `ProtocolSpec` d'étude (production
+    non écrite, note `PRODUCTION_BLOCKED`) et un contrôle `protocol.*` forcé en échec. La note du
+    protocole reste au rapport partiel relu, une seule fois."""
+    psfgen = os.environ.get("PEPFORGE_PSFGEN")
+    namd3 = os.environ.get("PEPFORGE_NAMD3")
+    box = os.environ.get("PEPFORGE_WATER_BOX")
+    if not psfgen or not namd3 or not box:
+        pytest.skip("PEPFORGE_PSFGEN, PEPFORGE_NAMD3 ou PEPFORGE_WATER_BOX non déclaré")
+    tools = PreparationTools(
+        psfgen=Path(psfgen),
+        namd3=Path(namd3),
+        platform="Linux-x86_64-multicore",
+        water_box=Path(box),
+    )
+    original = preparation_module.protocol_stage_checks
+
+    def forced_checks(level: ValidationLevel) -> tuple[Check[Any], ...]:
+        first, *others = original(level)
+        return (_forced_failure(first), *others)
+
+    monkeypatch.setattr(preparation_module, "protocol_stage_checks", forced_checks)
+    config = _config("H-CG-OH", protocol=replace(make_test_spec(), purpose="study"))
+    result = run_preparation(config, tmp_path / "prep", tools)
+    assert result.failure is not None
+    assert result.failure["étape"] == "protocole NAMD"
+    assert "échec provoqué" in result.failure["message"]
+    written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
+    assert written["dernière_étape_terminée"] == "solvatation NAMD"
+    assert written["9_à_vérifier_à_la_main"]["notes_sans_verdict"].count(PRODUCTION_BLOCKED) == 1
