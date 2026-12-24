@@ -6,6 +6,9 @@ forme attendue d'un adaptateur, d'un générateur moteur et d'un constructeur.
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -98,6 +101,51 @@ def test_forcefield_contract_fails_when_protonation_is_ignored() -> None:
     assert {p.net_charge for p in both} == {0, 1}
     with pytest.raises(AssertionError, match="protonation ignorée"):
         assert_forcefield_contract(_ProtonationBlindForceField(), both)
+
+
+# Lancé par `test_a_faulty_adapter_still_fails_its_contract_under_pythonoptimize` dans un
+# sous-processus : l'interpréteur imprime d'abord son niveau d'optimisation, puis pytest (et
+# donc sa réécriture d'assertions, déclarée dans `tests/conftest.py`) lance le nœud donné.
+_OPTIMIZED_RUN = (
+    "import sys\n"
+    "import pytest\n"
+    "print(f'optimize={sys.flags.optimize}', flush=True)\n"
+    "sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', sys.argv[1]]))\n"
+)
+
+
+def test_a_faulty_adapter_still_fails_its_contract_under_pythonoptimize() -> None:
+    """Décision de Firas du 24 décembre 2026 (14 h 12 UTC), point 2.
+
+    Dans un sous-processus où `PYTHONOPTIMIZE=1`, l'interpréteur retire tout `assert` que pytest
+    n'a pas réécrit. L'adaptateur qui ignore la protonation (`_ProtonationBlindForceField`) doit
+    encore faire échouer `assert_forcefield_contract` : le test qui l'exige
+    (`test_forcefield_contract_fails_when_protonation_is_ignored`) y réussit seulement si les
+    `assert` de `tests/contracts.py` sont réécrits, donc déclarés dans `tests/conftest.py`. La
+    première ligne du sous-processus prouve qu'il a tourné optimisé.
+    """
+    root = Path(__file__).resolve().parent.parent
+    node = "tests/test_interfaces.py::test_forcefield_contract_fails_when_protonation_is_ignored"
+    env = {
+        **os.environ,
+        "PYTHONOPTIMIZE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONIOENCODING": "utf-8",
+    }
+    done = subprocess.run(
+        [sys.executable, "-c", _OPTIMIZED_RUN, node],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=600,
+        check=False,
+    )
+    output = done.stdout + done.stderr
+    assert done.stdout.splitlines()[:1] == ["optimize=1"], output
+    assert done.returncode == 0, output
+    assert "1 passed" in done.stdout, output
 
 
 def test_engine_writer_contract(tmp_path: Path) -> None:
