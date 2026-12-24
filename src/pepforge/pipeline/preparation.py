@@ -105,6 +105,19 @@ ION_DISTANCE_LIMITATION = (
 """Une note ne vaut jamais source : écrit dans le rapport à côté de ces deux valeurs."""
 
 
+SEQUENCE_REQUIRED = (
+    "aucune séquence dans la configuration : `pepforge prepare` n'enchaîne que la voie séquence "
+    "(étape 10, Q-M10-1 (a)) ; une configuration sans séquence est refusée avant le dossier de "
+    "travail"
+)
+"""Garde derrière `_check_route`, qui refuse déjà toute autre voie par son nom."""
+
+AUDIT_IMPOSSIBLE = (
+    "audit impossible : voie d'entrée ou objectif absent de la configuration ; "
+    "`run_preparation` les exige avant la première étape"
+)
+"""Garde de `_audit_section` ; la voie et l'objectif absents sont nommés après ce texte."""
+
 NO_STAGE_FINISHED = "aucune"
 """Dernière étape terminée quand la première étape échoue."""
 
@@ -276,8 +289,13 @@ def _results_section(context: StageContext) -> dict[str, Any]:
 def _audit_section(config: PrepConfig, results: Sequence[CheckResult]) -> dict[str, Any]:
     """Section 5 : audit du niveau demandé et verdict de chaque niveau jusqu'à lui."""
     route, goal = config.input_route(), config.goal
-    # `run_preparation` a déjà refusé une voie absente et un objectif autre que le peptide libre.
-    assert route is not None and goal is not None
+    if route is None or goal is None:
+        # `run_preparation` a déjà refusé une voie absente et un objectif autre que le peptide
+        # libre ; garde nommée, pas un `assert` (décision de Firas du 24 décembre 2026, règle 5).
+        raise ConfigurationError(
+            f"{AUDIT_IMPOSSIBLE} (voie {route.value if route else 'absente'}, objectif "
+            f"{goal.value if goal else 'absent'})"
+        )
     level = config.validation_level
     verdicts: dict[int, Any] = {}
     for value in range(int(level) + 1):
@@ -482,6 +500,11 @@ def run_preparation(
     """
     tools = tools or PreparationTools()
     _check_route(config)
+    sequence = config.sequence
+    if sequence is None:
+        # `_check_route` refuse déjà toute voie sans séquence ; garde nommée, pas un `assert`
+        # (décision de Firas du 24 décembre 2026, règle 5), avant le dossier de travail.
+        raise ConfigurationError(SEQUENCE_REQUIRED)
     config.require_complete()
     adapter = Charmm36mAdapter()
     _check_chain(config, adapter)
@@ -556,8 +579,6 @@ def run_preparation(
         return value
 
     try:
-        sequence = config.sequence
-        assert sequence is not None  # voie séquence : `_check_route` l'a déjà exigée
         peptide: Peptide = step(
             "séquence",
             lambda: run_stage(

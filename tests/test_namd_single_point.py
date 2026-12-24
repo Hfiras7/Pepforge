@@ -633,9 +633,10 @@ def test_level_1_with_option_judges_the_single_point(
     assert len(events) == 1
     # Q-M10.0-4 (a) : le journal garde le verdict brut et renvoie au contrôle qui le juge.
     assert events[0].parameters["verdict"].startswith("namd3 : PASS")
-    assert events[0].parameters["control"] == ENERGY_SINGLE_POINT
-    assert events[0].parameters["verdict_status"] == "PASS"
-    assert ENERGY_SINGLE_POINT in events[0].parameters["verdict_note"]
+    # G6 (campagne de M10.1) : une clé absente est vue par une assertion, jamais une KeyError.
+    assert events[0].parameters.get("control") == ENERGY_SINGLE_POINT
+    assert events[0].parameters.get("verdict_status") == "PASS"
+    assert ENERGY_SINGLE_POINT in str(events[0].parameters.get("verdict_note"))
 
 
 def test_level_1_namd_missing_parameters_fails_both_controls(

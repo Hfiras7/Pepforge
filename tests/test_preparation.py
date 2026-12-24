@@ -13,6 +13,8 @@ from __future__ import annotations
 import inspect
 import os
 import re
+import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -35,18 +37,23 @@ from pepforge.config import (
 )
 from pepforge.exceptions import ConfigurationError, PepForgeError, UnsupportedFeatureError
 from pepforge.io.sequence import SequenceNotation, parse_sequence
+from pepforge.pipeline import build_checks as build_checks_module
 from pepforge.pipeline import preparation as preparation_module
 from pepforge.pipeline.build_checks import (
     BUILD_CHECKS,
+    CONFORMATION_ABSENT,
+    ROTAMERS_ABSENT,
     BuildInput,
     BuildStage,
     built_ends,
     built_terminal_caps,
 )
 from pepforge.pipeline.preparation import (
+    AUDIT_IMPOSSIBLE,
     NO_CAP_TO_JUDGE,
     NO_CENTRE_TO_JUDGE,
     NOT_RECORDED,
+    SEQUENCE_REQUIRED,
     STRUCTURE_ROUTE_REFUSED,
     PreparationTools,
     run_preparation,
@@ -125,6 +132,18 @@ def _config(
     }
     values.update(kwargs)
     return PrepConfig(**values)
+
+
+def _build_input(config: PrepConfig, context: StageContext) -> BuildInput:
+    """Séquence et protonation passées par `run_stage`, entrée de la construction."""
+    peptide = run_stage(
+        SequenceInputStage(SequenceNotation(config.sequence_notation or "")),
+        config.sequence,
+        context,
+        PEPTIDE_CHECKS,
+    )
+    protonated = run_stage(ProtonationStage(), peptide, context, PROTONATION_CHECKS)
+    return BuildInput(peptide, protonated)
 
 
 def _built(config: PrepConfig, tmp_path: Path) -> tuple[StageContext, Any]:
@@ -283,6 +302,18 @@ def test_built_caps_are_judged_on_their_atoms_and_their_measured_bond(tmp_path: 
     assert all(j.measurements for j in junctions.values() if j is not None)
 
 
+def test_built_caps_pass_when_the_check_judges_them_outside_the_stage(tmp_path: Path) -> None:
+    """A10 et F1 (campagne de M10.1, décision de Firas du 24 décembre 2026) : le contrôle est
+    appelé lui-même sur la construction, hors de `run_stage`, pour qu'une jonction mesurée à
+    l'envers soit vue par une assertion, et non comme l'arrêt de l'étape."""
+    config = _config("Ac-RGDS-NH2")
+    context = StageContext(config=config, workdir=tmp_path)
+    output = BuildStage().run(_build_input(config, context), context)
+    result = built_terminal_caps(output)
+    assert result.status is Status.PASS, result.message
+    assert result.details["groupes_jugés"] == "2"
+
+
 def test_a_cap_pulled_away_from_the_backbone_fails_its_bond(tmp_path: Path) -> None:
     """Rien n'est supposé lié : la jonction est mesurée sur les coordonnées construites."""
     from dataclasses import replace as _replace
@@ -299,17 +330,112 @@ def test_a_cap_pulled_away_from_the_backbone_fails_its_bond(tmp_path: Path) -> N
     result = built_terminal_caps(broken)
     assert result.status is Status.FAIL
     assert "aucune liaison au résidu voisin" in result.message
+    # F2b (campagne de M10.1) : aucun résidu n'est déclaré manquant entre un groupe construit et
+    # le squelette, donc une jonction rompue est une rupture non déclarée.
+    assert "(jonction break_undeclared)" in result.message, result.message
+
+
+def test_a_build_without_backbone_residue_is_refused_by_name(tmp_path: Path) -> None:
+    """A11 (décision de Firas du 24 décembre 2026) : une garde inatteignable par une séquence
+    reste une garde à vérifier. Construction synthétique réduite à ses groupes terminaux ;
+    assertion de type : toute exception est capturée, puis son type et son texte sont exigés."""
+    _, output = _built(_config("Ac-RGDS-NH2"), tmp_path)
+    caps = tuple(site for site in output.built.sites if site.role.cap)
+    assert len(caps) == 2  # précondition : ACE et NH2 seuls restent
+    caps_only = replace(output, built=replace(output.built, sites=caps))
+    with pytest.raises(Exception) as raised:
+        built_ends(caps_only)
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert "construction sans résidu de squelette" in str(raised.value)
 
 
 def test_a_missing_conformation_is_refused_by_name(tmp_path: Path) -> None:
+    """La garde des décisions manquantes refuse la conformation absente, et non la garde qui la
+    double (`CONFORMATION_ABSENT`). Assertion de type (A1, décision de Firas du 24 décembre
+    2026) : toute exception est capturée, puis son type et son texte sont exigés."""
     config = _config(build=BuildSpec(rotamers="rule"))
     context = StageContext(config=config, workdir=tmp_path)
     peptide = run_stage(
         SequenceInputStage(SequenceNotation("one_letter")), "H-CG-OH", context, PEPTIDE_CHECKS
     )
     protonated = run_stage(ProtonationStage(), peptide, context, PROTONATION_CHECKS)
-    with pytest.raises(ConfigurationError, match=re.escape("`build.conformation`")):
+    with pytest.raises(Exception) as raised:
         BuildStage().run(BuildInput(peptide, protonated), context)
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert "décision(s) manquante(s)" in str(raised.value)
+    assert "`build.conformation`" in str(raised.value)
+    assert CONFORMATION_ABSENT not in str(raised.value)
+
+
+def test_a_conformation_missing_behind_the_decisions_check_is_refused_by_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Garde qui remplace un `assert` (décision de Firas du 24 décembre 2026, point 3) : elle ne
+    s'atteint qu'en neutralisant le contrôle des décisions manquantes, ce que fait ce test."""
+    config = _config(build=BuildSpec(rotamers="rule"))
+    context = StageContext(config=config, workdir=tmp_path)
+    data = _build_input(config, context)
+    monkeypatch.setattr(BuildSpec, "missing_decisions", lambda self: [])
+    with pytest.raises(Exception) as raised:
+        BuildStage().run(data, context)
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert CONFORMATION_ABSENT in str(raised.value)
+
+
+def test_the_rotamer_policy_refuses_a_missing_decision_by_name() -> None:
+    """Garde de `_policy` qui remplace un `assert` (décision de Firas du 24 décembre 2026)."""
+    with pytest.raises(Exception) as raised:
+        build_checks_module._policy(BuildSpec(conformation="alpha_helix"))
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert ROTAMERS_ABSENT in str(raised.value)
+
+
+@pytest.mark.parametrize("pucker", ["UP", "DOWN"])
+def test_a_declared_proline_pucker_reaches_the_builder(tmp_path: Path, pucker: str) -> None:
+    """A4 (décision de Firas du 24 décembre 2026) : le pucker déclaré dans
+    `build.proline_puckers` est celui que le constructeur bâtit, lu dans son journal
+    (`proline_rings`). Un refus du constructeur est relevé par une assertion, jamais comme un
+    arrêt sans assertion."""
+    config = _config(
+        "Ac-GPG-NH2",
+        build=BuildSpec(
+            conformation="alpha_helix", rotamers="rule", proline_puckers={"PRO2": pucker}
+        ),
+        notes={**NOTES, "build.proline_puckers": "pucker déclaré pour l'essai"},
+    )
+    context = StageContext(config=config, workdir=tmp_path)
+    data = _build_input(config, context)
+    try:
+        BuildStage().run(data, context)
+    except Exception as error:
+        raise AssertionError(f"construction refusée : {type(error).__name__} : {error}") from error
+    entry = next(e for e in context.journal.entries if e.action == "build_peptide")
+    rings = entry.parameters["proline_rings"]
+    assert [(ring["residue"], ring["pucker"]) for ring in rings] == [("A:PRO2", pucker)]
+
+
+def test_the_two_declared_puckers_build_two_different_rings(tmp_path: Path) -> None:
+    """A4 : UP et DOWN donnent des χ2 de signes opposés, sans supposer la convention de signe."""
+    chi2: dict[str, float] = {}
+    for pucker in ("UP", "DOWN"):
+        config = _config(
+            "Ac-GPG-NH2",
+            build=BuildSpec(
+                conformation="alpha_helix", rotamers="rule", proline_puckers={"PRO2": pucker}
+            ),
+            notes={**NOTES, "build.proline_puckers": "pucker déclaré pour l'essai"},
+        )
+        context = StageContext(config=config, workdir=tmp_path / pucker)
+        data = _build_input(config, context)
+        try:
+            BuildStage().run(data, context)
+        except Exception as error:
+            raise AssertionError(
+                f"construction refusée ({pucker}) : {type(error).__name__} : {error}"
+            ) from error
+        entry = next(e for e in context.journal.entries if e.action == "build_peptide")
+        chi2[pucker] = float(entry.parameters["proline_rings"][0]["chi2"])
+    assert chi2["UP"] * chi2["DOWN"] < 0, chi2
 
 
 def test_a_refused_build_is_journalised_with_its_cause(tmp_path: Path) -> None:
@@ -348,6 +474,63 @@ def test_an_imported_structure_is_refused_with_its_reason(tmp_path: Path) -> Non
     with pytest.raises(UnsupportedFeatureError) as error:
         run_preparation(config, tmp_path / "prep")
     assert STRUCTURE_ROUTE_REFUSED in str(error.value)
+
+
+def _complete_structure_route_config() -> PrepConfig:
+    """Voie structure 3D complète, notes comprises : seule la voie peut la refuser."""
+    return PrepConfig(
+        input_structure="1KV0.cif",
+        structure_selection=StructureSelection(
+            chains=("A",), sha256="0" * 64, revision="undeclared", model=1
+        ),
+        engine=Engine.NAMD,
+        forcefield="charmm36m",
+        water_model="charmm_modified_tip3p",
+        goal=SimulationGoal.FREE_PEPTIDE,
+        ph=7.4,
+        solvation=SOLVATION,
+        protocol=make_test_spec(),
+        validation_level=ValidationLevel.FILE_CONFORMITY,
+        notes={key: note for key, note in NOTES.items() if not key.startswith("build.")},
+    )
+
+
+def test_a_complete_structure_route_configuration_is_refused_by_its_route(
+    tmp_path: Path,
+) -> None:
+    """C3 (décision de Firas du 24 décembre 2026) : même complète, une configuration de voie
+    structure 3D est refusée par le refus nommé de la voie, avant le dossier de travail ;
+    assertion de type."""
+    config = _complete_structure_route_config()
+    config.require_complete()  # précondition : rien d'autre que la voie ne peut la refuser
+    with pytest.raises(Exception) as raised:
+        run_preparation(config, tmp_path / "prep")
+    assert isinstance(raised.value, UnsupportedFeatureError), repr(raised.value)
+    assert STRUCTURE_ROUTE_REFUSED in str(raised.value)
+    assert not (tmp_path / "prep").exists()
+
+
+def test_a_configuration_without_sequence_is_refused_behind_the_route_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Garde qui remplace un `assert` (décision de Firas du 24 décembre 2026, point 3) : elle ne
+    s'atteint qu'en neutralisant `_check_route`, ce que fait ce test."""
+    monkeypatch.setattr(preparation_module, "_check_route", lambda config: None)
+    with pytest.raises(Exception) as raised:
+        run_preparation(_complete_structure_route_config(), tmp_path / "prep")
+    assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+    assert SEQUENCE_REQUIRED in str(raised.value)
+    assert not (tmp_path / "prep").exists()
+
+
+def test_the_audit_section_refuses_a_missing_route_or_goal_by_name() -> None:
+    """Garde de `_audit_section` qui remplace un `assert` (décision de Firas du 24 décembre
+    2026) : voie absente, puis objectif absent."""
+    for config in (PrepConfig(goal=SimulationGoal.FREE_PEPTIDE), _config(goal=None)):
+        with pytest.raises(Exception) as raised:
+            preparation_module._audit_section(config, [])
+        assert isinstance(raised.value, ConfigurationError), repr(raised.value)
+        assert AUDIT_IMPOSSIBLE in str(raised.value)
 
 
 @pytest.mark.parametrize(
@@ -499,6 +682,8 @@ def test_the_report_carries_a_configuration_that_can_be_read_back(tmp_path: Path
     """Règle 8 : une préparation se relance depuis le seul fichier produit par le rapport."""
     config = _config("Ac-RGDS-NH2")
     write_report({"1_configuration": config.to_dict()}, tmp_path)
+    # D2 (décision de Firas du 24 décembre 2026) : la section relue elle-même, avant toute garde.
+    assert read_config_section(tmp_path / REPORT_YAML) == config.to_dict()
     assert PrepConfig.from_dict(read_config_section(tmp_path / REPORT_YAML)) == config
 
 
@@ -662,6 +847,21 @@ def test_the_cli_writes_the_partial_report_and_names_the_failed_stage(
     assert first == second
 
 
+def _cli(*args: str) -> subprocess.CompletedProcess[str]:
+    """La CLI lancée dans un sous-processus, comme par l'utilisateur : une exception Python qui
+    la traverserait se verrait comme une trace sur la sortie d'erreur, jamais comme l'arrêt du
+    test (H5 à H7, décision de Firas du 24 décembre 2026)."""
+    return subprocess.run(
+        [sys.executable, "-m", "pepforge.cli.main", *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        timeout=600,
+        check=False,
+    )
+
+
 @pytest.mark.parametrize(
     ("content", "expected"),
     [
@@ -671,24 +871,21 @@ def test_the_cli_writes_the_partial_report_and_names_the_failed_stage(
     ],
 )
 def test_the_cli_names_an_unreadable_configuration_without_a_traceback(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], content: str, expected: str
+    tmp_path: Path, content: str, expected: str
 ) -> None:
     path = tmp_path / "config.yaml"
     path.write_text(content, encoding="utf-8")
-    code = cli_main(["prepare", str(path), "--workdir", str(tmp_path / "prep")])
-    err = capsys.readouterr().err
-    assert code == 1
-    assert err.startswith("Erreur : ") and expected in err
-    assert "Traceback" not in err
+    done = _cli("prepare", str(path), "--workdir", str(tmp_path / "prep"))
+    assert "Traceback" not in done.stderr, done.stderr
+    assert done.returncode == 1, done.stderr
+    assert done.stderr.startswith("Erreur : ") and expected in done.stderr, done.stderr
 
 
-def test_the_cli_names_a_missing_configuration_file(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    code = cli_main(["prepare", str(tmp_path / "absent.yaml"), "--workdir", str(tmp_path / "p")])
-    err = capsys.readouterr().err
-    assert code == 1
-    assert err.startswith("Erreur : ") and "fichier illisible" in err
+def test_the_cli_names_a_missing_configuration_file(tmp_path: Path) -> None:
+    done = _cli("prepare", str(tmp_path / "absent.yaml"), "--workdir", str(tmp_path / "p"))
+    assert "Traceback" not in done.stderr, done.stderr
+    assert done.returncode == 1, done.stderr
+    assert done.stderr.startswith("Erreur : ") and "fichier illisible" in done.stderr
 
 
 # ------------------------------- terminal_caps en voie séquence : la déclaration vient du Peptide
@@ -780,7 +977,7 @@ def test_an_empty_caps_pass_is_written_as_judging_no_cap(tmp_path: Path) -> None
     for entries in (_build_results(written), _audit_results(written)):
         caps = entries[TERMINAL_CAPS]
         assert caps["status"] == "pass"
-        assert caps["portée"] == NO_CAP_TO_JUDGE == "aucun groupe terminal à juger"
+        assert caps.get("portée") == NO_CAP_TO_JUDGE == "aucun groupe terminal à juger"
         assert list(caps)[:3] == ["check_id", "status", "portée"]
     markdown = (tmp_path / "prep" / REPORT_MARKDOWN).read_text(encoding="utf-8")
     shown = re.findall(
@@ -800,11 +997,11 @@ def test_the_chirality_scope_gives_the_centres_judged_and_the_open_planarity_bou
     written = yaml.safe_load((tmp_path / "prep" / REPORT_YAML).read_text(encoding="utf-8"))
     for entries in (_build_results(written), _audit_results(written)):
         assert entries[CHIRALITY]["status"] == "pass"
-        assert entries[CHIRALITY]["portée"] == (
+        assert entries[CHIRALITY].get("portée") == (
             "3 centre(s) jugé(s) ; borne de planéité : à déterminer (aucune source vérifiée) : "
             "le signe seul décide"
         )
-        assert entries[TERMINAL_CAPS]["portée"] == "2 groupe(s) terminal(aux) jugé(s)"
+        assert entries[TERMINAL_CAPS].get("portée") == "2 groupe(s) terminal(aux) jugé(s)"
         assert "portée" not in entries["structure.hydrogens"]
     markdown = (tmp_path / "prep" / REPORT_MARKDOWN).read_text(encoding="utf-8")
     assert (
@@ -910,7 +1107,7 @@ def test_level_1_is_reached_on_a_reference_peptide(tmp_path: Path) -> None:
     assert (verdicts[1]["applicables"], verdicts[1]["comptes"]["pass"]) == (41, 40)
     assert verdicts[0]["comptes"]["warn"] == verdicts[1]["comptes"]["warn"] == 1
     assert verdicts[1]["comptes"]["fail"] == verdicts[1]["comptes"]["not_verified"] == 0
-    assert _build_results(written)[TERMINAL_CAPS]["portée"] == NO_CAP_TO_JUDGE
+    assert _build_results(written)[TERMINAL_CAPS].get("portée") == NO_CAP_TO_JUDGE
     # Q-M10.0-4 (a) : chaque lancement de NAMD, verdict brut et verdict retenu après exception.
     launches = written["6_outils_et_matériel"]["lancements"]
     assert [launch["contrôle"] for launch in launches] == [

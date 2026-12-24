@@ -59,6 +59,21 @@ from pepforge.pipeline.structure_checks import (
     observed_residues,
 )
 
+ROTAMERS_ABSENT = (
+    "politique de rotamères demandée sans décision : `build.rotamers` absente de la "
+    "configuration ; elle n'est jamais complétée par défaut (Q-M5R-4), et `BuildStage` l'exige "
+    "avant la construction"
+)
+"""Garde de `_policy` : décision absente alors que `missing_decisions` ne l'a pas signalée."""
+
+CONFORMATION_ABSENT = (
+    "conformation de départ absente au moment de construire : `build.conformation` manque alors "
+    "que le contrôle des décisions de construction ne l'a pas signalée ; aucune conformation "
+    "n'est choisie par défaut"
+)
+"""Garde de `BuildStage.run`, derrière celle des décisions manquantes (« décision(s)
+manquante(s) »), dont le message reste distinct pour que les deux se distinguent."""
+
 
 @dataclass(frozen=True)
 class BuildInput:
@@ -102,7 +117,10 @@ def _policy(spec: BuildSpec) -> RotamerPolicy:
     politique que `declared`, refusé au lieu d'être ignoré en silence (revue de M10.1). Le
     refus est relevé ici sous le nom de la clé de la configuration.
     """
-    assert spec.rotamers is not None  # garanti par `missing_decisions` dans `BuildStage.run`
+    if spec.rotamers is None:
+        # Garde nommée, pas un `assert` (décision de Firas du 24 décembre 2026, règle 5) :
+        # `BuildStage.run` exige déjà la décision, mais un `assert` disparaît sous `python -O`.
+        raise ConfigurationError(ROTAMERS_ABSENT)
     try:
         return RotamerPolicy(spec.rotamers, MappingProxyType(dict(spec.declared_rotamers)))
     except ConfigurationError as error:
@@ -134,7 +152,9 @@ class BuildStage:
                 f"{', '.join(missing)} ({keys}, sans valeur par défaut)"
             )
         conformation = spec.conformation
-        assert conformation is not None  # garanti par `missing_decisions` ci-dessus
+        if conformation is None:
+            # Garde nommée, pas un `assert` (décision de Firas du 24 décembre 2026, règle 5).
+            raise ConfigurationError(CONFORMATION_ABSENT)
         builder = PeptideBuilder(
             conformation,
             data.protonation,
