@@ -4,7 +4,7 @@
 
 L'étape 10 porte sur un **peptide libre en voie séquence** : la voie structure 3D (étape 5R-b), le complexe peptide–récepteur (étape 12) et la substitution aza-β³ (étape 11C) sont refusés par une erreur nommée. Les verdicts de ce bilan portent sur **deux cas de référence**, 9 (`H-CG-OH`) et 10 (`Ac-RGDS-NH2`), **et non sur les douze** systèmes des étapes X1 à 9 (consigne de Firas du 23 décembre 2026, point 5). Aucun cas n'est déclaré prêt pour une dynamique moléculaire.
 
-**Statut proposé : TERMINÉ MAIS NON VALIDÉ.** Les huit critères d'acceptation du plan sont remplis et cochés, mais le test V du plan — « courte simulation lancée et relue par Firas » — n'a pas eu lieu, et un module n'est jamais validé au motif que son code s'exécute sans erreur (règle 5 de la méthode de travail). Le statut en vigueur est celui que Firas déclare : son inspection a valu validation aux étapes 5, 6, 8 et X1 ; ici elle reste à faire (section 8).
+**Statut proposé : TERMINÉ MAIS NON VALIDÉ.** Les sept critères d'acceptation du plan sont remplis et cochés, mais le test V du plan — « courte simulation lancée et relue par Firas » — n'a pas eu lieu, et un module n'est jamais validé au motif que son code s'exécute sans erreur (règle 5 de la méthode de travail). Le statut en vigueur est celui que Firas déclare : son inspection a valu validation aux étapes 5, 6, 8 et X1 ; ici elle reste à faire (section 8).
 
 ## Limitations
 
@@ -44,7 +44,7 @@ L'étape 10 porte sur un **peptide libre en voie séquence** : la voie structure
 
 ## 3. Critères d'acceptation du plan
 
-Les **huit** critères de l'étape 10 sont cochés (plan, section « Étape 10 »). En résumé : rapport complet (dix sections) ; relance donnant des fichiers identiques hors éléments déclarés ; rapport partiel lisible sur échec à n'importe quelle étape ; séquence lue dans le mode déclaré ; valeurs des contrôles de dernier recours consignées ; solvatation reprise dans le rapport avec la source ou la décision de chaque règle ; note obligatoire pour chaque décision de l'utilisateur sans source.
+Les **sept** critères de l'étape 10 sont cochés (plan, section « Étape 10 »). En résumé : rapport complet (dix sections) ; relance donnant des fichiers identiques hors éléments déclarés ; rapport partiel lisible sur échec à n'importe quelle étape ; séquence lue dans le mode déclaré ; valeurs des contrôles de dernier recours consignées ; solvatation reprise dans le rapport avec la source ou la décision de chaque règle ; note obligatoire pour chaque décision de l'utilisateur sans source.
 
 Deux critères ne sont cochés que **depuis une revue de code** : la solvatation dans le rapport (clé `règles_de_construction`, revue n° 3) et le rapport partiel (revues n° 4, 5, 7 à 9, 13 et 14). Le bilan le dit plutôt que de les présenter comme remplis d'emblée.
 
@@ -74,7 +74,7 @@ Aucun essai de dynamique moléculaire n'a été fait, et aucun cas n'est déclar
 
 ## 5. Tests, défauts injectés et revues de code
 
-- **Suite par défaut** sur la tête `decac45` : **2 990 réussis, 32 sautés** ; `ruff check` et `ruff format --check` propres (215 fichiers), `mypy` propre lancé avec `--python-version 3.12` (le `mypy` nu échoue ici sur les stubs de numpy : écart d'environnement, pas du code ; la CI reste l'autorité). Tests propres à l'étape : `tests/test_preparation.py` (126 tests, dont 8 `external`) et `tests/test_validation_assertion_guard.py` (14 tests).
+- **Suite par défaut** sur la tête `decac45` : **2 990 réussis, 32 sautés** ; `ruff check` et `ruff format --check` propres, `mypy` propre lancé avec `--python-version 3.12` (le `mypy` nu échoue ici sur les stubs de numpy : écart d'environnement, pas du code ; la CI reste l'autorité). Tests propres à l'étape : `tests/test_preparation.py` (126 tests, dont 8 `external`) et `tests/test_validation_assertion_guard.py` (14 tests).
 - **Tests `external`** (psfgen et NAMD figés, boîte d'eau déclarée, `pytest --run-external`) : `tests/test_preparation.py` et `tests/test_interfaces.py` réunis, **133 sur 133**, dont les 8 tests `external` de la préparation. Mesure faite sur `c6cc089` : les deux commits suivants (`d7977ea`, `decac45`) ne touchent ni `src/` ni ces deux fichiers, et le test ajouté depuis ne porte aucun marqueur `external`.
 - **Campagne de défauts injectés** (hors dépôt, cinq passages plus deux passages `external`) : au passage final, sur la tête `2c61424`, **111 défauts, 111 tués** — 105 par un test désigné de la suite par défaut, 6 (G5, K20, K21, M3, M4, N2) par les tests `external` relancés sur ces seuls défauts — **aucun survivant, aucun arrêté**. Les défauts non tués des passages précédents ont tous été présentés à Firas avant qu'un test soit écrit (décisions des 24 décembre 2026, 06 h 57, 13 h 29, 14 h 12 et 18 h 07 UTC) ; D2 est classé « arrêté par une garde nommée » comme M3 et N1 à N3 de M9.3.3.
 - **Revues de code** (`/code-review`, niveau high, consigne du projet) : **dix-huit revues, 37 constats**, dont 35 corrigés avec leurs tests et 2 justifiés sans changement (campagne hors dépôt, table attendue pas encore relevée au moment de la revue) ; les revues n° 10, 12, 15 et 16 n'ont relevé aucun constat. Chaque constat et son traitement sont dans la présentation de M10.1 (`/mnt/project-files/etape-10/m10.1/M10.1-presentation.md`).
@@ -98,7 +98,7 @@ Aucun essai de dynamique moléculaire n'a été fait, et aucun cas n'est déclar
 
 **Statut proposé : TERMINÉ MAIS NON VALIDÉ.**
 
-Ce qui est fait : les huit critères d'acceptation du plan, la validation à 56 contrôles sur 56, la campagne à 111 défauts tués sur 111, dix-huit revues de code, et les premiers niveaux atteints du projet (0 et 1) sur deux cas.
+Ce qui est fait : les sept critères d'acceptation du plan, la validation à 56 contrôles sur 56, la campagne à 111 défauts tués sur 111, dix-huit revues de code, et les premiers niveaux atteints du projet (0 et 1) sur deux cas.
 
 Ce qui manque pour « validé » :
 
