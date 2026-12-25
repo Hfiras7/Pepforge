@@ -1,0 +1,128 @@
+# Table attendue de M10.1 (étape 10), relevée sur deux passages réels par cas :
+# le premier depuis la configuration, le second depuis le seul `rapport.yaml` du
+# premier. Régénérée par `python validation/module10_prepare.py --write …`, jamais
+# à la main ; un écart se présente, il ne se recopie pas ici.
+version: 1
+cases:
+  '9':
+    structure_controls:
+      structure.missing_heavy_atoms: pass
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: pass
+    structure_scopes:
+      structure.terminal_caps: aucun groupe terminal à juger
+      structure.chirality: '1 centre(s) jugé(s) ; borne de planéité : à déterminer (aucune source vérifiée) : le signe seul décide'
+    levels:
+      '0':
+        reached: true
+        applicable: 38
+        counts:
+          pass: 37
+          warn: 1
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+      '1':
+        reached: true
+        applicable: 41
+        counts:
+          pass: 40
+          warn: 1
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+    files: 49
+    net_charge: '0.0'
+    box_side: '32.6784'
+    waters: 1032
+    salt_pairs: 3
+    launches:
+    - control: energy.single_point
+      raw: PASS
+      kept: pass
+      exception: false
+    - control: energy.single_point_pme
+      raw: FAIL
+      kept: pass
+      exception: true
+    - control: energy.minimization
+      raw: FAIL
+      kept: pass
+      exception: true
+    stages:
+    - input.sequence
+    - normalize.protonation
+    - build.construct
+    - topologie NAMD
+    - solvatation NAMD
+    - protocole NAMD
+    relaunch:
+      identical: 43
+      different:
+      - namd/namd.log
+      - protocole/point_unique.log
+      - rapport.md
+      - rapport.yaml
+  '10':
+    structure_controls:
+      structure.missing_heavy_atoms: pass
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: pass
+    structure_scopes:
+      structure.terminal_caps: 2 groupe(s) terminal(aux) jugé(s)
+      structure.chirality: '3 centre(s) jugé(s) ; borne de planéité : à déterminer (aucune source vérifiée) : le signe seul décide'
+    levels:
+      '0':
+        reached: true
+        applicable: 38
+        counts:
+          pass: 38
+          warn: 0
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+      '1':
+        reached: true
+        applicable: 41
+        counts:
+          pass: 41
+          warn: 0
+          fail: 0
+          not_verified: 0
+          not_applicable: 3
+    files: 49
+    net_charge: '0.0'
+    box_side: '39.1241'
+    waters: 1688
+    salt_pairs: 5
+    launches:
+    - control: energy.single_point
+      raw: PASS
+      kept: pass
+      exception: false
+    - control: energy.single_point_pme
+      raw: FAIL
+      kept: pass
+      exception: true
+    - control: energy.minimization
+      raw: FAIL
+      kept: pass
+      exception: true
+    stages:
+    - input.sequence
+    - normalize.protonation
+    - build.construct
+    - topologie NAMD
+    - solvatation NAMD
+    - protocole NAMD
+    relaunch:
+      identical: 43
+      different:
+      - namd/namd.log
+      - protocole/point_unique.log
+      - rapport.md
+      - rapport.yaml

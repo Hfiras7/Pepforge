@@ -1,0 +1,23 @@
+# Projection des comptes de l'audit aux niveaux 0 et 1, pour les deux cas de M10.1, écrite en
+# M10.0 AVANT le code de M10.1 : document des verdicts de Q-M10.0-1, section 5 (hors dépôt,
+# `etape-10/m10.0/verdicts-Q-M10.0-1.md`, SHA-256
+# a5b0baaba402c506e053cf11e72a139895fba0345520cb80ce567fd87e195736), « une projection
+# arithmétique depuis les verdicts d'aujourd'hui, pas une mesure ». Recopiée à la main, jamais
+# régénérée par `validation/module10_prepare.py`.
+#
+# Consigne de Firas du 23 décembre 2026 (22 h 32 UTC, point 4) : le niveau 0 et le niveau 1
+# atteints ne s'affirment que d'après l'audit relu dans `rapport.yaml` des deux cas, pas d'après
+# cette projection ; si un compte en diffère, l'écart lui est présenté avant la PR. La
+# validation compare donc l'audit relu à cette table, et un écart la fait échouer.
+#
+# `fail: 0` : « sans aucun FAIL » (section 5) ; `not_verified: 0` : déduit des sommes de la
+# section 5 (37 + 1 = 38, 40 + 1 = 41), qui ne laissent aucun autre statut applicable. Les
+# non applicables ne sont pas projetés.
+version: 1
+cases:
+  '9':
+    '0': {atteint: true, applicables: 38, pass: 37, warn: 1, fail: 0, not_verified: 0}
+    '1': {atteint: true, applicables: 41, pass: 40, warn: 1, fail: 0, not_verified: 0}
+  '10':
+    '0': {atteint: true, applicables: 38, pass: 38, warn: 0, fail: 0, not_verified: 0}
+    '1': {atteint: true, applicables: 41, pass: 41, warn: 0, fail: 0, not_verified: 0}

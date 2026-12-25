@@ -1,0 +1,71 @@
+# Éléments exclus de la comparaison de deux passages d'une même préparation (étape 10,
+# Q-M10-4 (a) : « Les éléments exclus … sont listés dans une table versionnée, relevés sur deux
+# passages réels avant le code »).
+#
+# Relevé : deux passages complets par cas, l'un après l'autre, mêmes entrées, même machine.
+#   - M10.0 (23 décembre 2026) : cas 9 (H-CG-OH) et cas 10 (Ac-RGDS-NH2), au niveau 1, outils
+#     figés et boîte d'eau déclarée ; 46 fichiers sur 49 identiques octet pour octet par cas.
+#   - M10.1 (23 décembre 2026) : cas 9 relancé par `pepforge prepare`, puis **depuis le seul
+#     `rapport.yaml` du premier passage** ; mêmes 46 fichiers identiques.
+#
+# Chaque forme est celle des lignes elles-mêmes, nombres remplacés par `N` et chemin de travail
+# par `<dossier de travail>` : elle vient des fichiers, jamais d'une devinette. Toutes, sauf la
+# dernière famille, appartiennent aux **journaux des outils externes** (`namd/namd.log`,
+# `protocole/point_unique.log`, `protocole/minimisation.log`) ; la dernière est celle du rapport
+# lui-même (`rapport.yaml`, `rapport.md`), le seul fichier écrit par PepForge qui varie d'un
+# passage à l'autre.
+version: 1
+rule: >-
+  critère 2 de l'étape 10 : égalité octet pour octet de tous les fichiers écrits par PepForge et
+  des colonnes ENERGY du point unique (`+p1`, `FFTWEstimate yes`). Les sorties de la
+  minimisation sont comparées et leurs écarts rapportés SANS VERDICT (limitation 9 de l'étape 9,
+  acceptée par Firas le 22 décembre 2026). Les éléments ci-dessous sont les seuls relevés comme
+  variables, et aucun n'est une valeur scientifique.
+families:
+  - family: durée, vitesse ou mémoire de NAMD
+    shapes:
+      - "Info: Benchmark time: N CPUs N s/step N days/ns N MB memory"
+      - "Info: Charm++/Converse parallel runtime startup completed at N s"
+      - "Info: Entering startup at N s, N MB of memory in use"
+      - "Info: Finished startup at N s, N MB of memory in use"
+      - "Info: Initial time: N CPUs N s/step N days/ns N MB memory"
+      - "Info: Startup phase N took N s, N MB of memory in use"
+      - "Info: TIME FOR READING PDB FILE: N"
+      - "Info: TIME FOR READING PSF FILE: N"
+      - "PERFORMANCE: N  averaging N ns/day, N sec/step with standard deviation N"
+      - "TIMING: N  CPU: N, N/step  Wall: N, N/step, N hours remaining, N MB of memory in use."
+      - "The last position output (seq=-N) takes N seconds, N MB of memory in use"
+      - "The last velocity output (seq=-N) takes N seconds, N MB of memory in use"
+      - "WallClock: N  CPUTime: N  Memory: N MB"
+  - family: équilibrage de charge de NAMD
+    shapes:
+      - "LDB: ============= START OF LOAD BALANCING ============== N"
+      - "LDB: ============== END OF LOAD BALANCING =============== N"
+      - "LDB: =============== DONE WITH MIGRATION ================ N"
+  - family: chemin du dossier de travail
+    shapes:
+      - "Info: Working in the current directory <dossier de travail>"
+  - family: rapport de la préparation
+    shapes:
+      - "horodatage de chaque entrée du journal (`JournalEntry.timestamp`)"
+      - "chemin du dossier de travail, recopié dans le journal et dans le verdict des lancements"
+      - "empreinte et taille des journaux des outils et des sorties de la minimisation, dans l'inventaire des fichiers produits"
+      - "détails et message du contrôle `energy.minimization`, qui recopient les valeurs de la minimisation : comparés sans verdict comme ses sorties, son statut restant comparé"
+    note: >-
+      le rapport recopie le journal, qui date chaque passage et nomme le dossier de travail, et
+      l'inventaire des fichiers produits, qui porte l'empreinte des fichiers qui varient : ce
+      sont les seuls éléments variables écrits par PepForge, et ils ne portent aucune valeur
+      scientifique. Pour comparer deux passages, la relance se fait dans un autre dossier,
+      d'où le chemin.
+# Forme relevée variable en M10.0 et qui ne l'est plus : elle n'est pas exclue, elle est fixée.
+closed:
+  - shape: "Info: RANDOM NUMBER SEED     N"
+    was: >-
+      le point unique dans le vide de l'étape X1 n'écrivait pas `seed`, donc NAMD en tirait une
+      « pseudo-random value based on current UNIX clock time » (guide p. 87) : 1798031764 puis
+      1798031919 au cas 9 de M10.0.
+    now: >-
+      `seed` est écrit avec sa source dans `namd_single_point.yaml` (arbitrage de Firas du
+      23 décembre 2026, Q-M10.0-3 (a)) ; les deux passages de M10.1 portent
+      « Info: RANDOM NUMBER SEED     7 » et la ligne ENERGY du point unique est identique à
+      celle d'avant le changement, colonne par colonne.

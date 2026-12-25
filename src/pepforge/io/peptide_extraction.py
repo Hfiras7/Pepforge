@@ -695,6 +695,30 @@ def _junction(
     )
 
 
+def junction_between(
+    before: tuple[ResidueId, list[Atom]],
+    after: tuple[ResidueId, list[Atom]],
+    criterion: PeptideBondCriterion | None = None,
+    decisions: ExtractionDecisions | None = None,
+) -> Junction:
+    """Jonction **mesurée** entre deux résidus, hors de toute extraction (étape 10, M10.1).
+
+    Même mesure et même classement que dans une extraction (`_junction`), sur des coordonnées
+    qui ne viennent pas d'un fichier : la voie séquence en a besoin pour juger la liaison d'un
+    groupe terminal construit (`structure.terminal_caps`). Aucun résidu déclaré non observé
+    n'existe dans ce cas, donc rien n'est déclaré manquant entre les deux, et la géométrie
+    locale (étape A2) n'est pas remplie : `Junction.geometry` reste `None`, comme le dit son
+    champ (« jonction construite à la main hors de l'extraction »).
+    """
+    return _junction(
+        before,
+        after,
+        [],
+        criterion or load_peptide_bond_criterion(),
+        decisions or ExtractionDecisions(),
+    )
+
+
 def _geometry_summary(geometry: JunctionGeometry) -> str:
     """Constatations bloquantes d'une jonction, lisibles, pour un motif de refus."""
     shown = [

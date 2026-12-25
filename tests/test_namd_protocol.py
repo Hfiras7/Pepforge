@@ -1280,11 +1280,19 @@ def test_external_protocol_stage_runs_point_and_minimization(tmp_path: Path) -> 
         validation_level=ValidationLevel.STRUCTURAL_COHERENCE,
     )
     toolchain = NamdToolchain(LINUX, namd3=Path(namd3))
-    output = ProtocolStage(toolchain).run(
-        _solvation_output(_system_files()), StageContext(config, tmp_path)
-    )
+    context = StageContext(config, tmp_path)
+    output = ProtocolStage(toolchain).run(_solvation_output(_system_files()), context)
     results = _by_id(output.results)
     assert all(r.status is Status.PASS for r in output.results), [r.message for r in output.results]  # type: ignore[attr-defined]
+    # Q-M10.0-4 (a) : le journal garde le verdict brut de chaque lancement (la ligne TIP3 le
+    # rend FAIL unexpected_warning) et renvoie au contrôle, qui applique l'exception versionnée.
+    runs = [e for e in context.journal.entries if e.action == "namd_protocol_run"]
+    assert [e.parameters["control"] for e in runs] == [SINGLE_POINT_CONTROL, MINIMIZATION_CONTROL]
+    for entry in runs:
+        assert entry.parameters["verdict_status"] == "FAIL"
+        assert "unexpected_warning" in entry.parameters["verdict"]
+        assert entry.parameters["control"] in entry.parameters["verdict_note"]
+        assert "exception_eau" in results[entry.parameters["control"]].details  # type: ignore[attr-defined]
     # Niveau 2 (Q-M9.3-9 (a)) : géométrie jugée sur le .coor de la minimisation qui vient de
     # tourner, après le point unique et la minimisation.
     assert [r.check_id for r in output.results][-3:] == [

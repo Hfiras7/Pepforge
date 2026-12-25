@@ -12,6 +12,12 @@ import pathlib
 import subprocess
 import sys
 
+from assertion_guard import require_assertions
+
+# Un verdict de ce script dépend d'au moins une assertion : le lancement est refusé quand
+# les assertions ne sont pas exécutées (décision de Firas du 24 décembre 2026, 18 h 07 UTC).
+require_assertions(__file__)
+
 M = [
     ("src/pepforge/io/structure_formats.py", "if not _FLOAT.fullmatch(value):", "if False:"),
     (

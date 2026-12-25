@@ -14,7 +14,11 @@ sources:
   m9_0: /mnt/project-files/etape-09/m9.0/M9.0-presentation.md, sections 1 à 12
 # Réglages de namd_single_point.yaml repris tels quels (Lee 2016, guide), sauf ceux-ci, qui
 # viennent du ProtocolSpec ou de la phase.
-single_point_settings_excluded: [pairlistdist, temperature]
+# `seed` ajouté en M10.1 : le point unique dans le vide de X1 écrit sa graine déclarée
+# (namd_single_point.yaml, Q-M10.0-3 (a)), mais le protocole écrit les siennes — `setup_seed`
+# pour les phases d'installation, une par réplique et par phase pour les dynamiques (Q-M9-20,
+# Q-M9-31) — et deux lignes `seed` dans une même configuration seraient une valeur en double.
+single_point_settings_excluded: [pairlistdist, temperature, seed]
 # Écrits dans toute configuration du protocole (point unique PME, minimisation, dynamiques).
 common:
   - keyword: PME

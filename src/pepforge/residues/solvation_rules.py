@@ -15,6 +15,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
+from importlib import resources
 from types import MappingProxyType
 from typing import Any
 
@@ -260,3 +261,13 @@ def parse_solvation_rules(data: Mapping[str, Any]) -> SolvationRules:
 @lru_cache(maxsize=1)
 def load_solvation_rules() -> SolvationRules:
     return parse_solvation_rules(read_data_file(SOLVATION))
+
+
+def solvation_rules_bytes() -> bytes:
+    """Octets du fichier versionné `solvation.yaml`, tels quels.
+
+    Le rapport de préparation (étape 10) reprend la décision ou la source de chaque règle
+    (critère transféré de l'étape 8, décision de Firas du 21 décembre 2026) : il les lit dans
+    le fichier lui-même, commentaires compris, et le désigne par son SHA-256.
+    """
+    return resources.files("pepforge.residues").joinpath("data", SOLVATION).read_bytes()

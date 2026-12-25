@@ -6,6 +6,7 @@ import pytest
 
 from pepforge.config import (
     SEQUENCE_NOTATIONS,
+    BuildSpec,
     Engine,
     PrepConfig,
     SimulationGoal,
@@ -41,8 +42,18 @@ def test_complex_requires_receptor() -> None:
         goal=SimulationGoal.PEPTIDE_RECEPTOR_COMPLEX,
         ph=7.4,
     )
-    assert config.missing_decisions() == ["récepteur (structure ou code PDB)"]
+    assert "récepteur (structure ou code PDB)" in config.missing_decisions()
     config.receptor = "DCC"
+    # Depuis M10.1 : les décisions de construction et leurs notes manquent aussi (Q-M10-2,
+    # Q-M10-7), et une configuration incomplète le reste tant qu'elles manquent.
+    with pytest.raises(ConfigurationError):
+        config.require_complete()
+    config.build = BuildSpec(conformation="alpha_helix", rotamers="rule")
+    config.notes = {
+        "ph": "pH physiologique de l'étude",
+        "build.conformation": "départ étendu refusé : hélice attendue",
+        "build.rotamers": "forme règle de 5R",
+    }
     config.require_complete()
 
 

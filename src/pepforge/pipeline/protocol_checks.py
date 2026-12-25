@@ -76,7 +76,7 @@ from pepforge.engines.psf import PsfFile, read_psf
 from pepforge.exceptions import ConfigurationError, StructureFormatError, UnsupportedFeatureError
 from pepforge.pipeline.geometry_checks import GEOMETRY_CONTROL, judge_minimization_geometry
 from pepforge.pipeline.solvation_checks import SolvationOutput, read_settings
-from pepforge.pipeline.stage import StageContext
+from pepforge.pipeline.stage import StageContext, raw_verdict_mention
 from pepforge.residues.solvation_rules import load_solvation_rules
 
 PROTOCOL_FILES = "protocol.files"
@@ -1215,7 +1215,10 @@ class ProtocolStage:
         ):
             verdict, run = launch_phase(self.toolchain, outdir, name, psf, self.toolchain.platform)
             context.journal.record(
-                "namd_protocol_run", f"{name} lancé par NAMD (+p1)", verdict=verdict.describe()
+                "namd_protocol_run",
+                f"{name} lancé par NAMD (+p1)",
+                verdict=verdict.describe(),
+                **raw_verdict_mention(control, verdict.status.value),
             )
             if run is None:
                 skipped = verdict.status is RunStatus.SKIPPED

@@ -27,6 +27,7 @@ from tempfile import TemporaryDirectory
 from typing import Any
 
 import yaml
+from assertion_guard import require_assertions
 from module05_builder import PROLINE_CASES, TABLE, Ledger, _end_to_end, _slug
 from provenance import git_output, modified_paths
 
@@ -39,6 +40,10 @@ from pepforge.io.structure import write_structure
 from pepforge.pipeline import ProtonationStage, StageContext
 from pepforge.report.journal import Journal
 from pepforge.residues.rotamers import load_rotamer_library
+
+# Un verdict de ce script dépend d'au moins une assertion : le lancement est refusé quand
+# les assertions ne sont pas exécutées (décision de Firas du 24 décembre 2026, 18 h 07 UTC).
+require_assertions(__file__)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "validation" / "results" / "module05r_rotamers.yaml"

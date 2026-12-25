@@ -190,6 +190,14 @@ class QualityCheckError(PepForgeError):
         super().__init__(f"Étape « {stage} » : contrôle(s) en échec : {details}")
 
 
+class ReportWriteError(PepForgeError):
+    """Le rapport de préparation (`rapport.yaml`, `rapport.md`) n'a pas pu s'écrire après une
+    étape réussie : disque plein, droits refusés, fichier verrouillé (étape 10, revue de code
+    n° 9 de M10.1). La préparation s'arrête ; l'étape reste terminée, et le rapport partiel,
+    quand sa seconde tentative s'écrit, nomme l'échec. Une erreur d'entrée-sortie levée par une
+    étape elle-même n'en est jamais une : elle reste un défaut, relevé tel quel."""
+
+
 class ExternalRunFailedError(QualityCheckError):
     """Passage par un outil externe en échec classé (étape 7, arbitrage M7.0 de Firas).
 

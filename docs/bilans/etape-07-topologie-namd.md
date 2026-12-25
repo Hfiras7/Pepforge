@@ -143,6 +143,14 @@ Le premier atome de chaque `peptide.pdb` (N ou CAY) est à (0, 0, 0), occupation
 | Toppar `toppar_c36_feb26` (archive `7d4d21eb…c3209e08` ; suffixe corrigé le 23 décembre 2026 à la revue de code du bilan de l'étape 9, `e10e22` était une erreur de recopie, valeur de `forcefields/data/charmm36m.yaml`) | `.rtf` et `.prm` (en-têtes « May 2011 », « Jan. 2016 ») | relevé ligne par ligne (étape 6) |
 | NAMD 3.0.3, psfgen 2.0 (`namd3` `44635739…`, `psfgen` `46c99e17…`) | outils figés | relevés en M7.0 |
 
+## 7 bis. Reprise du périmètre de l'étape X1 (M10.1, 23 décembre 2026)
+
+Deux changements ont été apportés au périmètre de cette étape après sa clôture, sur les arbitrages de Firas du 23 décembre 2026 (M10.0). Le premier (Q-M10.0-3 (a)) : la configuration du point unique dans le vide n'écrivait **aucune graine**, donc NAMD en tirait une de l'horloge (« pseudo-random value based on current UNIX clock time », guide p. 87), relevée différente d'un passage à l'autre en M10.0 (1798031764 puis 1798031919, cas 9). C'était un écart à la règle de Q-M9-31, qu'aucune configuration écrite par PepForge ne doit enfreindre.
+
+`engines/data/namd_single_point.yaml` déclare désormais `seed 7` avec sa source, comme le `setup_seed` des phases d'installation de l'étape 9 : jamais une constante du code. Relevé avant et après sur le cas 9 (hors dépôt, M10.1) : « Info: RANDOM NUMBER SEED » passe des deux valeurs d'horloge à 7, et la ligne `ENERGY:` du point unique est **identique octet pour octet** avant et après, ETITLE compris — avec `temperature 0` et `run 0`, aucune vitesse n'est tirée. Les défauts injectés de M10.1 (E1 à E3) couvrent le retrait de la graine, son changement de valeur et son exclusion des réglages repris par le protocole.
+
+Le second (Q-M10.0-4 (a)) ne touche que le journal : l'entrée `namd_single_point` garde le verdict brut de NAMD et gagne un renvoi au contrôle qui le juge (`energy.single_point`, issue brute écrite à part), comme les lancements de l'étape 9. Aucun fichier écrit ni aucun verdict ne change.
+
 ## 8. Statut final
 
 **TERMINÉ ET VALIDÉ, avec limitations** (Firas, 16 décembre 2026, texte de la section 9 reçu à 11 h 27 UTC ; Q-M7.3-6). Validé porte sur les douze peptides de référence de M7.0, peptide libre, un seul segment, dans le vide ; les 18 limitations en tête sont acceptées ; aucun cas n'est déclaré prêt pour une dynamique moléculaire.

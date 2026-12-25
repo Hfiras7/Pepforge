@@ -4,6 +4,12 @@ Les outils externes sont dans `pepforge.tools` (module feuille, utilisable par
 les adaptateurs et générateurs sans dépendance circulaire).
 """
 
+from pepforge.pipeline.build_checks import (
+    BUILD_CHECKS,
+    BuildInput,
+    BuildOutput,
+    BuildStage,
+)
 from pepforge.pipeline.solvation_checks import (
     SOLVATION_CHECKS,
     SolvationOutput,
@@ -40,6 +46,7 @@ from pepforge.pipeline.topology_checks import (
 )
 
 __all__ = [
+    "BUILD_CHECKS",
     "HYDROGEN_CHECKS",
     "JUNCTION_ASSESSMENT",
     "SINGLE_POINT_CHECK",
@@ -47,6 +54,9 @@ __all__ = [
     "STRUCTURE_INPUT_CHECKS",
     "STRUCTURE_INPUT_CHECKS_BEFORE_HYDROGENS",
     "TOPOLOGY_CHECKS",
+    "BuildInput",
+    "BuildOutput",
+    "BuildStage",
     "DeclaredFiles",
     "HydrogenInput",
     "HydrogenOutput",

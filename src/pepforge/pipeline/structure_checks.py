@@ -481,6 +481,9 @@ def chirality(residues: Iterable[ObservedResidue], table: CcdTable | None = None
             else:
                 inverted.append(f"{where} (attendu {center.config} d'après le CCD)")
     details = {
+        # Compte des centres jugés (conformes et inversés), pour que le rapport le dise sans
+        # relire le texte des autres clés (consigne de Firas du 23 décembre 2026, M10.1).
+        "centres_jugés": str(conform + len(inverted)),
         "centres_conformes": str(conform),
         "centres_inversés": _join(inverted),
         "centres_non_jugés": _join(unjudged),
@@ -649,7 +652,7 @@ def judge_cap(
     return CapJudgement(Status.PASS, f"{what} : atomes lourds et liaison conformes")
 
 
-def _cap_components(components: StructureComponents) -> dict[str, str]:
+def cap_components(components: StructureComponents) -> dict[str, str]:
     """Clé d'extrémité (`termini.yaml`) → composant du CCD qui la porte."""
     caps = {key: name for name, key in components.n_terminal_caps.items()}
     caps.update({key: name for name, key in components.c_terminal_caps.items()})
@@ -699,54 +702,103 @@ def terminal_caps(
     sans jugement (`NOT_VERIFIED`) ; une extrémité libre n'a pas de groupe à juger (OXT et
     hydrogènes de l'amine relèvent de l'étape 5).
     """
-    table = table or load_ccd_components()
-    components = components or load_structure_components()
-    criteria = criteria or load_covalent_criteria()
-    by_key = _cap_components(components)
-    atoms = output.structure.atoms
-    judged: list[CapJudgement] = []
-    unobserved: list[str] = []
-    free: list[str] = []
+    ends: list[PeptideEnds] = []
     for result in output.results.values():
         for peptide in result.peptides:
             body = peptide.metadata[STRUCTURE_RESIDUES].split(",")
             where = f"{body[0]}…{body[-1]}"
-            for side, key, cap, junction in _peptide_ends(peptide, result):
-                if not peptide_terminus_is_chemical(peptide, side):
-                    unobserved.append(f"extrémité {side} de {where} non observée")
-                    continue
-                if key not in by_key:
-                    if cap is not None:
-                        judged.append(
-                            CapJudgement(
-                                Status.FAIL,
-                                f"extrémité {side} de {where} déclarée {key}, mais groupe "
-                                f"terminal {cap} présent",
-                            )
-                        )
-                    else:
-                        free.append(f"extrémité {side} de {where} : {key}")
-                    continue
-                component = table.get(by_key[key])
-                if component is None or cap is None:
+            ends.append(PeptideEnds(peptide, where, _peptide_ends(peptide, result)))
+    return judge_peptide_ends(
+        output.structure.atoms,
+        ends,
+        table=table,
+        components=components,
+        criteria=criteria,
+        declaration_from_name=True,
+    )
+
+
+@dataclass(frozen=True)
+class PeptideEnds:
+    """Extrémités d'un peptide à juger : le peptide, où il est, et une entrée par extrémité.
+
+    `ends` porte, par extrémité : le côté (`N_SIDE`, `C_SIDE`), la clé d'extrémité déclarée,
+    l'étiquette du groupe terminal adjacent s'il y en a un, et la jonction mesurée entre ce
+    groupe et le peptide.
+    """
+
+    peptide: Peptide
+    where: str
+    ends: Sequence[tuple[str, str, str | None, Junction | None]]
+
+
+def judge_peptide_ends(
+    atoms: Sequence[Atom],
+    peptides: Sequence[PeptideEnds],
+    *,
+    table: CcdTable | None = None,
+    components: StructureComponents | None = None,
+    criteria: CovalentCriteria | None = None,
+    declaration_from_name: bool,
+) -> CheckResult:
+    """Cœur de `structure.terminal_caps`, commun aux deux voies d'entrée (étape 10, M10.1).
+
+    La voie structure 3D (`terminal_caps`) tire la déclaration du nom du résidu, donc une
+    discordance y est un `FAIL` ; la voie séquence la tire du `Peptide`, une autre source, donc
+    une discordance y est un avertissement (règle de `judge_cap`, Q-M42b-2). Le jugement
+    lui-même — atomes lourds du CCD versionné, liaisons du composant, atome de liaison lié au
+    résidu voisin — est le même, et la façon d'obtenir les extrémités est la seule différence.
+    """
+    table = table or load_ccd_components()
+    components = components or load_structure_components()
+    criteria = criteria or load_covalent_criteria()
+    by_key = cap_components(components)
+    judged: list[CapJudgement] = []
+    unobserved: list[str] = []
+    free: list[str] = []
+    for entry in peptides:
+        where = entry.where
+        for side, key, cap, junction in entry.ends:
+            if not peptide_terminus_is_chemical(entry.peptide, side):
+                unobserved.append(f"extrémité {side} de {where} non observée")
+                continue
+            if key not in by_key:
+                if cap is not None:
                     judged.append(
                         CapJudgement(
                             Status.FAIL,
-                            f"extrémité {side} de {where} déclarée {key} : "
-                            + (
-                                "aucun groupe terminal adjacent"
-                                if cap is None
-                                else f"composant {by_key[key]} absent du CCD versionné"
-                            ),
+                            f"extrémité {side} de {where} déclarée {key}, mais groupe "
+                            f"terminal {cap} présent",
                         )
                     )
-                    continue
-                (residue,) = observed_residues(atoms, [cap])
+                else:
+                    free.append(f"extrémité {side} de {where} : {key}")
+                continue
+            component = table.get(by_key[key])
+            if component is None or cap is None:
                 judged.append(
-                    judge_cap(
-                        side, component, residue, junction, criteria, declaration_from_name=True
+                    CapJudgement(
+                        Status.FAIL,
+                        f"extrémité {side} de {where} déclarée {key} : "
+                        + (
+                            "aucun groupe terminal adjacent"
+                            if cap is None
+                            else f"composant {by_key[key]} absent du CCD versionné"
+                        ),
                     )
                 )
+                continue
+            (residue,) = observed_residues(atoms, [cap])
+            judged.append(
+                judge_cap(
+                    side,
+                    component,
+                    residue,
+                    junction,
+                    criteria,
+                    declaration_from_name=declaration_from_name,
+                )
+            )
     return cap_result(judged, unobserved, free)
 
 
@@ -765,6 +817,10 @@ def cap_result(
     warned = [j.message for j in judged if j.status is Status.WARN]
     passed = [j.message for j in judged if j.status is Status.PASS]
     details = {
+        # Compte des groupes terminaux jugés : zéro pour un peptide aux deux extrémités libres,
+        # dont le `PASS` ne juge alors aucun groupe et que le rapport écrit comme tel
+        # (consigne de Firas du 23 décembre 2026, M10.1).
+        "groupes_jugés": str(len(judged)),
         "échecs": _join(failed),
         "avertissements": _join(warned),
         "conformes": _join(passed),

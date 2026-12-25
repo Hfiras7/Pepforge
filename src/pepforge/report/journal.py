@@ -30,7 +30,9 @@ class Journal:
         self.entries.append(entry)
         return entry
 
+    def as_list(self) -> list[dict[str, Any]]:
+        """Entrées en dictionnaires, dans l'ordre : la forme que le rapport inscrit (étape 10)."""
+        return [asdict(e) for e in self.entries]
+
     def to_yaml(self) -> str:
-        return yaml.safe_dump(
-            [asdict(e) for e in self.entries], allow_unicode=True, sort_keys=False
-        )
+        return yaml.safe_dump(self.as_list(), allow_unicode=True, sort_keys=False)

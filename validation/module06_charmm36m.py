@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from assertion_guard import require_assertions
 from provenance import git_output, modified_paths
 
 from pepforge.core.peptide import Link, LinkKind, Peptide
@@ -45,6 +46,10 @@ from pepforge.exceptions import PepForgeError
 from pepforge.forcefields import Charmm36mAdapter
 from pepforge.io import parse_sequence
 from pepforge.residues.protonation import assign_protonation
+
+# Un verdict de ce script dépend d'au moins une assertion : le lancement est refusé quand
+# les assertions ne sont pas exécutées (décision de Firas du 24 décembre 2026, 18 h 07 UTC).
+require_assertions(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_TABLE = ROOT / "validation" / "data" / "module06_charmm36m_expected.yaml"

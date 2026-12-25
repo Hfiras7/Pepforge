@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from enum import IntEnum, StrEnum
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any, ClassVar, get_type_hints
 
 import yaml
 
@@ -188,6 +188,121 @@ class SolvationSpec:
             "seed": "graine du placement des ions",
         }
         return [label for key, label in labels.items() if getattr(self, key) is None]
+
+
+ROTAMER_POLICIES: tuple[str, ...] = ("declared", "rule", "ccd_ideal")
+"""Politiques de rotamères admises (étape 5R).
+
+Ce sont les valeurs de `pepforge.build.rotamers.KINDS`, recopiées ici parce que `config` ne
+dépend que d'`exceptions` ; `tests/test_config.py` vérifie que les deux listes restent
+identiques.
+"""
+
+
+SOLVATION_NOTE_LABELS: dict[str, str] = {
+    "margin_angstrom": "la marge de la boîte",
+    "salt_concentration_molar": "la concentration en sel",
+    "ion_solute_min_angstrom": "la distance minimale ion–soluté (règle provisoire, à sourcer)",
+    "ion_ion_min_angstrom": "la distance minimale ion–ion (règle provisoire, à sourcer)",
+    "seed": "la graine du placement des ions",
+}
+"""Champs de `SolvationSpec` sans source versionnée, pour lesquels une note est obligatoire.
+
+Les sept autres champs n'en demandent pas : `box_shape`, `ion_count_method`, `water_box_tiling`,
+`neutralize`, `cation`, `anion` et `water_box` n'ont qu'une valeur admise, vérifiée par l'étape
+de solvatation contre ses données versionnées (M8.1).
+"""
+
+
+@dataclass(frozen=True)
+class BuildSpec:
+    """Décisions de construction 3D (étape 10, Q-M10-2 (a)), toutes à prendre.
+
+    Aucune valeur par défaut : la conformation de départ et la politique de rotamères sont des
+    choix scientifiques de l'utilisateur, pas des réglages de l'outil (le constructeur les exige
+    déjà comme arguments, sans défaut, depuis M5.2.1 et M5R.1). Les porter dans la configuration
+    est ce qui permet de relancer la même préparation depuis le seul YAML (règle 8).
+
+    Les valeurs admises sont vérifiées par l'étape de construction elle-même
+    (`pepforge.pipeline.build_checks`), jamais complétées ici : `config` ne dépend que
+    d'`exceptions` et ne connaît ni les conformations publiées ni la bibliothèque de rotamères.
+    """
+
+    conformation: str | None = None
+    """Conformation de départ nommée (`extended`, `alpha_helix`) ; jamais par défaut (Q-M5.2.0)."""
+
+    rotamers: str | None = None
+    """Politique de rotamères : `rule`, `ccd_ideal` ou `declared` (étape 5R, Q-M5R-4)."""
+
+    declared_rotamers: dict[str, str] = field(default_factory=dict)
+    """Rotamère Top8000 par étiquette `<CODE><position>` (`{"LYS1": "mttt"}`), pour `declared`
+    seulement ; refusé avec une autre politique par `RotamerPolicy`."""
+
+    proline_puckers: dict[str, str] = field(default_factory=dict)
+    """Pucker du cycle déclaré par résidu de Pro (`{"PRO2": "UP"}`), jamais déduit (M5.2.2).
+
+    Vide ne veut pas dire « aucun » mais « aucun déclaré » : un peptide qui porte une proline
+    sans pucker déclaré est refusé par le constructeur, qui nomme le résidu en cause.
+    """
+
+    LABELS: ClassVar[dict[str, str]] = {
+        "conformation": "conformation de départ",
+        "rotamers": "politique de rotamères",
+    }
+    """Décisions sans lesquelles aucune construction ne peut commencer.
+
+    `declared_rotamers` et `proline_puckers` n'y figurent pas : ce sont des déclarations par
+    résidu, dont l'absence est jugée par la politique de rotamères et par le constructeur, qui
+    nomment le résidu en cause.
+    """
+
+    def missing_decisions(self) -> list[str]:
+        return [label for key, label in self.LABELS.items() if getattr(self, key) is None]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "conformation": self.conformation,
+            "rotamers": self.rotamers,
+            "declared_rotamers": dict(self.declared_rotamers),
+            "proline_puckers": dict(self.proline_puckers),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> BuildSpec:
+        if not isinstance(data, Mapping):
+            raise ConfigurationError("`build` doit être un dictionnaire")
+        unknown = sorted(set(data) - set(cls.__dataclass_fields__))
+        if unknown:
+            raise ConfigurationError(
+                f"`build` : clés inconnues {unknown} "
+                f"(clés possibles : {', '.join(cls.__dataclass_fields__)})"
+            )
+        values = dict(data)
+        # Revue de code n° 4 de M10.1 : une conformation donnée comme liste arrivait jusqu'au
+        # constructeur (`TypeError`) ; le nom lui-même est vérifié par l'étape de construction.
+        _check_scalar_types(cls, values, "build.", checked_elsewhere=frozenset())
+        for key in ("declared_rotamers", "proline_puckers"):
+            raw = values.get(key)
+            if raw is None:
+                values[key] = {}
+            elif isinstance(raw, Mapping):
+                values[key] = {str(k): str(v) for k, v in raw.items()}
+            else:
+                raise ConfigurationError(f"`build.{key}` doit être un dictionnaire")
+        if values.get("rotamers") is not None and values["rotamers"] not in ROTAMER_POLICIES:
+            raise ConfigurationError(
+                f"`build.rotamers` inconnue : {values['rotamers']!r} "
+                f"(politiques admises : {', '.join(ROTAMER_POLICIES)})"
+            )
+        if values["declared_rotamers"] and values.get("rotamers") != "declared":
+            # Un rotamère déclaré sous une autre politique ne serait jamais appliqué : refusé,
+            # jamais ignoré en silence (revue de M10.1 ; même garde que `RotamerPolicy`).
+            raise ConfigurationError(
+                f"`build.declared_rotamers` donné avec `build.rotamers` = "
+                f"{values.get('rotamers')!r} : aucun rotamère ne se déclare hors de la "
+                "politique `declared`"
+            )
+        return cls(**values)
 
 
 @dataclass(frozen=True)
@@ -625,6 +740,11 @@ class PrepConfig:
     """
 
     receptor: str | None = None
+    build: BuildSpec = field(default_factory=BuildSpec)
+    """Décisions de construction 3D (étape 10, Q-M10-2 (a)), listées par `missing_decisions()`
+    dès que l'entrée est une séquence ; sans objet pour une structure importée, qui n'est pas
+    construite (sa correction est l'étape 5R-b)."""
+
     solvation: SolvationSpec = field(default_factory=SolvationSpec)
     """Vérifiée par l'étape de solvatation elle-même (`SolvationSpec.missing_decisions`)."""
     protocol: ProtocolSpec = field(default_factory=ProtocolSpec)
@@ -695,7 +815,56 @@ class PrepConfig:
             missing.append("pH de référence")
         if self.goal is SimulationGoal.PEPTIDE_RECEPTOR_COMPLEX and self.receptor is None:
             missing.append("récepteur (structure ou code PDB)")
+        if self.input_route() is not InputRoute.STRUCTURE_3D:
+            # Une structure importée n'est pas construite : son bloc `build` est sans objet.
+            missing.extend(self.build.missing_decisions())
+        missing.extend(
+            f"note pour {label} (`notes[{key!r}]`)" for key, label in self.missing_notes()
+        )
         return missing
+
+    def missing_notes(self) -> list[tuple[str, str]]:
+        """Décisions prises sans source versionnée et dont la note manque (Q-M10-7 (a)).
+
+        Une note de `notes` est obligatoire pour chaque choix de l'utilisateur qu'aucune source
+        versionnée ne justifie : le pH de référence, chaque état de protonation imposé (qui
+        l'emporte sur un pKa sourcé), les décisions de construction, et les quatre valeurs de
+        solvatation sans source (marge, concentration en sel, distances minimales de placement
+        des ions, graine). Les autres champs n'en demandent pas : soit leur valeur est la seule
+        admise et l'étape la vérifie (forme de la boîte, méthode du nombre d'ions, pavage), soit
+        la source est déjà exigée champ par champ (`ProtocolSpec`, où `SourcedValue` refuse une
+        valeur sans justification).
+
+        La note est réclamée pour une valeur **prise**, jamais pour une décision encore ouverte :
+        une valeur absente est déjà listée comme décision manquante, et il n'y a rien à
+        justifier. Une note ne vaut jamais source (arbitrage de Firas du 23 décembre 2026,
+        Q-M10.0-6) : les distances minimales des ions restent « règle provisoire, à sourcer »
+        dans le rapport, note ou pas.
+
+        Retourne la liste des couples (clé attendue dans `notes`, libellé de la décision), dans
+        un ordre fixe.
+        """
+        expected: list[tuple[str, str]] = []
+        if self.ph is not None:
+            expected.append(("ph", "le pH de référence"))
+        for position in self.protonation:
+            expected.append((f"protonation.{position}", f"l'état de protonation imposé {position}"))
+        if self.input_route() is not InputRoute.STRUCTURE_3D:
+            for key, label in BuildSpec.LABELS.items():
+                if getattr(self.build, key) is not None:
+                    expected.append((f"build.{key}", f"la {label}"))
+            if self.build.proline_puckers:
+                expected.append(("build.proline_puckers", "les puckers de proline déclarés"))
+            if self.build.declared_rotamers:
+                # Choix par résidu, comme les puckers : le rotamère vient de la bibliothèque
+                # versionnée, son choix pour ce résidu non (revue de code de M10.1).
+                expected.append(("build.declared_rotamers", "les rotamères déclarés"))
+        for key, label in SOLVATION_NOTE_LABELS.items():
+            if getattr(self.solvation, key) is not None:
+                expected.append((f"solvation.{key}", label))
+        # Une note absente, nulle, qui n'est pas un texte, ou blanche, manque (revue de code n° 3
+        # de M10.1 : `str(None)` donnait le texte « None », compté comme une note).
+        return [(key, label) for key, label in expected if not _is_written(self.notes.get(key))]
 
     def require_complete(self) -> None:
         """Lève `ConfigurationError` si un choix manque."""
@@ -708,6 +877,7 @@ class PrepConfig:
         data["engine"] = self.engine.value if self.engine else None
         data["goal"] = self.goal.value if self.goal else None
         data["validation_level"] = int(self.validation_level)
+        data["build"] = self.build.to_dict()
         data["protocol"] = self.protocol.to_dict()
         data["structure_selection"] = (
             None if self.structure_selection is None else self.structure_selection.to_dict()
@@ -727,6 +897,9 @@ class PrepConfig:
             raise ConfigurationError(f"Clés inconnues dans la configuration : {sorted(unknown)}")
         values = dict(data)
         declared_route = values.pop(ROUTE_KEY, None)
+        # `sequence_notation` : son propre contrôle (`__post_init__`, « Mode de lecture inconnu »)
+        # refuse déjà toute valeur hors des modes admis, texte ou non.
+        _check_scalar_types(cls, values, "", checked_elsewhere=frozenset({"sequence_notation"}))
         try:
             if values.get("engine") is not None:
                 values["engine"] = Engine(values["engine"])
@@ -739,6 +912,7 @@ class PrepConfig:
             if not isinstance(values["protonation"], dict):
                 raise ConfigurationError("`protonation` doit être un dictionnaire")
             values["protonation"] = {str(k): v for k, v in values["protonation"].items()}
+            values["notes"] = _notes_from_yaml(values.get("notes"))
             if values.get("structure_selection") is not None:
                 values["structure_selection"] = StructureSelection.from_dict(
                     values["structure_selection"]
@@ -747,7 +921,15 @@ class PrepConfig:
                 solvation = values["solvation"] or {}
                 if not isinstance(solvation, dict):
                     raise ConfigurationError("`solvation` doit être un dictionnaire")
+                _check_scalar_types(
+                    SolvationSpec, solvation, "solvation.", checked_elsewhere=frozenset()
+                )
                 values["solvation"] = SolvationSpec(**solvation)
+            if "build" in values:
+                build = values["build"] or {}
+                if not isinstance(build, dict):
+                    raise ConfigurationError("`build` doit être un dictionnaire")
+                values["build"] = BuildSpec.from_dict(build)
             if "protocol" in values:
                 protocol = values["protocol"] or {}
                 if not isinstance(protocol, dict):
@@ -770,6 +952,72 @@ class PrepConfig:
         if not isinstance(data, dict):
             raise ConfigurationError(f"{path} ne contient pas un dictionnaire YAML")
         return cls.from_dict(data)
+
+
+_SCALAR_TYPES: dict[object, tuple[tuple[type, ...], str]] = {
+    str | None: ((str,), "un texte"),
+    float | None: ((int, float), "un nombre"),
+    int | None: ((int,), "un entier"),
+    bool | None: ((bool,), "un booléen (true ou false)"),
+}
+"""Champs simples vérifiés à la lecture d'un YAML : types admis et libellé du refus."""
+
+
+def _check_scalar_types(
+    cls: type, values: Mapping[str, Any], prefix: str, *, checked_elsewhere: frozenset[str]
+) -> None:
+    """Valeur simple lue dans un YAML : du type de l'annotation de son champ, sinon refus nommé.
+
+    Revues de code n° 4 et 6 de M10.1 : une valeur mal typée (`sequence: 1234`,
+    `build.conformation: [extended]`, `solvation.margin_angstrom: "12"`) arrivait jusqu'à
+    l'étape qui s'en sert et levait une exception Python (`AttributeError`, `TypeError`) au lieu
+    d'un refus nommé. Seuls les champs simples (texte, nombre, entier, booléen) sont vérifiés
+    ici, et une valeur absente (`None`) reste une décision manquante ; les blocs et les
+    énumérations ont leur propre lecture. Un booléen n'est jamais lu comme un nombre, ni un
+    nombre comme un booléen. Le domaine des valeurs reste vérifié par l'étape qui s'en sert.
+    `checked_elsewhere` nomme les champs dont la valeur est déjà refusée, type compris, par
+    leur propre contrôle, qui garde alors son message.
+    """
+    hints = get_type_hints(cls)
+    for key, value in values.items():
+        expected = _SCALAR_TYPES.get(hints.get(key))
+        if expected is None or value is None or key in checked_elsewhere:
+            continue
+        accepted, label = expected
+        if isinstance(value, bool) and bool not in accepted:
+            valid = False
+        else:
+            valid = isinstance(value, accepted)
+        if not valid:
+            raise ConfigurationError(f"`{prefix}{key}` doit être {label} (valeur lue : {value!r})")
+
+
+def _is_written(note: object) -> bool:
+    """Une note compte si elle est un texte non blanc ; rien d'autre n'en tient lieu."""
+    return isinstance(note, str) and bool(note.strip())
+
+
+def _notes_from_yaml(notes: object) -> dict[str, Any]:
+    """Bloc `notes` lu dans un YAML : un dictionnaire de textes.
+
+    Un bloc vide (`notes:` sans valeur) vaut l'absence de notes, comme pour `protonation` ; un
+    bloc qui n'est pas un dictionnaire, ou une note qui n'est ni un texte ni vide, est refusé
+    par son nom (revue de code n° 3 de M10.1 : `missing_notes` levait une `AttributeError`).
+    Une note vide est gardée telle quelle : `missing_notes` la compte comme manquante et
+    `missing_decisions` la nomme.
+    """
+    if notes is None:
+        return {}
+    if not isinstance(notes, dict):
+        raise ConfigurationError(
+            f"`notes` doit être un dictionnaire de textes (valeur lue : {type(notes).__name__})"
+        )
+    for key, note in notes.items():
+        if note is not None and not isinstance(note, str):
+            raise ConfigurationError(
+                f"`notes[{str(key)!r}]` doit être un texte (valeur lue : {note!r})"
+            )
+    return {str(key): note for key, note in notes.items()}
 
 
 def _check_declared_route(declared: object, derived: InputRoute | None) -> None:

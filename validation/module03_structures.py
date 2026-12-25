@@ -42,6 +42,7 @@ from typing import Any
 
 import Bio
 import yaml
+from assertion_guard import require_assertions
 from Bio.PDB import MMCIFParser, PDBParser
 from Bio.PDB.MMCIF2Dict import MMCIF2Dict
 
@@ -59,6 +60,10 @@ from pepforge.io.retrieval import download_file
 from pepforge.io.structure import write_structure
 from pepforge.io.structure_formats import GEMMI_VERSION
 from pepforge.report.journal import Journal
+
+# Un verdict de ce script dépend d'au moins une assertion : le lancement est refusé quand
+# les assertions ne sont pas exécutées (décision de Firas du 24 décembre 2026, 18 h 07 UTC).
+require_assertions(__file__)
 
 BASE = "https://raw.githubusercontent.com/biopython/biopython/biopython-188/Tests/PDB/"
 

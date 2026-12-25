@@ -38,6 +38,7 @@ from typing import Any
 
 import etape_b_selection as b
 import yaml
+from assertion_guard import require_assertions
 from provenance import git_output, modified_paths
 
 from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS, CheckResult, Status, run_checks
@@ -79,6 +80,10 @@ from pepforge.pipeline.structure_checks import (
 from pepforge.report.journal import Journal
 from pepforge.residues.ccd import load_ccd_components
 from pepforge.residues.structure_components import load_covalent_criteria
+
+# Un verdict de ce script dépend d'au moins une assertion : le lancement est refusé quand
+# les assertions ne sont pas exécutées (décision de Firas du 24 décembre 2026, 18 h 07 UTC).
+require_assertions(__file__)
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED_TABLE = ROOT / "validation" / "data" / "module04_checks_expected.yaml"
