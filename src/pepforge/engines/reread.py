@@ -12,8 +12,9 @@ passer sans message (M7.0, section 3) :
   déduit de ses propres liaisons (segment peptidique seul) ;
 - `reread.pdb_order` (E16) : noms et ordre du `.pdb` contre ceux du `.psf` ;
 - `reread.pdb_residue_names` (étape 11A) : noms de résidus du `.pdb` contre ceux du `.psf`,
-  ce qui attrape la troncature silencieuse de `writepdb` à quatre caractères (M11.0,
-  section 8), d'où qu'elle vienne ;
+  atome par atome, ce qui attrape la troncature silencieuse de `writepdb` à quatre caractères
+  (M11.0, section 8), d'où qu'elle vienne ; la présence et l'ordre des atomes restent le
+  travail de `reread.pdb_order`, pour que le même écart ne soit pas rapporté deux fois ;
 - `reread.default_patch` (Q-M7.0-3) : aucune ligne `REMARKS defaultpatch` ;
 - `reread.duplicate_terms` : aucun terme écrit deux fois dans le `.psf` ;
 - `reread.amide_cis` (Q-M7-6) : HD21 d'Asn, HE21 de Gln et HT1 de `CT2` cis à leur
@@ -196,41 +197,47 @@ def reread(
     # Seizième contrôle (étape 11A) : détection de la troncature silencieuse des noms de
     # résidus par `writepdb` (M11.0, section 8). Le `.psf` garde le nom entier, le `.pdb` le
     # tronque sans un mot : la comparaison des deux fichiers l'attrape, d'où qu'elle vienne.
-    psf_names = {a.residue_number: a.residue_name for a in psf.atoms}
-    pdb_names = {a.residue_number: a.residue_name for a in pdb}
+    # Comparaison **atome par atome** (même clé que `reread.pdb_order`, nom d'atome compris) :
+    # un nom de résidu changé sur une partie seulement des atomes d'un résidu est un écart
+    # comme un autre, et une comparaison par numéro de résidu ne verrait que le dernier atome.
+    psf_names = {(a.residue_number, a.name): a.residue_name for a in psf.atoms}
+    pdb_names = {(a.residue_number, a.name): a.residue_name for a in pdb}
     differing = sorted(
-        (number, pdb_names[number], psf_names[number])
-        for number in set(pdb_names) & set(psf_names)
-        if pdb_names[number] != psf_names[number]
+        (key, pdb_names[key], psf_names[key])
+        for key in set(pdb_names) & set(psf_names)
+        if pdb_names[key] != psf_names[key]
     )
-    absent = sorted(set(psf_names) ^ set(pdb_names))
-    if differing or absent:
+    # La présence et l'ordre des atomes sont le travail de `reread.pdb_order` : ce contrôle-ci
+    # ne juge que les atomes présents des deux côtés, pour ne pas rapporter deux fois le même
+    # écart. Un atome absent d'un fichier fait échouer `reread.pdb_order`, jamais celui-ci.
+    if differing:
         described = [
-            f"résidu {number} : {written} dans {pdb_path.name}, {expected} dans {psf_path.name}"
+            f"résidu {number}, atome {atom} : {written} dans {pdb_path.name}, {expected} dans "
+            f"{psf_path.name}"
             + (
                 f" (exactement la troncature à {residue_name_rule().max_length} caractères "
                 "mesurée sur psfgen)"
                 if written == truncated(expected) and written != expected
                 else ""
             )
-            for number, written, expected in differing[:LISTED]
+            for (number, atom), written, expected in differing[:LISTED]
         ]
-        if absent:
-            described.append(f"résidus présents dans un seul fichier : {absent[:LISTED]}")
         findings.append(
             Finding(
                 "reread.pdb_residue_names",
                 False,
-                f"{len(differing) + len(absent)} écart(s) de nom de résidu entre "
-                f"{pdb_path.name} et {psf_path.name} : {'; '.join(described)}",
+                f"{len(differing)} écart(s) de nom de résidu entre {pdb_path.name} et "
+                f"{psf_path.name} : {'; '.join(described)}",
             )
         )
     else:
+        residues = {number for number, _ in psf_names.keys() & pdb_names.keys()}
         findings.append(
             Finding(
                 "reread.pdb_residue_names",
                 True,
-                f"{len(psf_names)} résidus, mêmes noms dans {pdb_path.name} et {psf_path.name}",
+                f"{len(residues)} résidus, {len(psf_names)} atomes, mêmes noms dans "
+                f"{pdb_path.name} et {psf_path.name}",
             )
         )
 

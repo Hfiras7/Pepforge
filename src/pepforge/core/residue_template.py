@@ -34,6 +34,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from pepforge.core.peptide import _ReadOnlyMetadata
 from pepforge.exceptions import PeptideModelError
 
 _ATOM_NAME = re.compile(r"[A-Z][A-Z0-9']{0,3}")
@@ -189,6 +190,12 @@ class StereoCenter:
     Les voisins sont donnés dans l'ordre auquel se rapporte `tag` ; la
     déclaration est donc lisible sans connaître l'ordre interne d'une
     bibliothèque tierce.
+
+    **Trois ou quatre voisins.** Quatre pour un carbone tétraédrique ; trois pour
+    un centre **pyramidal** dont la quatrième position est un doublet non liant —
+    l'azote substitué d'un résidu aza en est un (il porte trois substituants et un
+    doublet, donc il est formellement stéréogène), le soufre d'un sulfoxyde aussi.
+    Un échange de deux voisins inverse le sens dans les deux cas.
     """
 
     atom: str
@@ -199,12 +206,13 @@ class StereoCenter:
         _check_atom_name(self.atom, "StereoCenter")
         for name in self.neighbors:
             _check_atom_name(name, f"StereoCenter {self.atom} (voisin)")
-        if len(self.neighbors) != 4:
+        if len(self.neighbors) not in (3, 4):
             raise PeptideModelError(
                 f"StereoCenter {self.atom} : {len(self.neighbors)} voisins déclarés "
-                "(quatre attendus, dans l'ordre auquel se rapporte le sens)"
+                "(trois pour un centre pyramidal à doublet, quatre pour un centre "
+                "tétraédrique, dans l'ordre auquel se rapporte le sens)"
             )
-        if len(set(self.neighbors)) != 4:
+        if len(set(self.neighbors)) != len(self.neighbors):
             raise PeptideModelError(
                 f"StereoCenter {self.atom} : voisin déclaré deux fois ({', '.join(self.neighbors)})"
             )
@@ -238,9 +246,14 @@ class ResidueTemplate:
     """Charge nette **déclarée** du fragment tel qu'il est écrit, avant greffage."""
 
     stereo_centers: tuple[StereoCenter, ...] = ()
-    provenance: Mapping[str, str] = field(default_factory=dict)
+    provenance: Mapping[str, str] = field(default_factory=dict, compare=False)
     """D'où vient le fragment : format lu, chaîne d'entrée, version de la
-    bibliothèque de lecture. Recopié dans le rapport, jamais interprété."""
+    bibliothèque de lecture. Recopié dans le rapport, jamais interprété.
+
+    En **lecture seule** après construction, comme `Peptide.metadata`, et exclu de
+    l'égalité : deux templates identiques lus de deux façons restent égaux, et la
+    provenance écrite dans le rapport ne peut pas être réécrite après coup.
+    """
 
     def __post_init__(self) -> None:
         if not isinstance(self.code, str) or _RESIDUE_CODE.fullmatch(self.code) is None:
@@ -273,6 +286,7 @@ class ResidueTemplate:
                 f"ResidueTemplate {self.code} : charge nette déclarée {self.net_charge:+d} "
                 f"différente de la somme des charges formelles {formal:+d}"
             )
+        object.__setattr__(self, "provenance", _ReadOnlyMetadata(self.provenance))
 
     def _check_bonds(self, known: set[str]) -> None:
         seen: set[frozenset[str]] = set()

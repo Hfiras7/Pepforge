@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from pepforge.checks.base import CheckResult, Status
 from pepforge.core.residue_template import ResidueTemplate
+from pepforge.exceptions import ConfigurationError
 
 VALENCE_CHECK = "fragment.valence"
 STEREO_CHECK = "fragment.stereochemistry"
@@ -39,7 +40,7 @@ def judge_fragment(template: ResidueTemplate, *, valence_judged_by: str) -> list
     un contrôle qui ne sait pas d'où vient son verdict ne doit pas l'écrire.
     """
     if not valence_judged_by.strip():
-        raise ValueError(
+        raise ConfigurationError(
             "judge_fragment : la source du verdict de valence doit être nommée "
             "(bibliothèque et version)"
         )
@@ -53,33 +54,24 @@ def judge_fragment(template: ResidueTemplate, *, valence_judged_by: str) -> list
 def check_valence(template: ResidueTemplate, *, valence_judged_by: str) -> CheckResult:
     """Cohérence structurelle du fragment, recalculée, et source du verdict chimique.
 
-    Recalculé ici : chaque atome porte au moins une liaison, le fragment est d'un
-    seul tenant, aucune liaison n'est déclarée deux fois, chaque ordre est une
-    forme de Kekulé (le type `BondOrder` n'en admet pas d'autre).
+    **Recalculé ici**, sans faire confiance au type : chaque atome porte au moins une
+    liaison, aucune paire n'est liée deux fois, le fragment est d'un seul tenant, et
+    chaque ordre est une forme de Kekulé (le type `BondOrder` n'en admet pas d'autre).
 
-    **Non jugé ici** : la valence chimique elle-même. Elle a été jugée à la
-    lecture par la bibliothèque nommée, dont le modèle de valence est accepté
-    tel quel ; PepForge ne versionne aucune table de valences publiée, et c'est
-    une limitation déclarée de 11A, pas un verdict.
+    **Non jugé ici** : la valence chimique elle-même. Elle a été jugée à la lecture
+    par la bibliothèque nommée, dont le modèle de valence est accepté tel quel ;
+    PepForge ne versionne aucune table de valences publiée, et c'est une limitation
+    déclarée de 11A, pas un verdict.
     """
-    degrees = {atom.name: 0 for atom in template.atoms}
-    for bond in template.bonds:
-        for name in (bond.first, bond.second):
-            degrees[name] += 1
-    isolated = sorted(name for name, degree in degrees.items() if degree == 0)
-    if isolated and len(template.atoms) > 1:
+    scope = "cohérence structurelle recalculée depuis le template"
+    counts = {"atomes": str(len(template.atoms)), "liaisons": str(len(template.bonds))}
+    problems = _structural_problems(template)
+    if problems:
         return CheckResult(
             check_id=VALENCE_CHECK,
             status=Status.FAIL,
-            message=(
-                f"{template.code} : atome sans liaison ({', '.join(isolated)}) — un fragment "
-                "n'est pas un assemblage d'atomes isolés"
-            ),
-            details={
-                "portée": "cohérence structurelle recalculée depuis le template",
-                "atomes": str(len(template.atoms)),
-                "liaisons": str(len(template.bonds)),
-            },
+            message=f"{template.code} : {' ; '.join(problems)}",
+            details={"portée": scope, **counts},
         )
     orders = sorted({str(bond.order) for bond in template.bonds})
     return CheckResult(
@@ -87,20 +79,69 @@ def check_valence(template: ResidueTemplate, *, valence_judged_by: str) -> Check
         status=Status.PASS,
         message=(
             f"{template.code} : {len(template.atoms)} atomes, {len(template.bonds)} liaisons "
-            f"({', '.join(orders)}), fragment d'un seul tenant, chaque atome lié. Valence "
-            f"chimique jugée à la lecture par {valence_judged_by} ; PepForge ne versionne "
-            "aucune table de valences (limitation déclarée en 11A)"
+            f"({', '.join(orders)}), fragment d'un seul tenant, chaque atome lié, aucune "
+            f"liaison en double. Valence chimique jugée à la lecture par {valence_judged_by} ; "
+            "PepForge ne versionne aucune table de valences (limitation déclarée en 11A)"
         ),
         details={
             "portée": (
-                "cohérence structurelle recalculée depuis le template ; la valence chimique "
-                f"vient de {valence_judged_by}, pas d'une donnée versionnée de PepForge"
+                f"{scope} ; la valence chimique vient de {valence_judged_by}, pas d'une donnée "
+                "versionnée de PepForge"
             ),
-            "atomes": str(len(template.atoms)),
-            "liaisons": str(len(template.bonds)),
+            **counts,
             "ordres": ", ".join(orders),
         },
     )
+
+
+def _structural_problems(template: ResidueTemplate) -> list[str]:
+    """Atomes isolés, liaisons en double et morceaux séparés, recalculés depuis le template."""
+    problems: list[str] = []
+    names = [atom.name for atom in template.atoms]
+    neighbors: dict[str, set[str]] = {name: set() for name in names}
+    seen: set[frozenset[str]] = set()
+    doubled: set[frozenset[str]] = set()
+    for bond in template.bonds:
+        if bond.pair in seen:
+            doubled.add(bond.pair)
+        seen.add(bond.pair)
+        for first, second in ((bond.first, bond.second), (bond.second, bond.first)):
+            if first in neighbors:
+                neighbors[first].add(second)
+    isolated = sorted(name for name, linked in neighbors.items() if not linked)
+    if isolated and len(names) > 1:
+        problems.append(
+            f"atome sans liaison ({', '.join(isolated)}) — un fragment n'est pas un assemblage "
+            "d'atomes isolés"
+        )
+    if doubled:
+        listed = ", ".join("–".join(sorted(pair)) for pair in sorted(doubled, key=sorted))
+        problems.append(f"liaison déclarée deux fois ({listed})")
+    pieces = _pieces(names, neighbors)
+    if len(pieces) > 1:
+        described = " / ".join(", ".join(piece) for piece in pieces)
+        problems.append(f"{len(pieces)} morceaux séparés ({described})")
+    return problems
+
+
+def _pieces(names: list[str], neighbors: dict[str, set[str]]) -> list[list[str]]:
+    """Morceaux connexes du fragment, chacun trié, dans l'ordre du premier atome."""
+    remaining = set(names)
+    pieces: list[list[str]] = []
+    for name in names:
+        if name not in remaining:
+            continue
+        reached = {name}
+        frontier = [name]
+        while frontier:
+            current = frontier.pop()
+            for other in neighbors.get(current, set()):
+                if other in remaining and other not in reached:
+                    reached.add(other)
+                    frontier.append(other)
+        remaining -= reached
+        pieces.append(sorted(reached))
+    return pieces
 
 
 def check_stereochemistry(template: ResidueTemplate) -> CheckResult:

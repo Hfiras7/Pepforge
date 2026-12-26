@@ -27,6 +27,7 @@ from pepforge.core.residue_template import (
     TemplateAtom,
     TemplateBond,
 )
+from pepforge.exceptions import ConfigurationError
 
 LIBRARY = "rdkit 2025.9.6 (essai)"
 
@@ -73,7 +74,8 @@ def test_the_three_checks_run_in_order_and_none_is_skipped() -> None:
 
 
 def test_the_source_of_the_valence_verdict_must_be_named() -> None:
-    with pytest.raises(ValueError, match="source du verdict de valence"):
+    """Erreur nommée de `pepforge.exceptions` : le rapport ne montre jamais de trace Python."""
+    with pytest.raises(ConfigurationError, match="source du verdict de valence"):
         judge_fragment(_template(), valence_judged_by="  ")
 
 
@@ -158,3 +160,37 @@ def test_a_net_charge_that_does_not_match_fails_the_protonation_check() -> None:
     assert result.status is Status.FAIL
     assert "charge nette déclarée +2" in result.message
     assert "somme des charges formelles +0" in result.message
+
+
+def test_two_separate_pieces_fail_the_valence_check() -> None:
+    """Le message affirme « d'un seul tenant » : le contrôle le recalcule donc vraiment."""
+    template = _template()
+    cut = tuple(bond for bond in template.bonds if bond.pair != frozenset({"N", "CA"}))
+    result = check_valence(_unchecked(template, bonds=cut), valence_judged_by=LIBRARY)
+    assert result.status is Status.FAIL
+    assert "2 morceaux séparés" in result.message
+    assert "H1, H2, N" in result.message
+
+
+def test_a_bond_declared_twice_fails_the_valence_check() -> None:
+    template = _template()
+    doubled = (*template.bonds, TemplateBond("CA", "N", BondOrder.SINGLE))
+    result = check_valence(_unchecked(template, bonds=doubled), valence_judged_by=LIBRARY)
+    assert result.status is Status.FAIL
+    assert "liaison déclarée deux fois (CA–N)" in result.message
+
+
+def test_the_valence_message_lists_every_problem_at_once() -> None:
+    """Un contrôle ne s'arrête pas au premier écart : il les nomme tous."""
+    template = _template()
+    cut = tuple(bond for bond in template.bonds if bond.pair != frozenset({"N", "CA"}))
+    broken = _unchecked(
+        template,
+        atoms=(*template.atoms, TemplateAtom("CB", "C")),
+        bonds=(*cut, TemplateBond("CA", "C", BondOrder.SINGLE)),
+    )
+    result = check_valence(broken, valence_judged_by=LIBRARY)
+    assert result.status is Status.FAIL
+    assert "atome sans liaison (CB)" in result.message
+    assert "liaison déclarée deux fois (C–CA)" in result.message
+    assert "morceaux séparés" in result.message

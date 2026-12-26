@@ -45,7 +45,7 @@ import importlib.metadata
 import io as _io
 from collections.abc import Mapping, Sequence
 from contextlib import redirect_stderr
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 
@@ -188,6 +188,26 @@ class FragmentDeclaration:
             )
         if not self.atom_names:
             raise ConfigurationError("Lecture de fragment : aucun nom d'atome déclaré")
+        names = list(self.atom_names)
+        repeated = sorted({name for name in names if names.count(name) > 1})
+        if repeated:
+            raise ConfigurationError(
+                f"Lecture de fragment {self.code} : nom d'atome déclaré plusieurs fois "
+                f"({', '.join(repeated)}) — un nom par atome, dans l'ordre de l'entrée"
+            )
+        unknown = sorted(set(self.added_hydrogen_names) - set(names))
+        if unknown:
+            raise ConfigurationError(
+                f"Lecture de fragment {self.code} : hydrogènes déclarés sur des atomes qui ne "
+                f"sont pas nommés dans l'entrée ({', '.join(unknown)})"
+            )
+        added = [name for value in self.added_hydrogen_names.values() for name in value]
+        clashing = sorted(set(added) & set(names))
+        if clashing or len(set(added)) != len(added):
+            raise ConfigurationError(
+                f"Lecture de fragment {self.code} : nom d'hydrogène ajouté déjà employé "
+                f"({', '.join(clashing) or 'deux fois le même nom'})"
+            )
         if self.hydrogens is HydrogenDeclaration.EXPLICIT_IN_INPUT and self.added_hydrogen_names:
             raise ConfigurationError(
                 "Lecture de fragment : des noms d'hydrogènes ajoutés sont déclarés alors que "
@@ -268,6 +288,8 @@ def read_fragment(
         )
     digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
     messages = _Messages()
+    # La capture couvre **toute** la lecture : la sanitisation, mais aussi la kékulisation,
+    # l'ajout des hydrogènes et la lecture de la stéréochimie, qui écrivent aussi des messages.
     with messages:
         mol = _parse(source, fragment_format)
         if mol is None:
@@ -284,7 +306,8 @@ def read_fragment(
                 f"Fragment refusé par la sanitisation de {library_version()} "
                 f"(SHA-256 {digest}) : {error}"
             ) from error
-    reading = _build(mol, source, declaration, fragment_format, digest, messages.lines())
+        built = _build(mol, source, declaration, fragment_format, digest)
+    reading = replace(built, library_messages=messages.lines())
     if reading.library_messages:
         raise FragmentChemistryError(
             f"Fragment lu avec des messages de {library_version()} (SHA-256 {digest}) : "
@@ -304,10 +327,11 @@ def read_fragment_file(path: Path, declaration: FragmentDeclaration) -> Fragment
     text = path.read_text(encoding="utf-8")
     if suffix in {".mol", ".sdf"}:
         records = [block for block in text.split("$$$$") if block.strip()]
-        if suffix == ".sdf" and len(records) != 1:
+        if len(records) > 1:
             raise FragmentFormatError(
                 f"Fragment : {path.name} porte {len(records)} enregistrements ; un seul est "
-                "attendu (aucun n'est choisi à la place de l'utilisateur)"
+                "attendu (aucun n'est choisi à la place de l'utilisateur, quelle que soit "
+                "l'extension)"
             )
         return read_fragment(records[0] if records else text, declaration, FragmentFormat.MOLFILE)
     if suffix in {".smi", ".smiles"}:
@@ -341,8 +365,8 @@ def _build(
     declaration: FragmentDeclaration,
     fragment_format: FragmentFormat,
     digest: str,
-    messages: tuple[str, ...],
 ) -> FragmentReading:
+    """Construit la lecture ; les messages de la bibliothèque sont ajoutés par l'appelant."""
     perceptions: list[str] = []
     read_atoms = int(mol.GetNumAtoms())  # type: ignore[attr-defined]
     if len(declaration.atom_names) != read_atoms:
@@ -401,7 +425,6 @@ def _build(
         source_sha256=digest,
         perceptions=tuple(perceptions),
         stereo_source=stereo.source,
-        library_messages=messages,
     )
 
 
@@ -571,7 +594,10 @@ def _compare_stereo(declaration: FragmentDeclaration, perceived: PerceivedStereo
     if extra:
         raise FragmentChemistryError(
             f"Fragment {declaration.code} : centres stéréogènes déclarés et non perçus "
-            f"({', '.join(extra)})"
+            f"({', '.join(extra)}) — {library_version()} ne perçoit pas la configuration d'un "
+            "azote pyramidal (inversion de l'amine), alors qu'un soufre de sulfoxyde l'est. "
+            "Pour un azote de résidu aza, la configuration est une mesure (barrière "
+            "d'inversion, étape 11D), pas une déclaration que cette lecture puisse confirmer"
         )
     for name, tag in perceived.tags.items():
         center = declared[name]

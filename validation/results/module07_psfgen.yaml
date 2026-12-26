@@ -1,7 +1,7 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: a2f17c792bad01d95c22570f1c3510771f60deb6
+  commit: 5638bb2ab376d769c2ce69d602c01a3c4c47e5c6
   working_tree_modified: []
   expected_table: validation/data/module07_psfgen_expected.yaml
   expected_table_sha256: 127f3ee106d9855632c7c1461d3b94591130565b1bd8ed3258500cdf84404181
@@ -19,7 +19,7 @@ cases:
   - 39
   - 47
   - 5
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -38,7 +38,7 @@ cases:
   - 48
   - 58
   - 10
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -57,7 +57,7 @@ cases:
   - 66
   - 91
   - 10
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -76,7 +76,7 @@ cases:
   - 139
   - 199
   - 14
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -95,7 +95,7 @@ cases:
   - 120
   - 170
   - 16
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -114,7 +114,7 @@ cases:
   - 50
   - 66
   - 6
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -133,7 +133,7 @@ cases:
   - 69
   - 93
   - 14
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -152,7 +152,7 @@ cases:
   - 67
   - 89
   - 16
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -171,7 +171,7 @@ cases:
   - 34
   - 43
   - 3
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -190,7 +190,7 @@ cases:
   - 106
   - 146
   - 16
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -209,7 +209,7 @@ cases:
   - 97
   - 135
   - 11
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -228,7 +228,7 @@ cases:
   - 54
   - 64
   - 8
-  psfgen: 'relecture : 15 contrôles conformes'
+  psfgen: 'relecture : 16 contrôles conformes'
   tool_versions:
     top_all36_prot.rtf_sha256: 671b23bbffd9fb746ff3ce2b595b3d1fb4450923395f47ed7e2f65e6c8943199
     par_all36m_prot.prm_sha256: a1209a63aadbe00beb59566e533cdfa16956707ae6ef589bde0f1b8fca125984
@@ -313,7 +313,7 @@ checks:
 - check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 1 H-GGG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -423,7 +423,7 @@ checks:
 - check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 2 Ac-GGG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -533,7 +533,7 @@ checks:
 - check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 3 Ac-GPG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -644,7 +644,7 @@ checks:
 - check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 4 Ac-KDEY-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -755,7 +755,7 @@ checks:
 - check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 5 Ac-EEEE-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -865,7 +865,7 @@ checks:
 - check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 6 H-GDG-OH pH 2.0 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -975,7 +975,7 @@ checks:
 - check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 7 Ac-GHG-NH2 pH 5.0 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -1085,7 +1085,7 @@ checks:
 - check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 8 Ac-GHG-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -1193,7 +1193,7 @@ checks:
 - check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 9 H-CG-OH pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -1305,7 +1305,7 @@ checks:
 - check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 10 Ac-RGDS-NH2 pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -1417,7 +1417,7 @@ checks:
 - check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 11 H-RGDS-OH pH 7.4 (alpha_helix) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null
@@ -1527,7 +1527,7 @@ checks:
 - check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : passage psfgen et relecture conformes'
   ok: true
   detail:
-  - 'relecture : 15 contrôles conformes'
+  - 'relecture : 16 contrôles conformes'
 - check: 'cas 12 Ac-GGG-NHMe pH 7.4 (extended) : .psf relu par ce script : atoms_per_residue'
   ok: true
   detail: null

@@ -321,8 +321,97 @@ def test_a_net_charge_that_disagrees_with_the_chain_is_refused() -> None:
 
 
 def test_a_wrong_number_of_declared_names_is_refused() -> None:
-    declaration = _aza_declaration(atom_names=("N", "NX", "CB"))
+    declaration = _aza_declaration(
+        atom_names=("N", "NX", "CB"),
+        added_hydrogen_names={"N": ("H1", "H2"), "CB": ("HB1", "HB2", "HB3")},
+    )
     with pytest.raises(ConfigurationError, match="noms d'atomes déclarés pour"):
+        read_fragment(AZA_ALANINE, declaration, FragmentFormat.SMILES)
+
+
+def test_a_duplicate_declared_atom_name_is_refused() -> None:
+    """Sans ce refus, deux atomes de même nom cassaient le nommage des hydrogènes."""
+    with pytest.raises(ConfigurationError, match="nom d'atome déclaré plusieurs fois"):
+        _aza_declaration(atom_names=("N", "NX", "CB", "CB", "C", "O", "OXT"))
+
+
+def test_hydrogens_declared_on_an_atom_that_is_not_named_are_refused() -> None:
+    with pytest.raises(ConfigurationError, match="atomes qui ne sont pas nommés"):
+        _aza_declaration(
+            added_hydrogen_names={
+                "N": ("H1", "H2"),
+                "CB": ("HB1", "HB2", "HB3"),
+                "CA": ("HA1", "HA2"),
+                "OXT": ("HXT",),
+                "CG": ("HG1",),
+            }
+        )
+
+
+def test_a_hydrogen_name_that_repeats_an_atom_name_is_refused() -> None:
+    with pytest.raises(ConfigurationError, match="nom d'hydrogène ajouté déjà employé"):
+        _aza_declaration(
+            added_hydrogen_names={
+                "N": ("H1", "OXT"),
+                "CB": ("HB1", "HB2", "HB3"),
+                "CA": ("HA1", "HA2"),
+                "OXT": ("HXT",),
+            }
+        )
+
+
+def test_a_multi_record_mol_is_refused_like_an_sdf(tmp_path: Path) -> None:
+    """Un SDF enregistré en `.mol` ne doit pas être lu comme sa première molécule."""
+    path = tmp_path / "deux.mol"
+    block = ALANINE_2D.read_text(encoding="utf-8")
+    path.write_text(f"{block}$$$$\n{block}$$$$\n", encoding="utf-8")
+    with pytest.raises(FragmentFormatError, match="2 enregistrements"):
+        read_fragment_file(path, _alanine_declaration())
+
+
+def test_a_pyramidal_center_with_three_substituents_is_readable() -> None:
+    """Un sulfoxyde : trois substituants et un doublet, donc un centre déclarable.
+
+    L'azote substitué d'un résidu aza est du même type (CLAUDE.md : « l'azote
+    substitué est pyramidal, donc formellement stéréogène »). Sans les centres à
+    trois voisins, un tel fragment était illisible : la lecture refusait un centre
+    perçu que la déclaration ne pouvait pas porter.
+    """
+    declaration = FragmentDeclaration(
+        code="MSOT",
+        label="éthyl méthyl sulfoxyde (fragment d'essai)",
+        atom_names=("CE", "SD", "OD", "CG", "CB"),
+        anchors=(
+            TemplateAnchor(AnchorSite.N, "CB", ()),
+            TemplateAnchor(AnchorSite.C, "CE", ()),
+        ),
+        net_charge=0,
+        hydrogens=HydrogenDeclaration.IMPLICIT_FROM_FORMAT,
+        aromaticity=AromaticityDeclaration.NONE_EXPECTED,
+        added_hydrogen_names={
+            "CE": ("HE1", "HE2", "HE3"),
+            "CG": ("HG1", "HG2"),
+            "CB": ("HB1", "HB2", "HB3"),
+        },
+        stereo_centers=(StereoCenter("SD", ("CE", "OD", "CG"), StereoTag.COUNTERCLOCKWISE),),
+    )
+    reading = read_fragment("C[S@](=O)CC", declaration, FragmentFormat.SMILES)
+    assert reading.template.stereo_centers[0].neighbors == ("CE", "OD", "CG")
+    assert reading.stereo_source is StereoSource.SMILES_TAGS
+
+
+def test_a_pyramidal_nitrogen_cannot_be_declared_at_reading_time() -> None:
+    """Limitation de 11A, à dire à Firas : RDKit ne perçoit pas la configuration d'un azote.
+
+    L'azote substitué d'un résidu aza est pyramidal, donc formellement stéréogène,
+    mais la bibliothèque n'en perçoit pas la configuration (inversion de l'amine) —
+    mesuré sur `CC[N@](C)N`, dont aucun centre n'est perçu. Déclarer ce centre est
+    donc refusé, et le message renvoie à la mesure de 11D.
+    """
+    declaration = _aza_declaration(
+        stereo_centers=(StereoCenter("NX", ("N", "CB", "CA"), StereoTag.CLOCKWISE),)
+    )
+    with pytest.raises(FragmentChemistryError, match="azote pyramidal"):
         read_fragment(AZA_ALANINE, declaration, FragmentFormat.SMILES)
 
 

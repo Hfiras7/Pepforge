@@ -179,3 +179,22 @@ def test_the_reread_catches_a_difference_that_is_not_the_truncation(tmp_path: Pa
     assert result.passed is False
     assert "HSD dans renomme.pdb, ASN dans renomme.psf" in result.message
     assert "troncature" not in result.message
+
+
+def test_the_reread_sees_a_difference_on_a_single_atom_of_a_residue(tmp_path: Path) -> None:
+    """Une comparaison par numéro de résidu ne verrait que le dernier atome du résidu."""
+    psf = tmp_path / "un_atome.psf"
+    psf.write_text(NQ_PSF.read_text(encoding="ascii"), encoding="ascii")
+    lines = NQ_PDB.read_text(encoding="ascii").splitlines()
+    changed = False
+    for index, line in enumerate(lines):
+        if line.startswith("ATOM") and line[17:21].strip() == "ASN" and not changed:
+            lines[index] = line[:17] + "HSD " + line[21:]
+            changed = True
+    assert changed
+    pdb = tmp_path / "un_atome.pdb"
+    pdb.write_text("\n".join(lines) + "\n", encoding="ascii")
+    result = _findings(psf, pdb)["reread.pdb_residue_names"]
+    assert result.passed is False
+    assert "1 écart(s)" in result.message
+    assert "atome CAY" in result.message

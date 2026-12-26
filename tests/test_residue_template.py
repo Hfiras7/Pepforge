@@ -168,6 +168,7 @@ def _replace(**changes: object) -> ResidueTemplate:
         "anchors": template.anchors,
         "net_charge": template.net_charge,
         "stereo_centers": template.stereo_centers,
+        "provenance": dict(template.provenance),
     }
     values.update(changes)
     return ResidueTemplate(**values)  # type: ignore[arg-type]
@@ -263,9 +264,23 @@ def test_a_stereo_center_whose_neighbours_are_not_its_bonds_is_refused() -> None
         _replace(stereo_centers=(center,))
 
 
-def test_a_stereo_center_needs_four_neighbours() -> None:
-    with pytest.raises(PeptideModelError, match="3 voisins déclarés"):
-        StereoCenter("CA", ("N", "HA1", "HA2"), StereoTag.CLOCKWISE)
+def test_a_stereo_center_needs_three_or_four_neighbours() -> None:
+    """Trois pour un centre pyramidal à doublet (azote aza, soufre de sulfoxyde), quatre sinon."""
+    assert len(StereoCenter("NX", ("N", "CB", "CA"), StereoTag.CLOCKWISE).neighbors) == 3
+    with pytest.raises(PeptideModelError, match="2 voisins déclarés"):
+        StereoCenter("CA", ("N", "HA1"), StereoTag.CLOCKWISE)
+    with pytest.raises(PeptideModelError, match="5 voisins déclarés"):
+        StereoCenter("CA", ("N", "HA1", "HA2", "C", "O"), StereoTag.CLOCKWISE)
+
+
+def test_a_pyramidal_center_of_three_bonds_is_accepted_by_the_template() -> None:
+    """Le template porte un centre à trois voisins quand l'atome a trois liaisons."""
+    template = _glycine_like()
+    with_center = _replace(
+        stereo_centers=(StereoCenter("N", ("H1", "H2", "CA"), StereoTag.COUNTERCLOCKWISE),)
+    )
+    assert with_center.stereo_centers[0].neighbors == ("H1", "H2", "CA")
+    assert template.neighbors_of("N") == ("H1", "H2", "CA")
 
 
 def test_a_malformed_atom_name_is_refused() -> None:
@@ -315,3 +330,14 @@ def test_the_template_module_names_no_force_field_parameter() -> None:
 def test_the_bond_order_has_no_aromatic_value() -> None:
     """L'aromaticité est une perception : elle n'entre jamais dans un template."""
     assert [str(order) for order in BondOrder] == ["single", "double", "triple"]
+
+
+def test_the_provenance_is_read_only_and_outside_equality() -> None:
+    """Le rapport lit la provenance : rien ne doit pouvoir la réécrire après coup."""
+    first = _replace(provenance={"format": "smiles", "sha256": "a" * 64})
+    second = _replace(provenance={"format": "molfile", "sha256": "b" * 64})
+    assert first == second  # même chimie, deux lectures : des templates égaux
+    assert hash(first) == hash(second)
+    with pytest.raises(TypeError):
+        first.provenance["sha256"] = "c" * 64  # type: ignore[index]
+    assert first.provenance["sha256"] == "a" * 64
