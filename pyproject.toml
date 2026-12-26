@@ -78,10 +78,14 @@ packages = ["pepforge"]
 # parameter with a default » et « Duplicate parameter "structstd" », `Found 2 errors in 1
 # file (errors prevented further checking)`, jobs Windows 3.11 et 3.13 ; les roues Linux
 # du même numéro de version n'ont pas cette ligne, les stubs étant engendrés par
-# plateforme). Sans ce réglage, mypy s'arrête sur ce fichier tiers et ne contrôle plus
-# rien. PepForge n'accepte de toute façon aucun type de RDKit (voir ci-dessus).
+# plateforme). Sans ces réglages, mypy s'arrête sur ce fichier tiers et ne contrôle plus
+# rien. `follow_imports` seul n'y suffit pas : par défaut il ne s'applique pas aux fichiers
+# `.pyi`, d'où `follow_imports_for_stubs` (défaut reproduit ici en injectant la ligne fautive
+# dans les stubs Linux, puis corrigé, puis stubs restaurés). PepForge n'accepte de toute
+# façon aucun type de RDKit (voir ci-dessus) : `io/fragment.py` annote `object` et convertit.
 [[tool.mypy.overrides]]
 module = ["rdkit.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
+follow_imports_for_stubs = true
 

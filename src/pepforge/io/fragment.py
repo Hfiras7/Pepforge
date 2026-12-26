@@ -48,6 +48,7 @@ from contextlib import redirect_stderr
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
+from typing import cast
 
 from rdkit import Chem, rdBase
 
@@ -376,10 +377,15 @@ def read_fragment_file(path: Path, declaration: FragmentDeclaration) -> Fragment
 
 
 def _parse(source: str, fragment_format: FragmentFormat) -> object | None:
-    """Analyse sans sanitisation, pour obtenir le motif d'échec ; la sanitisation suit."""
+    """Analyse sans sanitisation, pour obtenir le motif d'échec ; la sanitisation suit.
+
+    Le type de retour est `object` : PepForge n'accepte aucun type de RDKit (voir
+    `ACCEPTED_FROM_RDKIT`), et `cast` le dit explicitement plutôt que de laisser
+    remonter un `Any`.
+    """
     if fragment_format is FragmentFormat.SMILES:
-        return Chem.MolFromSmiles(source, sanitize=False)
-    return Chem.MolFromMolBlock(source, sanitize=False, removeHs=False)
+        return cast("object | None", Chem.MolFromSmiles(source, sanitize=False))
+    return cast("object | None", Chem.MolFromMolBlock(source, sanitize=False, removeHs=False))
 
 
 def _joined(lines: Sequence[str]) -> str:
