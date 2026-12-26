@@ -18,6 +18,7 @@ classifiers = [
 dependencies = [
     "pyyaml>=6.0",
     "gemmi>=0.7.5,<0.8",
+    "rdkit>=2024.3,<2026.1",
 ]
 
 [project.optional-dependencies]
@@ -66,4 +67,11 @@ python_version = "3.11"
 strict = true
 mypy_path = "src"
 packages = ["pepforge"]
+
+# RDKit ne livre pas de marqueur `py.typed` (gemmi, lui, en livre un). L'exception est
+# limitée à ce paquet : `src/pepforge/io/fragment.py`, le seul fichier qui l'importe,
+# convertit chaque valeur rendue (`int`, `str`, `bool`) avant de la garder.
+[[tool.mypy.overrides]]
+module = ["rdkit.*"]
+ignore_missing_imports = true
 

@@ -106,6 +106,47 @@ class ChemistryError(PepForgeError):
     """Incohérence chimique (valence, stéréochimie, charge nette inattendue...)."""
 
 
+class FragmentChemistryError(ChemistryError):
+    """La chimie d'un fragment lu (SMILES, MOL/SDF) est incohérente.
+
+    Levée par `io.fragment` quand la bibliothèque de lecture refuse le fragment
+    (valence impossible, cycle aromatique non kékulisable) ou quand ce qui est lu
+    contredit la déclaration de l'appelant (charge nette, centre stéréogène).
+    Le message reprend tel quel le motif rendu par la bibliothèque, avec sa
+    version, et ne tente aucun rattrapage.
+    """
+
+
+class FragmentFormatError(PepForgeError):
+    """Le texte ou le fichier d'un fragment n'est pas lisible dans le format déclaré.
+
+    Chaîne SMILES mal formée, bloc MOL illisible, fichier `.sdf` à plusieurs
+    enregistrements (aucun n'est choisi à la place de l'utilisateur), extension
+    non reconnue. Le motif rendu par la bibliothèque de lecture est repris tel quel.
+    """
+
+
+class FragmentPerceptionError(FragmentChemistryError):
+    """Un fragment lu demande une perception que PepForge n'accepte pas en silence.
+
+    Hydrogène implicite, aromaticité perçue, stéréochimie déduite d'une structure
+    2D : chacune est relevée et soumise à une déclaration explicite de l'appelant
+    (`io.fragment`). Sans cette déclaration, la lecture est refusée plutôt
+    qu'acceptée avec une hypothèse.
+    """
+
+
+class ResidueNameTooLongError(PepForgeError):
+    """Un nom de résidu dépasse la longueur que les fichiers écrits peuvent porter.
+
+    Mesure de M11.0 sur le psfgen figé : un nom plus long est accepté par
+    `writepsf`, mais `writepdb` le **tronque silencieusement** à quatre
+    caractères (code 0, aucun avertissement). L'écriture refuse donc le nom au
+    lieu de produire deux fichiers discordants (prévention) ; la relecture
+    compare les deux fichiers (détection).
+    """
+
+
 class MissingParameterError(PepForgeError):
     """Un paramètre de champ de force est absent pour un résidu ou un fragment."""
 

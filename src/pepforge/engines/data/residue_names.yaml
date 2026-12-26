@@ -1,0 +1,34 @@
+# Longueur des noms de résidus que les fichiers écrits par PepForge peuvent porter.
+#
+# Ce n'est pas une convention choisie : c'est une limite MESURÉE sur l'outil figé,
+# rapportée ici avec sa mesure. Le nom d'un résidu voyage dans deux fichiers
+# produits par psfgen à partir des mêmes entrées, le `.psf` X-PLOR et le `.pdb` ;
+# un nom plus long que la limite reste entier dans le premier et est tronqué sans
+# un mot dans le second, ce qui laisse deux fichiers discordants.
+#
+# PepForge refuse donc un nom trop long AVANT d'écrire (prévention, erreur nommée
+# `ResidueNameTooLongError`), et compare les noms des deux fichiers à la relecture
+# (détection, contrôle `reread.pdb_residue_names`). Les deux sont au catalogue des
+# défaillances silencieuses (docs/ARCHITECTURE.md, section 17.2).
+version: 1
+
+max_length: 4
+max_length_source: >-
+  Mesuré le 26 décembre 2026 (étape 11, M11.0, section 8) sur le psfgen 2.0 livré avec
+  NAMD 3.0.3 multicore Linux-x86_64, le binaire figé pour la thèse (SHA-256 contrôlé,
+  docs/etape-07/m7.0/outils-SHA256SUMS.txt) : un `RESI` de trois à huit caractères est
+  accepté et le `.psf` X-PLOR le garde entier en décalant les colonnes suivantes, mais
+  `writepdb` le tronque à quatre caractères — code de retour 0, aucun avertissement,
+  journal terminé par « Info: pdb file complete. ». Cinquième défaillance silencieuse de
+  la série mesurée sur psfgen et NAMD depuis M7.0.
+
+pdb_columns: >-
+  Colonnes 18 à 21 de la ligne `ATOM` du `.pdb` écrit par psfgen : quatre caractères, le
+  quatrième empiétant sur la colonne du code d'insertion du format PDB. PepForge écrit ses
+  propres entrées dans le même champ (`engines/psfgen.py`), d'où la même limite.
+
+toppar_names: >-
+  Les 64 `RESI` et `PRES` du toppar figé (`forcefields/data/charmm36m/`) tiennent tous dans
+  la limite : 41 de trois caractères, 21 de quatre, 2 de deux (relevé de M11.0, section 8).
+  Un nom nouveau (résidu aza-β³, étape 11C) doit donc tenir dans quatre caractères ET ne
+  pas reprendre un de ces 64 noms.

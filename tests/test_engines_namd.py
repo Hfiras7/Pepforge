@@ -349,7 +349,7 @@ def test_read_psfgen_pdb() -> None:
 
 def test_reread_conform_on_m7_0_outputs() -> None:
     findings = _findings("Ac-GGG-NHMe", ERRORS / "gggnme.psf", ERRORS / "gggnme_out.pdb")
-    assert len(findings) == 15
+    assert len(findings) == 16
     assert _failed(findings) == set()
 
 
@@ -459,12 +459,21 @@ def test_duplicate_atom_named(tmp_path: Path) -> None:
 
 
 def test_residue_name_changed_caught(tmp_path: Path) -> None:
-    """R08 : un nom de résidu relu différent du RESI attendu."""
+    """R08 : un nom de résidu relu différent du `RESI` attendu.
+
+    Depuis l'étape 11A, le même défaut fait échouer **deux** contrôles : la comparaison
+    à la topologie attendue (`reread.residue_names`) et celle des deux fichiers produits
+    (`reread.pdb_residue_names`), qui voit le `.pdb` rester sur `GLY`. Les deux sources
+    sont gardées exprès (« un même défaut peut faire échouer plusieurs contrôles », M7.2b).
+    """
     text = (ERRORS / "gggnme.psf").read_text(encoding="ascii")
     target = tmp_path / "x.psf"
     target.write_text(text.replace(" P    2    GLY ", " P    2    ALA "), encoding="ascii")
     findings = _findings("Ac-GGG-NHMe", target, ERRORS / "gggnme_out.pdb")
-    assert _failed(findings) == {"reread.residue_names"}
+    assert _failed(findings) == {"reread.residue_names", "reread.pdb_residue_names"}
+    assert "GLY dans gggnme_out.pdb, ALA dans x.psf" in (
+        findings["reread.pdb_residue_names"].message
+    )
 
 
 def test_atom_type_changed_caught(tmp_path: Path) -> None:
@@ -1174,7 +1183,7 @@ def test_conform_outputs_reread_charge_and_count(
     )
     assert isinstance(files, EngineFiles)
     assert files.atom_count == 33 and files.net_charge == 0.0
-    assert files.notes == ("relecture : 15 contrôles conformes",)
+    assert files.notes == ("relecture : 16 contrôles conformes",)
     assert files.files["topology"] == tmp_path / OUTPUT_PSF
 
 
@@ -1283,6 +1292,6 @@ def test_psfgen_real_run(tmp_path: Path, sequence: str, conformation: str) -> No
     files = NamdWriter(toolchain).write_topology(
         _structure(sequence, conformation), _parameters(sequence), tmp_path
     )
-    assert files.notes == ("relecture : 15 contrôles conformes",)
+    assert files.notes == ("relecture : 16 contrôles conformes",)
     assert files.atom_count == len(_expected(sequence).atoms)
     assert files.tool_versions["psfgen_banner_read"].startswith("PSFGEN 2.0 from NAMD 3.0.3")

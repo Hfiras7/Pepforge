@@ -9,6 +9,13 @@ from pepforge.checks.base import (
     not_verified,
     run_checks,
 )
+from pepforge.checks.fragment_checks import (
+    FRAGMENT_CHECKS,
+    check_protonation,
+    check_stereochemistry,
+    check_valence,
+    judge_fragment,
+)
 from pepforge.checks.inventory import (
     CHARGE_TOLERANCE,
     Inventory,
@@ -44,6 +51,7 @@ __all__ = [
     "CHARGE_TOLERANCE",
     "COMPLEX_ONLY",
     "CONTROLS",
+    "FRAGMENT_CHECKS",
     "NAMD_OPTION",
     "OUTSIDE_CATALOGUE_DETAIL",
     "OUTSIDE_CATALOGUE_NOTE",
@@ -59,9 +67,13 @@ __all__ = [
     "LevelVerdict",
     "Status",
     "audit",
+    "check_protonation",
+    "check_stereochemistry",
+    "check_valence",
     "compare",
     "expected_from_peptide",
     "failures",
+    "judge_fragment",
     "level_verdict",
     "not_applicable",
     "not_verified",
