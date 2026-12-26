@@ -333,8 +333,13 @@ def _read_text(path: Path) -> str:
         return path.read_text(encoding="utf-8")
     except FileNotFoundError as error:
         raise FragmentFormatError(f"Fragment : fichier introuvable : {path}") from error
-    except IsADirectoryError as error:
-        raise FragmentFormatError(f"Fragment : {path} est un répertoire") from error
+    except (IsADirectoryError, PermissionError) as error:
+        # Un répertoire lève `IsADirectoryError` sous Linux et `PermissionError` sous
+        # Windows (mesuré sur notre CI, jobs Windows 3.11 et 3.13) : le cas est reconnu
+        # par la question posée au système de fichiers, jamais par le type d'exception.
+        if path.is_dir():
+            raise FragmentFormatError(f"Fragment : {path} est un répertoire") from error
+        raise FragmentFormatError(f"Fragment : {path} illisible : {error}") from error
     except OSError as error:  # pragma: no cover - dépend du système de fichiers
         raise FragmentFormatError(f"Fragment : {path} illisible : {error}") from error
     except UnicodeDecodeError as error:
