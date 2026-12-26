@@ -165,7 +165,12 @@ def check_stereochemistry(template: ResidueTemplate) -> CheckResult:
                 "un centre déclaré"
             ),
             details={
-                "portée": "aucun centre déclaré : le contrôle ne dit rien d'un centre absent",
+                "portée": (
+                    "aucun centre déclaré : le contrôle ne dit rien d'un centre absent. Qu'il "
+                    "n'y en ait pas d'oublié ne vient pas d'ici mais de la lecture, qui refuse "
+                    "un centre perçu et non déclaré (`FragmentPerceptionError`, "
+                    "`io/fragment.py`) ; sans elle, ce `PASS` ne vaudrait pas verdict"
+                ),
                 "centres_déclarés": "0",
             },
         )

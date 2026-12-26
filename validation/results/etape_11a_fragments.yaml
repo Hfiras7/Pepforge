@@ -1,0 +1,690 @@
+provenance:
+  script: validation/etape_11a_fragments.py
+  declaration: validation/data/etape_11a_fragments_declaration.yaml
+  declaration_sha256: 75f97c38623096106a8131ac4eea389e5d7b0551bc67f69bd766c23f208d9c0a
+  ccd_provenance: src/pepforge/residues/data/ccd/provenance.md
+  rdkit: rdkit 2025.9.6
+  python: 3.13.18
+  platform: Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39
+  head: 1730fc6ad71f3948ea79cff327363fc02c8f3711
+  modified_paths:
+  - validation/data/etape_11a_fragments_declaration.yaml
+  - validation/etape_11a_fragments.py
+  - validation/results/etape_11a_fragments.yaml
+basis: molécule d'acide aminé libre = composant du CCD avec tous ses atomes, atomes
+  partants compris ; topologie seule (éléments, liaisons, ordres de Kekulé, charges
+  formelles, comptes, atomes partants)
+residues:
+- code: ALA
+  atomes: 13
+  atomes_lourds: 6
+  liaisons: 12
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 6d32b34d4f7b3ddf0cd3dff3f98ddaf7649bc5303ff9a8bd95ba62283f47a1ca
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '7 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB1, HB2, HB3, N → H, H2, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: ARG
+  atomes: 27
+  atomes_lourds: 12
+  liaisons: 26
+  charge_nette: 1
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 191c437cfa501e0a87d275ca3d39974a1a9c8dc704df61bfc442a4c314e196ac
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '15 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CD → HD2, HD3, CG → HG2, HG3, N → H,
+    H2, NE → HE, NH1 → HH11, HH12, NH2 → HH21, HH22, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: ASN
+  atomes: 17
+  atomes_lourds: 9
+  liaisons: 16
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 81491bbdb49f96e2945192c07510324d206298d3479029b76defba2ed6ab2dc7
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '8 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, N → H, H2, ND2 → HD21, HD22, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: ASP
+  atomes: 16
+  atomes_lourds: 9
+  liaisons: 15
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 82c4a2d0b5eda0a32c36f106f0bb00edbc5bc51172db414fdc494025b7b8c858
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '7 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, N → H, H2, OD2 → HD2, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: CYS
+  atomes: 14
+  atomes_lourds: 7
+  liaisons: 13
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: b28c79381f9f41fe57a9e97468fc8101d5fd1064272a22da1eed6d05d27a24cc
+  note_sans_verdict_cip:
+    rdkit:
+      CA: R
+    ccd_pdbx_stereo_config:
+      CA: R
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '7 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, N → H, H2, OXT → HXT, SG → HG'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: GLN
+  atomes: 20
+  atomes_lourds: 10
+  liaisons: 19
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: b542ea5c013fbe0c7acee8e3f42d5dc4e392bd16c0aa545edbf6cb3c335ca30f
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '10 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CG → HG2, HG3, N → H, H2, NE2 → HE21,
+    HE22, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: GLU
+  atomes: 19
+  atomes_lourds: 10
+  liaisons: 18
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 99fa19054d31b07e7101b33ad9cc847cc6a209da60de279aed5e6a9236bb6da4
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '9 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CG → HG2, HG3, N → H, H2, OE2 → HE2,
+    OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: GLY
+  atomes: 10
+  atomes_lourds: 5
+  liaisons: 9
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: c49458946b0ebc057db6ad0a4e1557a1caaed4c80a203accd458efddccbf92ff
+  note_sans_verdict_cip:
+    rdkit: {}
+    ccd_pdbx_stereo_config: {}
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '5 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA2, HA3, N → H, H2, OXT → HXT'
+- code: HIS
+  atomes: 21
+  atomes_lourds: 11
+  liaisons: 21
+  charge_nette: 1
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 89355e09d9c622dd514738e559d7a75ab0a1659df9a179978e88e1a44704a46f
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - 5 liaisons perçues aromatiques par rdkit 2025.9.6, écrites sous forme de Kekulé
+    ; le template ne porte aucun ordre « aromatique »
+  - '10 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CD2 → HD2, CE1 → HE1, N → H, H2, ND1
+    → HD1, NE2 → HE2, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: ILE
+  atomes: 22
+  atomes_lourds: 9
+  liaisons: 21
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 8166adcc6acb4661f4a167b0a4295879612dfad3f1a6b6f1b7bd0589c5bded93
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+      CB: S
+    ccd_pdbx_stereo_config:
+      CA: S
+      CB: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '13 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB, CD1 → HD11, HD12, HD13, CG1 → HG12, HG13,
+    CG2 → HG21, HG22, HG23, N → H, H2, OXT → HXT'
+  - '2 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise, CB clockwise ;
+    voisins dans l''ordre de l''entrée : CA [N, CB, C, HA], CB [CA, CG2, CG1, HB])
+    ; provenance : smiles_tags'
+- code: LEU
+  atomes: 22
+  atomes_lourds: 9
+  liaisons: 21
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: fc56e022bc8baa25dc6e543b2c46664e365779aa1dda9831576fdf10b30ab84b
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '13 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CD1 → HD11, HD12, HD13, CD2 → HD21,
+    HD22, HD23, CG → HG, N → H, H2, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: LYS
+  atomes: 25
+  atomes_lourds: 10
+  liaisons: 24
+  charge_nette: 1
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 318a0f6fa8f98682b35e1793517d5b683b9045c1e6174bc564b7d43e07e4c07c
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '15 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CD → HD2, HD3, CE → HE2, HE3, CG → HG2,
+    HG3, N → H, H2, NZ → HZ1, HZ2, HZ3, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: MET
+  atomes: 20
+  atomes_lourds: 9
+  liaisons: 19
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: a89adea8738d069b0a7bb0c3efc26b362dcc624ef9abd3b3f4bfaedd785f3afd
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '11 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CE → HE1, HE2, HE3, CG → HG2, HG3, N
+    → H, H2, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: PHE
+  atomes: 23
+  atomes_lourds: 12
+  liaisons: 23
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 002c626d24aec78fd622459d4f4470c682c7c3f9f97d32414fec4313d780496e
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - 6 liaisons perçues aromatiques par rdkit 2025.9.6, écrites sous forme de Kekulé
+    ; le template ne porte aucun ordre « aromatique »
+  - '11 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CD1 → HD1, CD2 → HD2, CE1 → HE1, CE2
+    → HE2, CZ → HZ, N → H, H2, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: PRO
+  atomes: 17
+  atomes_lourds: 8
+  liaisons: 17
+  charge_nette: 0
+  atomes_partants:
+  - H
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 08674e4d60bc40ad5702b8de6e5e4abb66c2bbb603832c021c31194f4b4e593c
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '9 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CD → HD2, HD3, CG → HG2, HG3, N → H,
+    OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [CB, C, N, HA]) ; provenance : smiles_tags'
+- code: SER
+  atomes: 14
+  atomes_lourds: 7
+  liaisons: 13
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 46db0296a07732854d2c3ca67ed0f74f4c82ddc5698d0e59f433039a5d7c88a0
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '7 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, N → H, H2, OG → HG, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: THR
+  atomes: 17
+  atomes_lourds: 8
+  liaisons: 16
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: feb75dfac5bfcc7045de7a75a31575f3bf3e5b411716a06e92712924759dd554
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+      CB: R
+    ccd_pdbx_stereo_config:
+      CA: S
+      CB: R
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '9 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB, CG2 → HG21, HG22, HG23, N → H, H2, OG1 → HG1,
+    OXT → HXT'
+  - '2 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise, CB clockwise ;
+    voisins dans l''ordre de l''entrée : CA [N, CB, C, HA], CB [CA, CG2, OG1, HB])
+    ; provenance : smiles_tags'
+- code: TRP
+  atomes: 27
+  atomes_lourds: 15
+  liaisons: 28
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé:
+  - 'CD2–CE2 : single lu, double au CCD'
+  - 'CD2–CE3 : double lu, single au CCD'
+  - 'CE2–CZ2 : double lu, single au CCD'
+  - 'CE3–CZ3 : single lu, double au CCD'
+  - 'CH2–CZ2 : single lu, double au CCD'
+  - 'CH2–CZ3 : double lu, single au CCD'
+  écarts: []
+  sha256_cif: 4cea7e281ee404f3e72fc20d3ba98064373cdd9309a7f5c75479a04c4b6e36d6
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - 10 liaisons perçues aromatiques par rdkit 2025.9.6, écrites sous forme de Kekulé
+    ; le template ne porte aucun ordre « aromatique »
+  - '12 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CD1 → HD1, CE3 → HE3, CH2 → HH2, CZ2
+    → HZ2, CZ3 → HZ3, N → H, H2, NE1 → HE1, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: TYR
+  atomes: 24
+  atomes_lourds: 13
+  liaisons: 24
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: fa0ef32f9d623e087a527b0a146c0494a5a656037c6448d956072dd2406fa554
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - 6 liaisons perçues aromatiques par rdkit 2025.9.6, écrites sous forme de Kekulé
+    ; le template ne porte aucun ordre « aromatique »
+  - '11 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB2, HB3, CD1 → HD1, CD2 → HD2, CE1 → HE1, CE2
+    → HE2, N → H, H2, OH → HH, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+- code: VAL
+  atomes: 19
+  atomes_lourds: 8
+  liaisons: 18
+  charge_nette: 0
+  atomes_partants:
+  - H2
+  - HXT
+  - OXT
+  équivalences_de_kekulé: []
+  écarts: []
+  sha256_cif: 9c3c807970c817b1e1a4b43164db91a5bf1e7bf438b3269c5649f6ce84d4c0ed
+  note_sans_verdict_cip:
+    rdkit:
+      CA: S
+    ccd_pdbx_stereo_config:
+      CA: S
+    accord: true
+    portée: 'note, sans verdict : les lettres ne sont pas comparées (elles dépendent
+      des priorités CIP, pas de la configuration) ; la configuration est jugée après
+      construction 3D par structure.chirality'
+  perceptions:
+  - '11 hydrogènes implicites du format rendus explicites par rdkit 2025.9.6, nommés
+    par déclaration : CA → HA, CB → HB, CG1 → HG11, HG12, HG13, CG2 → HG21, HG22,
+    HG23, N → H, H2, OXT → HXT'
+  - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
+    l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+checks:
+- check: 'ALA : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'ALA : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'ARG : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'ARG : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'ASN : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'ASN : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'ASP : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'ASP : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'CYS : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'CYS : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'GLN : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'GLN : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'GLU : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'GLU : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'GLY : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'GLY : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'HIS : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'HIS : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'ILE : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'ILE : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'LEU : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'LEU : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'LYS : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'LYS : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'MET : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'MET : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'PHE : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'PHE : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'PRO : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'PRO : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'SER : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'SER : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'THR : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'THR : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'TRP : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'TRP : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'TYR : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'TYR : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+- check: 'VAL : lecture du fragment'
+  ok: true
+  observed: rdkit 2025.9.6
+- check: 'VAL : topologie identique au composant du CCD'
+  ok: true
+  observed: aucun écart
+passed: 40
+failed: []

@@ -104,6 +104,18 @@ def test_the_stereochemistry_check_passes_when_no_center_is_declared() -> None:
     assert "pyramidal" in result.message
 
 
+def test_the_passing_scope_names_where_the_guarantee_lives() -> None:
+    """Précision de Firas (26 décembre 2026) : ce `PASS` tient à la lecture, pas au contrôle.
+
+    Un centre perçu et non déclaré refuse déjà la lecture (`FragmentPerceptionError`), donc
+    « aucun centre déclaré » ne cache pas un centre oublié. La garantie vit ailleurs que dans
+    le contrôle, et la portée doit le nommer pour qu'un relecteur ne le devine pas.
+    """
+    scope = check_stereochemistry(_template()).details["portée"]
+    assert "FragmentPerceptionError" in scope
+    assert "io/fragment.py" in scope
+
+
 def test_the_protonation_check_recomputes_the_net_charge() -> None:
     result = check_protonation(_template(charge=-1, charged_atom=-1))
     assert result.status is Status.PASS
