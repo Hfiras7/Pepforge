@@ -246,7 +246,11 @@ def library_version() -> str:
     try:
         version = importlib.metadata.version(RDKIT_DISTRIBUTION)
     except importlib.metadata.PackageNotFoundError:  # pragma: no cover - installation anormale
-        version = str(rdBase.rdkitVersion)
+        # La source de la version change : elle est nommée, jamais substituée en silence.
+        return (
+            f"{RDKIT_DISTRIBUTION} {rdBase.rdkitVersion} "
+            "(rdBase.rdkitVersion, métadonnées du paquet absentes)"
+        )
     return f"{RDKIT_DISTRIBUTION} {version}"
 
 
@@ -317,14 +321,37 @@ def read_fragment(
     return reading
 
 
+def _read_text(path: Path) -> str:
+    """Lit le fichier en UTF-8, en nommant tout échec de lecture.
+
+    Un fichier absent ou illisible rendait une trace Python (`FileNotFoundError`,
+    `UnicodeDecodeError`) : la règle 5 interdit l'erreur non nommée, et l'interface
+    (section 21) n'affiche jamais de trace.
+    """
+    try:
+        return path.read_text(encoding="utf-8")
+    except FileNotFoundError as error:
+        raise FragmentFormatError(f"Fragment : fichier introuvable : {path}") from error
+    except IsADirectoryError as error:
+        raise FragmentFormatError(f"Fragment : {path} est un répertoire") from error
+    except OSError as error:  # pragma: no cover - dépend du système de fichiers
+        raise FragmentFormatError(f"Fragment : {path} illisible : {error}") from error
+    except UnicodeDecodeError as error:
+        raise FragmentFormatError(
+            f"Fragment : {path} n'est pas lisible en UTF-8 (octet {error.start}) ; "
+            "les formats MOL, SDF et SMILES sont du texte"
+        ) from error
+
+
 def read_fragment_file(path: Path, declaration: FragmentDeclaration) -> FragmentReading:
     """Lit un fragment depuis un fichier `.mol`, `.sdf` ou `.smi`.
 
-    Un `.sdf` doit porter **un seul** enregistrement : un fichier à plusieurs
-    molécules est refusé, jamais réduit à la première.
+    Le fichier doit porter **un seul** enregistrement, quelle que soit son
+    extension : un `.sdf` comme un `.mol` à plusieurs molécules est refusé, jamais
+    réduit à la première.
     """
     suffix = path.suffix.lower()
-    text = path.read_text(encoding="utf-8")
+    text = _read_text(path)
     if suffix in {".mol", ".sdf"}:
         records = [block for block in text.split("$$$$") if block.strip()]
         if len(records) > 1:

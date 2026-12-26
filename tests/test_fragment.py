@@ -29,6 +29,7 @@ from pepforge.exceptions import (
 from pepforge.io.fragment import (
     ACCEPTED_FROM_RDKIT,
     DECIDED_BY_PEPFORGE,
+    RDKIT_DISTRIBUTION,
     AromaticityDeclaration,
     FragmentDeclaration,
     FragmentFormat,
@@ -448,3 +449,32 @@ def test_a_multi_record_sdf_is_refused_instead_of_keeping_the_first(tmp_path: Pa
     path.write_text(f"{block}$$$$\n{block}$$$$\n", encoding="utf-8")
     with pytest.raises(FragmentFormatError, match="2 enregistrements"):
         read_fragment_file(path, _alanine_declaration())
+
+
+def test_a_missing_file_is_a_named_error_not_a_python_trace(tmp_path: Path) -> None:
+    """Règle 5 : aucune trace Python ne remonte à l'interface (section 21)."""
+    with pytest.raises(FragmentFormatError, match="fichier introuvable"):
+        read_fragment_file(tmp_path / "absent.mol", _alanine_declaration())
+
+
+def test_a_directory_given_as_a_fragment_is_a_named_error(tmp_path: Path) -> None:
+    directory = tmp_path / "fragment.mol"
+    directory.mkdir()
+    with pytest.raises(FragmentFormatError, match="est un répertoire"):
+        read_fragment_file(directory, _alanine_declaration())
+
+
+def test_bytes_that_are_not_utf8_are_a_named_error(tmp_path: Path) -> None:
+    """Un MOL enregistré dans un autre encodage : le motif est nommé, pas décodé de force."""
+    path = tmp_path / "latin1.mol"
+    path.write_bytes(ALANINE_2D.read_text(encoding="utf-8").encode("utf-8") + b"\xff\xfe")
+    with pytest.raises(FragmentFormatError, match="UTF-8"):
+        read_fragment_file(path, _alanine_declaration())
+
+
+def test_the_rdkit_version_is_read_at_runtime_and_names_its_source() -> None:
+    """La version relevée vient des métadonnées du paquet, jamais d'une constante."""
+    version = library_version()
+    assert version.startswith(f"{RDKIT_DISTRIBUTION} ")
+    assert version.split()[1][0].isdigit()
+    assert "métadonnées du paquet absentes" not in version

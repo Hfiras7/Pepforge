@@ -185,8 +185,9 @@ def check_stereochemistry(template: ResidueTemplate) -> CheckResult:
         ),
         details={
             "portée": (
-                "cohérence de la déclaration seulement (quatre voisins distincts, égaux aux "
-                "liaisons) ; le sens lui-même n'est pas mesurable sans coordonnées"
+                "cohérence de la déclaration seulement (trois ou quatre voisins distincts, "
+                "égaux aux liaisons de l'atome) ; le sens lui-même n'est pas mesurable sans "
+                "coordonnées"
             ),
             "centres_déclarés": str(len(template.stereo_centers)),
             "jugé_par": "structure.chirality (après construction 3D)",

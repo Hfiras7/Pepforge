@@ -1,9 +1,8 @@
 provenance:
   python: 3.13.18
   pyyaml: 6.0.3
-  commit: 5638bb2ab376d769c2ce69d602c01a3c4c47e5c6
-  working_tree_modified:
-  - validation/results/module07_psfgen.yaml
+  commit: 3fffe35ccfea7d4723c7ff636b475d2720e6ce76
+  working_tree_modified: []
   expected_table: validation/data/module07_inventory_expected.yaml
   expected_table_sha256: a0395e72123c9ef4eecc023dcfe74b6f0fa123f631cd857b7711eb234d5c4f4f
   outil_externe: aucun (relevés réels de M7.0)
