@@ -114,6 +114,11 @@ def test_the_passing_scope_names_where_the_guarantee_lives() -> None:
     scope = check_stereochemistry(_template()).details["portée"]
     assert "FragmentPerceptionError" in scope
     assert "io/fragment.py" in scope
+    # La garantie ne couvre ni un centre que l'entrée laisse non spécifié (RDKit n'en perçoit
+    # alors aucune configuration, donc la lecture n'a rien à refuser), ni un template construit
+    # dans `core` sans passer par la lecture : la portée nomme les deux (revue n° 28).
+    assert "non spécifié" in scope
+    assert "`core`" in scope
 
 
 def test_the_protonation_check_recomputes_the_net_charge() -> None:

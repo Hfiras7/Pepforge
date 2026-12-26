@@ -1,16 +1,16 @@
 provenance:
   script: validation/etape_11a_fragments.py
   declaration: validation/data/etape_11a_fragments_declaration.yaml
-  declaration_sha256: 75f97c38623096106a8131ac4eea389e5d7b0551bc67f69bd766c23f208d9c0a
+  declaration_sha256: 4512fb55094388a10b42a574728cc265aef5e6ce3fc950d1934c360a015bef21
   ccd_provenance: src/pepforge/residues/data/ccd/provenance.md
   rdkit: rdkit 2025.9.6
   python: 3.13.18
   platform: Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39
-  head: 1730fc6ad71f3948ea79cff327363fc02c8f3711
+  head: 5310b1ed6718e9dfa963256135311118a81dbf8a
   modified_paths:
+  - src/pepforge/checks/fragment_checks.py
   - validation/data/etape_11a_fragments_declaration.yaml
   - validation/etape_11a_fragments.py
-  - validation/results/etape_11a_fragments.yaml
 basis: molécule d'acide aminé libre = composant du CCD avec tous ses atomes, atomes
   partants compris ; topologie seule (éléments, liaisons, ordres de Kekulé, charges
   formelles, comptes, atomes partants)
@@ -565,6 +565,7 @@ residues:
     HG23, N → H, H2, OXT → HXT'
   - '1 centres stéréogènes perçus par rdkit 2025.9.6 (CA clockwise ; voisins dans
     l''ordre de l''entrée : CA [N, CB, C, HA]) ; provenance : smiles_tags'
+note_sans_verdict_désaccords_cip: []
 checks:
 - check: 'ALA : lecture du fragment'
   ok: true

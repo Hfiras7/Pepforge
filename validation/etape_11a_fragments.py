@@ -169,7 +169,11 @@ class CcdComponent:
         return {name: tuple(sorted(value, key=order.index)) for name, value in carriers.items()}
 
     def ring_bonds(self) -> list[set[frozenset[str]]]:
-        """Cycles marqués aromatiques, comme composantes connexes de ces liaisons."""
+        """Systèmes aromatiques marqués par le CCD, comme composantes connexes de ces liaisons.
+
+        Deux cycles accolés n'en font qu'un ici (l'indole du tryptophane, dix liaisons) : c'est
+        bien la portée voulue, puisque la kékulisation se joue sur le système entier.
+        """
         remaining = set(self.aromatic)
         rings: list[set[frozenset[str]]] = []
         while remaining:
@@ -190,10 +194,13 @@ class CcdComponent:
 
 def _declaration(code: str, entry: dict[str, Any], ccd: CcdComponent) -> FragmentDeclaration:
     names = tuple(str(name) for name in entry["atom_names"])
-    leaving_n = ("H",) if "H" in ccd.leaving else ("H2",)
+    # Les ancrages et leurs atomes partants sont **déclarés** (fichier de déclaration), jamais
+    # lus dans la référence : les tirer du CCD rendrait la comparaison des atomes partants
+    # circulaire de ce côté-là.
+    declared = entry["anchors"]
     anchors = (
-        TemplateAnchor(AnchorSite.N, "N", leaving_n),
-        TemplateAnchor(AnchorSite.C, "C", ("OXT", "HXT")),
+        TemplateAnchor(AnchorSite.N, "N", tuple(str(name) for name in declared["N"])),
+        TemplateAnchor(AnchorSite.C, "C", tuple(str(name) for name in declared["C"])),
     )
     centers = tuple(
         StereoCenter(
@@ -260,10 +267,18 @@ def _kekule_equivalent(
     read_doubles = [pair for pair in ring if read.get(pair) is BondOrder.DOUBLE]
     if len(ccd_doubles) != len(read_doubles):
         return False
-    for name in atoms:
-        if len([pair for pair in read_doubles if name in pair]) > 1:
-            return False
-    return all(read.get(pair) in (BondOrder.SINGLE, BondOrder.DOUBLE) for pair in ring)
+    # La règle est appliquée **aux deux faces** : une référence dont le cycle ne serait plus une
+    # structure de Kekulé valable (deux doubles sur un même atome, ou un ordre autre) serait
+    # sinon absorbée comme une « équivalence », alors que c'est un écart.
+    for doubles in (read_doubles, ccd_doubles):
+        for name in atoms:
+            if len([pair for pair in doubles if name in pair]) > 1:
+                return False
+    return all(
+        read.get(pair) in (BondOrder.SINGLE, BondOrder.DOUBLE)
+        and ccd.bonds[pair] in (BondOrder.SINGLE, BondOrder.DOUBLE)
+        for pair in ring
+    )
 
 
 def _compare(code: str, template: ResidueTemplate, ccd: CcdComponent) -> dict[str, Any]:
@@ -314,7 +329,7 @@ def _compare(code: str, template: ResidueTemplate, ccd: CcdComponent) -> dict[st
     for index in sorted(differing):
         if not _kekule_equivalent(template, ccd, rings[index]):
             atoms = ", ".join(sorted({name for pair in rings[index] for name in pair}))
-            gaps.append(f"cycle ({atoms}) : structures de Kekulé non équivalentes")
+            gaps.append(f"système aromatique ({atoms}) : structures de Kekulé non équivalentes")
 
     if len(template.atoms) != len(ccd.elements):
         gaps.append(f"{len(template.atoms)} atomes lus, {len(ccd.elements)} au CCD")
@@ -380,6 +395,11 @@ def main() -> int:
             outcome["écarts"] or "aucun écart",
         )
 
+    disagreeing = [
+        outcome["code"]
+        for outcome in results
+        if "note_sans_verdict_cip" in outcome and not outcome["note_sans_verdict_cip"]["accord"]
+    ]
     porcelain = git_output(ROOT, "status", "--porcelain")
     payload = {
         "provenance": {
@@ -399,6 +419,7 @@ def main() -> int:
             "charges formelles, comptes, atomes partants)"
         ),
         "residues": results,
+        "note_sans_verdict_désaccords_cip": disagreeing,
         "checks": ledger.checks,
         "passed": sum(1 for c in ledger.checks if c["ok"]),
         "failed": [c["check"] for c in ledger.checks if not c["ok"]],
@@ -410,6 +431,16 @@ def main() -> int:
     print(f"{payload['passed']}/{len(ledger.checks)} contrôles réussis")
     for name in payload["failed"]:
         print(f"  ÉCHEC {name}")
+    if disagreeing:
+        # Dit à l'écran, **sans verdict et sans changer le code de sortie** : la configuration
+        # n'est pas jugée ici (topologie seule). Un désaccord signifie un SMILES déclaré faux,
+        # à corriger ; il ne doit pas pour autant se lire comme un contrôle en échec.
+        print(
+            "  NOTE SANS VERDICT désaccord des étiquettes CIP avec le CCD : "
+            + ", ".join(disagreeing)
+            + " (SMILES déclaré à corriger ; la configuration est jugée par "
+            "structure.chirality, après construction 3D)"
+        )
     return 1 if payload["failed"] else 0
 
 

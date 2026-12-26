@@ -166,10 +166,14 @@ def check_stereochemistry(template: ResidueTemplate) -> CheckResult:
             ),
             details={
                 "portée": (
-                    "aucun centre déclaré : le contrôle ne dit rien d'un centre absent. Qu'il "
-                    "n'y en ait pas d'oublié ne vient pas d'ici mais de la lecture, qui refuse "
-                    "un centre perçu et non déclaré (`FragmentPerceptionError`, "
-                    "`io/fragment.py`) ; sans elle, ce `PASS` ne vaudrait pas verdict"
+                    "aucun centre déclaré : le contrôle ne dit rien d'un centre absent. Ce "
+                    "qu'un centre **perçu** ne soit pas passé sous silence ne vient pas d'ici "
+                    "mais de la lecture, qui refuse un centre perçu et non déclaré "
+                    "(`FragmentPerceptionError`, `io/fragment.py`) ; sans elle, ce `PASS` ne "
+                    "vaudrait pas verdict. Deux cas restent hors de cette garantie : un centre "
+                    "que l'entrée laisse **non spécifié** (RDKit n'en perçoit alors aucune "
+                    "configuration, donc la lecture n'a rien à refuser) et un template "
+                    "construit directement dans `core`, sans passer par la lecture"
                 ),
                 "centres_déclarés": "0",
             },
