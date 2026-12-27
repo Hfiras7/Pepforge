@@ -6,7 +6,7 @@ PepForge est une plateforme Python de conception, de modification, de constructi
 
 Le projet est développé dans le cadre d'une thèse de doctorat sur des peptides théranostiques ciblant les récepteurs à dépendance (DCC, TrkC, UNC5).
 
-> **État actuel : squelette.** L'analyse des séquences et de leurs extrémités, la configuration, le journal et l'encapsulation des outils externes sont en place. La construction 3D, les adaptateurs de champ de force et la génération des fichiers moteur restent à écrire. Le moteur de simulation, le champ de force et le système simulé ne sont pas encore choisis et restent configurables.
+> **État actuel : squelette.** L'analyse des séquences et de leurs extrémités, la configuration, le journal et l'encapsulation des outils externes sont en place. La construction 3D, les adaptateurs de champ de force et la génération des fichiers moteur restent à écrire. La version 1.0 livrera un seul couple champ de force / moteur, CHARMM36m avec NAMD ; AMBER et GROMACS sont reportés à la version 2.0 ([ARCHITECTURE.md, section 12.6](docs/ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)).
 
 ## Installation
 
@@ -65,7 +65,7 @@ src/pepforge/
 ├── io/           séquences, puis PDB, mmCIF, SMILES, MOL/SDF
 ├── residues/     bibliothèque de résidus et extrémités (données YAML sourcées)
 ├── forcefields/  adaptateurs de champ de force (interface commune)
-├── engines/      fichiers d'entrée AMBER, GROMACS, NAMD (interface commune)
+├── engines/      fichiers d'entrée NAMD (interface commune)
 ├── pipeline/     enchaînement des étapes et contrôles
 ├── report/       journal et rapport reproductible
 └── cli/          commande `pepforge`

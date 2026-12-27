@@ -1,6 +1,8 @@
 # Prompt — Génération des fichiers d'entrée de dynamique moléculaire
 
 > Prompt réutilisable. Remplacer les champs entre crochets puis l'envoyer à l'assistant.
+>
+> Ce prompt ne passe pas par le logiciel : ses choix AMBER et GROMACS ne sont pas des sorties de PepForge 1.0 ([ARCHITECTURE.md, section 12.6](ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)).
 
 ---
 

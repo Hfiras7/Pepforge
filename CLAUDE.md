@@ -64,7 +64,7 @@ Assistant scientifique et technique du projet **PepForge** (*Universal Peptide D
 
 Mise à jour du 26 novembre 2026, d'après le descriptif de thèse (voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), section 11) :
 
-- **Moteur** : **NAMD** d'abord (affinement, dynamique moléculaire et minimisation ; VMD pour l'outillage). **GROMACS ensuite**, avec le même champ de force, comme conversion vérifiée. **AMBER en dernier** : un autre champ de force impose de dériver toute la bibliothèque aza-β³ une seconde fois.
+- **Moteur** : **NAMD** d'abord (affinement, dynamique moléculaire et minimisation ; VMD pour l'outillage). **AMBER et GROMACS sont reportés à la version 2.0** (décision de Firas du 27 décembre 2026) : [ARCHITECTURE.md, section 12.6](docs/ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026), qui fait autorité.
 - **Portée** : tout peptide de **2 à 100 résidus**, avec **une, deux ou plus** substitutions aza-β³, du même type ou de types différents. Pas de liste figée de séquences candidates.
 - **Paramétrisation** : voie principale par **bibliothèque de résidus** (les résidus standards gardent CHARMM36m et sa correction CMAP) ; la voie « molécule entière dans CGenFF » sert de **contrôle croisé** sur un peptide court, pas de voie principale.
 - **Système simulé** : **les deux**, le complexe peptide–récepteur étant le cas principal (docking puis dynamique).

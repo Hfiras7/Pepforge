@@ -61,7 +61,7 @@ C'est ce qui distingue un monolithe modulaire d'un monolithe ordinaire : dans un
 
 **Pourquoi pas des microservices ou des plugins installables séparément.** PepForge est un outil en ligne de commande, mono-utilisateur, qui tourne sur un poste de bureau (section 16). Il n'a ni montée en charge indépendante par composant, ni équipes séparées, ni déploiement continu : les trois seules raisons qui justifieraient le coût d'un découpage en services. Un découpage apporterait de la sérialisation, des versions à synchroniser et des pannes réseau, pour rien.
 
-**Les points d'extension, qui sont la vraie demande.** Les adaptateurs de champ de force, les générateurs par moteur, les constructeurs 3D et les logiciels de calcul quantique sont des `Protocol` avec une implémentation par outil. Ajouter GROMACS, AMBER, Psi4 ou un nouveau chélateur, c'est ajouter un fichier qui respecte le `Protocol` et passe sa fonction de contrat de `tests/contracts.py` : aucune modification du reste. C'est l'indépendance que Firas a demandée, obtenue sans frontière de processus.
+**Les points d'extension, qui sont la vraie demande.** Les adaptateurs de champ de force, les générateurs par moteur, les constructeurs 3D et les logiciels de calcul quantique sont des `Protocol` avec une implémentation par outil. Ajouter GROMACS, AMBER, Psi4 ou un nouveau chélateur, c'est ajouter un fichier qui respecte le `Protocol` et passe sa fonction de contrat de `tests/contracts.py` : aucune modification du reste. C'est l'indépendance que Firas a demandée, obtenue sans frontière de processus. AMBER et GROMACS sont hors de la version 1.0 : [section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026).
 
 **Si cela devait changer un jour.** Les modules les plus susceptibles de sortir du monolithe sont `tools` (lancer un calcul quantique ou une dynamique sur une machine distante) et `engines`. Tous deux sont déjà derrière un `Protocol` et déjà des feuilles ou presque de la matrice de dépendances : les remplacer par un client distant resterait un changement local. C'est la propriété qu'il faut préserver, et elle ne demande pas de découper aujourd'hui.
 
@@ -396,7 +396,7 @@ flowchart TB
 
 > **Écart avec l'ordre de la spécification (section 4 de [01-specification-fonctionnelle.md](01-specification-fonctionnelle.md))** : la construction 3D (étape 3 ici) précède la paramétrisation (étape 4). La structure est construite dans une nomenclature neutre, puis le champ de force est appliqué ; on peut ainsi changer de champ de force sans reconstruire. Le « choix du couple champ de force / moteur » de la spécification n'est pas une étape : il est fixé dans `PrepConfig` et vérifié avant le lancement (`require_complete()`).
 
-> **Conversion entre moteurs** (ex. AMBER → GROMACS) : étape optionnelle 5 bis, distincte, avec ses propres contrôles (nombre d'atomes, charge nette, énergie en point unique comparés avant et après). Jamais implicite.
+> **Conversion entre moteurs** (ex. AMBER → GROMACS) : étape optionnelle 5 bis, distincte, avec ses propres contrôles (nombre d'atomes, charge nette, énergie en point unique comparés avant et après). Jamais implicite. Aucune en version 1.0 : [section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026).
 
 ### 6.3 Exécution d'une étape
 
@@ -453,7 +453,7 @@ flowchart LR
 | **Architecture** | Imports conformes à la matrice, pas de cycle, tout module déclaré | `tests/test_architecture.py` | à chaque PR (CI) |
 | **Unitaire** | Une fonction : cas nominal, cas limites, erreurs attendues | `tests/test_<module>.py` | à chaque PR (CI) |
 | **Contrat** | Une implémentation respecte son `Protocol` et les garanties de la section 5 | `tests/contracts.py` (fonctions réutilisables), appelées par les tests de chaque implémentation | à chaque PR (CI) |
-| **Intégration** | Enchaînement d'étapes via `run_stage`, avec composants factices ou réels | `tests/integration/` | à chaque PR ; les tests nécessitant AmberTools, GROMACS ou NAMD sont marqués `@pytest.mark.external` et sautés si l'outil est absent |
+| **Intégration** | Enchaînement d'étapes via `run_stage`, avec composants factices ou réels | `tests/integration/` | à chaque PR ; les tests nécessitant AmberTools, GROMACS ou NAMD sont marqués `@pytest.mark.external` et sautés si l'outil est absent (version 1.0 : NAMD et psfgen seuls, [section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)) |
 | **Validation scientifique** | Résultats comparés à des valeurs de référence établies indépendamment (à la main ou par un outil publié) | `tests/reference/` + relecture | avant chaque version, et à chaque ajout de résidu, de champ de force ou de moteur |
 
 Fonctions de contrat disponibles dans [`tests/contracts.py`](../tests/contracts.py) :
@@ -771,7 +771,7 @@ Si une modification oblige à toucher deux modules qui ne devraient pas se conna
 | Méthode de charges et niveau de théorie quantique | étape 11C du plan | procédure de dérivation, consignée dans le rapport |
 | Logiciel de calcul quantique disponible — **non mentionné dans le projet de thèse, reste le principal inconnu** | étapes 11C et 11D du plan | `ExternalTool` dédié |
 | ~~Séquences candidates~~ → **tout peptide de 2 à 100 résidus**, pas de liste figée | peptides de référence des tests | — |
-| Moteurs : **NAMD d'abord, GROMACS ensuite** (même champ de force), **AMBER en dernier** (coût élevé, section 12.4) | étape 13 du plan | `PrepConfig.engine` |
+| ~~Ordre des moteurs~~ → **NAMD seul en version 1.0**, GROMACS et AMBER en 2.0 ([section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026) ; coûts en 12.4) | étape 13 du plan | `PrepConfig.engine` |
 
 ### 9.2 Compromis d'architecture assumés
 
@@ -863,7 +863,7 @@ Ces ajouts ne changent **aucune** règle de dépendance de la section 3 : `Resid
 | Décision | Pourquoi elle bloque |
 |---|---|
 | Variante exacte : aza-β³ (`-NH-N(R)-CH2-CO-`) ou azapeptide α (`-NH-N(R)-CO-`) | Change le template, les contrôles et les paramètres à dériver |
-| Voie de paramétrisation : AMBER + GAFF2 ou CHARMM + CGenFF | Change tout le sous-module de dérivation |
+| ~~Voie de paramétrisation : AMBER + GAFF2 ou CHARMM + CGenFF~~ → **CHARMM + CGenFF** (section 11.1 ; périmètre : [section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)) | Change tout le sous-module de dérivation |
 | Méthode de charges et niveau de théorie (AM1-BCC, RESP sur HF/6-31G\*, autre) | Doit être fixée une fois pour toute la bibliothèque, sinon les résidus ne sont pas comparables entre eux |
 | Logiciel de calcul quantique disponible | Conditionne la faisabilité de A3 et A7 |
 | Substitution d'un seul résidu à la fois, ou plusieurs simultanément | Change `MutateResidue` et le mode lot |
@@ -996,12 +996,14 @@ En revanche, et il faut être clair : **les paramètres, eux, ne sont pas géné
 
 Firas veut travailler sur NAMD avec CHARMM, mais pouvoir aussi produire des fichiers AMBER et GROMACS, et choisir selon la méthode. L'architecture est faite pour ça, mais les deux situations n'ont pas le même coût, et il ne faut pas les confondre.
 
+> Cette section garde l'analyse de coût et l'ordre du 26 novembre 2026. Ce qui est livré, et dans quelle version, est fixé par la [section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026).
+
 | Situation | Ce que ça demande | Coût |
 |---|---|---|
 | **Même champ de force, autre moteur** — par exemple CHARMM36m exécuté sous GROMACS | un `EngineWriter` GROMACS, ou une conversion de format traitée comme une étape explicite et vérifiée | modéré : un générateur par moteur, les paramètres ne changent pas |
 | **Autre champ de force** — par exemple AMBER ff19SB avec GAFF2 | un nouvel `EngineWriter`, un nouvel adaptateur, **et la dérivation complète de toute la bibliothèque aza-β³ une seconde fois** (GAFF2 via `antechamber` et `parmchk2`), plus la revalidation des torsions | élevé : c'est le travail des étapes 11C à 11E refait en entier |
 
-Ordre de priorité qui en découle, inscrit au plan :
+Ordre de priorité qui en découlait, inscrit au plan :
 
 1. **CHARMM36m + NAMD** : la voie de la thèse, développée d'abord.
 2. **GROMACS avec le même champ de force** : ensuite, comme conversion vérifiée (nombre d'atomes, charge nette et énergie en point unique comparés avant et après).
@@ -1016,6 +1018,22 @@ Il n'y a pas de liste figée de séquences candidates : tout peptide est admis d
 - Les **peptides de référence** des tests restent des cas illustratifs choisis pour ce qu'ils exercent (section 7.2), et non les séquences de la thèse.
 - Les tests doivent couvrir les deux extrémités de la gamme : un dipeptide et un peptide d'une centaine de résidus, ce dernier avec plusieurs substitutions.
 - À 100 résidus, on prépare un petit domaine structuré : la correction CMAP de CHARMM36m et la qualité des torsions de squelette comptent davantage, ce qui renforce la conclusion de la section 12.2.
+
+### 12.6 Périmètre de la version 1.0 (décision de Firas, 27 décembre 2026)
+
+> **Cette section fait autorité** sur les couples champ de force / moteur livrés par version. Les autres documents y renvoient et ne répètent pas la décision ; en cas d'écart, c'est ce texte qui vaut.
+
+**Décision.** AMBER et GROMACS sont **reportés à la version 2.0** de PepForge. La version 1.0, celle de la thèse, ne livre qu'**un seul couple champ de force / moteur : CHARMM36m avec NAMD 3.0.3**, tel qu'il a été figé et mis à l'épreuve aux étapes 6, X1 (ex-étape 7), 8 et 9 du plan. Chaque étape garde le statut écrit dans son bilan : 6, X1 et 8 sont `TERMINÉ ET VALIDÉ`, avec limitations ; l'étape 9 est `TERMINÉ MAIS NON VALIDÉ`. Les paramètres dérivés avec CGenFF pour les résidus aza-β³ (étapes 11C à 11E) appartiennent à ce même couple.
+
+**Nature du report.** C'est un **choix de périmètre**, pas une limitation technique découverte en cours de route. La structure modulaire a été conçue pour accueillir d'autres couples champ de force / moteur (`ForceFieldAdapter` et `EngineWriter`, sections 5.9 et 5.10), et les amorces de généralisation présentes dans le code y restent.
+
+**Ce que la version 1.0 ne permet pas d'affirmer.** Rien de ce qui est livré en 1.0 n'a été vérifié contre AMBER ou GROMACS : aucun fichier de ces moteurs n'a été écrit ni relu, aucune énergie n'a été comparée. Que l'architecture soit conçue pour les accueillir ne prouve pas qu'elle les accueille.
+
+**La règle des conversions vaut aussi pour la 2.0.** Toute conversion entre moteurs est une étape explicite et vérifiée, jamais implicite (règle 4 du projet) : nombre d'atomes, charge nette et énergie en point unique comparés avant et après.
+
+**Conséquence sur le plan.** L'[étape 13](PLAN-CONSTRUCTION.md#étape-13--gromacs-puis-amber) (13A et 13B) sort de la version 1.0 et n'en conditionne aucune autre étape. Ses critères sont gardés tels quels pour la 2.0, et l'analyse de coût de la section 12.4 reste valable.
+
+**Point à trancher par Firas.** La section 11.4 admet, pour un peptide marqué par un métal (étape 11F), que **tout le système** soit préparé au format AMBER et lu par NAMD. Ce serait un second champ de force, donc un second couple. La décision ci-dessus ne dit pas si cette voie reste ouverte en 1.0 ; la section 11.4 n'est pas modifiée.
 
 ---
 
@@ -1558,7 +1576,7 @@ Maintenir deux versions du code serait la pire option : deux fois la correction 
 
 ### 19.2 Le vrai obstacle n'est pas PepForge, ce sont les outils externes
 
-C'est le point qu'il faut voir avant de choisir un format de distribution. PepForge ne fait pas le calcul : il pilote `psfgen`, NAMD, Psi4 et, plus tard, `gmx` ou les outils AMBER. Ces logiciels ont leurs propres installateurs, leurs propres licences, et une disponibilité qui varie selon le système. PepForge **ne peut pas les embarquer** : les licences l'interdisent pour certains, et le volume l'interdirait pour les autres.
+C'est le point qu'il faut voir avant de choisir un format de distribution. PepForge ne fait pas le calcul : il pilote `psfgen`, NAMD, Psi4 et, en version 2.0 ([section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)), `gmx` ou les outils AMBER. Ces logiciels ont leurs propres installateurs, leurs propres licences, et une disponibilité qui varie selon le système. PepForge **ne peut pas les embarquer** : les licences l'interdisent pour certains, et le volume l'interdirait pour les autres.
 
 Conséquence directe : **un `.exe` ne dispense pas d'installer les outils externes.** Un exécutable autonome rendrait seulement Python invisible, ce qui est le problème le plus petit de la chaîne. C'est pourquoi la distribution ne commence pas par l'empaquetage mais par la **détection** : `ExternalTool` cherche chaque exécutable sur le `PATH`, enregistre sa version et échoue clairement s'il manque, au lieu de se taire.
 
@@ -1664,7 +1682,7 @@ Quatre propriétés, et la première est la plus importante :
 11. **Un brouillon de paragraphe « méthodes »** en français, engendré depuis la configuration et le journal. À relire, jamais à publier tel quel, mais il évite les oublis.
 12. **Un script VMD** qui charge le système et met en évidence les résidus aza et leurs jonctions, pour l'inspection visuelle du niveau 2 (section 18.4).
 
-**Plus tard.** Le lot de conversion vers GROMACS puis AMBER, comme étape explicite et vérifiée (étapes 13A et 13B), jamais comme sortie implicite.
+**En version 2.0** ([section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)). Le lot de conversion vers GROMACS puis AMBER, comme étape explicite et vérifiée (étapes 13A et 13B), jamais comme sortie implicite.
 
 ### 20.5 Quand ces sorties arrivent
 

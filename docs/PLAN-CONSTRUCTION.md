@@ -85,7 +85,7 @@ flowchart LR
     E4 --> E11["Fil aza-β³ : 11A à 11E<br/>fonction centrale"]
     E11 --> E10
     E10 --> E12[12. Complexe peptide–récepteur]
-    E10 --> E13[13. GROMACS puis AMBER]
+    E10 --> E13["13. GROMACS puis AMBER<br/>version 2.0"]
     E10 --> E14[14. Analyses]
 ```
 
@@ -941,7 +941,7 @@ Ce fil réalise la substitution d'un acide aminé par un résidu aza-β³ et la 
 
 ### Étape 11C — Dérivation des paramètres d'un résidu aza-β³ 🔒
 
-**Décisions requises** : voie de paramétrisation (AMBER + GAFF2 ou CHARMM + CGenFF), méthode de charges et niveau de théorie, logiciel de calcul quantique disponible.
+**Décisions requises** : voie de paramétrisation (tranchée : CHARMM + CGenFF ; périmètre : [ARCHITECTURE.md, section 12.6](ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)), méthode de charges et niveau de théorie, logiciel de calcul quantique disponible.
 
 **Modules** : `forcefields` (nouveau sous-module `derivation`), `tools`, `report`.
 
@@ -1067,6 +1067,8 @@ Ce fil réalise la substitution d'un acide aminé par un résidu aza-β³ et la 
 ---
 
 ## Étape 13 — GROMACS, puis AMBER
+
+> **Reportée à la version 2.0**, par choix de périmètre : [ARCHITECTURE.md, section 12.6](ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026), qui fait autorité. Les critères ci-dessous sont gardés tels quels.
 
 **Objectif** : Firas veut pouvoir choisir le moteur selon la méthode. Les deux ajouts n'ont pas le même coût (voir [ARCHITECTURE.md, section 12.4](ARCHITECTURE.md#124-trois-moteurs--ce-qui-est-peu-coûteux-et-ce-qui-lest-beaucoup)), d'où deux sous-étapes dans cet ordre.
 
