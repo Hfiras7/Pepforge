@@ -18,9 +18,14 @@
 #   atome porteur, pour la même raison. Le COMPTE par porteur, lui, est une mesure : la
 #   lecture exige un nom par hydrogène ajouté et refuse tout écart.
 # - `stereo` : déclaré d'après la perception de RDKit, parce qu'un centre perçu et non déclaré
-#   refuse la lecture. La stéréochimie n'est donc PAS mesurée par cette validation (la
-#   configuration est jugée après construction 3D, `structure.chirality`), et la lettre R ou S
-#   du CCD n'est jamais comparée (CYS est R et les dix-huit autres S, par priorité CIP).
+#   refuse la lecture. Les étiquettes CIP que RDKit calcule sur ces SMILES SONT comparées à
+#   `pdbx_stereo_config` du CCD, et un désaccord fait échouer un contrôle (arbitrage de Firas
+#   du 27 décembre 2026 ; les quatre bornes du verdict sont dans la docstring du script). Ce
+#   verdict porte sur la DÉCLARATION, à constitution identique : la configuration d'une
+#   structure construite reste jugée par `structure.chirality`, après construction 3D. Ce
+#   qu'on ne lit pas sur une lettre, c'est L ou D — les vingt SMILES sont des formes L, et
+#   pourtant les centres se répartissent en dix-neuf CA (un R, celui de CYS, et dix-huit S),
+#   plus le CB d'ILE (S) et celui de THR (R), soit vingt et un centres, deux R et dix-neuf S.
 # - `anchors` : déclarés résidu par résidu, jamais lus dans la référence — site N sur
 #   l'atome N (atome partant H2, H pour PRO, dont l'azote ne porte qu'un hydrogène), site C
 #   sur l'atome C (atomes partants OXT et HXT). Ces atomes partants déclarés SONT comparés

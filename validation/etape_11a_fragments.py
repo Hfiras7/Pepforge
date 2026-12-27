@@ -30,16 +30,18 @@ Ce qui est comparé, atome par atome et liaison par liaison, la clé étant le n
 3. l'ordre de Kekulé de chaque liaison (voir « Structures de Kekulé » ci-dessous) ;
 4. la charge formelle de chaque atome, et la charge nette ;
 5. les comptes : atomes lourds, hydrogènes, liaisons ;
-6. les atomes partants déclarés sur les deux ancrages, contre `pdbx_leaving_atom_flag`.
+6. les atomes partants déclarés sur les deux ancrages, contre `pdbx_leaving_atom_flag` ;
+7. les **étiquettes CIP** des centres du SMILES déclaré, contre `pdbx_stereo_config` du CCD :
+   un contrôle par résidu, **glycine comprise** (son contrôle étant qu'aucune des deux faces
+   ne déclare de centre). Voir « Étiquettes CIP » ci-dessous.
 
 Ce qui n'est **pas** comparé, et pourquoi :
 
 - les **coordonnées** : la comparaison est topologique (instruction) ;
-- la **stéréochimie** : un template n'a pas de coordonnées, `fragment.stereochemistry` rend
-  `NOT_VERIFIED`, et la configuration est jugée après construction 3D (`structure.chirality`).
-  Les centres déclarés le sont d'après la perception de RDKit, faute de quoi la lecture serait
-  refusée : cette validation ne mesure donc pas la configuration, et la lettre R ou S du CCD
-  n'est jamais comparée (CYS est R, les dix-huit autres S, par priorité CIP) ;
+- la **configuration d'une structure construite** : un template n'a pas de coordonnées,
+  `fragment.stereochemistry` rend `NOT_VERIFIED`, et cette configuration-là est jugée au signe
+  du volume orienté après construction 3D (`structure.chirality`). Ce que le point 7 compare
+  est la **déclaration**, pas une structure ;
 - les **noms** eux-mêmes : ils viennent du CCD des deux côtés, ils sont la clé. Le **compte**
   d'hydrogènes par atome porteur, lui, est bien une mesure : la lecture exige un nom déclaré
   par hydrogène ajouté et refuse tout écart.
@@ -57,14 +59,50 @@ est donc faite ainsi, déclaré d'avance :
 
 - hors des cycles marqués aromatiques par le CCD : l'ordre de chaque liaison doit être
   identique ;
-- dans un cycle marqué aromatique : le squelette de liaisons doit être identique, et le
+- dans un cycle marqué aromatique : le squelette de liaisons doit être identique, le
   nombre de liaisons doubles doit être le même dans le cycle, chaque atome du cycle en
-  portant au plus une. Une différence de ce type est rapportée résidu par résidu comme
-  **équivalence de Kekulé**, jamais comme une égalité.
+  portant au plus une, et **les atomes qu'aucune double ne couvre doivent être les mêmes des
+  deux côtés**. Cette dernière condition n'est pas une précaution de forme : un système
+  aromatique à nombre impair d'atomes, comme l'indole du TRP, laisse toujours un atome non
+  couvert, et deux appariements de même taille peuvent le placer ailleurs — ce serait une
+  autre molécule écrite, pas la même. Chez le TRP, c'est `NE1` des deux côtés. Une différence
+  admise par cette règle est rapportée résidu par résidu comme **équivalence de Kekulé**,
+  jamais comme une égalité.
+
+Étiquettes CIP : une comparaison qui PORTE VERDICT
+--------------------------------------------------
+Les étiquettes R et S que RDKit calcule sur le graphe du SMILES déclaré sont comparées à
+`pdbx_stereo_config` du CCD, et un désaccord **fait échouer un contrôle** (arbitrage de Firas
+du 27 décembre 2026). Une étiquette CIP dépend des priorités **et** de la configuration ; or
+les contrôles de topologie ci-dessus établissent déjà que les deux descriptions ont la **même
+constitution**, donc les mêmes priorités : à constitution fixée, l'étiquette ne dépend plus
+que de la configuration, et son égalité est une égalité bien définie. L'énoncé vrai, celui que
+ce script écrivait jadis à tort pour s'interdire le verdict, est un autre : **on ne lit pas L
+ou D sur une lettre**, puisque L-Cys est R et le Cβ de L-Thr aussi.
+
+Quatre bornes, écrites avec le verdict :
+
+(a) il porte sur la **déclaration** — le SMILES écrit à la main dans le fichier d'entrée —, à
+    l'intérieur de ce script de validation, **jamais sur la chimie d'un template**.
+    `fragment.stereochemistry` ne bouge pas (il reste `NOT_VERIFIED` dès qu'un centre est
+    déclaré), et rien n'est inscrit au catalogue du module 4.
+(b) il repose sur la **constitution identique**, établie par les contrôles de topologie du
+    même résidu. Là où une structure de Kekulé différente toucherait les sphères qui fixent
+    les priorités d'un centre, la comparaison serait à réexaminer ; aucun des vingt n'est dans
+    ce cas (tous les centres sont des `CA` ou des `CB`, et les six liaisons qui diffèrent chez
+    le TRP sont dans le cycle, au-delà des premières sphères). Si la constitution diffère, le
+    contrôle le dit et **ne conclut pas** : il échoue sur sa prémisse, jamais en silence.
+(c) deux implémentations de CIP — `rdCIPLabeler` et celle qui a produit `pdbx_stereo_config` —
+    peuvent diverger sur un cas difficile. Aucun des vingt n'en est un, et le jeu est figé et
+    versionné ; un désaccord futur se lit d'abord « les deux implémentations divergent », pas
+    automatiquement « déclaration fausse ».
+(d) la configuration d'une structure **construite** reste jugée par `structure.chirality`, au
+    signe du volume orienté, après construction 3D. Ce verdict ne la remplace pas.
 
 Usage : python validation/etape_11a_fragments.py
-Résultats dans `validation/results/etape_11a_fragments.yaml`. Code de sortie : 0 si tous les
-contrôles passent, 1 sinon. Aucun réseau, aucun outil externe.
+Résultats dans `validation/results/etape_11a_fragments.yaml` : **trois contrôles par résidu**
+(lecture, topologie, étiquettes CIP), soit soixante. Code de sortie : 0 si tous les contrôles
+passent, 1 sinon. Aucun réseau, aucun outil externe.
 """
 
 from __future__ import annotations
@@ -233,15 +271,13 @@ def _declaration(code: str, entry: dict[str, Any], ccd: CcdComponent) -> Fragmen
 
 
 def _cip_labels(smiles: str, names: tuple[str, ...]) -> dict[str, str]:
-    """Étiquettes CIP calculées par RDKit sur le graphe, pour la **note sans verdict**.
+    """Étiquettes CIP calculées par RDKit sur le graphe du SMILES déclaré.
 
     Seul endroit de ce script qui importe RDKit directement (la lecture du fragment passe par
-    `pepforge.io.fragment`, le seul module de `src/` qui le voie). Cette note n'entre pas dans
-    la comparaison : les lettres R et S ne sont pas comparées, puisqu'elles dépendent des
-    priorités CIP et non de la configuration (CYS est R et les dix-huit autres S, tous en L).
-    Elle sert à montrer que les SMILES déclarés sont bien les formes L ; une différence avec
-    `pdbx_stereo_config` du CCD signifierait un SMILES déclaré faux, à corriger, jamais à
-    excuser.
+    `pepforge.io.fragment`, le seul module de `src/` qui le voie). Ces étiquettes **sont**
+    comparées à `pdbx_stereo_config` du CCD, et le désaccord fait échouer un contrôle : voir
+    « Étiquettes CIP » dans la docstring du module, avec les quatre bornes du verdict. Ce qu'on
+    ne lit pas sur une lettre, c'est L ou D : L-Cys est R, et le Cβ de L-Thr aussi.
     """
     from rdkit import Chem
     from rdkit.Chem import rdCIPLabeler
@@ -255,6 +291,60 @@ def _cip_labels(smiles: str, names: tuple[str, ...]) -> dict[str, str]:
         if atom.HasProp("_CIPCode"):
             labels[names[int(atom.GetIdx())]] = str(atom.GetProp("_CIPCode"))
     return labels
+
+
+def _cip_verdict(
+    labels: dict[str, str], ccd: CcdComponent, constitution_identique: bool
+) -> dict[str, Any]:
+    """Étiquettes CIP déclarées contre `pdbx_stereo_config` : la comparaison porte verdict.
+
+    Les quatre bornes sont dans la docstring du module. Ici, la seule mécanique : les écarts
+    sont nommés atome par atome, et la **prémisse** — constitution identique, établie par le
+    contrôle de topologie du même résidu — est dite, parce que sans elle les priorités ne sont
+    pas les mêmes des deux côtés et la comparaison ne conclut pas.
+    """
+    reference = dict(ccd.stereo_config)
+    gaps: list[str] = []
+    for name in sorted(set(labels) | set(reference)):
+        mine, theirs = labels.get(name), reference.get(name)
+        if mine == theirs:
+            continue
+        if mine is None:
+            gaps.append(f"{name} : aucun centre sur le SMILES déclaré, {theirs} au CCD")
+        elif theirs is None:
+            gaps.append(f"{name} : {mine} sur le SMILES déclaré, aucun centre au CCD")
+        else:
+            gaps.append(f"{name} : {mine} sur le SMILES déclaré, {theirs} au CCD")
+
+    if not constitution_identique:
+        observed: object = (
+            "prémisse non établie : la constitution diffère (voir le contrôle de topologie du "
+            "même résidu), donc les priorités CIP ne sont pas les mêmes des deux côtés et la "
+            "comparaison ne conclut pas"
+        )
+        ok = False
+    elif gaps:
+        observed, ok = gaps, False
+    elif not labels and not reference:
+        observed = "aucun centre sur le SMILES déclaré, aucun au CCD"
+        ok = True
+    else:
+        observed = "accord sur " + ", ".join(f"{name} {labels[name]}" for name in sorted(labels))
+        ok = True
+    return {
+        "rdkit": dict(labels),
+        "ccd_pdbx_stereo_config": reference,
+        "écarts": gaps,
+        "prémisse_constitution_identique": constitution_identique,
+        "ok": ok,
+        "observé": observed,
+        "portée": (
+            "la déclaration (SMILES écrit à la main), à constitution identique établie par le "
+            "contrôle de topologie ; ni la chimie d'un template, ni la configuration d'une "
+            "structure construite, qui reste jugée par structure.chirality après construction "
+            "3D"
+        ),
+    }
 
 
 def _kekule_equivalent(
@@ -274,6 +364,15 @@ def _kekule_equivalent(
         for name in atoms:
             if len([pair for pair in doubles if name in pair]) > 1:
                 return False
+    # Même nombre de doubles ne veut pas dire même appariement : dans un système à nombre
+    # impair d'atomes (l'indole du TRP), un atome reste toujours découvert, et le déplacer
+    # écrirait une autre molécule. Les atomes non couverts doivent donc être les mêmes.
+    uncovered = [
+        {name for name in atoms if not any(name in pair for pair in doubles)}
+        for doubles in (read_doubles, ccd_doubles)
+    ]
+    if uncovered[0] != uncovered[1]:
+        return False
     return all(
         read.get(pair) in (BondOrder.SINGLE, BondOrder.DOUBLE)
         and ccd.bonds[pair] in (BondOrder.SINGLE, BondOrder.DOUBLE)
@@ -356,6 +455,21 @@ def _compare(code: str, template: ResidueTemplate, ccd: CcdComponent) -> dict[st
     }
 
 
+def _cip_disagreements(results: list[dict[str, Any]]) -> list[str]:
+    """Résidus dont les étiquettes **contredisent** le CCD, prémisse tenue.
+
+    Un résidu dont la constitution diffère n'est pas compté ici : ses priorités ne sont pas
+    celles du CCD, donc la différence de lettres ne dit rien (borne (b)). Son contrôle échoue
+    déjà sur sa prémisse, et le contrôle de topologie nomme la vraie cause.
+    """
+    return [
+        outcome["code"]
+        for outcome in results
+        if outcome.get("étiquettes_cip", {}).get("écarts")
+        and outcome["étiquettes_cip"]["prémisse_constitution_identique"]
+    ]
+
+
 def main() -> int:
     declaration = yaml.safe_load(DECLARATION.read_text(encoding="utf-8"))
     ledger = Ledger()
@@ -377,16 +491,7 @@ def main() -> int:
         outcome = _compare(code, reading.template, ccd)
         outcome["sha256_cif"] = hashlib.sha256(path.read_bytes()).hexdigest()
         labels = _cip_labels(str(entry["smiles"]), tuple(str(name) for name in entry["atom_names"]))
-        outcome["note_sans_verdict_cip"] = {
-            "rdkit": labels,
-            "ccd_pdbx_stereo_config": dict(ccd.stereo_config),
-            "accord": labels == ccd.stereo_config,
-            "portée": (
-                "note, sans verdict : les lettres ne sont pas comparées (elles dépendent des "
-                "priorités CIP, pas de la configuration) ; la configuration est jugée après "
-                "construction 3D par structure.chirality"
-            ),
-        }
+        outcome["étiquettes_cip"] = _cip_verdict(labels, ccd, not outcome["écarts"])
         outcome["perceptions"] = list(reading.perceptions)
         results.append(outcome)
         ledger.check(
@@ -394,12 +499,15 @@ def main() -> int:
             not outcome["écarts"],
             outcome["écarts"] or "aucun écart",
         )
+        # Un contrôle par résidu, glycine comprise : pour elle, le contrôle est qu'aucune des
+        # deux faces ne déclare de centre. Un même défaut peut faire échouer deux contrôles.
+        ledger.check(
+            f"{code} : étiquettes CIP conformes à pdbx_stereo_config",
+            outcome["étiquettes_cip"]["ok"],
+            outcome["étiquettes_cip"]["observé"],
+        )
 
-    disagreeing = [
-        outcome["code"]
-        for outcome in results
-        if "note_sans_verdict_cip" in outcome and not outcome["note_sans_verdict_cip"]["accord"]
-    ]
+    disagreeing = _cip_disagreements(results)
     porcelain = git_output(ROOT, "status", "--porcelain")
     payload = {
         "provenance": {
@@ -419,7 +527,7 @@ def main() -> int:
             "charges formelles, comptes, atomes partants)"
         ),
         "residues": results,
-        "note_sans_verdict_désaccords_cip": disagreeing,
+        "désaccords_cip": disagreeing,
         "checks": ledger.checks,
         "passed": sum(1 for c in ledger.checks if c["ok"]),
         "failed": [c["check"] for c in ledger.checks if not c["ok"]],
@@ -432,14 +540,11 @@ def main() -> int:
     for name in payload["failed"]:
         print(f"  ÉCHEC {name}")
     if disagreeing:
-        # Dit à l'écran, **sans verdict et sans changer le code de sortie** : la configuration
-        # n'est pas jugée ici (topologie seule). Un désaccord signifie un SMILES déclaré faux,
-        # à corriger ; il ne doit pas pour autant se lire comme un contrôle en échec.
         print(
-            "  NOTE SANS VERDICT désaccord des étiquettes CIP avec le CCD : "
+            "  désaccord des étiquettes CIP avec le CCD : "
             + ", ".join(disagreeing)
-            + " (SMILES déclaré à corriger ; la configuration est jugée par "
-            "structure.chirality, après construction 3D)"
+            + " (SMILES déclaré à corriger ; la configuration d'une structure construite "
+            "reste jugée par structure.chirality, après construction 3D)"
         )
     return 1 if payload["failed"] else 0
 

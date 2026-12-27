@@ -11,7 +11,11 @@ silence rendrait le verdict muet :
   quels ;
 - un ordre de liaison qui diffère **hors** d'un cycle aromatique est un écart ;
 - la règle d'équivalence de Kekulé accepte l'échange de doubles d'un même cycle (le cas réel
-  du TRP) et refuse un cycle auquel il manque une double (le défaut D6 de la campagne).
+  du TRP), refuse un cycle auquel il manque une double (le défaut D6 de la campagne), refuse
+  une référence qui n'est plus une structure de Kekulé, et refuse un appariement de même
+  taille qui laisse un **autre** atome non couvert ;
+- la comparaison des étiquettes CIP **porte verdict** : accord, désaccord nommé, cas de la
+  glycine, et prémisse de constitution identique (arbitrage du 27 décembre 2026).
 """
 
 from __future__ import annotations
@@ -206,6 +210,89 @@ def test_kekule_equivalence_refuses_a_reference_that_is_not_a_kekule_structure()
     doubles = [pair for pair in indole if component.bonds[pair] is BondOrder.DOUBLE]
     assert len(doubles) == len([pair for pair in indole if read[pair] is BondOrder.DOUBLE]) == 4
     assert not etape_11a_fragments._kekule_equivalent(_FakeTemplate(read), component, indole)
+
+
+def test_kekule_equivalence_refuses_another_uncovered_atom() -> None:
+    """Même nombre de doubles, une par atome au plus, mais l'atome découvert change.
+
+    L'indole porte neuf atomes : aucun appariement ne les couvre tous, et il en reste toujours
+    un sans double. Le CCD et RDKit laissent tous deux `NE1`. Un appariement de même taille
+    qui laisserait `CE2` à la place décrirait une autre molécule, pas une autre écriture de la
+    même : sans la condition des atomes non couverts, la règle l'absorberait en silence.
+    """
+    component = etape_11a_fragments.CcdComponent(CCD / "TRP.cif")
+    indole = next(ring for ring in component.ring_bonds() if frozenset(("CZ3", "CH2")) in ring)
+    read = dict(component.bonds)
+    for pair in indole:
+        read[pair] = BondOrder.SINGLE
+    for first, second in (("CD1", "NE1"), ("CD2", "CG"), ("CE3", "CZ3"), ("CH2", "CZ2")):
+        read[frozenset((first, second))] = BondOrder.DOUBLE
+    doubles = [pair for pair in indole if read[pair] is BondOrder.DOUBLE]
+    reference = [pair for pair in indole if component.bonds[pair] is BondOrder.DOUBLE]
+    assert len(doubles) == len(reference) == 4
+    covered = {name for pair in doubles for name in pair}
+    assert {name for pair in indole for name in pair} - covered == {"CE2"}
+    assert not etape_11a_fragments._kekule_equivalent(_FakeTemplate(read), component, indole)
+
+
+def _ccd_with_stereo(stereo: dict[str, str]) -> SimpleNamespace:
+    return SimpleNamespace(stereo_config=stereo)
+
+
+def test_the_cip_comparison_carries_a_verdict() -> None:
+    """Une étiquette qui diffère du CCD est un échec nommé, pas une note."""
+    verdict = etape_11a_fragments._cip_verdict({"CA": "R"}, _ccd_with_stereo({"CA": "S"}), True)
+    assert verdict["ok"] is False
+    assert verdict["écarts"] == ["CA : R sur le SMILES déclaré, S au CCD"]
+    agreed = etape_11a_fragments._cip_verdict({"CA": "S"}, _ccd_with_stereo({"CA": "S"}), True)
+    assert agreed["ok"] is True
+    assert agreed["observé"] == "accord sur CA S"
+
+
+def test_a_centre_on_one_side_only_is_a_named_gap() -> None:
+    absent = etape_11a_fragments._cip_verdict({}, _ccd_with_stereo({"CB": "R"}), True)
+    assert absent["ok"] is False
+    assert absent["écarts"] == ["CB : aucun centre sur le SMILES déclaré, R au CCD"]
+    extra = etape_11a_fragments._cip_verdict({"CB": "R"}, _ccd_with_stereo({}), True)
+    assert extra["ok"] is False
+    assert extra["écarts"] == ["CB : R sur le SMILES déclaré, aucun centre au CCD"]
+
+
+def test_glycine_is_judged_by_the_absence_of_a_centre_on_both_faces() -> None:
+    """Le contrôle de la glycine : aucune des deux faces ne déclare de centre."""
+    verdict = etape_11a_fragments._cip_verdict({}, _ccd_with_stereo({}), True)
+    assert verdict["ok"] is True
+    assert verdict["observé"] == "aucun centre sur le SMILES déclaré, aucun au CCD"
+
+
+def test_the_cip_verdict_refuses_to_conclude_without_its_premise() -> None:
+    """Constitution différente : les priorités ne sont plus les mêmes, donc aucune conclusion.
+
+    Le contrôle échoue alors **sur sa prémisse** et le dit ; il ne rend jamais un accord qui
+    ne voudrait rien dire (borne (b) de la docstring du script).
+    """
+    verdict = etape_11a_fragments._cip_verdict({"CA": "S"}, _ccd_with_stereo({"CA": "S"}), False)
+    assert verdict["ok"] is False
+    assert verdict["écarts"] == []
+    assert "prémisse non établie" in str(verdict["observé"])
+
+
+def test_a_disagreement_is_only_claimed_when_its_premise_holds() -> None:
+    """Liste affichée : un résidu de constitution différente n'y figure pas (borne (b))."""
+    judged = {
+        "code": "ALA",
+        "étiquettes_cip": etape_11a_fragments._cip_verdict(
+            {"CA": "R"}, _ccd_with_stereo({"CA": "S"}), True
+        ),
+    }
+    unjudged = {
+        "code": "SER",
+        "étiquettes_cip": etape_11a_fragments._cip_verdict(
+            {"CA": "R"}, _ccd_with_stereo({"CA": "S"}), False
+        ),
+    }
+    assert etape_11a_fragments._cip_disagreements([judged, unjudged]) == ["ALA"]
+    assert unjudged["étiquettes_cip"]["ok"] is False
 
 
 class _FakeTemplate:
