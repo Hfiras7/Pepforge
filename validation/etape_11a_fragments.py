@@ -284,7 +284,11 @@ def _cip_labels(smiles: str, names: tuple[str, ...]) -> dict[str, str]:
 
     mol = Chem.MolFromSmiles(smiles)
     if mol is None:
-        return {}
+        # Jamais un dictionnaire vide : il se lirait « aucun centre » et ferait passer le
+        # contrôle d'un résidu sans centre (la glycine). Le chemin est aujourd'hui
+        # inatteignable, `read_fragment` refusant d'abord le même SMILES, mais un échec
+        # silencieux n'a pas à rester écrit (revue n° 29, constat 1).
+        raise ValueError(f"SMILES déclaré illisible par RDKit : {smiles}")
     rdCIPLabeler.AssignCIPLabels(mol)
     labels: dict[str, str] = {}
     for atom in mol.GetAtoms():
@@ -386,27 +390,35 @@ def _compare(code: str, template: ResidueTemplate, ccd: CcdComponent) -> dict[st
     read_charges = {atom.name: atom.formal_charge for atom in template.atoms}
     read_bonds = {bond.pair: bond.order for bond in template.bonds}
     gaps: list[str] = []
+    # Les écarts qui portent sur la **constitution** (atomes, éléments, charges formelles,
+    # liaisons et leurs ordres, comptes) sont relevés à part : c'est d'eux, et d'eux seuls,
+    # que dépend la prémisse du verdict des étiquettes CIP. Une marque d'atome partant est un
+    # écart réel, mais elle ne change ni les atomes ni les liaisons, donc ni les priorités.
+    constitution: list[str] = []
+
+    def gap(text: str, *, constitutional: bool = True) -> None:
+        gaps.append(text)
+        if constitutional:
+            constitution.append(text)
 
     missing = sorted(set(ccd.elements) - set(read_elements))
     extra = sorted(set(read_elements) - set(ccd.elements))
     if missing:
-        gaps.append(f"atomes du CCD absents du fragment : {', '.join(missing)}")
+        gap(f"atomes du CCD absents du fragment : {', '.join(missing)}")
     if extra:
-        gaps.append(f"atomes du fragment absents du CCD : {', '.join(extra)}")
+        gap(f"atomes du fragment absents du CCD : {', '.join(extra)}")
     for name in sorted(set(ccd.elements) & set(read_elements)):
         if read_elements[name] != ccd.elements[name]:
-            gaps.append(f"{name} : élément {read_elements[name]} lu, {ccd.elements[name]} au CCD")
+            gap(f"{name} : élément {read_elements[name]} lu, {ccd.elements[name]} au CCD")
         if read_charges[name] != ccd.charges[name]:
-            gaps.append(
-                f"{name} : charge formelle {read_charges[name]} lue, {ccd.charges[name]} au CCD"
-            )
+            gap(f"{name} : charge formelle {read_charges[name]} lue, {ccd.charges[name]} au CCD")
 
     absent = sorted(ccd.bonds.keys() - read_bonds.keys(), key=sorted)
     added = sorted(read_bonds.keys() - ccd.bonds.keys(), key=sorted)
     if absent:
-        gaps.append("liaisons du CCD absentes : " + ", ".join("–".join(sorted(p)) for p in absent))
+        gap("liaisons du CCD absentes : " + ", ".join("–".join(sorted(p)) for p in absent))
     if added:
-        gaps.append("liaisons en trop : " + ", ".join("–".join(sorted(p)) for p in added))
+        gap("liaisons en trop : " + ", ".join("–".join(sorted(p)) for p in added))
 
     rings = ccd.ring_bonds()
     ring_of = {pair: index for index, ring in enumerate(rings) for pair in ring}
@@ -418,7 +430,7 @@ def _compare(code: str, template: ResidueTemplate, ccd: CcdComponent) -> dict[st
         label = "–".join(sorted(pair))
         index = ring_of.get(pair)
         if index is None:
-            gaps.append(
+            gap(
                 f"{label} : ordre {read_bonds[pair]} lu, {ccd.bonds[pair]} au CCD "
                 "(hors cycle aromatique)"
             )
@@ -428,19 +440,20 @@ def _compare(code: str, template: ResidueTemplate, ccd: CcdComponent) -> dict[st
     for index in sorted(differing):
         if not _kekule_equivalent(template, ccd, rings[index]):
             atoms = ", ".join(sorted({name for pair in rings[index] for name in pair}))
-            gaps.append(f"système aromatique ({atoms}) : structures de Kekulé non équivalentes")
+            gap(f"système aromatique ({atoms}) : structures de Kekulé non équivalentes")
 
     if len(template.atoms) != len(ccd.elements):
-        gaps.append(f"{len(template.atoms)} atomes lus, {len(ccd.elements)} au CCD")
+        gap(f"{len(template.atoms)} atomes lus, {len(ccd.elements)} au CCD")
     if len(template.bonds) != len(ccd.bonds):
-        gaps.append(f"{len(template.bonds)} liaisons lues, {len(ccd.bonds)} au CCD")
+        gap(f"{len(template.bonds)} liaisons lues, {len(ccd.bonds)} au CCD")
     if template.net_charge != sum(ccd.charges.values()):
-        gaps.append(f"charge nette {template.net_charge} lue, {sum(ccd.charges.values())} au CCD")
+        gap(f"charge nette {template.net_charge} lue, {sum(ccd.charges.values())} au CCD")
     declared_leaving = set(template.leaving_atoms)
     if declared_leaving != ccd.leaving:
-        gaps.append(
+        gap(
             f"atomes partants déclarés {sorted(declared_leaving)}, "
-            f"marqués partants au CCD {sorted(ccd.leaving)}"
+            f"marqués partants au CCD {sorted(ccd.leaving)}",
+            constitutional=False,
         )
 
     return {
@@ -452,6 +465,7 @@ def _compare(code: str, template: ResidueTemplate, ccd: CcdComponent) -> dict[st
         "atomes_partants": sorted(declared_leaving),
         "équivalences_de_kekulé": kekule,
         "écarts": gaps,
+        "écarts_de_constitution": constitution,
     }
 
 
@@ -491,7 +505,7 @@ def main() -> int:
         outcome = _compare(code, reading.template, ccd)
         outcome["sha256_cif"] = hashlib.sha256(path.read_bytes()).hexdigest()
         labels = _cip_labels(str(entry["smiles"]), tuple(str(name) for name in entry["atom_names"]))
-        outcome["étiquettes_cip"] = _cip_verdict(labels, ccd, not outcome["écarts"])
+        outcome["étiquettes_cip"] = _cip_verdict(labels, ccd, not outcome["écarts_de_constitution"])
         outcome["perceptions"] = list(reading.perceptions)
         results.append(outcome)
         ledger.check(

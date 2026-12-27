@@ -172,6 +172,42 @@ def test_an_order_outside_an_aromatic_ring_is_a_gap() -> None:
     assert differing["équivalences_de_kekulé"] == []
 
 
+def test_a_leaving_atom_mark_is_a_gap_but_not_a_gap_of_constitution() -> None:
+    """La prémisse du verdict CIP ne compte que les écarts qui changent les priorités.
+
+    Une marque d'atome partant qui diffère est un écart réel, mais elle ne change ni les
+    atomes, ni les liaisons, ni les charges : la constitution reste la même, donc les
+    priorités aussi, et dire « la constitution diffère » serait une cause fausse
+    (revue n° 29, constat 2).
+    """
+    component = SimpleNamespace(
+        elements={"N": "N", "CA": "C", "C": "C", "O": "O"},
+        charges={"N": 0, "CA": 0, "C": 0, "O": 0},
+        leaving={"O"},
+        bonds={
+            frozenset(("N", "CA")): BondOrder.SINGLE,
+            frozenset(("CA", "C")): BondOrder.SINGLE,
+            frozenset(("C", "O")): BondOrder.DOUBLE,
+        },
+        aromatic=set(),
+        ring_bonds=list,
+    )
+    outcome = etape_11a_fragments._compare("XXX", _template(BondOrder.DOUBLE), component)
+    assert outcome["écarts"] == ["atomes partants déclarés [], marqués partants au CCD ['O']"]
+    assert outcome["écarts_de_constitution"] == []
+    differing = etape_11a_fragments._compare("XXX", _template(BondOrder.SINGLE), component)
+    assert len(differing["écarts"]) == 2
+    assert differing["écarts_de_constitution"] == [
+        "C–O : ordre single lu, double au CCD (hors cycle aromatique)"
+    ]
+
+
+def test_an_unreadable_declared_smiles_is_a_named_failure() -> None:
+    """Jamais de dictionnaire vide, qui se lirait « aucun centre » et ferait passer GLY."""
+    with pytest.raises(ValueError, match="SMILES déclaré illisible"):
+        etape_11a_fragments._cip_labels("N[C@@H](C)C(=O)O)", ("N", "CA", "CB", "C", "O", "OXT"))
+
+
 def test_kekule_equivalence_accepts_the_tryptophan_case_and_refuses_a_missing_double() -> None:
     """La règle déclarée : même squelette, même nombre de doubles, une par atome au plus."""
     component = etape_11a_fragments.CcdComponent(CCD / "TRP.cif")
