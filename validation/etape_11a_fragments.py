@@ -1,5 +1,5 @@
 """Validation de l'étape 11A (M11A.2) : les vingt acides aminés standards lus comme fragments,
-comparés aux composants du CCD versionnés, sur la **topologie seule**.
+comparés aux composants du CCD versionnés, sur la **topologie et les étiquettes CIP**.
 
 Instruction de Firas du 26 décembre 2026. Le CCD est la source indépendante à laquelle le
 projet se fie déjà depuis le module 4 (atomes, liaisons, centres R/S) ; l'incident des
@@ -64,8 +64,14 @@ est donc faite ainsi, déclaré d'avance :
   portant au plus une, et **les atomes qu'aucune double ne couvre doivent être les mêmes des
   deux côtés**. Cette dernière condition n'est pas une précaution de forme : un système
   aromatique à nombre impair d'atomes, comme l'indole du TRP, laisse toujours un atome non
-  couvert, et deux appariements de même taille peuvent le placer ailleurs — ce serait une
-  autre molécule écrite, pas la même. Chez le TRP, c'est `NE1` des deux côtés. Une différence
+  couvert, et le placer ailleurs écrit une autre molécule, pas la même. Le compte est
+  **mesuré** sur le système lu dans `TRP.cif`, neuf atomes et dix liaisons : il existe
+  **onze** appariements de quatre doubles sans atome commun, et l'atome découvert y tombe sur
+  **les neuf atomes** — `CG` et `NE1` deux fois chacun, les sept autres une fois. Seuls les
+  **deux** qui laissent `NE1` décrivent le tryptophane : la structure du CCD et celle de
+  RDKit, qui ne diffèrent que sur les trois liaisons du cycle à six atomes. Les neuf autres
+  placent toutes une double sur `NE1`, l'azote qui porte `HE1`. Sans cette condition, la règle
+  admettait les onze. Une différence
   admise par cette règle est rapportée résidu par résidu comme **équivalence de Kekulé**,
   jamais comme une égalité.
 
@@ -537,8 +543,9 @@ def main() -> int:
         },
         "basis": (
             "molécule d'acide aminé libre = composant du CCD avec tous ses atomes, atomes "
-            "partants compris ; topologie seule (éléments, liaisons, ordres de Kekulé, "
-            "charges formelles, comptes, atomes partants)"
+            "partants compris ; topologie (éléments, liaisons, ordres de Kekulé, charges "
+            "formelles, comptes, atomes partants) PLUS les étiquettes CIP du SMILES déclaré "
+            "contre pdbx_stereo_config, qui portent verdict à constitution identique"
         ),
         "residues": results,
         "désaccords_cip": disagreeing,

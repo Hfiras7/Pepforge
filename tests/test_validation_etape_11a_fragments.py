@@ -1,7 +1,8 @@
 """Validation de l'étape 11A (M11A.2) : sa base de comparaison et sa règle d'équivalence.
 
 Le script `validation/etape_11a_fragments.py` lit les vingt acides aminés standards comme
-fragments et les compare aux composants du CCD versionnés, sur la topologie seule. Ces tests
+fragments et les compare aux composants du CCD versionnés, sur la topologie et les étiquettes
+CIP. Ces tests
 figent ce dont son verdict dépend, parce qu'un critère de comparaison qui se relâche en
 silence rendrait le verdict muet :
 
@@ -14,13 +15,17 @@ silence rendrait le verdict muet :
   du TRP), refuse un cycle auquel il manque une double (le défaut D6 de la campagne), refuse
   une référence qui n'est plus une structure de Kekulé, et refuse un appariement de même
   taille qui laisse un **autre** atome non couvert ;
+- le **compte** des appariements que l'indole admet est mesuré ici, et non supposé : onze, dont
+  deux seulement décrivent le tryptophane (instruction du 28 décembre 2026) ;
 - la comparaison des étiquettes CIP **porte verdict** : accord, désaccord nommé, cas de la
   glycine, et prémisse de constitution identique (arbitrage du 27 décembre 2026).
 """
 
 from __future__ import annotations
 
+import itertools
 import sys
+from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -269,6 +274,68 @@ def test_kekule_equivalence_refuses_another_uncovered_atom() -> None:
     covered = {name for pair in doubles for name in pair}
     assert {name for pair in indole for name in pair} - covered == {"CE2"}
     assert not etape_11a_fragments._kekule_equivalent(_FakeTemplate(read), component, indole)
+
+
+def test_the_indole_admits_eleven_pairings_and_only_two_are_tryptophan(
+    declaration: dict[str, object],
+) -> None:
+    """Combien d'écritures l'ancienne règle admettait-elle ? Le compte est **mesuré** ici.
+
+    Sur le système aromatique du TRP lu dans le CCD — neuf atomes, dix liaisons —, on énumère
+    tous les appariements de quatre doubles sans atome commun. Il y en a **onze**, et l'atome
+    découvert tombe sur **les neuf atomes** : `CG` et `NE1` deux fois chacun, les sept autres
+    une fois. Seuls les **deux** qui laissent `NE1` décrivent le tryptophane, et ce sont
+    exactement les deux faces comparées, celle du CCD et celle de RDKit. Sans la condition des
+    atomes non couverts, la règle admettait les onze ; ce test fige la mesure écrite au bilan,
+    au plan et dans `ARCHITECTURE.md` (instruction du 28 décembre 2026).
+    """
+    from pepforge.io.fragment import FragmentFormat, read_fragment
+
+    component = etape_11a_fragments.CcdComponent(CCD / "TRP.cif")
+    indole = next(ring for ring in component.ring_bonds() if frozenset(("CZ3", "CH2")) in ring)
+    atoms = {name for pair in indole for name in pair}
+    assert (len(atoms), len(indole)) == (9, 10)
+
+    def uncovered_atom(combo: tuple[frozenset[str], ...]) -> str:
+        """Un appariement de quatre doubles couvre huit atomes : il en reste exactement un."""
+        rest = atoms - {name for pair in combo for name in pair}
+        assert len(rest) == 1, rest
+        return next(iter(rest))
+
+    pairings = [
+        combo
+        for combo in itertools.combinations(sorted(indole, key=sorted), 4)
+        if len({name for pair in combo for name in pair}) == 8
+    ]
+    assert len(pairings) == 11
+    assert Counter(uncovered_atom(combo) for combo in pairings) == Counter(
+        {"CG": 2, "NE1": 2, "CD1": 1, "CD2": 1, "CE2": 1, "CE3": 1, "CH2": 1, "CZ2": 1, "CZ3": 1}
+    )
+
+    # Les deux faces réellement comparées sont deux des onze, et ce sont celles qui laissent
+    # `NE1` : elles ne diffèrent que sur les trois liaisons du cycle à six atomes.
+    residues = declaration["residues"]
+    assert isinstance(residues, dict)
+    reading = read_fragment(
+        str(residues["TRP"]["smiles"]),
+        etape_11a_fragments._declaration("TRP", residues["TRP"], component),
+        FragmentFormat.SMILES,
+    )
+    read = {bond.pair: bond.order for bond in reading.template.bonds}
+    faces = {
+        frozenset(pair for pair in indole if component.bonds[pair] is BondOrder.DOUBLE),
+        frozenset(pair for pair in indole if read.get(pair) is BondOrder.DOUBLE),
+    }
+    leaving_ne1 = {frozenset(combo) for combo in pairings if uncovered_atom(combo) == "NE1"}
+    assert len(faces) == len(leaving_ne1) == 2
+    assert faces == leaving_ne1
+    # Les neuf autres placent toutes une double sur `NE1`, l'azote qui porte `HE1` au CCD.
+    assert component.hydrogens_by_carrier()["NE1"] == ("HE1",)
+    assert all(
+        any("NE1" in pair for pair in combo)
+        for combo in pairings
+        if frozenset(combo) not in leaving_ne1
+    )
 
 
 def _ccd_with_stereo(stereo: dict[str, str]) -> SimpleNamespace:
