@@ -1,4 +1,4 @@
-"""Entrées et sorties : séquences, structures PDB et mmCIF, puis SMILES, MOL/SDF (à venir)."""
+"""Entrées et sorties : séquences, structures PDB et mmCIF, fragments SMILES et MOL/SDF."""
 
 from pepforge.io.connectivity import (
     AtomRef,
@@ -6,6 +6,18 @@ from pepforge.io.connectivity import (
     BondEvidence,
     BondStatus,
     Certainty,
+)
+from pepforge.io.fragment import (
+    ACCEPTED_FROM_RDKIT,
+    DECIDED_BY_PEPFORGE,
+    AromaticityDeclaration,
+    FragmentDeclaration,
+    FragmentFormat,
+    FragmentReading,
+    HydrogenDeclaration,
+    StereoSource,
+    read_fragment,
+    read_fragment_file,
 )
 from pepforge.io.peptide_extraction import (
     GEOMETRY_DECISIONS,
@@ -39,9 +51,12 @@ from pepforge.io.structure_formats import StructureFormat
 from pepforge.io.structure_inventory import StructureInventory, inventory
 
 __all__ = [
+    "ACCEPTED_FROM_RDKIT",
+    "DECIDED_BY_PEPFORGE",
     "GEOMETRY_DECISIONS",
     "SEQUENCE_NOTATION",
     "STRUCTURE_GEOMETRY_ACCEPTED",
+    "AromaticityDeclaration",
     "AtomRef",
     "AttachmentSite",
     "BondAssessment",
@@ -54,8 +69,13 @@ __all__ = [
     "ExtractionDecisions",
     "ExtractionReport",
     "ExtractionResult",
+    "FragmentDeclaration",
+    "FragmentFormat",
+    "FragmentReading",
+    "HydrogenDeclaration",
     "RetrievedFile",
     "SequenceNotation",
+    "StereoSource",
     "StructureFormat",
     "StructureInventory",
     "analyze_chain",
@@ -68,6 +88,8 @@ __all__ = [
     "load_local_file",
     "parse_sequence",
     "parse_structure",
+    "read_fragment",
+    "read_fragment_file",
     "read_structure",
     "read_structure_url",
     "structure_to_peptide",

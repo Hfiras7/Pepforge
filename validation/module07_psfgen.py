@@ -19,7 +19,8 @@ code :
    `guesscoord`, avec `first none`, `last none`, `regenerate angles dihedrals` et
    `writepsf x-plor` ;
 3. passage psfgen, **seulement avec `--psfgen CHEMIN`** (arbitrage de Firas, Q-M7.0-7) :
-   psfgen figé lancé par `NamdToolchain`, relecture de PepForge (15 contrôles) conforme, et
+   psfgen figé lancé par `NamdToolchain`, relecture de PepForge (16 contrôles depuis 11A)
+   conforme, et
    `.psf` relu **par ce script** (lecteur indépendant de `engines.psf`) contre la table.
 
 Sans `--psfgen`, la partie 3 est rapportée « sautée » avec sa raison, jamais comptée réussie.

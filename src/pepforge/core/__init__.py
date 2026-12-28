@@ -17,6 +17,16 @@ from pepforge.core.protonation import (
     IonizationForm,
     ProtonationResult,
 )
+from pepforge.core.residue_template import (
+    AnchorSite,
+    BondOrder,
+    ResidueTemplate,
+    StereoCenter,
+    StereoTag,
+    TemplateAnchor,
+    TemplateAtom,
+    TemplateBond,
+)
 from pepforge.core.structure import Atom, Structure
 
 __all__ = [
@@ -24,7 +34,9 @@ __all__ = [
     "C_TERMINUS_SITE",
     "N_TERMINUS_DEFAULTED",
     "N_TERMINUS_SITE",
+    "AnchorSite",
     "Atom",
+    "BondOrder",
     "GroupAssignment",
     "IonizationForm",
     "Link",
@@ -33,6 +45,12 @@ __all__ = [
     "Peptide",
     "ProtonationResult",
     "Residue",
+    "ResidueTemplate",
+    "StereoCenter",
+    "StereoTag",
     "Structure",
+    "TemplateAnchor",
+    "TemplateAtom",
+    "TemplateBond",
     "Terminus",
 ]

@@ -1,0 +1,223 @@
+# Déclaration de l'entrée de validation/etape_11a_fragments.py (étape 11A, M11A.2).
+#
+# ÉCRITE AVANT TOUTE COMPARAISON. Ce fichier est l'ENTRÉE sous test : la chaîne SMILES de
+# chacun des vingt acides aminés standards, et le nom de chaque atome lourd dans l'ordre où
+# l'entrée les présente (ordre d'apparition dans le SMILES). La RÉFÉRENCE est le composant du
+# CCD versionné (src/pepforge/residues/data/ccd/), lu à l'exécution ; aucune valeur attendue
+# n'est recopiée ici.
+#
+# Base de comparaison déclarée (voir la docstring du script) : la molécule d'acide aminé
+# LIBRE, c'est-à-dire le composant du CCD avec TOUS ses atomes, atomes partants compris
+# (OXT, HXT et H2 ; H pour PRO). Ce n'est pas le résidu en chaîne.
+#
+# - `smiles` : écrite à la main, forme L, dans l'état de protonation que le CCD déclare
+#   (`_chem_comp_atom.charge`, lu et non choisi : 0 pour dix-sept, +1 pour LYS, ARG et HIS).
+# - `atom_names` : noms du CCD, dans l'ordre du SMILES. Les noms ne sont pas comparés : ils
+#   sont la CLÉ qui permet de comparer atome par atome et liaison par liaison.
+# - Les noms des hydrogènes ne figurent pas ici : ils sont lus dans le CCD à l'exécution, par
+#   atome porteur, pour la même raison. Le COMPTE par porteur, lui, est une mesure : la
+#   lecture exige un nom par hydrogène ajouté et refuse tout écart.
+# - `stereo` : déclaré d'après la perception de RDKit, parce qu'un centre perçu et non déclaré
+#   refuse la lecture. Les étiquettes CIP que RDKit calcule sur ces SMILES SONT comparées à
+#   `pdbx_stereo_config` du CCD, et un désaccord fait échouer un contrôle (arbitrage de Firas
+#   du 27 décembre 2026 ; les quatre bornes du verdict sont dans la docstring du script). Ce
+#   verdict porte sur la DÉCLARATION, à constitution identique : la configuration d'une
+#   structure construite reste jugée par `structure.chirality`, après construction 3D. Ce
+#   qu'on ne lit pas sur une lettre, c'est L ou D — les vingt SMILES sont des formes L, et
+#   pourtant les centres se répartissent en dix-neuf CA (un R, celui de CYS, et dix-huit S),
+#   plus le CB d'ILE (S) et celui de THR (R), soit vingt et un centres, deux R et dix-neuf S.
+# - `anchors` : déclarés résidu par résidu, jamais lus dans la référence — site N sur
+#   l'atome N (atome partant H2, H pour PRO, dont l'azote ne porte qu'un hydrogène), site C
+#   sur l'atome C (atomes partants OXT et HXT). Ces atomes partants déclarés SONT comparés
+#   à `pdbx_leaving_atom_flag` du CCD : les lire dans le CCD rendrait la comparaison
+#   circulaire.
+
+version: 1
+hydrogen_policy: implicit_from_format
+aromaticity_policy_note: >-
+  `kekule_declared` pour les quatre résidus à cycle aromatique (HIS, PHE, TRP, TYR),
+  `none_expected` pour les seize autres. La politique est dans le script, par résidu, lue de
+  la présence d'une liaison marquée aromatique dans le CCD.
+
+residues:
+  GLY:
+    smiles: NCC(=O)O
+    atom_names: [N, CA, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo: []
+  ALA:
+    smiles: N[C@@H](C)C(=O)O
+    atom_names: [N, CA, CB, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  SER:
+    smiles: N[C@@H](CO)C(=O)O
+    atom_names: [N, CA, CB, OG, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  CYS:
+    smiles: N[C@@H](CS)C(=O)O
+    atom_names: [N, CA, CB, SG, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  THR:
+    smiles: N[C@@H]([C@@H](C)O)C(=O)O
+    atom_names: [N, CA, CB, CG2, OG1, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+      - {atom: CB, neighbors: [CA, OG1, CG2, HB], tag: counterclockwise}
+  VAL:
+    smiles: N[C@@H](C(C)C)C(=O)O
+    atom_names: [N, CA, CB, CG1, CG2, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  LEU:
+    smiles: N[C@@H](CC(C)C)C(=O)O
+    atom_names: [N, CA, CB, CG, CD1, CD2, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  ILE:
+    smiles: N[C@@H]([C@@H](C)CC)C(=O)O
+    atom_names: [N, CA, CB, CG2, CG1, CD1, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+      - {atom: CB, neighbors: [CA, CG1, CG2, HB], tag: counterclockwise}
+  MET:
+    smiles: N[C@@H](CCSC)C(=O)O
+    atom_names: [N, CA, CB, CG, SD, CE, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  PRO:
+    smiles: N1CCC[C@H]1C(=O)O
+    atom_names: [N, CD, CG, CB, CA, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  PHE:
+    smiles: N[C@@H](Cc1ccccc1)C(=O)O
+    atom_names: [N, CA, CB, CG, CD1, CE1, CZ, CE2, CD2, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  TYR:
+    smiles: N[C@@H](Cc1ccc(O)cc1)C(=O)O
+    atom_names: [N, CA, CB, CG, CD1, CE1, CZ, OH, CE2, CD2, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  TRP:
+    smiles: N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O
+    atom_names: [N, CA, CB, CG, CD1, NE1, CE2, CZ2, CH2, CZ3, CE3, CD2, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  HIS:
+    smiles: N[C@@H](CC1=CNC=[NH+]1)C(=O)O
+    atom_names: [N, CA, CB, CG, CD2, NE2, CE1, ND1, C, O, OXT]
+    net_charge: 1
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  ASN:
+    smiles: N[C@@H](CC(N)=O)C(=O)O
+    atom_names: [N, CA, CB, CG, ND2, OD1, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  GLN:
+    smiles: N[C@@H](CCC(N)=O)C(=O)O
+    atom_names: [N, CA, CB, CG, CD, NE2, OE1, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  ASP:
+    smiles: N[C@@H](CC(=O)O)C(=O)O
+    atom_names: [N, CA, CB, CG, OD1, OD2, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  GLU:
+    smiles: N[C@@H](CCC(=O)O)C(=O)O
+    atom_names: [N, CA, CB, CG, CD, OE1, OE2, C, O, OXT]
+    net_charge: 0
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  LYS:
+    smiles: N[C@@H](CCCC[NH3+])C(=O)O
+    atom_names: [N, CA, CB, CG, CD, CE, NZ, C, O, OXT]
+    net_charge: 1
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}
+  ARG:
+    smiles: N[C@@H](CCCNC(N)=[NH2+])C(=O)O
+    atom_names: [N, CA, CB, CG, CD, NE, CZ, NH1, NH2, C, O, OXT]
+    net_charge: 1
+    anchors:
+      N: [H2]
+      C: [OXT, HXT]
+    stereo:
+      - {atom: CA, neighbors: [N, C, CB, HA], tag: counterclockwise}

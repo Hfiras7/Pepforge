@@ -118,6 +118,9 @@ def test_matrix_has_no_cycle() -> None:
 # ne touche qu'un fichier.
 CONFINED_THIRD_PARTY: dict[str, set[str]] = {
     "gemmi": {"io/structure_formats.py"},
+    # RDKit n'est visible que du lecteur de fragments (étape 11A, condition 2 de
+    # l'arbitrage de M11.0) : le reste de PepForge ne voit qu'un `ResidueTemplate`.
+    "rdkit": {"io/fragment.py"},
 }
 
 

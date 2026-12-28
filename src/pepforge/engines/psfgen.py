@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from pepforge.core.structure import Structure
+from pepforge.engines.residue_names import check_residue_names
 from pepforge.exceptions import ConfigurationError, StructureError, UnsupportedFeatureError
 from pepforge.forcefields.base import ParameterSet
 
@@ -123,6 +124,10 @@ def write_psfgen_inputs(
         raise ConfigurationError(
             f"psfgen : patch hors de la chaîne (1 à {count}) : {', '.join(outside)}"
         )
+    # Prévention de la cinquième défaillance silencieuse mesurée sur psfgen (M11.0,
+    # section 8) : `writepdb` tronque un nom de résidu à quatre caractères sans un mot.
+    # La limite est lue dans `engines/data/residue_names.yaml`, jamais codée ici.
+    check_residue_names(parameters.residue_names, written_by=f"psfgen ({INPUT_PDB})")
     source = topology_source(parameters)
     first, last = 1, count
     workdir.mkdir(parents=True, exist_ok=True)
