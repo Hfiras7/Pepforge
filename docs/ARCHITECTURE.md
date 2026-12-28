@@ -936,7 +936,7 @@ Deux points d'honnêteté à porter dans la thèse :
 - Le **technétium et le rhénium** sous forme de cœurs oxo (typiquement rencontrés avec HYNIC et des co-ligands) sont les cas les plus difficiles : la nature exacte du complexe formé lors du radiomarquage n'est pas toujours établie. Si elle ne l'est pas, le système simulé repose sur une hypothèse structurale qu'il faut énoncer comme telle. Le gallium et le lutécium, cations durs dans un DOTA, sont plus traitables.
 - **Tension de format à surveiller.** L'outillage de construction des modèles liés métal–ligand est historiquement plus développé du côté AMBER que du côté CHARMM. Or NAMD lit aussi les topologies AMBER. Si un modèle lié s'avère nécessaire, il y a deux voies acceptables, et une interdite :
   - dériver ou trouver des paramètres **compatibles CHARMM**, et rester en `.psf` / `.prm` ;
-  - préparer **tout le système marqué** au format AMBER, lu par NAMD, en traitant cela comme une préparation distincte et vérifiée (en version 1.0 : à trancher par Firas, [section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)) ;
+  - préparer **tout le système marqué** au format AMBER, lu par NAMD, en traitant cela comme une préparation distincte et vérifiée (en version 1.0 : à trancher par Firas au cadrage de 11F, [section 12.6](#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)) ;
   - **interdit** : mélanger un champ de force protéique CHARMM et des paramètres métalliques AMBER dans un même système. C'est la règle 4 du projet, et un contrôle doit le refuser.
 
 ### 11.5 Cohérence avec le reste de l'architecture
@@ -1033,7 +1033,7 @@ Il n'y a pas de liste figée de séquences candidates : tout peptide est admis d
 
 **Conséquence sur le plan.** L'[étape 13](PLAN-CONSTRUCTION.md#étape-13--gromacs-puis-amber) (13A et 13B) sort de la version 1.0 et n'en conditionne aucune autre étape. Ses critères sont gardés tels quels pour la 2.0, et l'analyse de coût de la section 12.4 reste valable.
 
-**Point à trancher par Firas.** La section 11.4 admet, pour un peptide marqué par un métal (étape 11F), que **tout le système** soit préparé au format AMBER et lu par NAMD. Ce serait un second champ de force, donc un second couple. La décision ci-dessus ne dit pas si cette voie reste ouverte en 1.0 ; le fond de la section 11.4 n'est pas modifié. Tant que ce point n'est pas tranché, cette voie ne se choisit pas sans l'accord de Firas.
+**Point ouvert, renvoyé au cadrage de l'étape 11F** (décision de Firas, 28 décembre 2026). La section 11.4 admet, pour un peptide marqué par un métal (étape 11F), que **tout le système** soit préparé au format AMBER et lu par NAMD. Ce serait un second champ de force, donc un second couple. Firas décidera au cadrage de 11F si cette voie reste ouverte en 1.0 ; le fond de la section 11.4 n'est pas modifié. D'ici là, cette voie ne se choisit pas sans l'accord de Firas.
 
 ---
 

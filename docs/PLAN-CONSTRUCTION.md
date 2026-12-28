@@ -1020,7 +1020,7 @@ Ce fil réalise la substitution d'un acide aminé par un résidu aza-β³ et la 
 
 **Périmètre retenu : les deux cas**, décidé par Firas le 26 novembre 2026 — le peptide portant son chélateur **sans métal**, et le peptide **marqué**. Le volet sans métal suit la mécanique de l'étape 11A. Le volet métal est d'une autre nature : voir [ARCHITECTURE.md, section 11.4](ARCHITECTURE.md#114-le-centre-métallique--un-problème-de-nature-différente).
 
-**Décision encore requise** : l'approche de paramétrisation du centre métallique (non lié, lié, atomes factices cationiques) et le format retenu pour le système marqué (le format AMBER en version 1.0 est à trancher par Firas : [ARCHITECTURE.md, section 12.6](ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)). Elle se prend après la recherche bibliographique, pas avant.
+**Décision encore requise** : l'approche de paramétrisation du centre métallique (non lié, lié, atomes factices cationiques) et le format retenu pour le système marqué (le format AMBER en version 1.0 est à trancher par Firas au cadrage de cette étape : [ARCHITECTURE.md, section 12.6](ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)). Elle se prend après la recherche bibliographique, pas avant.
 
 **Contexte** : les peptides de la thèse portent un chélateur greffé à l'extrémité N-terminale ou C-terminale amide, voire sur une chaîne latérale : DOTA (DOTA(tBu)₃), N4 ((Boc)₄-N4), HYNIC (Boc-HYNIC). Radiométaux visés : gallium, rhénium, lutécium, technétium-99m.
 
