@@ -313,7 +313,8 @@ def test_the_indole_admits_eleven_pairings_and_only_two_are_tryptophan(
     )
 
     # Les deux faces réellement comparées sont deux des onze, et ce sont celles qui laissent
-    # `NE1` : elles ne diffèrent que sur les trois liaisons du cycle à six atomes.
+    # `NE1` : elles ne partagent que la double `CD1=CG` et placent autrement les trois doubles
+    # du cycle à six atomes, dont les six liaisons échangent donc toutes leur ordre.
     residues = declaration["residues"]
     assert isinstance(residues, dict)
     reading = read_fragment(
@@ -327,7 +328,17 @@ def test_the_indole_admits_eleven_pairings_and_only_two_are_tryptophan(
         frozenset(pair for pair in indole if read.get(pair) is BondOrder.DOUBLE),
     }
     leaving_ne1 = {frozenset(combo) for combo in pairings if uncovered_atom(combo) == "NE1"}
-    assert len(faces) == len(leaving_ne1) == 2
+    assert len(leaving_ne1) == 2
+    # Que les deux faces soient distinctes tient à la kékulisation que RDKit choisit pour le
+    # SMILES déclaré (cycle écrit en minuscules), donc à sa version. C'est le fait qu'énonce le
+    # bilan — « un seul résidu diffère par sa structure de Kekulé » —, et il est figé ici avec
+    # son message : une version de la plage qui choisirait la structure du CCD ferait échouer ce
+    # test en le disant, alors que la validation rendrait toujours 60/60 (revue n° 30).
+    assert len(faces) == 2, (
+        "RDKit a choisi la structure de Kekulé du CCD : le TRP ne diffère plus de la "
+        "référence, le bilan et le résultat sont à relire — aucun verdict de la validation "
+        "ne bouge pour autant"
+    )
     assert faces == leaving_ne1
     # Les neuf autres placent toutes une double sur `NE1`, l'azote qui porte `HE1` au CCD.
     assert component.hydrogens_by_carrier()["NE1"] == ("HE1",)
@@ -336,6 +347,26 @@ def test_the_indole_admits_eleven_pairings_and_only_two_are_tryptophan(
         for combo in pairings
         if frozenset(combo) not in leaving_ne1
     )
+
+
+def test_the_declared_basis_names_the_cip_labels() -> None:
+    """La clé `basis` du résultat dit ce qui est réellement comparé.
+
+    C'est la base de comparaison déclarée avant toute mesure, et c'était le seul critère du
+    script qu'aucun test ne figeait : la clause « topologie seule » y a survécu à l'arbitrage
+    qui a fait des étiquettes CIP un verdict, si bien qu'un lecteur du seul résultat lisait
+    « topologie seule » à côté de soixante contrôles (instruction du 28 décembre 2026, revue
+    n° 30, constat 3). La comparaison avec le résultat versionné est l'essentiel : changer la
+    base sans relancer la validation fait échouer ce test.
+    """
+    basis = etape_11a_fragments.BASIS
+    assert "topologie seule" not in basis
+    assert "étiquettes CIP" in basis
+    assert "pdbx_stereo_config" in basis
+    result = yaml.safe_load(
+        (VALIDATION / "results" / "etape_11a_fragments.yaml").read_text(encoding="utf-8")
+    )
+    assert result["basis"] == basis
 
 
 def _ccd_with_stereo(stereo: dict[str, str]) -> SimpleNamespace:

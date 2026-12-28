@@ -69,7 +69,8 @@ est donc faite ainsi, déclaré d'avance :
   **onze** appariements de quatre doubles sans atome commun, et l'atome découvert y tombe sur
   **les neuf atomes** — `CG` et `NE1` deux fois chacun, les sept autres une fois. Seuls les
   **deux** qui laissent `NE1` décrivent le tryptophane : la structure du CCD et celle de
-  RDKit, qui ne diffèrent que sur les trois liaisons du cycle à six atomes. Les neuf autres
+  RDKit, qui ne partagent que la double `CD1=CG` et placent autrement les trois doubles du
+  cycle à six atomes, dont les six liaisons échangent donc toutes leur ordre. Les neuf autres
   placent toutes une double sur `NE1`, l'azote qui porte `HE1`. Sans cette condition, la règle
   admettait les onze. Une différence
   admise par cette règle est rapportée résidu par résidu comme **équivalence de Kekulé**,
@@ -145,6 +146,20 @@ ROOT = Path(__file__).resolve().parent.parent
 CCD_DIR = ROOT / "src" / "pepforge" / "residues" / "data" / "ccd"
 DECLARATION = ROOT / "validation" / "data" / "etape_11a_fragments_declaration.yaml"
 OUTPUT = ROOT / "validation" / "results" / "etape_11a_fragments.yaml"
+
+#: Base de comparaison déclarée avant toute mesure, écrite telle quelle dans la clé `basis` du
+#: résultat. Constante nommée, et non chaîne enfouie dans `main`, parce que c'est le seul
+#: critère du script qu'aucun test ne figeait : la clause « topologie seule » y a survécu à
+#: l'arbitrage qui a fait des étiquettes CIP un verdict, et un lecteur du seul résultat lisait
+#: donc une base qui n'était plus celle de la comparaison (revue n° 30, constat 3). Le test
+#: `test_the_declared_basis_names_the_cip_labels` la compare au résultat versionné : la changer
+#: sans relancer la validation fait échouer un test.
+BASIS = (
+    "molécule d'acide aminé libre = composant du CCD avec tous ses atomes, atomes partants "
+    "compris ; topologie (éléments, liaisons, ordres de Kekulé, charges formelles, comptes, "
+    "atomes partants) PLUS les étiquettes CIP du SMILES déclaré contre pdbx_stereo_config, "
+    "qui portent verdict à constitution identique"
+)
 
 CCD_ORDERS = {"SING": BondOrder.SINGLE, "DOUB": BondOrder.DOUBLE, "TRIP": BondOrder.TRIPLE}
 """`_chem_comp_bond.value_order` → ordre de Kekulé. Aucune autre valeur n'est acceptée."""
@@ -541,12 +556,7 @@ def main() -> int:
             "head": git_output(ROOT, "rev-parse", "HEAD"),
             "modified_paths": modified_paths(porcelain) if porcelain is not None else None,
         },
-        "basis": (
-            "molécule d'acide aminé libre = composant du CCD avec tous ses atomes, atomes "
-            "partants compris ; topologie (éléments, liaisons, ordres de Kekulé, charges "
-            "formelles, comptes, atomes partants) PLUS les étiquettes CIP du SMILES déclaré "
-            "contre pdbx_stereo_config, qui portent verdict à constitution identique"
-        ),
+        "basis": BASIS,
         "residues": results,
         "désaccords_cip": disagreeing,
         "checks": ledger.checks,
