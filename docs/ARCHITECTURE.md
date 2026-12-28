@@ -849,7 +849,7 @@ En conséquence, pour **chaque** résidu aza-β³ de la bibliothèque :
 | Besoin du cas d'usage | Déjà prévu |
 |---|---|
 | Représenter un peptide dont un résidu n'est pas standard | `core.Residue` a un indicateur `standard`, et `Peptide` n'impose aucune nomenclature |
-| Remplacer un résidu dans une structure 3D | `build.StructureModifier` (mutation), avec structure immuable et journal obligatoire |
+| Remplacer un résidu dans une structure 3D **importée** | `build.StructureModifier` (mutation), avec structure immuable et journal obligatoire — implémentation `build.MutateResidue` à l'**étape 5R-b**. En **voie séquence**, la substitution d'un résidu aza-β³ n'est pas une modification de structure : c'est un **paramètre de construction** lu dans `BuildSpec`, parce qu'un modificateur qui remplacerait le résidu *i* devrait reposer tout l'aval, donc serait un constructeur (étape 11B, arbitrage du 28 décembre 2026) |
 | Bibliothèque de résidus non standards versionnée, avec provenance | `residues/` et `residues/data/`, où chaque fichier déclare sa source |
 | Refuser de simuler avec un paramètre manquant | `MissingParameterError`, `ParameterSet.missing` vide exigé, contrôle avant écriture moteur |
 | Signaler un paramètre obtenu par analogie | `ParameterSource` et le niveau de confiance prévu à l'étape 11 du plan |
