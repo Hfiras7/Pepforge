@@ -4,7 +4,7 @@
 
 L'étape 11A porte la **chimie seule** d'un fragment : ce qui entre dans PepForge depuis un SMILES ou un bloc MOL/SDF, et ce qu'un résidu non standard est avant toute paramétrisation. Aucun paramètre de champ de force n'y figure, et aucun n'y figurera : les types d'atomes et les charges partielles viennent de 11C, après le programme CGenFF. Le greffage dans un peptide est l'étape 11B.
 
-**Statut proposé : TERMINÉ ET VALIDÉ, avec limitations.** Le statut en vigueur est la décision de Firas (section 9), qui n'est pas écrite ici.
+**Statut : TERMINÉ ET VALIDÉ, avec limitations** — statut **en vigueur**, retenu par Firas le 28 décembre 2026 ; sa décision est recopiée telle quelle en [section 9](#9-revue-de-firas-28-décembre-2026).
 
 ## Limitations
 
@@ -89,6 +89,14 @@ Le projet fige NAMD 3.0.3, psfgen 2.0, VMD et le toppar CHARMM36m pour la thèse
 
 > **L'analogue aza-β³ de `Ac-RGDS-NH2` n'atteindra le niveau 0 qu'après le programme CGenFF, Psi4 sur le poste de Firas et le calibrage. Ni 11A ni 11B ne raccourcissent cette chaîne.** Un résidu aza déclaré mais non paramétré laisse des contrôles applicables sans référence pour juger ; « non atteint » n'est pas « bloqué », mais ce n'est jamais un niveau atteint.
 
-## 9. Revue de Firas
+## 9. Revue de Firas (28 décembre 2026)
 
-*(à recopier telle quelle quand elle viendra ; le statut en vigueur de l'étape 11A est sa décision, et n'est pas écrit à sa place.)*
+Texte de Firas, recopié tel quel :
+
+> Statut retenu : TERMINÉ ET VALIDÉ, avec limitations. La validation ne se borne pas à montrer que le code s'exécute : elle compare chaque template à une source indépendante, le CCD versionné, sur soixante contrôles, et la campagne tue ses onze défauts par des résultats nommés, aucun par une trace Python.
+>
+> Je retiens la portée exacte de ce « validé » : il porte sur vingt acides aminés α standards. Aucun fragment aza-β³ n'est comparé à une référence, puisque le CCD ne contient aucun composant polymère portant un hydrazide de squelette (mesure de M11.0) ; le fragment d'essai AZAL n'est éprouvé que par les tests de lecture. 11A valide donc la mécanique de lecture d'un fragment, et non la chimie du résidu pour lequel elle existe.
+>
+> Les dix limitations me conviennent telles qu'elles sont déclarées. Deux pèsent plus que les autres et je les garde en vue : le modèle de valence n'est pas versionné (limitation 1), et la plage RDKit porte une asymétrie dont le seul second avis arrive en 11C (limitation 8).
+>
+> Les deux décisions de la section 7 sont les miennes, et j'accepte la conséquence de la section 8 comme un calendrier : aucune préparation portant un résidu aza n'atteindra le niveau 0 avant le programme CGenFF et Psi4 sur mon poste.
