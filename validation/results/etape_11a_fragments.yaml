@@ -6,7 +6,7 @@ provenance:
   rdkit: rdkit 2025.9.6
   python: 3.13.18
   platform: Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39
-  head: ecca4f037657cf5845f7d0c750933b431204a6c1
+  head: 53369a973f3ca6b7a19b2eaaa5624d9589283c4a
   modified_paths: []
 basis: molécule d'acide aminé libre = composant du CCD avec tous ses atomes, atomes
   partants compris ; topologie (éléments, liaisons, ordres de Kekulé, charges formelles,
