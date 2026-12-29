@@ -154,8 +154,14 @@ class _Topology:
                 # Résidu aza-β³ (étape 11B) : la topologie vient du TEMPLATE versionné, jamais
                 # du CCD, qui ne décrira jamais un tel résidu. Aucun atome aromatique n'y est
                 # possible (la lecture du fragment refuse toute aromaticité perçue).
-                template = site.aza.template
-                elements = {atom.name: atom.element for atom in template.atoms}
+                # `elements()` et non les atomes bruts du template : les atomes partants en
+                # sont exclus, comme dans `site.aza.bonds()` et dans
+                # `pipeline/structure_checks.hydrogens`. Les lire ici au complet faisait que les
+                # trois chemins ne s'accordaient pas sur ce qu'est « le template » : un atome
+                # nommé comme un atome partant aurait échappé au relevé « atome hors du template
+                # versionné » tout en restant sans liaison, donc isolé dans le graphe des
+                # chevauchements (revue n° 35 de M11B.1 ; hors d'atteinte aujourd'hui).
+                elements = {name: element for name, (element, _) in site.aza.elements().items()}
                 aromatics: set[str] = set()
                 bonds: tuple[tuple[str, str], ...] = site.aza.bonds()
                 expected = expected_aza_hydrogens(site.aza)

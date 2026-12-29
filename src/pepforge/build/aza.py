@@ -230,6 +230,22 @@ def side_chain_hydrogen_count(aza: AzaResidue) -> int:
     return len(aza.hydrogens_by_parent().get(aza.side_chain_root, ()))
 
 
+def three_torsions(label: str, values: Sequence[float]) -> tuple[float, float, float]:
+    """Les trois torsions déclarées, comptées **avant** d'être indexées.
+
+    Revue de code n° 35 de M11B.1 : l'appelant écrivait `(values[0], values[1], values[2])`, ce
+    qui lève un `IndexError` **nu** sur une déclaration qui n'en porte pas trois et rend du même
+    coup la garde de `AzaResidue.__post_init__` inatteignable par ce chemin. Le compte est donc
+    vérifié ici, par la même erreur nommée et le même message, et le type reste exact.
+    """
+    if len(values) != 3:
+        raise ConfigurationError(
+            f"{label} : {len(values)} torsion(s) déclarée(s), trois attendues "
+            f"({', '.join(TORSION_NAMES)})"
+        )
+    return (values[0], values[1], values[2])
+
+
 def check_side_chain(aza: AzaResidue) -> None:
     """Refuse une chaîne latérale dont la conformation demanderait un χ non déclaré."""
     if aza.side_chain_root is None:

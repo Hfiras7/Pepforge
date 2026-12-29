@@ -587,5 +587,118 @@ def test_u_the_planarity_guard_is_read_from_the_module_5_file() -> None:
 
     backbone = load_backbone_geometry()
     assert planarity_guard() == (backbone.planarity_sum, backbone.planarity_tolerance)
-    source = pathlib.Path("src/pepforge/residues/aza_geometry.py").read_text(encoding="utf-8")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    source = (root / "src/pepforge/residues/aza_geometry.py").read_text(encoding="utf-8")
     assert "360.0" not in source and "0.05" not in source
+
+
+def test_u_the_dihedral_sign_agrees_with_the_three_other_implementations() -> None:
+    """Le signe du dièdre du contrôle est celui des trois autres implémentations du dépôt.
+
+    Revue de code n° 34 de M11B.1 : `_dihedral` rendait le dièdre de signe **inverse**, ce
+    qu'aucun test ne voyait, les termes versionnés de l'étape 11B ne valant que 0° ou 180°, où
+    une inversion est invisible. Revue n° 35 : la docstring annonçait ce test, qui n'existait
+    pas. Il compare sur des dièdres qui ne valent ni 0° ni 180°, les seuls où le signe se lit.
+    """
+    import math
+
+    from pepforge.build.peptide_builder import _dihedral as builder_dihedral
+    from pepforge.build.rotamers import dihedral as rotamer_dihedral
+    from pepforge.engines.amide_bonds import dihedral_degrees
+    from pepforge.pipeline.aza_checks import _dihedral as check_dihedral
+
+    for expected in (60.0, -60.0, 120.0, -35.0, 150.0):
+        angle = math.radians(expected)
+        points = [
+            (1.0, 1.0, 0.0),
+            (0.0, 0.0, 0.0),
+            (1.5, 0.0, 0.0),
+            (1.5 + math.cos(math.pi / 3), math.cos(angle), math.sin(angle)),
+        ]
+        a, b, c, d = points
+        engine = dihedral_degrees(points)
+        assert engine is not None
+        measured = (
+            check_dihedral(a, b, c, d),
+            builder_dihedral(a, b, c, d),
+            rotamer_dihedral(a, b, c, d),
+            engine,
+        )
+        first = measured[0]
+        for other in measured[1:]:
+            assert other == pytest.approx(first, abs=1e-9), (
+                f"dièdre construit à {expected}° : les implémentations du dépôt ne s'accordent "
+                f"pas sur son signe ({measured})"
+            )
+        # Et le signe est bien celui de la construction, pas son opposé.
+        assert first > 0.0 if expected > 0.0 else first < 0.0
+
+
+def test_u_a_coplanar_downstream_cannot_be_judged_by_any_sign() -> None:
+    """Un aval coplanaire rend le signe indéterminé, et c'est la vérité mathématique.
+
+    Revue de code n° 35 de M11B.1 : comparer `det(H)` à **zéro exact** ne distinguait rien. Sur
+    un aval exactement coplanaire, les deux déterminants valent 10⁻¹⁹ Å⁶ au lieu de zéro, et
+    leur signe est du bruit d'arrondi : le relecteur a mesuré un cas où le verdict s'inversait,
+    un déplacement propre étant déclaré réfléchi. Le signe se lit désormais sur le rapport
+    det(H) / det(C), sans échelle, et seulement si det(C) dépasse le plancher de bruit.
+
+    Réfléchir un nuage plan par son propre plan le laisse en place : toute réflexion d'un nuage
+    plan **est** un déplacement propre de ce nuage, donc aucun signe ne peut les distinguer.
+    `NOT_VERIFIED` n'est pas ici un aveu d'impuissance, c'est le seul verdict juste.
+    """
+    import math
+
+    from pepforge.pipeline.aza_checks import (
+        cross_covariance_determinant,
+        determinant_noise_floor,
+    )
+    from pepforge.residues.aza_geometry import aza_geometry
+
+    safety = aza_geometry().tolerance("rigid_body_determinant_safety").value
+    tilt = math.radians(20.0)
+    flat = [
+        (x, y * math.cos(tilt), y * math.sin(tilt))
+        for x, y in ((0.0, 0.0), (1.5, 0.1), (3.0, -0.1), (4.5, 0.05), (6.0, 0.0))
+    ]
+    solid = [(0.0, 0.0, 0.0), (1.5, 0.2, 0.3), (2.9, -0.4, 1.1), (4.1, 0.9, -0.7)]
+
+    flat_determinant = cross_covariance_determinant(flat, flat)
+    assert flat_determinant != 0.0, "un nuage plan ne rend pas zéro exact : c'est tout le point"
+    assert flat_determinant <= determinant_noise_floor(flat) * safety
+    assert cross_covariance_determinant(solid, solid) > determinant_noise_floor(solid) * safety
+
+    # Le rapport reste exactement ±1 sur un nuage non dégénéré, parce que H = C·Rᵀ.
+    angle = math.radians(37.0)
+    moved = [
+        (x * math.cos(angle) - y * math.sin(angle), x * math.sin(angle) + y * math.cos(angle), z)
+        for x, y, z in solid
+    ]
+    reference = cross_covariance_determinant(solid, solid)
+    assert cross_covariance_determinant(solid, moved) / reference == pytest.approx(1.0, abs=1e-9)
+    mirrored = [(x, y, -z) for x, y, z in moved]
+    assert cross_covariance_determinant(solid, mirrored) / reference == pytest.approx(
+        -1.0, abs=1e-9
+    )
+
+
+def test_u_torsions_of_the_wrong_count_are_refused_by_name_from_code_too() -> None:
+    """Une déclaration bâtie en code, et non lue en YAML, passe par la même garde nommée.
+
+    Revue de code n° 35 de M11B.1 : l'indexation `torsions[0], torsions[1], torsions[2]`
+    précédait la garde de `AzaResidue.__post_init__`, qui devenait du code mort, et une
+    déclaration à deux torsions levait un `IndexError` **nu** — exactement l'exception Python
+    non nommée que la règle 5 interdit. Le chemin YAML avait sa garde, le chemin direct non.
+    """
+    spec = BuildSpec(
+        conformation="extended",
+        rotamers="ccd_ideal",
+        aza_substitutions={"GLY2": "AZAL"},
+        aza_torsions={"GLY2": [180.0, 180.0]},
+        aza_invertomers={"GLY2": INVERTOMER_POSITIVE},
+    )
+    from pepforge.pipeline.aza_substitution import declared_aza_residues
+
+    with pytest.raises(ConfigurationError) as refused:
+        declared_aza_residues(spec)
+    assert "2 torsion(s) déclarée(s), trois attendues" in str(refused.value)

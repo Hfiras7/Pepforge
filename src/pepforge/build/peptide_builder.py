@@ -219,7 +219,27 @@ HYDROGEN_GUARD_LIMITATION = (
     "(O'Boyle 2011) (Q-M5R.0-6)"
 )
 CHAIN_BACKBONE_NAMES = frozenset(
-    {"N", "CA", "C", "O", "OXT", "H", "H1", "H2", "H3", "HA", "HA2", "HA3", "HXT"}
+    {
+        "N",
+        "CA",
+        "C",
+        "O",
+        "OXT",
+        "H",
+        "H1",
+        "H2",
+        "H3",
+        "HA",
+        "HA1",
+        "HA2",
+        "HA3",
+        "HXT",
+        # `NX` et `HA1` : squelette d'un résidu aza-β³ (étape 11B, exigence du plan § 11B).
+        # Sans eux, l'omission ne se voit pas aujourd'hui — un résidu aza n'ayant aucune entrée
+        # de bibliothèque de rotamères, `_rule` le range entier dans le contexte fixe — mais
+        # elle deviendrait vivante dès qu'un template aza en aurait une (revue n° 35 de M11B.1).
+        "NX",
+    }
 )
 """Atomes de squelette et d'extrémité d'un acide aminé : ceux des résidus suivants sont jugés
 pendant le choix d'un rotamère (Q-M5R.0-3) ; s'y ajoutent, dans `_rule`, tous les atomes des

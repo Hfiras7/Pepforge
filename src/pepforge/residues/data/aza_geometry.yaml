@@ -131,6 +131,26 @@ tolerances:
       2√3·ε, l'écart maximal entre deux distances calculées sur des coordonnées arrondies au
       millième (chaque extrémité peut se déplacer de ε sur chacun des trois axes). Borne
       atteinte à 10⁻⁹ près : pire cas mesuré en M11B.0, 1,731960e-3 contre 1,732051e-3.
+  rigid_body_determinant_safety:
+    value: 1000.0
+    unit: dimensionless
+    derivation: >-
+      Le signe du déplacement de l'aval se lit sur le rapport det(H) / det(C), où H est la
+      covariance croisée des deux nuages centrés et C la covariance de l'aval de référence avec
+      lui-même : pour un déplacement rigide H = C·Rᵀ, donc ce rapport vaut exactement det(R),
+      +1 pour un déplacement propre et −1 pour une réflexion. Le rapport est sans échelle, là où
+      det(H) seul est en Å⁶ et ne se compare à rien ; mais il ne dit plus rien quand les deux
+      déterminants sont du bruit d'arrondi, c'est-à-dire quand l'aval est **coplanaire**. C'est
+      mathématiquement juste : réfléchir un nuage plan par son propre plan le laisse en place,
+      donc toute réflexion d'un nuage plan est un déplacement propre de ce nuage, et aucun signe
+      ne peut les distinguer. Le plancher de bruit du déterminant d'une covariance de n points
+      de rayon L est de l'ordre de n·L⁶·ε (ε = 2,22·10⁻¹⁶, pas relatif du flottant double) : le
+      contrôle n'accepte de lire le signe que si det(C) dépasse ce plancher multiplié par cette
+      marge. Mesuré sur les cas du dépôt, l'écart au plancher est de quinze ordres de grandeur
+      pour un aval réel et de six ordres de grandeur en dessous pour un aval exactement
+      coplanaire : la marge sépare donc les deux régimes sans ambiguïté, et sa valeur exacte
+      n'a aucune influence sur eux. Règle de construction du projet, à sourcer : aucune
+      référence lue ne fixe cette marge, et elle n'a pas de sens chimique.
   angle:
     value: 0.15
     unit: degree

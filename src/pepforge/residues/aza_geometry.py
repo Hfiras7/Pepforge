@@ -45,7 +45,12 @@ REFERENCE_MEASURES: tuple[str, ...] = ("n_n", "c_n_n")
 """Les deux grandeurs de la jonction N–N pour lesquelles des valeurs de référence sont
 affichées à côté de la mesure (M11.0, section 6.1). Aucune borne ne s'en déduit."""
 
-TOLERANCE_TERMS: tuple[str, ...] = ("coordinate", "distance", "angle")
+TOLERANCE_TERMS: tuple[str, ...] = (
+    "coordinate",
+    "distance",
+    "angle",
+    "rigid_body_determinant_safety",
+)
 """Les trois tolérances de relecture, déduites du format `.pdb` (M11B.0, section 4).
 
 Elles ne sont ni publiées ni mesurées sur un composé : elles se **déduisent** du pas du

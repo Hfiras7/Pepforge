@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 
-from pepforge.build.aza import AzaResidue
+from pepforge.build.aza import AzaResidue, three_torsions
 from pepforge.config import BuildSpec
 from pepforge.core.peptide import Peptide, Residue
 from pepforge.exceptions import ConfigurationError
@@ -81,7 +81,7 @@ def declared_aza_residues(spec: BuildSpec) -> tuple[AzaResidue, ...]:
                 position=position,
                 template=template.template,
                 side_chain_root=template.side_chain_root,
-                torsions=(torsions[0], torsions[1], torsions[2]),
+                torsions=three_torsions(label, torsions),
                 invertomer=invertomer,
                 source=template.source,
                 accepted_from_library=template.reading.accepted_from_library,

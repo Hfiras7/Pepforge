@@ -945,6 +945,15 @@ Ce fil réalise la substitution d'un acide aminé par un résidu aza-β³ et la 
 
 **Tests** : U, K, I (séquence → protonation → construction → substitution) ; V : inspection visuelle de chaque peptide de référence substitué, consignée dans la PR.
 
+**M11B.1 (code) livrée le 29 décembre 2026, PR #65.** Les critères ci-dessus restent **décochés** : ils se jugent en M11B.2, sur la validation, et aucun ne l'est au motif que le code s'exécute (règle 5 de la méthode). Quatre faits de M11B.1 à garder écrits, chacun mesuré :
+
+1. **`no_conformation_without_overlap` tombe.** Le refus était calqué sur `no_rotamer_without_overlap` de 5R, qui sort d'un **balayage** ; or la conformation et les trois torsions du résidu aza sont **déclarées**, donc il n'y a aucun balayage dont un refus puisse sortir. Deux refus que la table attendue n'avait pas prévus le remplacent : `aza_side_chain_not_built` et `aza_invertomer_impossible`. Le compte de dix-sept refus nommés tient, ce ne sont pas les mêmes dix-sept.
+2. **L'invertomère est une décision déclarée**, que le cadrage n'avait pas nommée : les trois angles en NX étant donnés et CA posé par θ₁, CB n'a que **deux positions, miroir l'une de l'autre** par le plan N–NX–CA. Il est déclaré par résidu dans `BuildSpec`, sur le modèle du pucker de la proline, et jugé au signe du volume orienté, jamais par une lettre R ou S.
+3. **`structure.clashes_intrachain` rend `FAIL` sur les trois cas construits** : le méthyle d'`AZAL` chevauche son propre carbonyle de 0,58 Å et celui du résidu précédent de 0,44 Å, en conformation étendue **comme** en hélice α, puisque les torsions du résidu aza sont déclarées et ne suivent pas la conformation des résidus α. Aucun `FAIL` n'est un succès (règle de clôture de l'étape 5) : la levée demande une recherche de conformation que l'absence de minimiseur interdit avant 11C.
+4. **La construction de référence doit déclarer sa conformation.** Pour `Ac-RGDS-NH2`, le peptide tout standard qui sert d'étalon aux trois parties du critère 2 **n'est constructible qu'en hélice α avec la forme règle** ; en forme étendue il est refusé (`covalent_contact_possible`, puis `no_rotamer_without_overlap`). Les deux parties qui en dépendent rendent alors `FAIL` « non exécuté » en citant le motif du refus, jamais un `PASS` par défaut.
+
+*Deux termes manquaient au cadrage et sont posés : `NX–CA–C` (113,1°, colonne Glycine d'Engh et Huber), sans lequel le squelette n'est pas fermé, et les **trois directions d'hydrogène** sans source, qui portent le compte de « cinq termes sans source » à **huit clés** et à **dix termes jugés en 11C**. Les en retirer demanderait de les dériver des coordonnées idéales du CCD du résidu α correspondant : une lecture de plus, non faite.*
+
 ### Étape 11C — Dérivation des paramètres d'un résidu aza-β³ 🔒
 
 **Décisions requises** : voie de paramétrisation (AMBER + GAFF2 ou CHARMM + CGenFF), méthode de charges et niveau de théorie, logiciel de calcul quantique disponible.

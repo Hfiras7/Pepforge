@@ -40,6 +40,7 @@ autre peptide, construit pour mesurer l'empreinte de la substitution, et jamais 
 from __future__ import annotations
 
 import math
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
@@ -138,7 +139,8 @@ def _dihedral(a: Vec, b: Vec, c: Vec, d: Vec) -> float:
     """Dièdre signé a–b–c–d, en degrés, dans la convention IUPAC du dépôt.
 
     Le **signe** importe : il distingue un θ de +60° d'un θ de −60°, et sa convention doit être
-    celle du constructeur, qui pose les atomes. Elle est figée par un test qui compare, sur des
+    celle du constructeur, qui pose les atomes. Elle est figée par
+    `test_u_the_dihedral_sign_agrees_with_the_three_other_implementations`, qui compare, sur des
     dièdres qui ne valent ni 0° ni 180°, cette fonction aux trois autres du dépôt
     (`build.peptide_builder`, `build.rotamers`, `engines.amide_bonds`) : une inversion de signe
     reste invisible à 0° et à 180°, les seules valeurs des termes versionnés de l'étape 11B, et
@@ -177,8 +179,16 @@ def cross_covariance_determinant(reference: Sequence[Vec], built: Sequence[Vec])
     déterminant d'une matrice 3 × 3 se calcule exactement, sans SVD et sans dépendance
     numérique nouvelle : c'est la même grandeur, lue avant toute correction de signe.
 
-    `det(H) = 0` (nuage aplati ou aligné) laisse le signe **indéterminé** : la SVD le laisserait
-    indéterminé de la même façon, puisque `σ₃ = 0` rend la réflexion gratuite.
+    `det(H)` est en Å⁶ et **ne se compare à rien** : le contrôle ne lit donc pas son signe
+    directement, mais celui du rapport `det(H) / det(C)`, où `C` est la covariance de l'aval de
+    référence avec lui-même (`cross_covariance_determinant(reference, reference)`). Pour un
+    déplacement rigide `H = C·Rᵀ`, donc ce rapport vaut exactement `det(R)` : +1 pour un
+    déplacement propre, −1 pour une réflexion. Un aval **coplanaire** annule `det(C)` et
+    `det(H)` ensemble, le rapport devient 0/0 et son signe n'est que du bruit d'arrondi — ce qui
+    est juste, puisque réfléchir un nuage plan par son propre plan le laisse en place, donc
+    toute réflexion d'un nuage plan **est** un déplacement propre de ce nuage, et aucun signe ne
+    peut les distinguer (revue de code n° 35 de M11B.1 : comparer `det(H)` à zéro exact ne
+    distinguait rien, l'aval de `Ac-GGG-NH2` étant presque plan).
     """
     ca, cb = _centroid(reference), _centroid(built)
     h = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
@@ -192,6 +202,23 @@ def cross_covariance_determinant(reference: Sequence[Vec], built: Sequence[Vec])
         - h[0][1] * (h[1][0] * h[2][2] - h[1][2] * h[2][0])
         + h[0][2] * (h[1][0] * h[2][1] - h[1][1] * h[2][0])
     )
+
+
+def determinant_noise_floor(points: Sequence[Vec]) -> float:
+    """Plancher de bruit d'arrondi du déterminant d'une covariance, en Å⁶.
+
+    Le déterminant est une somme de produits de trois sommes de n termes en Å² : ses chiffres
+    perdus sont de l'ordre de `n·L⁶·ε`, où `L` est le rayon du nuage autour de son barycentre et
+    `ε` le pas relatif du flottant double. Comparer `det(C)` à **zéro exact** ne distingue rien
+    (revue de code n° 35 de M11B.1) : un aval exactement coplanaire rend un déterminant de
+    l'ordre de 10⁻¹⁹ Å⁶, non nul, dont le signe est du bruit.
+
+    La marge appliquée à ce plancher est déclarée dans `aza_geometry.yaml`
+    (`tolerances.rigid_body_determinant_safety`), avec son raisonnement.
+    """
+    centre = _centroid(points)
+    radius = max((_norm(_sub(point, centre)) for point in points), default=0.0)
+    return len(points) * radius**6 * sys.float_info.epsilon
 
 
 def pairwise_deviation(reference: Sequence[Vec], built: Sequence[Vec]) -> tuple[float, int, int]:
@@ -226,7 +253,7 @@ def rigid_motion(reference: Sequence[Vec], built: Sequence[Vec]) -> tuple[float,
     bien sur l'image miroir ; il ne peut donc pas échouer, et il n'est pas rendu — une valeur qui
     ne peut pas échouer ne serait pas un contrôle. L'angle, lui, n'est pas conservé sous
     réflexion mais n'en dit rien d'utilisable : il devient une valeur arbitraire (37,0000° →
-    101,97° sur cinq atomes, 136,56° sur douze, mesuré), sans signe ni borne qui la distingue
+    106,467° sur cinq atomes, 136,56° sur douze, mesuré), sans signe ni borne qui la distingue
     d'un déplacement propre d'un autre angle. C'est exactement le piège décrit par Firas
     (précision 4 du 29 décembre 2026), atteint par un autre chemin que la correction de signe de
     Kabsch. Le seul juge du signe est `cross_covariance_determinant`, lu avant toute correction.
@@ -743,16 +770,24 @@ def downstream_rigid_body(subject: AzaSubject) -> CheckResult:
     points_built = [point for _, point in built.downstream]
     points_reference = [point for _, point in reference.downstream]
     gap, first, second = pairwise_deviation(points_reference, points_built)
-    bound = aza_geometry().tolerance("distance")
+    geometry = aza_geometry()
+    bound = geometry.tolerance("distance")
+    safety = geometry.tolerance("rigid_body_determinant_safety")
     determinant = cross_covariance_determinant(points_reference, points_built)
+    # det(C) : la covariance de l'aval de référence avec lui-même, qui donne au déterminant
+    # croisé son échelle. Pour un déplacement rigide, det(H) = det(C)·det(R).
+    reference_determinant = cross_covariance_determinant(points_reference, points_reference)
+    floor = determinant_noise_floor(points_reference) * safety.value
+    ratio = determinant / reference_determinant if reference_determinant > floor else 0.0
     measures = {
         "rigidité": (
             f"écart maximal entre distances internes homologues {gap:.3e} Å "
             f"(paire {names_built[first]} – {names_built[second]}, borne {bound.value:g} Å)"
         ),
         "signe": (
-            f"det(H) de la covariance croisée {determinant:+.6e}, lu avant toute correction "
-            f"(signe attendu : positif ; identité : signe(det(H)) = det(V Uᵀ) de la SVD)"
+            f"det(H) / det(C) = {ratio:+.6f}, lu avant toute correction (attendu : ±1 ; "
+            f"det(H) {determinant:+.6e} Å⁶, det(C) {reference_determinant:+.6e} Å⁶ ; "
+            f"identité : pour un déplacement rigide H = C·Rᵀ, donc ce rapport vaut det(R))"
         ),
     }
     if gap > bound.value:
@@ -763,20 +798,23 @@ def downstream_rigid_body(subject: AzaSubject) -> CheckResult:
             f"({names_built[first]} – {names_built[second]}), au-delà de {bound.value:g} Å",
             details=scope | measures,
         )
-    if determinant == 0.0:
+    if reference_determinant <= floor:
         return CheckResult(
             DOWNSTREAM_RIGID_BODY,
             Status.NOT_VERIFIED,
-            "signe du déplacement indéterminé : covariance croisée singulière (aval aplati ou "
-            "aligné) ; une SVD le laisserait indéterminé de la même façon",
+            f"signe du déplacement indéterminé : det(C) de l'aval de référence vaut "
+            f"{reference_determinant:+.6e} Å⁶, au plancher de bruit d'arrondi "
+            f"({floor:.6e} Å⁶) ; l'aval est coplanaire ou aligné, et une réflexion d'un nuage "
+            "plan est aussi un déplacement propre de ce nuage, donc aucun signe ne les "
+            "distingue — une SVD le laisserait indéterminé de la même façon",
             details=scope | measures,
         )
-    if determinant < 0.0:
+    if ratio < 0.0:
         return CheckResult(
             DOWNSTREAM_RIGID_BODY,
             Status.FAIL,
-            "aval réfléchi et non déplacé : det(H) de la covariance croisée est négatif "
-            f"({determinant:+.6e}) ; les distances internes sont pourtant conservées "
+            "aval réfléchi et non déplacé : det(H) / det(C) de la covariance croisée est négatif "
+            f"({ratio:+.6f}) ; les distances internes sont pourtant conservées "
             f"({gap:.3e} Å), ce qu'une réflexion fait toujours",
             details=scope | measures,
         )
@@ -789,7 +827,7 @@ def downstream_rigid_body(subject: AzaSubject) -> CheckResult:
         DOWNSTREAM_RIGID_BODY,
         Status.PASS,
         f"aval déplacé rigidement : translation {translation:.4f} Å, rotation {rotation:.4f}°, "
-        f"distances internes conservées à {gap:.3e} Å près, det(H) {determinant:+.3e} positif",
+        f"distances internes conservées à {gap:.3e} Å près, det(H) / det(C) {ratio:+.6f}",
         details=scope | measures,
     )
 

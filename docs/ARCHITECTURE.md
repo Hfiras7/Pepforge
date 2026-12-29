@@ -751,6 +751,79 @@ Premier code de l'étape 11, écrit après l'arbitrage de M11.0 (26 décembre 20
 
 ---
 
+### 7.21 Substitution aza-β³ en voie séquence (étape 11B, M11B.1)
+
+**Aucun paramètre de champ de force n'est produit par cette étape** : les types d'atomes, les
+charges et les patches restent à 11C. 11B pose des **coordonnées**, et rien d'autre.
+
+**La substitution est un paramètre de construction, pas un greffage** (correction de fond de
+l'arbitrage du 28 décembre 2026) : le constructeur suppose trois atomes de squelette par résidu,
+dans ses règles comme dans sa structure de données, et un résidu aza-β³ en a **quatre**
+(`N–NX–CA–C`). Le cœur de 11B est donc d'apprendre ce squelette au constructeur. `BuildOutput`
+ne porte pas deux structures, et `MutateResidue` reste à l'étape 5R-b.
+
+- **`residues/data/aza_geometry.yaml`** et son chargeur **`residues/aza_geometry.py`** : chaque
+  terme avec sa valeur, sa provenance et **sa classe** parmi quatre — publiée par analogie
+  déclarée (Engh et Huber, transféré), convention du projet, **mesure unique** (les deux mesures
+  de première main de N–N et C–N–N relevées en M11.0) et **sans source**. `without_source()` en
+  rend **huit clés**, `terms_judged_later()` **dix termes jugés à 11C**. Le fichier porte aussi
+  les **tolérances de relecture déduites du format `.pdb`** et les quatre valeurs de référence de
+  N–N et C–N–N, **chacune marquée première ou seconde main**, dont aucune borne n'est tirée (le
+  jugement a été transféré à 11C le 26 décembre 2026). La garde de planéité du carbonyle est
+  **lue au module 5** (`planarity_guard()`), jamais recopiée : une même grandeur n'a qu'une
+  source.
+- **`residues/data/aza_templates.yaml`** et **`io/aza_templates.py`**, seul chemin de lecture :
+  les templates sont lus par `read_fragment` de l'étape 11A, et la racine de chaîne latérale est
+  **déduite** de la topologie, jamais déclarée deux fois. `AZAL` est le template de 11B ; `AZGL`
+  est **déclaré et versionné mais non employé**, sa longueur N–H n'ayant aucune source — la
+  déclaration est refusée par une `ReferenceDataError` nommée, jamais par un repli silencieux sur
+  la longueur d'une amine plane.
+- **`build/aza.py`** : `AzaResidue` et la géométrie de la substitution, sans aucun import de
+  `io` (la matrice de la section 3 l'interdit : le template arrive par le pipeline). Les trois
+  torsions θ₁, θ₂, θ₃ et l'**invertomère** sont **déclarés** dans `BuildSpec`, sans défaut, sur
+  le modèle du pucker de la proline : les trois angles en NX étant donnés et CA posé par θ₁, CB
+  n'a que **deux positions, miroir l'une de l'autre** par le plan N–NX–CA, et la valeur retenue
+  est le signe du volume orienté, jamais une lettre R ou S.
+- **`pipeline/aza_substitution.py`** : la substitution est appliquée **avant la protonation**,
+  parce que retirer une chaîne latérale ionisable change la charge nette, que le module 2 doit
+  **recalculer** et non recopier (`Ac-RGDS-NH2` position 3 : +1, mesuré).
+- **`pipeline/aza_checks.py`** : les trois parties du critère 2 et la jonction.
+  `structure.upstream_unchanged` exige l'**égalité exacte** en amont, `O(i−1)` **exclu
+  nommément** — l'oxygène carbonyle d'un résidu étant posé avec la classe du résidu suivant, une
+  substitution le déplace — et mesuré avec la partie 2.
+  `structure.substituted_residue_as_declared` relit l'inventaire du template et **22 termes**,
+  chacun contre la source qui l'a posé, les termes de *i−1* et de *i* étant nommés par le résidu
+  auquel ils appartiennent. `structure.downstream_rigid_body` juge dans cet ordre la rigidité
+  (toutes les distances internes homologues), puis le **signe du déplacement**, puis rapporte
+  translation et rotation sans verdict. `geometry.aza_junction` rend toujours `NOT_VERIFIED` et
+  affiche la mesure à côté des quatre références. Les quatre sont **hors du catalogue du
+  module 4 jusqu'à 11C** et ne décident d'aucun niveau.
+
+**Le signe du déplacement est lu avant toute correction** (précision de Firas du 29 décembre
+2026) : une routine de superposition toute faite applique `R = V·diag(1, 1, s)·Uᵀ`, ce qui
+**force** `det(R) = +1` et rend un RMSD faible même pour une réflexion — le contrôle ne verrait
+jamais ce qu'il est censé voir. Il lit donc `det(H)` de la covariance croisée, sans correction ;
+mais `det(H)` est en Å⁶ et ne se compare à rien, si bien que le signe se lit sur le **rapport**
+`det(H) / det(C)`, où `C` est la covariance de l'aval de référence avec lui-même : pour un
+déplacement rigide `H = C·Rᵀ`, donc ce rapport vaut exactement `det(R)`, +1 ou −1. Un aval
+**coplanaire** annule les deux déterminants ensemble et le contrôle rend `NOT_VERIFIED` en le
+nommant : réfléchir un nuage plan par son propre plan le laisse en place, donc toute réflexion
+d'un nuage plan **est** un déplacement propre de ce nuage, et aucun signe ne peut les distinguer.
+
+**Contrats modifiés** (section 8 : ce qu'une substitution déclarée fait bouger) : `BuildSpec`
+gagne `aza_substitutions`, `aza_torsions` et `aza_invertomers`, tous **sans défaut** et tous
+réclamés par `missing_notes()` ; `BuildOutput` gagne les résidus aza et la **construction de
+référence**, dont le refus est **rendu et jamais levé** ; `check_buildable`, `contact_pairs`,
+`PeptideBuilder`, `HydrogenPlacer` et `ResidueSite` prennent les résidus aza en argument nommé ;
+`build_checks_for(spec)` rend cinq contrôles sans substitution et neuf avec. La matrice des
+imports de la section 3 est **inchangée**. Deux des `assert comp is not None` antérieurs à M10.1
+deviennent des `ReferenceDataError` nommées, la topologie, les hydrogènes et les chevauchements
+d'un résidu aza étant lus dans le **template** et non dans le CCD, qui ne décrira jamais un tel
+résidu.
+
+**Ce que 11B ne démontre pas** : rien de chimique, rien d'énergétique, aucun `.psf`, donc aucun
+cas prêt pour une dynamique moléculaire et **aucun niveau atteint, le niveau 0 compris**.
+
 ## 8. Modifier un module isolément
 
 | Je veux... | Je touche | Je ne touche pas | Je vérifie |
