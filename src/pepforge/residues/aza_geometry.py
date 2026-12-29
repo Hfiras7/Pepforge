@@ -29,6 +29,7 @@ from types import MappingProxyType
 from typing import Any
 
 from pepforge.exceptions import ReferenceDataError
+from pepforge.residues.backbone import load_backbone_geometry
 from pepforge.residues.library import read_data_file
 
 AZA_GEOMETRY = "aza_geometry.yaml"
@@ -91,13 +92,19 @@ L'hydrogène d'amide n'y est pas : il suit la règle de bissectrice de M5.1 et l
 la classe `nitrogen` de `hydrogens.yaml`, sans aucun nombre nouveau.
 """
 
-PLANARITY_SUM = 360.0
-"""Somme des trois angles d'un carbone de carbonyle plan (même garde qu'au module 5)."""
 
-PLANARITY_TOLERANCE = 0.05
-"""Les angles du tableau sont donnés au dixième de degré : une somme exacte à l'arrondi près
-s'écarte de 360,0 de moins de 0,05°. Ce n'est pas un seuil chimique (même valeur et même
-motif que `rules.carbonyl_planarity_tolerance` de `backbone_geometry.yaml`)."""
+def planarity_guard() -> tuple[float, float]:
+    """Somme et tolérance de la garde de planéité du carbone de carbonyle, lues au module 5.
+
+    La garde est la même qu'au module 5 et ses deux valeurs ont la même source : elles sont
+    donc **lues** dans `backbone_geometry.yaml` (`rules.carbonyl_planarity_sum` et
+    `rules.carbonyl_planarity_tolerance`), jamais recopiées ici. Une constante écrite dans ce
+    fichier aurait donné à une même grandeur deux sources, que rien n'aurait tenues en accord
+    (écart relevé par le vérificateur de M11B.1).
+    """
+    backbone = load_backbone_geometry()
+    return backbone.planarity_sum, backbone.planarity_tolerance
+
 
 _TEXTS: tuple[str, ...] = (
     "analogy_statement",
@@ -447,10 +454,11 @@ def load_aza_geometry() -> AzaGeometry:
     internal = _section(data, "internal", INTERNAL_TERMS)
     hydrogen = _section(data, "hydrogen_geometry", HYDROGEN_TERMS)
     total = junction["ca_c_n"].value + junction["o_c_n"].value + junction["ca_c_o"].value
-    if abs(total - PLANARITY_SUM) > PLANARITY_TOLERANCE:
+    planarity_sum, planarity_tolerance = planarity_guard()
+    if abs(total - planarity_sum) > planarity_tolerance:
         raise ReferenceDataError(
             f"{AZA_GEOMETRY} : CA–C–N + O–C–N + CA–C–O = {total:.1f}° au lieu de "
-            f"{PLANARITY_SUM}° (carbone de carbonyle plan) ; aucune valeur n'est déduite ici"
+            f"{planarity_sum}° (carbone de carbonyle plan) ; aucune valeur n'est déduite ici"
         )
     return AzaGeometry(
         junction=MappingProxyType(junction),

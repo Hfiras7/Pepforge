@@ -572,3 +572,20 @@ def test_u_the_substituted_residue_carries_its_own_carbonyl_terms() -> None:
     # sources, qui portaient le même nom et dont l'un écrasait l'autre dans les détails.
     for name in ("c_o(i−1)", "ca_c_o(i−1)", "o_c_n(i−1)", "ca_c_n(i−1)"):
         assert "aza_geometry.yaml" in judged.details[name], name
+
+
+def test_u_the_planarity_guard_is_read_from_the_module_5_file() -> None:
+    """La garde de planéité a une seule source, celle du module 5, jamais une copie.
+
+    Écart relevé par le vérificateur de M11B.1 : deux constantes de `aza_geometry.py` doublaient
+    `rules.carbonyl_planarity_sum` et `rules.carbonyl_planarity_tolerance` de
+    `backbone_geometry.yaml`. Une même grandeur avait donc deux sources, que rien n'aurait
+    tenues en accord si l'une changeait.
+    """
+    from pepforge.residues.aza_geometry import planarity_guard
+    from pepforge.residues.backbone import load_backbone_geometry
+
+    backbone = load_backbone_geometry()
+    assert planarity_guard() == (backbone.planarity_sum, backbone.planarity_tolerance)
+    source = pathlib.Path("src/pepforge/residues/aza_geometry.py").read_text(encoding="utf-8")
+    assert "360.0" not in source and "0.05" not in source
