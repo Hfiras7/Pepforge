@@ -149,10 +149,15 @@ def _declaration(code: str, entry: Mapping[str, Any]) -> tuple[FragmentDeclarati
     label = entry.get("label")
     smiles = entry.get("smiles")
     source = entry.get("source")
+    texts: dict[str, str] = {}
     for key, value in (("label", label), ("smiles", smiles), ("source", source)):
+        # Les trois champs sont relus dans `texts` plutôt que resserrés par un `assert` de
+        # typage : un `assert` disparaît sous `python -O` (décision de Firas du 24 décembre
+        # 2026, règle 5), et la boucle serait alors le seul contrôle restant.
         if not isinstance(value, str) or not value.strip():
             raise ReferenceDataError(f"{AZA_TEMPLATES} : {where}.{key} absent ou vide")
-    assert isinstance(label, str) and isinstance(smiles, str) and isinstance(source, str)
+        texts[key] = value
+    label, smiles, source = texts["label"], texts["smiles"], texts["source"]
     charge = entry.get("net_charge")
     if isinstance(charge, bool) or not isinstance(charge, int):
         raise ReferenceDataError(f"{AZA_TEMPLATES} : {where}.net_charge : entier attendu")

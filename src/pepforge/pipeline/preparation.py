@@ -864,6 +864,14 @@ def run_preparation(
         notes.extend(_added_notes(output.files.notes, received.notes))
         sections["7_solvatation"] = _solvation_section(output, config)
 
+    def record_build(output: BuildOutput) -> None:
+        if config.build.aza_substitutions:
+            # Versée dès que l'étape a produit, avant ses contrôles : sans cela, le rapport
+            # écrit pour une construction réussie portait encore « construit : non exécuté »
+            # (revue de code n° 34 de M11B.1), et un rapport partiel après l'échec d'un contrôle
+            # aurait perdu ce que l'étape avait pourtant construit.
+            sections["11_substitution_aza"] = _aza_section(output, config)
+
     def record_protocol(output: Any) -> None:
         if output.files is not None:
             notes.extend(output.files.notes)
@@ -892,14 +900,12 @@ def run_preparation(
         built: BuildOutput = step(
             "construction 3D",
             lambda: run_stage(
-                BuildStage(),
+                _RecordedStage(BuildStage(), record_build),
                 BuildInput(peptide, protonated),
                 context,
                 build_checks_for(config.build),
             ),
         )
-        if config.build.aza_substitutions:
-            sections["11_substitution_aza"] = _aza_section(built, config)
         parameters = step("adaptateur CHARMM36m", lambda: adapter.parametrize(protonated))
         topology: TopologyOutput = step(
             "topologie NAMD",

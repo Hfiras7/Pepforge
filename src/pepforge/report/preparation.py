@@ -48,6 +48,7 @@ SECTION_TITLES: dict[str, str] = {
     "5_audit_et_niveaux": "Audit et verdict par niveau",
     "6_outils_et_matériel": "Versions des outils et matériel",
     "7_solvatation": "Solvatation",
+    "11_substitution_aza": "Substitution aza-β³ (étape 11B)",
     "8_contrôles_de_dernier_recours": "Contrôles de dernier recours",
     "9_à_vérifier_à_la_main": "Points à vérifier à la main",
     "10_fichiers_produits": "Fichiers produits",
@@ -56,7 +57,13 @@ SECTION_TITLES: dict[str, str] = {
     "échec": "Échec : la préparation s'est arrêtée",
     "dernière_étape_terminée": "Dernière étape terminée",
 }
-"""Les dix sections de la table attendue de M10.0, plus les notes et l'échec éventuel."""
+"""Les dix sections de la table attendue de M10.0, plus la section 11 de l'étape 11B (écrite
+seulement quand une substitution aza-β³ est déclarée), les notes et l'échec éventuel.
+
+La section 11 est rangée ici, après la solvatation, et non à la fin : sans son titre, `_ordered`
+l'aurait écrite après l'échec et la dernière étape terminée, sous sa clé brute en guise de titre
+(revue de code n° 34 de M11B.1).
+"""
 
 _PREAMBLE = (
     "Rapport écrit par PepForge. Les sections suivent la table attendue de M10.0 "

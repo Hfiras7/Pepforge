@@ -49,7 +49,9 @@ from pepforge.build.peptide_builder import BuiltPeptide
 from pepforge.checks.base import Check, CheckResult, Status
 from pepforge.core.peptide import Peptide
 from pepforge.core.structure import Atom
+from pepforge.exceptions import ConfigurationError, StructureError
 from pepforge.residues.aza_geometry import AzaGeometry, aza_geometry
+from pepforge.residues.backbone import load_backbone_geometry
 
 UPSTREAM_UNCHANGED = "structure.upstream_unchanged"
 """Partie 1 du critère 2 : amont inchangé, à l'exclusion nommée de `O(i−1)`."""
@@ -128,15 +130,24 @@ def _angle(a: Vec, b: Vec, c: Vec) -> float:
     u, v = _sub(a, b), _sub(c, b)
     lengths = _norm(u) * _norm(v)
     if lengths == 0.0:
-        raise ValueError("angle indéfini : atomes confondus")
+        raise StructureError("angle indéfini : atomes confondus dans la structure construite")
     return math.degrees(math.acos(max(-1.0, min(1.0, _dot(u, v) / lengths))))
 
 
 def _dihedral(a: Vec, b: Vec, c: Vec, d: Vec) -> float:
+    """Dièdre signé a–b–c–d, en degrés, dans la convention IUPAC du dépôt.
+
+    Le **signe** importe : il distingue un θ de +60° d'un θ de −60°, et sa convention doit être
+    celle du constructeur, qui pose les atomes. Elle est figée par un test qui compare, sur des
+    dièdres qui ne valent ni 0° ni 180°, cette fonction aux trois autres du dépôt
+    (`build.peptide_builder`, `build.rotamers`, `engines.amide_bonds`) : une inversion de signe
+    reste invisible à 0° et à 180°, les seules valeurs des termes versionnés de l'étape 11B, et
+    ferait échouer tout θ déclaré ailleurs tout en acceptant son opposé.
+    """
     b1, b2, b3 = _sub(b, a), _sub(c, b), _sub(d, c)
     n1, n2 = _cross(b1, b2), _cross(b2, b3)
     m = _cross(n1, _mul(b2, 1.0 / _norm(b2)))
-    return math.degrees(math.atan2(_dot(m, n2), _dot(n1, n2)))
+    return -math.degrees(math.atan2(_dot(m, n2), _dot(n1, n2)))
 
 
 def _mul(a: Vec, factor: float) -> Vec:
@@ -235,19 +246,30 @@ def rigid_motion(reference: Sequence[Vec], built: Sequence[Vec]) -> tuple[float,
 
 
 def _spread_triple(points: Sequence[Vec]) -> tuple[int, int, int]:
-    """Trois indices dont le triangle a la plus grande aire : repère le moins dégénéré."""
+    """Trois indices qui forment un repère non dégénéré, choisis en un seul balayage.
+
+    Le premier point, puis le plus éloigné de lui, puis celui qui s'écarte le plus de leur
+    droite : trois passages linéaires, et non l'énumération de tous les triplets, qui mettait ce
+    contrôle en minutes sur un peptide long (relevé de la revue de code n° 34 : 0,73 s à
+    224 atomes, en O(n³)). N'importe quel triplet non aligné convient, puisque la rigidité du
+    déplacement est établie avant d'appeler cette fonction : le repère ne sert qu'à lire la
+    rotation, pas à l'ajuster.
+    """
     if len(points) < 3:
-        raise ValueError("repère impossible : moins de trois atomes")
-    best, triple = -1.0, (0, 1, 2)
-    for i in range(len(points)):
-        for j in range(i + 1, len(points)):
-            for k in range(j + 1, len(points)):
-                area = _norm(_cross(_sub(points[j], points[i]), _sub(points[k], points[i])))
-                if area > best:
-                    best, triple = area, (i, j, k)
-    if best <= 0.0:
-        raise ValueError("repère impossible : atomes alignés")
-    return triple
+        raise StructureError(
+            f"repère impossible : {len(points)} atome(s), trois au moins sont nécessaires"
+        )
+    first = 0
+    second = max(range(len(points)), key=lambda i: _distance(points[first], points[i]))
+    if _distance(points[first], points[second]) == 0.0:
+        raise StructureError("repère impossible : tous les atomes du bloc sont confondus")
+    axis = _sub(points[second], points[first])
+    third = max(
+        range(len(points)), key=lambda i: _norm(_cross(axis, _sub(points[i], points[first])))
+    )
+    if _norm(_cross(axis, _sub(points[third], points[first]))) == 0.0:
+        raise StructureError("repère impossible : tous les atomes du bloc sont alignés")
+    return first, second, third
 
 
 def _frame(a: Vec, b: Vec, c: Vec) -> list[Vec]:
@@ -331,7 +353,11 @@ def _only_position(subject: AzaSubject) -> int:
     """La position substituée ; le constructeur en refuse déjà plus d'une."""
     positions = sorted(subject.aza)
     if len(positions) != 1:
-        raise ValueError(f"une substitution attendue, {len(positions)} déclarée(s)")
+        raise ConfigurationError(
+            f"une substitution aza-β³ attendue, {len(positions)} déclarée(s) : "
+            f"{positions} ; le constructeur en refuse déjà plus d'une "
+            "(`multiple_substitutions_not_built`)"
+        )
     return positions[0]
 
 
@@ -422,7 +448,7 @@ class _Term:
     """`distance`, `angle` ou `dihedral` : décide de la mesure et de la tolérance appliquée."""
 
 
-def _terms(geometry: AzaGeometry, aza: AzaResidue) -> list[_Term]:
+def _terms(geometry: AzaGeometry, aza: AzaResidue, following_class: str | None) -> list[_Term]:
     """Les termes que la partie 2 mesure, chacun avec l'origine écrite de sa valeur attendue.
 
     Chaque valeur attendue est **relue** dans `aza_geometry.yaml` ou dans la déclaration de
@@ -440,21 +466,56 @@ def _terms(geometry: AzaGeometry, aza: AzaResidue) -> list[_Term]:
         value = geometry.internal_value(name)
         return value.value, f"aza_geometry.yaml internal.{name} ({value.klass})"
 
+    backbone = load_backbone_geometry()
+
+    def following(name: str) -> tuple[float, str]:
+        """Carbonyle propre du résidu aza : colonne du résidu i+1, par la règle du projet.
+
+        `carbonyl: following` et la règle Q-M5.2.0-7 pour `CA–C` : les valeurs sont lues dans
+        `backbone_geometry.yaml`, la même source que le constructeur, jamais recopiées ici.
+        """
+        if following_class is None:
+            raise ConfigurationError(
+                f"terme « {name} » du carbonyle propre du résidu aza : la classe du résidu "
+                "suivant est inconnue, elle décide de la colonne lue (règle `carbonyl: "
+                "following`)"
+            )
+        if name == "ca_c":
+            column = backbone.rules["ca_c"]
+            value = backbone.internal_value("ca_c", column)
+            return value.value, f"backbone_geometry.yaml internal.ca_c, colonne {column}"
+        value = backbone.carbonyl(following_class)[name]
+        return value.value, f"backbone_geometry.yaml carbonyle, colonne {following_class}"
+
     terms: list[_Term] = []
     for name, atoms, kind, read in (
-        ("c_o", (((-1), "C"), ((-1), "O")), "distance", junction),
-        ("ca_c_o", (((-1), "CA"), ((-1), "C"), ((-1), "O")), "angle", junction),
-        ("o_c_n", (((-1), "O"), ((-1), "C"), (0, "N")), "angle", junction),
-        ("ca_c_n", (((-1), "CA"), ((-1), "C"), (0, "N")), "angle", junction),
-        ("c_n", (((-1), "C"), (0, "N")), "distance", junction),
+        ("c_o(i−1)", (((-1), "C"), ((-1), "O")), "distance", junction),
+        ("ca_c_o(i−1)", (((-1), "CA"), ((-1), "C"), ((-1), "O")), "angle", junction),
+        ("o_c_n(i−1)", (((-1), "O"), ((-1), "C"), (0, "N")), "angle", junction),
+        ("ca_c_n(i−1)", (((-1), "CA"), ((-1), "C"), (0, "N")), "angle", junction),
+        ("c_n(i−1→i)", (((-1), "C"), (0, "N")), "distance", junction),
         ("omega", (((-1), "CA"), ((-1), "C"), (0, "N"), (0, "NX")), "dihedral", junction),
         ("c_n_nx", (((-1), "C"), (0, "N"), (0, "NX")), "angle", internal),
         ("n_nx", ((0, "N"), (0, "NX")), "distance", internal),
         ("nx_ca", ((0, "NX"), (0, "CA")), "distance", internal),
         ("n_nx_ca", ((0, "N"), (0, "NX"), (0, "CA")), "angle", internal),
         ("nx_ca_c", ((0, "NX"), (0, "CA"), (0, "C")), "angle", internal),
+        # Carbonyle PROPRE du résidu aza et sa jonction vers i+1 : ils ne sont pas dans
+        # `aza_geometry.yaml` (la règle `carbonyl: following` les prend dans la classe du résidu
+        # i+1, un résidu α qui a une vraie colonne d'Engh et Huber), et rien ne les mesurait —
+        # `missing_heavy_atoms` et `chirality` rendent « non vérifié » pour un résidu hors CCD
+        # (revue de code n° 34 de M11B.1). Ils sont mesurés ici contre la colonne du résidu
+        # suivant, lue dans `backbone_geometry.yaml`, jamais recopiée.
+        ("ca_c(i)", ((0, "CA"), (0, "C")), "distance", following),
+        ("c_o(i)", ((0, "C"), (0, "O")), "distance", following),
+        ("ca_c_o(i)", ((0, "CA"), (0, "C"), (0, "O")), "angle", following),
+        ("ca_c_n(i→i+1)", ((0, "CA"), (0, "C"), (1, "N")), "angle", following),
+        ("o_c_n(i)", ((0, "O"), (0, "C"), (1, "N")), "angle", following),
     ):
-        expected, origin = read(name)
+        # Le nom porte le résidu auquel le terme appartient (« c_o(i−1) » et « c_o(i) » sont
+        # deux termes distincts, de deux sources distinctes) ; la clé lue dans le fichier est ce
+        # nom sans son suffixe.
+        expected, origin = read(name.split("(")[0])
         terms.append(_Term(name, atoms, expected, origin, kind))
     root = aza.side_chain_root
     if root is not None:
@@ -492,6 +553,20 @@ def _terms(geometry: AzaGeometry, aza: AzaResidue) -> list[_Term]:
     return terms
 
 
+def _following_class(subject: AzaSubject, position: int) -> str | None:
+    """Classe d'Engh et Huber du résidu *i+1*, qui décide de la colonne du carbonyle de *i*.
+
+    `None` quand il n'y a pas de résidu suivant dans le peptide (la substitution est refusée en
+    dernière position, donc ce cas ne se présente pas aujourd'hui) ou quand ce résidu n'a pas de
+    classe : les cinq termes du carbonyle sont alors refusés par une erreur nommée, jamais
+    mesurés contre une colonne devinée.
+    """
+    residues = subject.peptide.residues
+    if position >= len(residues):
+        return None
+    return load_backbone_geometry().residue_class(residues[position].code)
+
+
 def substituted_residue_as_declared(subject: AzaSubject) -> CheckResult:
     """`structure.substituted_residue_as_declared` : le résidu *i* porte la chimie déclarée.
 
@@ -515,6 +590,7 @@ def substituted_residue_as_declared(subject: AzaSubject) -> CheckResult:
     geometry = aza_geometry()
     atoms = _by_number(subject.built.structure.atoms)
     present = atoms.get(position, {})
+    following_class = _following_class(subject, position)
     expected_atoms = set(aza.heavy_atoms()) | {
         name for names in aza.hydrogens_by_parent().values() for name in names
     }
@@ -542,7 +618,7 @@ def substituted_residue_as_declared(subject: AzaSubject) -> CheckResult:
     }
     measured: dict[str, str] = {}
     off: list[str] = []
-    for term in _terms(geometry, aza):
+    for term in _terms(geometry, aza, following_class):
         points: list[Vec] = []
         for offset, name in term.atoms:
             point = atoms.get(position + offset, {}).get(name)

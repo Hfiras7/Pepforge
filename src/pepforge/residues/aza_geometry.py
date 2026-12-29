@@ -266,7 +266,7 @@ class AzaGeometry:
         """Les termes qu'aucune référence lue ne permet de juger avant 11C, dans l'ordre.
 
         C'est exactement le contenu que le rapport présente comme valeurs de construction :
-        les deux `mesure_unique` et les cinq clés `sans_source`.
+        les deux `mesure_unique` et les huit clés `sans_source`.
         """
         return tuple(value for value in self._all() if value.judged_later)
 

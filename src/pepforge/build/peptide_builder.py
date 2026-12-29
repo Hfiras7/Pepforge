@@ -420,6 +420,15 @@ def check_buildable(
                 "aza n'est dérivé avant l'étape 11C",
                 TERMINAL_SUBSTITUTION_REFUSAL,
             )
+        if not 1 <= position <= len(peptide.residues):
+            # Garde nommée : `substitute_aza_residues` la tient en voie séquence, mais le
+            # constructeur est l'API documentée et un index Python nu donnerait soit un
+            # `IndexError` sans nom, soit — pour une position négative — un résidu lu depuis la
+            # fin et un message faux (revue de code n° 34 de M11B.1).
+            raise ConfigurationError(
+                f"substitution aza-β³ déclarée en position {position}, hors du peptide "
+                f"({len(peptide.residues)} résidu(s)) ; la position est celle du résidu remplacé"
+            )
         found = peptide.residues[position - 1].code
         if found != aza.code:
             raise ConfigurationError(
@@ -508,6 +517,7 @@ def contact_pairs(
     junctions: frozenset[tuple[int, int]],
     criteria: CovalentCriteria,
     closest: int | None = None,
+    aza_numbers: frozenset[int] = frozenset(),
 ) -> list[ContactPair]:
     """Toutes les paires évaluées par la garde, de la plus proche de sa borne à la plus loin.
 
@@ -519,6 +529,12 @@ def contact_pairs(
 
     Avec `closest`, seules les paires à la borne ou en deçà et les `closest` plus proches de
     leur borne sont rendues (étiquettes construites pour elles seules) ; sans, toutes.
+
+    `aza_numbers` porte les **positions** des résidus aza-β³ déclarés, et c'est à elles seules
+    que la paire C(i−1)–NX est exemptée comme paire 1-3 de jonction. Elles sont passées plutôt
+    que lues sur le nom du résidu : un résidu futur qui réutiliserait le nom d'atome `NX` serait
+    sinon exempté de la garde sans que rien ne le signale (revue de code n° 34 de M11B.1), et
+    `build` ne peut pas lire la liste des templates, qui est dans `io`.
     """
     heavy = [a for a in atoms if a.element != "H"]
     found: list[tuple[float, float, float, Atom, Atom]] = []
@@ -531,7 +547,7 @@ def contact_pairs(
                 (low.name, high.name) in JUNCTION_BONDED_PAIRS
                 or ((low.name, high.name) == NME_BONDED_PAIR and high.residue_name == "NME")
                 or ((low.name, high.name) == PROLINE_BONDED_PAIR and high.residue_name == PROLINE)
-                or (low.name, high.name) == AZA_BONDED_PAIR
+                or ((low.name, high.name) == AZA_BONDED_PAIR and high.residue_number in aza_numbers)
             ):
                 continue
             if criteria.is_metal(first.element) or criteria.is_metal(second.element):
@@ -745,7 +761,11 @@ class PeptideBuilder:
         excluded = geometry.hydrogen_guard_excluded_bonds
         choices, atoms = self._apply_rotamers(policy, peptide, units, atoms, criteria, excluded)
         pairs = contact_pairs(
-            atoms, frozenset(pairwise(u.number for u in units)), criteria, closest=3
+            atoms,
+            frozenset(pairwise(u.number for u in units)),
+            criteria,
+            closest=3,
+            aza_numbers=frozenset(self.aza_residues),
         )
         contacts = [p for p in pairs if p.distance <= p.bound]
         structure = Structure(

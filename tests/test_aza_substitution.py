@@ -243,7 +243,10 @@ def test_u_a_reflection_is_seen_only_by_the_sign_read_before_correction() -> Non
     mirrored = [(x, y, -z) for x, y, z in moved]
     assert pairwise_deviation(_CLOUD, mirrored)[0] < 1e-12  # aveugle à la réflexion
     mirrored_angle = rigid_motion(_CLOUD, mirrored)[1]
-    assert mirrored_angle == pytest.approx(101.9741679905879, abs=1e-9)
+    # La valeur exacte n'a aucun sens : elle dépend du triplet d'atomes dont `rigid_motion`
+    # tire son repère. C'est précisément ce qui la rend inutilisable comme détecteur de
+    # réflexion, et la raison pour laquelle le contrôle lit `det(H)`.
+    assert mirrored_angle == pytest.approx(106.46732755612263, abs=1e-9)
     assert 0.0 < mirrored_angle < 180.0  # un angle d'allure ordinaire : aucun signal
     assert cross_covariance_determinant(_CLOUD, moved) > 0.0
     assert cross_covariance_determinant(_CLOUD, mirrored) < 0.0  # le seul juge
@@ -462,7 +465,7 @@ def test_i_the_upstream_exclusion_names_the_carbonyl_oxygen() -> None:
     assert "A:GLY1:O" in upstream.message
     assert SUBSTITUTED_RESIDUE in upstream.details["portée"]
     measured = _result(results, SUBSTITUTED_RESIDUE).details
-    assert "c_o" in measured and "o_c_n" in measured
+    assert "c_o(i−1)" in measured and "o_c_n(i−1)" in measured
 
 
 def test_i_a_refused_reference_is_reported_never_passed() -> None:
@@ -533,3 +536,39 @@ def test_i_a_declared_substitution_puts_the_section_in_a_partial_report() -> Non
     section = _aza_section(None, _config("Ac-GGG-NH2", "GLY2"))
     assert section["construit"] == "non exécuté"
     assert section["déclaré"]["substitutions"] == {"GLY2": "AZAL"}
+
+
+def test_u_the_report_section_of_the_substitution_has_a_title_and_a_place() -> None:
+    """La section 11 porte un titre et se range après la solvatation, jamais en dernier.
+
+    Revue de code n° 34 de M11B.1 : sans entrée dans `SECTION_TITLES`, la section était écrite
+    après l'échec et la dernière étape terminée, sous sa clé brute en guise de titre Markdown.
+    """
+    from pepforge.report.preparation import SECTION_TITLES
+
+    keys = list(SECTION_TITLES)
+    assert SECTION_TITLES["11_substitution_aza"] == "Substitution aza-β³ (étape 11B)"
+    assert keys.index("11_substitution_aza") == keys.index("7_solvatation") + 1
+    assert keys.index("11_substitution_aza") < keys.index("échec")
+
+
+def test_u_the_substituted_residue_carries_its_own_carbonyl_terms() -> None:
+    """Les cinq termes du carbonyle propre du résidu aza sont mesurés, et depuis le squelette.
+
+    Revue de code n° 34 de M11B.1 : `CA–C`, `C=O` et les trois angles du carbonyle du résidu *i*
+    n'étaient mesurés par rien (`missing_heavy_atoms` et `chirality` rendent `NOT_VERIFIED` hors
+    du CCD). Ils sont lus dans `backbone_geometry.yaml`, colonne du résidu *i+1* pour le
+    carbonyle (`carbonyl: following`) et règle `rules.ca_c` pour `CA–C` : la même source que le
+    constructeur, et jamais `aza_geometry.yaml`, qui ne les porte pas.
+    """
+    _, results = _build(_config("Ac-GGG-NH2", "GLY2"))
+    judged = _result(results, SUBSTITUTED_RESIDUE)
+    assert judged.status is Status.PASS
+    own = ("ca_c(i)", "c_o(i)", "ca_c_o(i)", "ca_c_n(i→i+1)", "o_c_n(i)")
+    for name in own:
+        assert "backbone_geometry.yaml" in judged.details[name], name
+        assert "écart 0.000000" in judged.details[name], name
+    # Les termes du carbonyle de *i−1* restent distincts : deux termes de même grandeur, de deux
+    # sources, qui portaient le même nom et dont l'un écrasait l'autre dans les détails.
+    for name in ("c_o(i−1)", "ca_c_o(i−1)", "o_c_n(i−1)", "ca_c_n(i−1)"):
+        assert "aza_geometry.yaml" in judged.details[name], name
