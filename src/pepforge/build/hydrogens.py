@@ -28,9 +28,17 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from pepforge.build.aza import (
+    BACKBONE_NX,
+    AzaResidue,
+    expected_aza_hydrogens,
+    rotor_dihedrals,
+    sp3_pair_directions,
+)
 from pepforge.core.structure import Atom, Connection, Structure
-from pepforge.exceptions import StructureError
+from pepforge.exceptions import ReferenceDataError, StructureError
 from pepforge.report.journal import Journal
+from pepforge.residues.aza_geometry import AzaGeometry, aza_geometry
 from pepforge.residues.hydrogens import (
     CAP_COMPONENTS,
     N_METHYLAMIDE,
@@ -113,6 +121,13 @@ class ResidueSite:
     previous: str | None = None
     """Étiquette du résidu précédent lié par la liaison peptidique (C(i-1)), s'il y en a."""
 
+    aza: AzaResidue | None = None
+    """Résidu aza-β³ substitué à cette position (étape 11B) ; `None` pour un acide aminé α.
+
+    Un résidu aza n'est pas au CCD : ses hydrogènes attendus et leurs directions viennent du
+    template et d'`aza_geometry.yaml`, jamais de coordonnées idéales.
+    """
+
 
 @dataclass(frozen=True)
 class ResidueHydrogens:
@@ -185,6 +200,11 @@ class HydrogenPlacer:
     rules: HydrogenRules | None = None
     ccd: CcdGeometry | None = None
     name: str = "build.hydrogens"
+    aza_geometry_data: AzaGeometry | None = None
+    """Géométrie aza injectée (tests) ; lue dans `aza_geometry.yaml` dès qu'un site est aza."""
+
+    def _has_aza(self) -> bool:
+        return any(site.aza is not None for site in self.sites)
 
     def apply(self, structure: Structure, journal: Journal) -> Structure:
         return self.place(structure, journal).structure
@@ -192,6 +212,7 @@ class HydrogenPlacer:
     def place(self, structure: Structure, journal: Journal) -> HydrogenPlacement:
         rules = self.rules or load_hydrogen_rules()
         ccd = self.ccd or load_ccd_geometry()
+        aza_data = self.aza_geometry_data or (aza_geometry() if self._has_aza() else None)
         grouped = _residue_atoms(structure)
         labels = {site.label for site in self.sites}
         missing = [s.label for s in self.sites if s.label not in grouped]
@@ -203,15 +224,27 @@ class HydrogenPlacer:
             atoms = grouped[site.label]
             previous = grouped.get(site.previous, []) if site.previous else []
             residue = _Residue(site, atoms, previous)
-            expected = expected_hydrogens(site.role, rules, ccd)
-            comp = ccd.get(site.role.comp_id)
-            assert comp is not None  # expected_hydrogens a refusé un composant inconnu
+            if site.aza is not None:
+                expected = expected_aza_hydrogens(site.aza)
+                comp = None
+            else:
+                expected = expected_hydrogens(site.role, rules, ccd)
+                comp = ccd.get(site.role.comp_id)
+                if comp is None:  # pragma: no cover - expected_hydrogens l'a déjà refusé
+                    # Erreur nommée et non `assert` : un `assert` disparaît sous `python -O`
+                    # (règle 5, M11B.0).
+                    raise ReferenceDataError(
+                        f"{site.role.comp_id} : composant absent du CCD versionné, "
+                        "hydrogènes non plaçables"
+                    )
             placed: list[Atom] = []
             differences: dict[str, str] = {}
             template = atoms[0]
             for hydrogen in expected:
-                position, ccd_length = _position(hydrogen, residue, comp, expected, rules)
-                length = _length(hydrogen, comp, rules)
+                position, ccd_length = _position(
+                    hydrogen, residue, comp, expected, rules, site.aza, aza_data
+                )
+                length = _length(hydrogen, comp, rules, site.aza)
                 if ccd_length is not None and round(ccd_length, 2) != round(length, 2):
                     differences[hydrogen.name] = (
                         f"CCD {ccd_length:.3f} Å ; jeu noyau {length:.2f} Å"
@@ -333,7 +366,21 @@ class HydrogenPlacer:
         return HydrogenPlacement(out, tuple(reports), rules.convention, rules.lengths_source)
 
 
-def _length(hydrogen: ExpectedHydrogen, comp: IdealComponent, rules: HydrogenRules) -> float:
+def _length(
+    hydrogen: ExpectedHydrogen,
+    comp: IdealComponent | None,
+    rules: HydrogenRules,
+    aza: AzaResidue | None = None,
+) -> float:
+    if aza is not None:
+        # Élément du porteur lu dans le template, jamais au CCD : un résidu aza n'y est pas.
+        # Aucun porteur aromatique n'est possible (`AromaticityDeclaration.NONE_EXPECTED`),
+        # et aucun ammonium : les azotes sans longueur sourcée sont refusés par
+        # `check_buildable` avant la construction.
+        element = aza.template.atom(hydrogen.parent).element
+        return rules.length(element, False, hydrogen.ammonium)
+    if comp is None:  # pragma: no cover - appelé avec un composant ou un résidu aza
+        raise StructureError(f"{hydrogen.name} : ni composant du CCD ni résidu aza-β³")
     parent = comp.atoms.get(hydrogen.parent)
     if parent is None:
         raise StructureError(f"{comp.comp_id} : porteur {hydrogen.parent} absent du CCD")
@@ -392,21 +439,81 @@ def _ccd_direction(
     return _norm(direction, what), ccd_length
 
 
+def _aza_position(
+    hydrogen: ExpectedHydrogen,
+    residue: _Residue,
+    expected: Sequence[ExpectedHydrogen],
+    aza: AzaResidue,
+    aza_data: AzaGeometry | None,
+    parent: Vec,
+    length: float,
+) -> tuple[Vec, float | None]:
+    """Hydrogène d'un résidu aza-β³ : trois placements, aucune coordonnée idéale.
+
+    Le second membre du couple rendu est la longueur lue au CCD, qui n'existe pas ici : il vaut
+    toujours `None`, et aucun écart de longueur n'est rapporté pour un résidu aza.
+    """
+    if aza_data is None:  # pragma: no cover - fournie dès qu'un site est aza
+        raise StructureError(f"{aza.label} : géométrie aza non chargée, {hydrogen.name} non placé")
+    label = f"{residue.site.label}:{hydrogen.name}"
+    if hydrogen.placement is Placement.BISECTOR:
+        # Règle de M5.1, appliquée à C(i−1)–N–NX : l'azote d'amide d'un résidu aza porte son
+        # hydrogène sur la bissectrice extérieure de ses deux voisins lourds, dans leur plan.
+        u1 = _norm(_sub(residue.prev("C"), parent), "C(i-1)–N")
+        u2 = _norm(_sub(residue.get(BACKBONE_NX), parent), "N–NX")
+        direction = _norm(_scale(_add(u1, u2), -1.0), "bissectrice (angle plat)")
+        return _add(parent, _scale(direction, length)), None
+    names = [h.name for h in expected if h.parent == hydrogen.parent]
+    index = names.index(hydrogen.name)
+    if hydrogen.placement is Placement.AZA_SP3_PAIR:
+        directions = sp3_pair_directions(
+            residue.get(BACKBONE_NX),
+            parent,
+            residue.get("C"),
+            aza_data.hydrogen_value("h_ca_h").value,
+            label,
+        )
+        return _add(parent, _scale(directions[index], length)), None
+    if hydrogen.placement is Placement.AZA_ROTOR:
+        dihedrals = rotor_dihedrals(
+            len(names), aza_data.hydrogen_value("side_chain_root_h_dihedral").value
+        )
+        point = place_by_internal(
+            residue.get("N"),
+            residue.get(BACKBONE_NX),
+            parent,
+            length,
+            aza_data.hydrogen_value("side_chain_root_h").value,
+            dihedrals[index],
+        )
+        return point, None
+    raise StructureError(  # pragma: no cover - placements aza énumérés ci-dessus
+        f"{aza.label} : placement {hydrogen.placement} inconnu pour un résidu aza-β³"
+    )
+
+
 def _position(
     hydrogen: ExpectedHydrogen,
     residue: _Residue,
-    comp: IdealComponent,
+    comp: IdealComponent | None,
     expected: Sequence[ExpectedHydrogen],
     rules: HydrogenRules,
+    aza: AzaResidue | None = None,
+    aza_data: AzaGeometry | None = None,
 ) -> tuple[Vec, float | None]:
-    length = _length(hydrogen, comp, rules)
+    length = _length(hydrogen, comp, rules, aza)
     parent = residue.get(hydrogen.parent)
+    if aza is not None:
+        return _aza_position(hydrogen, residue, expected, aza, aza_data, parent, length)
+    if comp is None:  # pragma: no cover - appelé avec un composant ou un résidu aza
+        raise StructureError(f"{hydrogen.name} : ni composant du CCD ni résidu aza-β³")
     if hydrogen.placement is Placement.CCD:
         direction, ccd_length = _ccd_direction(hydrogen.name, hydrogen.parent, residue, comp, rules)
         return _add(parent, _scale(direction, length)), ccd_length
     if hydrogen.placement is Placement.BISECTOR:
         # H amide d'un acide aminé : plan C(i-1)–N–CA ; H de NME : plan C(i-1)–N–C (méthyle).
         partner = "C" if comp.comp_id == CAP_COMPONENTS[N_METHYLAMIDE] else "CA"
+
         u1 = _norm(_sub(residue.prev("C"), parent), "C(i-1)–N")
         u2 = _norm(_sub(residue.get(partner), parent), f"N–{partner}")
         direction = _norm(_scale(_add(u1, u2), -1.0), "bissectrice (angle plat)")

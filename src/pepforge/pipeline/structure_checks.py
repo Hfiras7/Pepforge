@@ -30,12 +30,18 @@ from dataclasses import dataclass
 from itertools import permutations
 from typing import Any
 
+from pepforge.build.aza import expected_aza_hydrogens
 from pepforge.build.overlaps import steric_overlaps
 from pepforge.checks.base import Check, CheckResult, Status
 from pepforge.checks.levels import AWAITING_STEP_DETAIL, UNDECIDED_DETAIL
 from pepforge.core.peptide import Peptide
 from pepforge.core.structure import Atom
-from pepforge.exceptions import PepForgeError, RefusalCategory, SelectionRefusedError
+from pepforge.exceptions import (
+    PepForgeError,
+    ReferenceDataError,
+    RefusalCategory,
+    SelectionRefusedError,
+)
 from pepforge.io.junction_geometry import BackboneKind
 from pepforge.io.peptide_extraction import (
     STRUCTURE_RESIDUES,
@@ -984,9 +990,27 @@ def hydrogens(output: HydrogenOutput) -> CheckResult:
     differences: list[str] = []
     total = 0
     for site in output.sites:
-        expected = expected_hydrogens(site.role, rules, ccd)
-        comp = ccd.get(site.role.comp_id)
-        assert comp is not None
+        if site.aza is not None:
+            # Résidu aza-β³ (étape 11B) : ni ses hydrogènes attendus ni les éléments de leurs
+            # porteurs ne sont dans le CCD, qui ne décrira jamais un hydrazide de squelette
+            # (mesuré en M11.0). Les deux viennent du template versionné, la seule source qui
+            # les porte ; le reste du contrôle — inventaire, longueurs du jeu « noyau », atome
+            # lourd le plus proche — est exactement le même.
+            expected = expected_aza_hydrogens(site.aza)
+            elements = site.aza.elements()
+            comp = None
+        else:
+            expected = expected_hydrogens(site.role, rules, ccd)
+            comp = ccd.get(site.role.comp_id)
+            if comp is None:
+                # Garde nommée, pas un `assert` : `expected_hydrogens` vient de lever pour un
+                # composant absent, mais un `assert` disparaît sous `python -O` (décision de
+                # Firas du 24 décembre 2026, règle 5).
+                raise ReferenceDataError(
+                    f"{site.role.comp_id} : composant absent du CCD versionné alors que ses "
+                    "hydrogènes attendus ont été établis ; aucun élément de porteur à lire"
+                )
+            elements = {name: (a.element, a.aromatic) for name, a in comp.atoms.items()}
         residue_atoms = atoms.get(site.label, [])
         repeated = sorted(n for n, c in Counter(a.name for a in residue_atoms).items() if c > 1)
         if repeated:
@@ -1009,8 +1033,14 @@ def hydrogens(output: HydrogenOutput) -> CheckResult:
             if parent is None:
                 problems.append(f"{site.label}:{h.name} : porteur {h.parent} absent")
                 continue
-            ideal_parent = comp.atoms[h.parent]
-            length = rules.length(ideal_parent.element, ideal_parent.aromatic, h.ammonium)
+            carrier = elements.get(h.parent)
+            if carrier is None:
+                problems.append(
+                    f"{site.label}:{h.name} : élément du porteur {h.parent} inconnu de la "
+                    "source de topologie du résidu"
+                )
+                continue
+            length = rules.length(carrier[0], carrier[1], h.ammonium)
             measured = math.dist(
                 (hydrogen.x, hydrogen.y, hydrogen.z), (parent.x, parent.y, parent.z)
             )
@@ -1033,9 +1063,9 @@ def hydrogens(output: HydrogenOutput) -> CheckResult:
                     f"{site.label}:{h.name} plus proche de {nearest.residue_id.label()}:"
                     f"{nearest.name} que de son porteur {h.parent}"
                 )
-            if h.placement is Placement.CCD and h.name in comp.atoms:
+            if h.placement is Placement.CCD and comp is not None and h.name in comp.atoms:
                 ideal = comp.atoms[h.name].ideal
-                ccd_length = math.dist(ideal, ideal_parent.ideal)
+                ccd_length = math.dist(ideal, comp.atoms[h.parent].ideal)
                 if round(ccd_length, 2) != round(length, 2):
                     differences.append(
                         f"{site.label}:{h.name} CCD {ccd_length:.3f} Å, jeu noyau {length:.2f} Å"

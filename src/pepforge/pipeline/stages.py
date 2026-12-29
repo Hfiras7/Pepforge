@@ -32,7 +32,9 @@ from pepforge.io.peptide_extraction import (
 from pepforge.io.retrieval import DownloadLimits, RetrievedFile, download_file, load_local_file
 from pepforge.io.sequence import SEQUENCE_NOTATION, SequenceNotation, parse_sequence
 from pepforge.io.structure import declared_revision, parse_structure
+from pepforge.pipeline.aza_substitution import substitute_aza_residues
 from pepforge.pipeline.stage import StageContext
+from pepforge.report.journal import Journal
 from pepforge.residues.hydrogens import CAP_COMPONENTS, residue_roles
 from pepforge.residues.library import ResidueLibrary
 from pepforge.residues.protonation import (
@@ -65,7 +67,46 @@ class SequenceInputStage:
             c_terminus=peptide.c_terminus.key,
             length=len(peptide),
         )
-        return peptide
+        # Substitution aza-β³ déclarée dans `build` (étape 11B) : appliquée ici, avant la
+        # protonation, parce qu'elle change la charge nette que le module 2 recalcule. Sans
+        # déclaration, le peptide est rendu tel quel.
+        return substitute_aza_residues(peptide, context.config.build, context.journal)
+
+
+def impose_protonation_states(
+    peptide: Peptide, imposed: Mapping[str, str], journal: Journal | None
+) -> Peptide:
+    """États de protonation imposés par la configuration, appliqués au peptide.
+
+    Fonction de module, et non une méthode de `ProtonationStage`, parce que la **construction
+    de référence** de l'étape 11B (`pepforge.pipeline.aza_checks`) doit protoner le peptide tout
+    standard exactement comme le pipeline protone le peptide substitué : une seconde règle,
+    recopiée, ferait de l'écart entre les deux constructions un écart de protonation, que les
+    trois contrôles de la substitution attribueraient au résidu aza.
+
+    `journal` à `None` applique les mêmes états sans journaliser : la construction de référence
+    ne produit aucune entrée de journal, les siennes feraient double emploi avec celles de
+    l'étape de protonation, qui portent les états réellement retenus.
+    """
+    for site, state in imposed.items():
+        if not isinstance(state, str):
+            raise ConfigurationError(f"`protonation[{site}]` : clé d'état attendue")
+        if site == N_TERMINUS_SITE:
+            peptide = peptide.with_n_terminus_protonation(state)
+        elif site == C_TERMINUS_SITE:
+            peptide = peptide.with_c_terminus_protonation(state)
+        elif site.isdigit() and 1 <= int(site) <= len(peptide):
+            peptide = peptide.with_protonation(int(site), state)
+        else:
+            raise ConfigurationError(
+                f"`protonation` : site {site!r} invalide (attendu « N », « C » ou une "
+                f"position de 1 à {len(peptide)})"
+            )
+        if journal is not None:
+            journal.record(
+                "impose_protonation", "état imposé par la configuration", site=site, state=state
+            )
+    return peptide
 
 
 @dataclass
@@ -89,7 +130,7 @@ class ProtonationStage:
                 "choisir les états de protonation, et n'a pas de valeur par défaut"
             )
         table = self.table or load_ionizable_groups()
-        peptide = self._impose(data, config.protonation, context)
+        peptide = impose_protonation_states(data, config.protonation, context.journal)
         result = assign_protonation(peptide, config.ph, table)
         for assignment in result.assignments:
             context.journal.record(
@@ -115,27 +156,6 @@ class ProtonationStage:
             data=result.data_source,
         )
         return result
-
-    @staticmethod
-    def _impose(peptide: Peptide, imposed: dict[str, str], context: StageContext) -> Peptide:
-        for site, state in imposed.items():
-            if not isinstance(state, str):
-                raise ConfigurationError(f"`protonation[{site}]` : clé d'état attendue")
-            if site == N_TERMINUS_SITE:
-                peptide = peptide.with_n_terminus_protonation(state)
-            elif site == C_TERMINUS_SITE:
-                peptide = peptide.with_c_terminus_protonation(state)
-            elif site.isdigit() and 1 <= int(site) <= len(peptide):
-                peptide = peptide.with_protonation(int(site), state)
-            else:
-                raise ConfigurationError(
-                    f"`protonation` : site {site!r} invalide (attendu « N », « C » ou une "
-                    f"position de 1 à {len(peptide)})"
-                )
-            context.journal.record(
-                "impose_protonation", "état imposé par la configuration", site=site, state=state
-            )
-        return peptide
 
 
 # --- Étape B2 : entrée par une structure, sélection déclarée dans la configuration ---------

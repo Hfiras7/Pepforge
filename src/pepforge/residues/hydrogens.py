@@ -64,6 +64,20 @@ class Placement(StrEnum):
     AMIDE_CAP = "amide_cap"
     """NH2 de l'extrémité amidée : plan « NH2 » de reduce (120°, anti ou syn à O(i-1))."""
 
+    AZA_SP3_PAIR = "aza_sp3_pair"
+    """Les deux H du CH2 d'un résidu aza : de part et d'autre du plan NX–CA–C, symétriques
+    autour de la bissectrice extérieure, à l'angle H–CA–H de `aza_geometry.yaml` (étape 11B).
+
+    Sans coordonnées idéales — un résidu aza n'est pas au CCD —, la direction ne peut pas être
+    transportée comme avec `CCD` : elle est construite, et l'angle qu'elle demande est une
+    valeur posée, pas une référence.
+    """
+
+    AZA_ROTOR = "aza_rotor"
+    """H du premier atome de la chaîne latérale d'un résidu aza : au dièdre N–NX–CB–H déclaré
+    dans `aza_geometry.yaml`, les suivants décalés par la symétrie du groupe tournant. Aucune
+    optimisation, comme au module 5 (étape 11B)."""
+
 
 @dataclass(frozen=True)
 class IdealAtom:

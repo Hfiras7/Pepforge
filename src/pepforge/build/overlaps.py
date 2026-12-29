@@ -25,6 +25,7 @@ from collections import deque
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
+from pepforge.build.aza import expected_aza_hydrogens
 from pepforge.build.hydrogens import ResidueSite
 from pepforge.core.protonation import C_TERMINUS_SITE, N_TERMINUS_SITE, ProtonationResult
 from pepforge.core.structure import Atom
@@ -149,12 +150,28 @@ class _Topology:
         protonated_his: set[int] = set()
         for site in sites:
             residue = index.get(site.label, {})
-            comp = ccd.get(site.role.comp_id)
-            if comp is None:
-                raise ReferenceDataError(
-                    f"{site.role.comp_id} : composant absent du CCD versionné, topologie inconnue"
-                )
-            expected = expected_hydrogens(site.role, hydrogen_rules, ccd)
+            if site.aza is not None:
+                # Résidu aza-β³ (étape 11B) : la topologie vient du TEMPLATE versionné, jamais
+                # du CCD, qui ne décrira jamais un tel résidu. Aucun atome aromatique n'y est
+                # possible (la lecture du fragment refuse toute aromaticité perçue).
+                template = site.aza.template
+                elements = {atom.name: atom.element for atom in template.atoms}
+                aromatics: set[str] = set()
+                bonds: tuple[tuple[str, str], ...] = site.aza.bonds()
+                expected = expected_aza_hydrogens(site.aza)
+                origin = "template versionné"
+            else:
+                comp = ccd.get(site.role.comp_id)
+                if comp is None:
+                    raise ReferenceDataError(
+                        f"{site.role.comp_id} : composant absent du CCD versionné, "
+                        "topologie inconnue"
+                    )
+                elements = {name: atom.element for name, atom in comp.atoms.items()}
+                aromatics = {name for name, atom in comp.atoms.items() if atom.aromatic}
+                bonds = tuple(comp.bonds)
+                expected = expected_hydrogens(site.role, hydrogen_rules, ccd)
+                origin = "CCD versionné"
             parents = {h.name: h.parent for h in expected}
             for name, i in residue.items():
                 if atoms[i].element.upper() == HYDROGEN:
@@ -166,13 +183,13 @@ class _Topology:
                         self.problems.append(f"{site.label}:{name} : porteur absent")
                         continue
                     self._bond(i, parent)
-                elif name not in comp.atoms or comp.atoms[name].element == HYDROGEN:
-                    self.problems.append(f"{site.label}:{name} : atome hors du CCD versionné")
-                elif comp.atoms[name].aromatic:
+                elif name not in elements or elements[name] == HYDROGEN:
+                    self.problems.append(f"{site.label}:{name} : atome hors du {origin}")
+                elif name in aromatics:
                     aromatic.add(i)
-            for first, second in comp.bonds:
+            for first, second in bonds:
                 if first in residue and second in residue:
-                    if HYDROGEN in (comp.atoms[first].element, comp.atoms[second].element):
+                    if HYDROGEN in (elements[first], elements[second]):
                         continue
                     self._bond(residue[first], residue[second])
             if site.previous is not None:

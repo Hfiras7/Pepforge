@@ -1,0 +1,367 @@
+# Géométrie de construction du squelette d'un résidu aza-β³ (étape 11B, M11B.1).
+#
+# Squelette décrit : … C(i−1)=O(i−1) — N — NX(R) — CA(H₂) — C=O — N(i+1) …
+# Quatre atomes de squelette (N, NX, CA, C) au lieu de trois, et trois torsions.
+#
+# CES VALEURS SERVENT À CONSTRUIRE, JAMAIS À JUGER. Aucune n'est un paramètre de champ de
+# force. Chaque terme porte sa CLASSE, et la classe dit ce que vaut la valeur :
+#
+#   publiee_analogie      valeur publiée et lue, mesurée dans un autre contexte chimique,
+#                         transférée par une analogie ÉCRITE et non supposée ;
+#   convention_projet     règle de construction déjà appliquée partout dans PepForge ;
+#   mesure_unique         une mesure cristallographique de PREMIÈRE MAIN sur un autre
+#                         composé ; aucune plage publiée dans une source joignable (M11.0) ;
+#   sans_source           aucune valeur lue, d'aucune main. La valeur est une DÉCISION
+#                         déclarée, et le rapport le dit.
+#
+# Règle de Firas du 29 décembre 2026 (précision 5) : M11B.1 POSE chacun des termes sans
+# source, avec une valeur géométriquement raisonnable et le raisonnement du choix écrit
+# ici ; au rapport, le même traitement que la liaison N–N — valeur de construction annoncée
+# avant d'être donnée, jamais appelée une référence, jugement en 11C. Refuser de poser un
+# terme sans source reviendrait à ne rien construire du tout (Q-M11B-3 (c) est la décision
+# de poser).
+#
+# CE QUI N'EST PAS ICI, ET POURQUOI (« ne double-source jamais ces termes », précision 2) :
+#   - CA–C du résidu aza : la règle Q-M5.2.0-7 donne la colonne Peptide à TOUS les CA–C du
+#     peptide, aza compris ; elle est lue dans backbone_geometry.yaml (rules.ca_c) ;
+#   - le carbonyle propre du résidu aza (C=O, CA–C–O, CA–C–N, O–C–N) et la jonction
+#     C(i)–N(i+1)–CA(i+1) : la règle `carbonyl: following` les prend dans la classe du
+#     résidu i+1, qui est un résidu α ordinaire et a donc une vraie colonne d'Engh et Huber.
+#     Les répéter ici en ferait deux sources pour un même nombre.
+# Ce fichier ne porte donc que (a) ce que le constructeur lit quand il BRANCHE parce que le
+# résidu i est aza — le carbonyle de i−1 et la jonction C(i−1)–N, dont la classe du résidu i
+# n'existe pas chez Engh et Huber — et (b) les termes internes au résidu aza.
+version: 1
+
+# Valeurs de RÉFÉRENCE de la jonction N–N, affichées à côté de la mesure par le contrôle
+# `geometry.aza_junction`, qui rend toujours « non vérifié ». Ce ne sont PAS des valeurs de
+# construction : le constructeur n'en lit aucune. Elles sont ici pour que le rapport puisse les
+# montrer, chacune MARQUÉE PREMIÈRE OU SECONDE MAIN (règle du rapport, M11.0, section 10,
+# point 1 : « là où l'outil s'abstient, un lecteur humain doit pouvoir juger »).
+# Aucune borne ne s'en déduit : la borne bloquante a été REFUSÉE par Firas le 26 décembre 2026,
+# et le jugement du critère est transféré à 11C, où la géométrie MP2/6-31G(d) du fragment coiffé
+# fournit la référence. Les deux valeurs de seconde main tombent hors d'une borne tirée des deux
+# premières : c'est en soi la mesure de sa fragilité (M11.0, section 6.4).
+# Les quatre lignes sont celles du tableau de la section 6.1 de la note, recopiées avec leur
+# marque ; les sources de seconde main sont NON LUES et nommées comme telles (règle des
+# références de Firas du 25 décembre 2026 : lister n'est pas citer).
+reference_values:
+  n_n:
+    unit: angstrom
+    note: >-
+      Longueur de la liaison N–N d'hydrazide. Aucune plage publiée n'a été trouvée dans une
+      source primaire joignable (M11.0, résultat 3).
+    values:
+      - compound: 2-(4-méthoxyphénoxy)acétohydrazide
+        value: 1.413
+        uncertainty: 0.002
+        hand: premiere
+        source: >-
+          Liu G., Gao J., « 2-(4-Methoxyphenoxy)acetohydrazide », Acta Cryst. E68, o1969 (2012),
+          DOI 10.1107/S160053681202435X — LU.
+      - compound: nicotinohydrazide (I)
+        value: 1.418
+        uncertainty: 0.002
+        hand: premiere
+        source: >-
+          Priebe J. M. et al., Acta Cryst. E64, o302-o303 (2008), tableau 2,
+          DOI 10.1107/S160053680706655X — LU.
+      - compound: picolinohydrazide (II)
+        value: 1.422
+        uncertainty: null
+        hand: seconde
+        source: >-
+          Citée par le tableau 2 de Priebe et al., d'après Zareef et al. 2006 — NON LU. Aucune
+          conclusion ne repose sur cette valeur.
+      - compound: isonicotinohydrazide (III)
+        value: 1.429
+        uncertainty: null
+        hand: seconde
+        source: >-
+          Citée par le même tableau, d'après Bhat et al. 1974 et Jensen 1954 — NON LUS. Aucune
+          conclusion ne repose sur cette valeur.
+  c_n_n:
+    unit: degree
+    note: >-
+      Angle N–N–C(=O), soit C(i−1)–N–NX une fois transposé au squelette aza-β³.
+    values:
+      - compound: 2-(4-méthoxyphénoxy)acétohydrazide
+        value: 121.34
+        uncertainty: 0.14
+        hand: premiere
+        source: >-
+          Liu G., Gao J., Acta Cryst. E68, o1969 (2012), DOI 10.1107/S160053681202435X — LU.
+      - compound: nicotinohydrazide (I)
+        value: 122.80
+        uncertainty: 0.15
+        hand: premiere
+        source: >-
+          Priebe J. M. et al., Acta Cryst. E64, o302-o303 (2008), tableau 2,
+          DOI 10.1107/S160053680706655X — LU.
+      - compound: picolinohydrazide (II)
+        value: 121.45
+        uncertainty: null
+        hand: seconde
+        source: >-
+          Citée par le tableau 2 de Priebe et al., d'après Zareef et al. 2006 — NON LU.
+      - compound: isonicotinohydrazide (III)
+        value: 121.06
+        uncertainty: null
+        hand: seconde
+        source: >-
+          Citée par le même tableau, d'après Bhat et al. 1974 et Jensen 1954 — NON LUS.
+
+# Tolérances de relecture (M11B.0, section 4) : elles ne sont ni publiées ni mesurées sur un
+# composé, elles se DÉDUISENT du format dans lequel les coordonnées sont relues. Un `.pdb`
+# écrit les coordonnées au millième (colonnes de la forme 8.3), donc chaque axe est connu à
+# ε = 5·10⁻⁴ Å près. Elles sont ici, et non dans le code, pour la règle 3 : aucun paramètre
+# numérique dans la logique. Elles ne sont pas classées comme les termes de géométrie — une
+# tolérance n'est pas une valeur de construction — et portent chacune sa dérivation.
+tolerances:
+  coordinate:
+    value: 0.0005
+    unit: angstrom
+    derivation: >-
+      Demi-pas du format : un `.pdb` écrit chaque coordonnée au millième d'ångström, donc
+      l'écart maximal entre la valeur écrite et la valeur relue est de 5·10⁻⁴ Å par axe.
+  distance:
+    value: 0.001732050807568877
+    unit: angstrom
+    derivation: >-
+      2√3·ε, l'écart maximal entre deux distances calculées sur des coordonnées arrondies au
+      millième (chaque extrémité peut se déplacer de ε sur chacun des trois axes). Borne
+      atteinte à 10⁻⁹ près : pire cas mesuré en M11B.0, 1,731960e-3 contre 1,732051e-3.
+  angle:
+    value: 0.15
+    unit: degree
+    derivation: >-
+      2√3·ε·(1/L_A + 1/L_C) pour des longueurs de liaison de squelette (1,3 à 1,5 Å), arrondi
+      au centième supérieur. Pire cas mesuré en M11B.0 sur les angles du squelette : 0,089 à
+      0,102°. La même borne sert aux dièdres, dont les bras sont des liaisons de squelette.
+
+analogy_statement: >-
+  Les valeurs de classe « publiee_analogie » sont celles d'Engh et Huber (tableau 18.3.2.3,
+  éd. 2012, p. 482) transférées à un résidu aza-β³. L'analogie est écrite et bornée : le
+  carbonyle de C(i−1) et la liaison C(i−1)–N sont ceux d'un amide secondaire ordinaire, que
+  l'azote suivant porte un carbone (résidu α) ou un azote (résidu aza) ; la chaîne
+  C(i−1)(=O)–NH– est inchangée. Ce qui change — l'azote substitué NX et sa liaison N–NX —
+  n'emprunte RIEN à ce tableau.
+
+table_source: >-
+  Engh R. A., Huber R., « Structure quality and target parameters », International Tables
+  for Crystallography (2012), Vol. F, ch. 18.3, p. 474-484, tableau 18.3.2.3 « Bond lengths
+  (Å) and angles (°) of peptide backbone fragments », p. 482 ; DOI
+  10.1107/97809553602060000857. Mêmes valeurs que structure_geometry.yaml et
+  backbone_geometry.yaml, lues dans le même tableau, jamais recopiées d'un autre fichier.
+
+first_hand_source: >-
+  Liu G., Gao J., « 2-(4-Methoxyphenoxy)acetohydrazide », Acta Crystallographica Section E
+  68, o1969, 2012, DOI 10.1107/S160053681202435X (PMC3379517) : texte intégral et tables de
+  géométrie lus page par page en M11.0 (section 6.1). N–N 1,413 (2) Å, N–N–C(=O)
+  121,34 (14)°. La seconde mesure de première main de M11.0 — Priebe et al.,
+  Acta Cryst. E64, o302-o303, DOI 10.1107/S160053680706655X, N–N 1,418 (2) Å,
+  N–N–C(=O) 122,80 (15)° — N'EST PAS employée ici : une seule des deux est retenue comme
+  valeur de construction (consigne de Firas du 29 décembre 2026), et le rapport affiche les
+  quatre valeurs de référence de la table de M11.0 à côté de la mesure relue, chacune
+  marquée première ou seconde main.
+
+no_published_range: >-
+  Aucune plage publiée de longueur N–N d'hydrazide n'existe dans une source joignable depuis
+  ce dépôt (M11.0, section 6). Le JUGEMENT de ce terme est transféré à l'étape 11C
+  (arbitrage du 26 décembre 2026, Q-M11.0-3), où la géométrie MP2/6-31G(d) du fragment
+  coiffé fournit la référence avec sa fenêtre publiée. Jusque-là le contrôle rend
+  NOT_VERIFIED, « exécuté, sans référence pour juger », jamais compté réussi (M4.1).
+
+# ---------------------------------------------------------------------------------------
+# (a) Jonction vers le résidu précédent et carbonyle de C(i−1), lus quand le résidu i est
+#     aza. Mêmes noms de mesure que structure_geometry.yaml et backbone_geometry.yaml, pour
+#     que le branchement du constructeur remplace terme à terme et ne mélange rien.
+# ---------------------------------------------------------------------------------------
+junction:
+  c_n:
+    value: 1.336
+    sigma: 0.023
+    class: publiee_analogie
+    source: >-
+      Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Peptide (1165) », C–N. Liaison amide
+      C(i−1)–N, inchangée par la nature du substituant porté par N.
+  ca_c_n:
+    value: 117.2
+    sigma: 2.2
+    class: publiee_analogie
+    source: "Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Peptide (1165) », CA–C–N."
+  o_c_n:
+    value: 122.7
+    sigma: 1.6
+    class: publiee_analogie
+    source: "Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Peptide (1165) », O–C–N."
+  ca_c_o:
+    value: 120.1
+    sigma: 2.1
+    class: publiee_analogie
+    source: >-
+      Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Peptide (1165) », CA–C–O. La somme
+      CA–C–N + O–C–N + CA–C–O vaut 117,2 + 122,7 + 120,1 = 360,0° : le carbone du carbonyle
+      est plan, et la garde de somme du constructeur est satisfaite par la colonne
+      elle-même, sans valeur déduite (à la différence du carbonyle qui précède Pro).
+  c_o:
+    value: 1.229
+    sigma: 0.019
+    class: publiee_analogie
+    source: >-
+      Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Peptide (1165) », C=O. Longueur du
+      carbonyle de C(i−1), que la règle `carbonyl: following` prend dans la classe du résidu
+      i+1 — ici le résidu aza, dont la classe n'existe pas chez Engh et Huber : c'est pourquoi
+      elle figure ici, et nulle part ailleurs pour ce carbonyle.
+  omega:
+    value: 180.0
+    sigma: null
+    class: convention_projet
+    source: >-
+      Amide C(i−1)–N tenu plan et trans, convention appliquée depuis M5.2.1 à toutes les
+      jonctions peptidiques du projet. Elle vaut pour la PREMIÈRE liaison du squelette aza,
+      qui reste un amide. Elle NE S'ÉTEND PAS à la liaison N–NX, qui est un hydrazide,
+      liaison simple : aucune règle de planéité ne s'y applique et aucune source lue n'en
+      donne (M11B.0, section 1.2 (5)). Le dièdre autour de N–NX est θ₁, déclaré dans
+      BuildSpec, jamais une donnée.
+
+# ---------------------------------------------------------------------------------------
+# (b) Termes internes au résidu aza-β³.
+# ---------------------------------------------------------------------------------------
+internal:
+  c_n_nx:
+    value: 121.34
+    sigma: 0.14
+    class: mesure_unique
+    source: >-
+      Liu et Gao 2012, angle N–N–C(=O) 121,34 (14)°, mesuré sur le 2-(4-méthoxyphénoxy)
+      acétohydrazide (première main, lu page par page en M11.0). C'est l'angle à l'azote
+      d'amide entre le carbone du carbonyle et l'autre azote, donc exactement C(i−1)–N–NX.
+      Analogie écrite : hydrazide PRIMAIRE (–NH–NH2) transféré à un hydrazide N-substitué
+      (–NH–N(R)–). UNE mesure, jamais une plage.
+  n_nx:
+    value: 1.413
+    sigma: 0.002
+    class: mesure_unique
+    source: >-
+      Liu et Gao 2012, N–N 1,413 (2) Å (première main). Même analogie écrite que
+      c_n_nx : hydrazide primaire transféré à un hydrazide N-substitué. UNE mesure, jamais
+      une plage ; deux valeurs de seconde main de la même table de M11.0 (1,422 et 1,429 Å)
+      tombent hors de l'intervalle des deux mesures de première main, ce qui mesure la
+      fragilité de toute borne qu'on en tirerait (borne bloquante refusée le 26 décembre
+      2026).
+  nx_ca:
+    value: 1.470
+    sigma: null
+    class: sans_source
+    reasoning: >-
+      DÉCISION, aucune valeur lue. L'analogue publié le plus proche est N–CA 1,456 Å
+      (tableau 18.3.2.3, colonne Glycine), mais son azote est un azote d'AMIDE, dont le
+      doublet est délocalisé sur le carbonyle : la liaison N–C y est raccourcie. L'azote NX
+      d'un résidu aza est un azote d'AMINE pyramidal, dont la liaison vers un carbone sp³
+      est plus longue. 1,470 Å est posé comme valeur géométriquement raisonnable, du même
+      ordre que la liaison N–Cα de la proline (1,468 Å, même tableau, azote d'amide tertiaire
+      du cycle) prise ici comme repère d'ordre de grandeur et NON comme source. Aucune de ces
+      deux valeurs n'est la liaison décrite ; le jugement est en 11C.
+    source: "Aucune. Valeur de construction posée en M11B.1 ; jugement en 11C."
+  n_nx_ca:
+    value: 110.0
+    sigma: null
+    class: sans_source
+    reasoning: >-
+      DÉCISION, aucune valeur lue. NX porte trois substituants (N, CA, CB pour un aza-β³
+      substitué) et un doublet non liant : il est PYRAMIDAL, donc ses angles sont proches de
+      l'angle tétraédrique (109,47°) et inférieurs à 120°. 110,0° est posé pour les trois
+      angles en NX, valeur géométriquement raisonnable et MUTUELLEMENT COHÉRENTE (trois
+      angles égaux décrivent une pyramide régulière, qui existe). Les trois ne sont pas
+      indépendants d'une mesure : ils sont le même choix, écrit trois fois pour que le
+      constructeur n'en déduise aucun.
+    source: "Aucune. Valeur de construction posée en M11B.1 ; jugement en 11C."
+  n_nx_cb:
+    value: 110.0
+    sigma: null
+    class: sans_source
+    reasoning: >-
+      DÉCISION, aucune valeur lue. Même choix que n_nx_ca : pyramide régulière à l'azote
+      substitué.
+    source: "Aucune. Valeur de construction posée en M11B.1 ; jugement en 11C."
+  ca_nx_cb:
+    value: 110.0
+    sigma: null
+    class: sans_source
+    reasoning: >-
+      DÉCISION, aucune valeur lue. Même choix que n_nx_ca : pyramide régulière à l'azote
+      substitué.
+    source: "Aucune. Valeur de construction posée en M11B.1 ; jugement en 11C."
+  nx_cb:
+    value: 1.470
+    sigma: null
+    class: sans_source
+    reasoning: >-
+      DÉCISION, aucune valeur lue. Liaison de l'azote d'amine NX vers le premier carbone de
+      la chaîne latérale. Le CCD donne CA–CB du résidu parent, jamais N–CB : il n'y a rien à
+      transférer. Même valeur que nx_ca, et pour la même raison : liaison azote d'amine
+      pyramidal – carbone sp³.
+    source: "Aucune. Valeur de construction posée en M11B.1 ; jugement en 11C."
+  nx_ca_c:
+    value: 113.1
+    sigma: 2.5
+    class: publiee_analogie
+    source: >-
+      Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Glycine (83) », N–CA–C 113,1 (2,5)°.
+      Analogie écrite : le CA d'un résidu aza-β³ est un CH₂ de squelette, exactement comme
+      le Cα de la glycine, et porte comme lui un azote d'un côté et le carbone du carbonyle
+      de l'autre ; seul change la nature de cet azote (amine au lieu d'amide). Ce terme
+      manquait à la table de M11B.0 (section 3.2), qui ne nommait aucun angle en CA : il est
+      nécessaire pour placer C à partir de (N, NX, CA), et son absence est relevée au
+      rapport de M11B.1.
+
+# ---------------------------------------------------------------------------------------
+# (c) Directions des hydrogènes du résidu aza.
+#
+# L'hydrogène d'amide porté par N ne figure pas ici : il suit la règle de M5.1 (bissectrice
+# extérieure de C(i−1)–N–X, dans leur plan), appliquée telle quelle à C(i−1)–N–NX, et sa
+# longueur est celle de la classe `nitrogen` de hydrogens.yaml (1,02 Å, NH plan, Williams
+# 2018, tableau I, colonne noyau). Aucun nombre nouveau.
+#
+# Les hydrogènes portés par un carbone sp³ en demandent, eux : le module 5 prend leur
+# DIRECTION dans les coordonnées idéales du CCD, qui ne décrira jamais un résidu aza. Ces
+# trois entrées sont donc, comme les cinq termes lourds, des valeurs de construction posées
+# et non des références. Travail qui les retirerait, nommé pour que l'idée ne se perde pas :
+# les dériver des coordonnées idéales du CCD du résidu α correspondant (le CH2 de GLY pour
+# CA, le méthyle d'ALA pour CB), par une table dérivée régénérée et recomparée, sur le modèle
+# de ccd_hydrogens.yaml. Ce n'est pas fait en M11B.1 et c'est écrit au rapport.
+# ---------------------------------------------------------------------------------------
+hydrogen_geometry:
+  h_ca_h:
+    value: 109.47
+    sigma: null
+    class: sans_source
+    reasoning: >-
+      DÉCISION, aucune valeur lue. Angle H–CA–H du CH2 du squelette aza. Les deux hydrogènes
+      sont posés de part et d'autre du plan NX–CA–C, symétriques autour de la bissectrice
+      extérieure : cet angle est le seul nombre que la construction demande, le reste étant
+      géométrique. 109,47° est l'angle tétraédrique idéal (arccos(−1/3)), valeur
+      géométriquement raisonnable pour un carbone sp³. L'angle réel d'un CH2 de squelette
+      lui est un peu inférieur ; le jugement est en 11C.
+    source: "Aucune. Valeur de construction posée en M11B.1 ; jugement en 11C."
+  side_chain_root_h:
+    value: 109.47
+    sigma: null
+    class: sans_source
+    reasoning: >-
+      DÉCISION, aucune valeur lue. Angle NX–CB–H des hydrogènes du premier carbone de la
+      chaîne latérale. Même raisonnement et même valeur que h_ca_h : carbone sp³, angle
+      tétraédrique idéal.
+    source: "Aucune. Valeur de construction posée en M11B.1 ; jugement en 11C."
+  side_chain_root_h_dihedral:
+    value: 180.0
+    sigma: null
+    class: sans_source
+    reasoning: >-
+      DÉCISION, aucune valeur lue. Dièdre N–NX–CB–H du PREMIER hydrogène de la chaîne
+      latérale ; les suivants s'en déduisent par la symétrie du groupe tournant (±120° pour
+      trois hydrogènes), qui n'est pas un paramètre. 180° place cet hydrogène à l'opposé de
+      N à travers NX–CB. Aucune optimisation n'est faite, comme au module 5 pour les groupes
+      tournants (limitation écrite).
+    source: "Aucune. Valeur de construction posée en M11B.1 ; jugement en 11C."

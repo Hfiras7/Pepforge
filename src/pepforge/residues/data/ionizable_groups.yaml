@@ -162,7 +162,17 @@ groups:
 # et l'amide de Asn et Gln ne s'ionisent pas dans la plage de pH des simulations
 # visées ; Grimsley 2009 (tableau I) ne les compte pas parmi les groupes
 # ionisables des protéines.
-non_ionizable_residues: [ALA, ASN, GLN, GLY, ILE, LEU, MET, PHE, PRO, SER, THR, TRP, VAL]
+non_ionizable_residues: [ALA, ASN, GLN, GLY, ILE, LEU, MET, PHE, PRO, SER, THR, TRP, VAL,
+  AZAL, AZGL]
+
+# AZAL et AZGL (résidus aza-β³, étape 11B) : classés non ionisables, sans aucune valeur
+# numérique. Leur chaîne latérale est apolaire (un méthyle pour AZAL, rien pour AZGL) et leur
+# squelette ne porte ni carboxyle ni amine libres en chaîne. Ce classement ne repose sur aucun
+# pKa : il dit seulement qu'aucun groupe ionisable n'est déclaré pour eux, donc qu'aucun état
+# n'est à choisir. Un pKa posé par analogie serait exactement l'invention que la règle 2
+# interdit. Portée : l'azote d'amide N d'un résidu aza porte un hydrogène comme tout amide de
+# squelette, et n'est pas plus ionisable que lui dans la plage de pH visée ; un résidu aza-β³
+# à chaîne latérale ionisable n'est pas déclaré et serait refusé, faute d'être classé ici.
 
 # Extrémités sans groupe ionisable : l'acétylation et l'amidation consomment
 # l'amine et le carboxyle terminaux.

@@ -1,0 +1,535 @@
+"""Substitution aza-β³ en voie séquence (étape 11B, M11B.1).
+
+Trois familles, dans l'ordre de la méthode de travail : **U** (unitaires, chaque pièce prise
+seule), **K** (contrats et inventaires déclarés) et **I** (intégration, une construction et ses
+neuf contrôles de bout en bout). La campagne de défauts injectés et la validation V1 à V5 sont
+pour M11B.2 (instruction de Firas du 29 décembre 2026).
+"""
+
+from __future__ import annotations
+
+import ast
+import math
+import pathlib
+import tempfile
+from typing import Any
+
+import pytest
+
+from pepforge.build.aza import (
+    AZA_SIDE_CHAIN_REFUSAL,
+    INVERTOMER_NEGATIVE,
+    INVERTOMER_POSITIVE,
+    TORSION_DEFINITIONS,
+    TORSION_NAMES,
+    oriented_volume,
+)
+from pepforge.build.peptide_builder import (
+    MULTIPLE_SUBSTITUTION_REFUSAL,
+    NAMED_REFUSALS,
+    TERMINAL_SUBSTITUTION_REFUSAL,
+)
+from pepforge.checks.base import Status, run_checks
+from pepforge.config import BuildSpec, PrepConfig
+from pepforge.exceptions import BuildRefusedError, ConfigurationError, ReferenceDataError
+from pepforge.io.aza_templates import available_aza_codes, aza_template
+from pepforge.io.sequence import SequenceNotation
+from pepforge.pipeline.aza_checks import (
+    AZA_CHECKS,
+    AZA_JUNCTION,
+    DOWNSTREAM_RIGID_BODY,
+    SUBSTITUTED_RESIDUE,
+    UPSTREAM_UNCHANGED,
+    cross_covariance_determinant,
+    pairwise_deviation,
+    rigid_motion,
+)
+from pepforge.pipeline.build_checks import BuildInput, BuildStage, build_checks_for
+from pepforge.pipeline.stage import StageContext
+from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+from pepforge.residues.aza_geometry import (
+    FIRST_HAND,
+    HANDS,
+    REFERENCE_MEASURES,
+    TOLERANCE_TERMS,
+    WITHOUT_SOURCE,
+    aza_geometry,
+)
+
+# --- Aides -------------------------------------------------------------------
+
+
+def _config(
+    sequence: str,
+    label: str,
+    code: str = "AZAL",
+    conformation: str = "extended",
+    torsions: tuple[float, float, float] = (180.0, 180.0, 180.0),
+    invertomer: str | None = INVERTOMER_POSITIVE,
+    rotamers: str = "ccd_ideal",
+) -> PrepConfig:
+    spec = BuildSpec(
+        conformation=conformation,
+        rotamers=rotamers,
+        aza_substitutions={label: code},
+        aza_torsions={label: list(torsions)},
+        aza_invertomers={label: invertomer} if invertomer else {},
+    )
+    return PrepConfig(
+        engine="namd",
+        forcefield="charmm36m",
+        water_model="charmm_modified_tip3p",
+        goal="free_peptide",
+        ph=7.4,
+        sequence=sequence,
+        sequence_notation="one_letter",
+        build=spec,
+    )
+
+
+def _build(config: PrepConfig) -> tuple[Any, list[Any]]:
+    """Construit et juge : rend la sortie de l'étape et les résultats de ses contrôles."""
+    context = StageContext(config=config, workdir=pathlib.Path(tempfile.mkdtemp()))
+    notation = SequenceNotation(config.sequence_notation or "")
+    peptide = SequenceInputStage(notation).run(config.sequence or "", context)
+    protonated = ProtonationStage().run(peptide, context)
+    output = BuildStage().run(BuildInput(peptide, protonated), context)
+    return output, run_checks(build_checks_for(config.build), output)
+
+
+def _result(results: list[Any], check_id: str) -> Any:
+    return next(r for r in results if r.check_id == check_id)
+
+
+def _points(output: Any, number: int) -> dict[str, tuple[float, float, float]]:
+    return {
+        atom.name: (atom.x, atom.y, atom.z)
+        for atom in output.built.structure.atoms
+        if atom.residue_id.number == number
+    }
+
+
+# --- U : la géométrie versionnée ---------------------------------------------
+
+
+def test_u_geometry_declares_a_class_and_a_source_for_every_term() -> None:
+    """Chaque terme porte sa classe et sa source ; un terme sans source porte son raisonnement."""
+    geometry = aza_geometry()
+    sections = (geometry.junction, geometry.internal, geometry.hydrogen)
+    for value in (v for section in sections for v in section.values()):
+        assert value.source.strip(), value.measure
+        if value.klass == WITHOUT_SOURCE:
+            assert value.reasoning.strip(), f"{value.measure} : raisonnement du choix absent"
+        else:
+            assert not value.reasoning, f"{value.measure} : raisonnement sur un terme sourcé"
+
+
+def test_u_ten_terms_wait_for_step_11c_and_eight_have_no_source() -> None:
+    """Le compte annoncé au rapport est celui du fichier, pas un nombre écrit à la main.
+
+    M11B.0 annonçait **cinq** termes sans source ; il y en a **huit**, les trois directions
+    d'hydrogènes s'étant ajoutées une fois la pose écrite (relevé de M11B.1, présenté à Firas).
+    """
+    geometry = aza_geometry()
+    assert len(geometry.without_source()) == 8
+    assert len(geometry.terms_judged_later()) == 10
+
+
+def test_u_carbonyl_sum_is_three_hundred_and_sixty_degrees() -> None:
+    """La planéité du carbonyle vient de la colonne elle-même, aucune valeur n'est déduite."""
+    junction = aza_geometry().junction
+    total = junction["ca_c_n"].value + junction["o_c_n"].value + junction["ca_c_o"].value
+    assert total == pytest.approx(360.0, abs=0.05)
+
+
+def test_u_tolerances_are_derived_from_the_format() -> None:
+    """Les trois tolérances sont lues, positives, et portent leur dérivation écrite."""
+    geometry = aza_geometry()
+    for term in TOLERANCE_TERMS:
+        tolerance = geometry.tolerance(term)
+        assert tolerance.value > 0.0 and tolerance.unit and tolerance.derivation
+    # 2√3·ε, ε = 5·10⁻⁴ Å : la valeur du fichier est bien celle que sa dérivation annonce.
+    assert geometry.tolerance("distance").value == pytest.approx(
+        2.0 * math.sqrt(3.0) * geometry.tolerance("coordinate").value, rel=1e-12
+    )
+
+
+def test_u_an_unknown_tolerance_is_refused_by_name() -> None:
+    with pytest.raises(ReferenceDataError, match="tolérance « inconnue » absente"):
+        aza_geometry().tolerance("inconnue")
+
+
+def test_u_each_reference_value_carries_its_hand() -> None:
+    """Quatre valeurs par grandeur, deux de première main : la marque voyage avec la valeur."""
+    geometry = aza_geometry()
+    assert set(geometry.reference_values) == set(REFERENCE_MEASURES)
+    for measure in REFERENCE_MEASURES:
+        reference = geometry.reference_values[measure]
+        assert len(reference.values) == 4
+        assert sum(1 for value in reference.values if value.first_hand) == 2
+        for value in reference.values:
+            assert value.hand in HANDS and value.source.strip() and value.compound.strip()
+        # Les deux de seconde main sont reprises d'une table, sans incertitude propre.
+        for value in reference.values:
+            if not value.first_hand:
+                assert value.uncertainty is None
+                assert "NON LU" in value.source
+    first = geometry.reference_values["n_n"].values[0]
+    assert first.hand == FIRST_HAND
+    assert "première main" in first.describe("angstrom")
+
+
+# --- U : les templates --------------------------------------------------------
+
+
+def test_u_two_templates_are_declared_and_only_azal_is_used() -> None:
+    assert set(available_aza_codes()) == {"AZAL", "AZGL"}
+    azal = aza_template("AZAL")
+    assert azal.side_chain_root == "CB"
+    assert len(azal.reading.template.atoms) == 15
+    azgl = aza_template("AZGL")
+    assert azgl.side_chain_root is None
+
+
+def test_u_an_unknown_template_is_refused_by_name() -> None:
+    with pytest.raises(ConfigurationError, match="AZXX"):
+        aza_template("AZXX")
+
+
+# --- U : le corps rigide, et le signe lu avant toute correction ---------------
+
+
+def _turn(point: tuple[float, float, float], degrees: float) -> tuple[float, float, float]:
+    angle = math.radians(degrees)
+    x, y, z = point
+    return (math.cos(angle) * x - math.sin(angle) * y, math.sin(angle) * x + math.cos(angle) * y, z)
+
+
+_CLOUD: tuple[tuple[float, float, float], ...] = (
+    (1.0, 0.0, 0.0),
+    (0.0, 1.5, 0.3),
+    (-1.2, 0.4, -0.7),
+    (0.5, -1.1, 1.3),
+    (2.0, 0.7, -0.4),
+)
+
+
+def _move(degrees: float, shift: tuple[float, float, float]) -> list[tuple[float, float, float]]:
+    """Déplacement rigide propre du nuage d'essai : rotation autour de z, puis translation."""
+    return [
+        tuple(v + d for v, d in zip(_turn(point, degrees), shift, strict=True)) for point in _CLOUD
+    ]
+
+
+def test_u_a_proper_displacement_has_a_positive_determinant() -> None:
+    moved = _move(37.0, (1.5, -2.0, 0.25))
+    assert cross_covariance_determinant(_CLOUD, moved) > 0.0
+    assert pairwise_deviation(_CLOUD, moved)[0] < 1e-12
+    translation, rotation = rigid_motion(_CLOUD, moved)
+    assert rotation == pytest.approx(37.0, abs=1e-9)
+    assert translation > 0.0
+
+
+def test_u_a_reflection_is_seen_only_by_the_sign_read_before_correction() -> None:
+    """Précision 4 de Firas : sans le signe lu avant correction, le contrôle ne voit rien.
+
+    Mesuré ici, et c'est le cœur du contrôle : une réflexion conserve **toutes** les distances
+    internes, donc la mesure de rigidité est aveugle ; et la rotation reconstruite depuis un
+    repère orthonormé n'y sert à rien, puisqu'elle rend une valeur arbitraire sans signe
+    (101,97° ici pour un déplacement de 37°) que rien ne distingue d'un déplacement propre d'un
+    autre angle. Seul `det(H)`, lu avant toute correction de signe, change de signe.
+    """
+    moved = _move(37.0, (1.5, -2.0, 0.25))
+    mirrored = [(x, y, -z) for x, y, z in moved]
+    assert pairwise_deviation(_CLOUD, mirrored)[0] < 1e-12  # aveugle à la réflexion
+    mirrored_angle = rigid_motion(_CLOUD, mirrored)[1]
+    assert mirrored_angle == pytest.approx(101.9741679905879, abs=1e-9)
+    assert 0.0 < mirrored_angle < 180.0  # un angle d'allure ordinaire : aucun signal
+    assert cross_covariance_determinant(_CLOUD, moved) > 0.0
+    assert cross_covariance_determinant(_CLOUD, mirrored) < 0.0  # le seul juge
+
+
+def test_u_a_flat_cloud_leaves_the_sign_undetermined() -> None:
+    """Nuage aplati : `det(H)` est nul, et une SVD laisserait le signe indéterminé de même."""
+    flat = ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (1.0, 1.0, 0.0))
+    assert cross_covariance_determinant(flat, flat) == pytest.approx(0.0, abs=1e-12)
+
+
+def test_u_a_deformation_is_seen_by_the_internal_distances() -> None:
+    moved = list(_CLOUD)
+    moved[2] = (moved[2][0] + 0.4, moved[2][1], moved[2][2])
+    gap, first, second = pairwise_deviation(_CLOUD, moved)
+    assert gap > 0.1
+    assert {first, second} & {2}
+
+
+# --- K : inventaires déclarés --------------------------------------------------
+
+
+def test_k_every_build_refusal_of_the_source_is_declared() -> None:
+    """Aucun `BuildRefusedError` ne porte un motif absent de `NAMED_REFUSALS`.
+
+    Le code source est relu : un refus ajouté sans être déclaré fait échouer ce test, et c'est
+    ce qui tient la règle « aucun défaut arrêté par une exception Python non nommée ».
+    """
+    raised: set[str] = set()
+    constants: dict[str, str] = {}
+    trees: dict[str, ast.Module] = {}
+    for name in ("peptide_builder", "aza", "rotamers"):
+        source = (
+            pathlib.Path(__file__).resolve().parents[1]
+            / "src"
+            / "pepforge"
+            / "build"
+            / f"{name}.py"
+        ).read_text(encoding="utf-8")
+        trees[name] = ast.parse(source)
+    # Les constantes sont collectées sur les trois fichiers AVANT de lire les appels : un motif
+    # peut être défini dans un module et employé dans un autre (`NO_ROTAMER_REFUSAL`).
+    for tree in trees.values():
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
+                for target in node.targets:
+                    if isinstance(target, ast.Name) and isinstance(node.value.value, str):
+                        constants[target.id] = node.value.value
+    for name, tree in trees.items():
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            if getattr(node.func, "id", "") != "BuildRefusedError":
+                continue
+            assert len(node.args) >= 2, f"{name}.py:{node.lineno} : refus sans motif nommé"
+            motif = node.args[1]
+            if isinstance(motif, ast.Constant):
+                raised.add(str(motif.value))
+            elif isinstance(motif, ast.Name):
+                assert motif.id in constants, f"{name}.py:{node.lineno} : {motif.id} introuvable"
+                raised.add(constants[motif.id])
+            else:  # pragma: no cover - une expression ne serait pas un motif nommé
+                pytest.fail(f"{name}.py:{node.lineno} : motif de refus calculé, non nommé")
+    assert raised == set(NAMED_REFUSALS)
+    assert len(NAMED_REFUSALS) == 15
+    assert len(set(NAMED_REFUSALS)) == len(NAMED_REFUSALS)
+
+
+def test_k_the_four_aza_refusals_are_the_ones_of_step_11b() -> None:
+    assert set(NAMED_REFUSALS[-4:]) == {
+        MULTIPLE_SUBSTITUTION_REFUSAL,
+        TERMINAL_SUBSTITUTION_REFUSAL,
+        AZA_SIDE_CHAIN_REFUSAL,
+        "aza_invertomer_impossible",
+    }
+
+
+def test_k_the_four_controls_are_out_of_the_module_four_catalogue() -> None:
+    """Hors catalogue jusqu'à 11C : aucun `checklist_item`, et la portée le dit à chaque fois."""
+    from pepforge.checks.levels import CONTROLS
+
+    identifiers = {check.check_id for check in AZA_CHECKS}
+    assert identifiers == {
+        UPSTREAM_UNCHANGED,
+        SUBSTITUTED_RESIDUE,
+        DOWNSTREAM_RIGID_BODY,
+        AZA_JUNCTION,
+    }
+    assert identifiers.isdisjoint({control.control_id for control in CONTROLS})
+    assert all(check.checklist_item is None for check in AZA_CHECKS)
+
+
+def test_k_the_controls_are_joined_only_when_a_substitution_is_declared() -> None:
+    plain = BuildSpec(conformation="extended", rotamers="ccd_ideal")
+    assert len(build_checks_for(plain)) == 5
+    assert len(build_checks_for(_config("Ac-GGG-NH2", "GLY2").build)) == 9
+
+
+def test_k_three_torsions_are_named_with_their_atoms() -> None:
+    assert len(TORSION_NAMES) == len(TORSION_DEFINITIONS) == 3
+    assert "C(i−1)–N–NX–CA" in TORSION_DEFINITIONS[0]
+    assert "NX–CA–C–N(i+1)" in TORSION_DEFINITIONS[2]
+
+
+# --- U : les refus de la déclaration ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("label", "code", "invertomer", "match"),
+    [
+        ("GLY1", "AZAL", INVERTOMER_POSITIVE, "ni la première ni la dernière"),
+        ("GLY3", "AZAL", INVERTOMER_POSITIVE, "ni la première ni la dernière"),
+    ],
+)
+def test_u_a_terminal_position_is_refused_by_name(
+    label: str, code: str, invertomer: str, match: str
+) -> None:
+    with pytest.raises(BuildRefusedError, match=match) as raised:
+        _build(_config("Ac-GGG-NH2", label, code, invertomer=invertomer))
+    assert raised.value.refusal == TERMINAL_SUBSTITUTION_REFUSAL
+
+
+def test_u_a_label_naming_another_residue_is_refused() -> None:
+    """La position et le code du résidu remplacé sont déclarés : un décalage est refusé."""
+    with pytest.raises(ConfigurationError, match="ALA2 nomme ALA en position 2"):
+        _build(_config("Ac-GGG-NH2", "ALA2"))
+
+
+def test_u_azgl_is_refused_for_a_bond_length_that_is_not_sourced() -> None:
+    """Décision de Firas du 29 décembre 2026 : refus nommé, jamais un repli sur 1,02 Å."""
+    with pytest.raises(ReferenceDataError, match="dont la longueur X–H n'est pas sourcée"):
+        _build(_config("Ac-GGG-NH2", "GLY2", "AZGL", invertomer=None))
+
+
+def test_u_torsions_must_be_three_numbers() -> None:
+    with pytest.raises(ConfigurationError, match="trois"):
+        BuildSpec.from_dict(
+            {
+                "conformation": "extended",
+                "rotamers": "ccd_ideal",
+                "aza_substitutions": {"GLY2": "AZAL"},
+                "aza_torsions": {"GLY2": [180.0, 180.0]},
+                "aza_invertomers": {"GLY2": INVERTOMER_POSITIVE},
+            }
+        )
+
+
+def test_u_an_orphan_declaration_is_refused() -> None:
+    with pytest.raises(ConfigurationError):
+        BuildSpec.from_dict(
+            {
+                "conformation": "extended",
+                "rotamers": "ccd_ideal",
+                "aza_torsions": {"GLY2": [180.0, 180.0, 180.0]},
+            }
+        )
+
+
+def test_u_a_substitution_needs_a_note_in_the_report() -> None:
+    """Une décision prise sans source versionnée réclame sa note (`missing_notes`)."""
+    missing = {key for key, _ in _config("Ac-GGG-NH2", "GLY2").missing_notes()}
+    assert {"build.aza_substitutions", "build.aza_torsions", "build.aza_invertomers"} <= missing
+
+
+# --- I : une construction de bout en bout et ses neuf contrôles ---------------
+
+
+def test_i_a_substituted_tripeptide_builds_and_the_three_parts_pass() -> None:
+    """`Ac-GGG-NH2`, GLY2 → AZAL : les trois parties du critère 2 sont satisfaites."""
+    output, results = _build(_config("Ac-GGG-NH2", "GLY2"))
+    assert output.reference is not None and output.reference_refusal is None
+    assert len(results) == 9
+    for check_id in (UPSTREAM_UNCHANGED, SUBSTITUTED_RESIDUE, DOWNSTREAM_RIGID_BODY):
+        assert _result(results, check_id).status is Status.PASS, check_id
+    junction = _result(results, AZA_JUNCTION)
+    assert junction.status is Status.NOT_VERIFIED
+    assert "le jugement est en 11C" in junction.message
+    # La portée est écrite dans chacun des quatre résultats.
+    for check in AZA_CHECKS:
+        assert "hors du catalogue du module 4" in _result(results, check.check_id).details["portée"]
+
+
+def test_i_the_built_backbone_has_four_atoms_and_the_declared_terms() -> None:
+    """Le squelette construit porte N, NX, CA, C, et chaque terme est celui qui est déclaré."""
+    output, _ = _build(_config("Ac-GGG-NH2", "GLY2"))
+    points = _points(output, 2)
+    assert {"N", "NX", "CA", "C", "O", "CB"} <= set(points)
+    geometry = aza_geometry()
+    assert math.dist(points["N"], points["NX"]) == pytest.approx(
+        geometry.internal_value("n_nx").value, abs=1e-9
+    )
+    assert math.dist(points["NX"], points["CA"]) == pytest.approx(
+        geometry.internal_value("nx_ca").value, abs=1e-9
+    )
+    assert oriented_volume(points["N"], points["CA"], points["NX"], points["CB"]) > 0.0
+
+
+def test_i_the_declared_invertomer_mirrors_the_side_chain() -> None:
+    """Les deux invertomères sont deux positions miroir : le signe du volume suit la déclaration."""
+    positive, _ = _build(_config("Ac-GGG-NH2", "GLY2", invertomer=INVERTOMER_POSITIVE))
+    negative, results = _build(_config("Ac-GGG-NH2", "GLY2", invertomer=INVERTOMER_NEGATIVE))
+    up, down = _points(positive, 2), _points(negative, 2)
+    assert oriented_volume(up["N"], up["CA"], up["NX"], up["CB"]) > 0.0
+    assert oriented_volume(down["N"], down["CA"], down["NX"], down["CB"]) < 0.0
+    # Le squelette ne bouge pas : seule la chaîne latérale change de côté.
+    for name in ("N", "NX", "CA", "C"):
+        assert up[name] == down[name]
+    assert up["CB"] != down["CB"]
+    assert _result(results, SUBSTITUTED_RESIDUE).status is Status.PASS
+
+
+def test_i_the_upstream_exclusion_names_the_carbonyl_oxygen() -> None:
+    """`O(i−1)` est exclu **nommément** de l'égalité exacte, et mesuré par la partie 2."""
+    _, results = _build(_config("Ac-GGG-NH2", "GLY2"))
+    upstream = _result(results, UPSTREAM_UNCHANGED)
+    assert "A:GLY1:O" in upstream.message
+    assert SUBSTITUTED_RESIDUE in upstream.details["portée"]
+    measured = _result(results, SUBSTITUTED_RESIDUE).details
+    assert "c_o" in measured and "o_c_n" in measured
+
+
+def test_i_a_refused_reference_is_reported_never_passed() -> None:
+    """Référence refusée : les deux parties qui en dépendent sont « non exécutées ».
+
+    Jamais réussies : « non exécuté » est un `FAIL` (règle Q-M4-1).
+    """
+    output, results = _build(_config("Ac-RGDS-NH2", "ASP3"))
+    assert output.reference is None
+    assert output.reference_refusal is not None
+    for check_id in (UPSTREAM_UNCHANGED, DOWNSTREAM_RIGID_BODY):
+        result = _result(results, check_id)
+        assert result.status is Status.FAIL
+        assert "non exécuté" in result.message
+    # La partie 2 ne dépend pas de la référence : elle est jugée quand même.
+    assert _result(results, SUBSTITUTED_RESIDUE).status is Status.PASS
+
+
+def test_i_a_reference_that_builds_gives_the_three_parts() -> None:
+    """`Ac-RGDS-NH2` en hélice α et forme règle : la référence se construit, les trois passent.
+
+    C'est la déclaration du cas de référence 10 du dépôt (hélice α, politique `rule`) : en forme
+    étendue et en `ccd_ideal`, le peptide tout standard est lui-même refusé par la garde de
+    contact covalent, et il n'y a donc pas de point de comparaison.
+    """
+    output, results = _build(
+        _config("Ac-RGDS-NH2", "ASP3", conformation="alpha_helix", rotamers="rule")
+    )
+    assert output.reference is not None
+    for check_id in (UPSTREAM_UNCHANGED, SUBSTITUTED_RESIDUE, DOWNSTREAM_RIGID_BODY):
+        assert _result(results, check_id).status is Status.PASS, check_id
+    downstream = _result(results, DOWNSTREAM_RIGID_BODY)
+    assert "translation" in downstream.message and "det(H)" in downstream.message
+
+
+def test_i_removing_an_aspartate_changes_the_net_charge() -> None:
+    """La substitution est appliquée avant la protonation : le module 2 recalcule la charge."""
+    context = StageContext(
+        config=_config("Ac-RGDS-NH2", "ASP3"), workdir=pathlib.Path(tempfile.mkdtemp())
+    )
+    peptide = SequenceInputStage(SequenceNotation("one_letter")).run("Ac-RGDS-NH2", context)
+    assert ProtonationStage().run(peptide, context).net_charge == 1
+
+
+def test_i_the_report_section_announces_before_it_gives() -> None:
+    """Section 11 : la valeur est annoncée comme valeur de construction avant d'être donnée."""
+    from pepforge.pipeline.preparation import _aza_section
+
+    config = _config("Ac-GGG-NH2", "GLY2")
+    output, _ = _build(config)
+    section = _aza_section(output, config)
+    annonce = section["valeurs_de_construction"]["annonce"]
+    assert "VALEURS DE CONSTRUCTION" in annonce
+    assert "Aucun contrôle de PepForge ne juge ces valeurs avant l'étape 11C" in annonce
+    built = section["construit"]["AZAL2"]
+    assert built["accepté_de_rdkit"] and built["décidé_par_pepforge"]
+    assert built["racine_de_chaîne_latérale"] == "CB"
+    for measure in REFERENCE_MEASURES:
+        valeurs = section["références_de_la_jonction"][measure]["valeurs"]
+        assert sum(1 for v in valeurs if "première main" in v) == 2
+        assert sum(1 for v in valeurs if "seconde main" in v) == 2
+
+
+def test_i_a_declared_substitution_puts_the_section_in_a_partial_report() -> None:
+    """Même sans construction, la section porte ce qui a été demandé."""
+    from pepforge.pipeline.preparation import _aza_section
+
+    section = _aza_section(None, _config("Ac-GGG-NH2", "GLY2"))
+    assert section["construit"] == "non exécuté"
+    assert section["déclaré"]["substitutions"] == {"GLY2": "AZAL"}
