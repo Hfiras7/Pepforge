@@ -147,6 +147,13 @@ def _dihedral(a: Vec, b: Vec, c: Vec, d: Vec) -> float:
     ferait échouer tout θ déclaré ailleurs tout en acceptant son opposé.
     """
     b1, b2, b3 = _sub(b, a), _sub(c, b), _sub(d, c)
+    if _norm(b2) == 0.0:
+        # Comme `_angle` : un défaut n'est jamais arrêté par une exception Python non nommée
+        # (règle 5 ; revue n° 36 de M11B.1, qui a relevé la division nue).
+        raise StructureError(
+            "dièdre indéfini : les deux atomes centraux sont confondus, aucune direction ne "
+            "porte le plan"
+        )
     n1, n2 = _cross(b1, b2), _cross(b2, b3)
     m = _cross(n1, _mul(b2, 1.0 / _norm(b2)))
     return -math.degrees(math.atan2(_dot(m, n2), _dot(n1, n2)))
@@ -230,7 +237,8 @@ def pairwise_deviation(reference: Sequence[Vec], built: Sequence[Vec]) -> tuple[
     part par `cross_covariance_determinant`, et c'est précisément pourquoi Firas a exigé qu'il
     le soit.
     """
-    worst, pair = 0.0, (0, 0)
+    worst = 0.0
+    pair = (0, 0)
     for i in range(len(reference)):
         for j in range(i + 1, len(reference)):
             gap = abs(_distance(built[i], built[j]) - _distance(reference[i], reference[j]))
@@ -782,7 +790,15 @@ def downstream_rigid_body(subject: AzaSubject) -> CheckResult:
     measures = {
         "rigidité": (
             f"écart maximal entre distances internes homologues {gap:.3e} Å "
-            f"(paire {names_built[first]} – {names_built[second]}, borne {bound.value:g} Å)"
+            # La paire n'est nommée que lorsqu'il y a un écart à nommer : sur un aval
+            # rigoureusement rigide, `pairwise_deviation` n'en désigne aucune, et écrire
+            # « paire X – X » nommerait le même atome deux fois (revue n° 36 de M11B.1).
+            + (
+                f"(paire {names_built[first]} – {names_built[second]}, "
+                if gap > 0.0
+                else "(aucun écart, "
+            )
+            + f"borne {bound.value:g} Å)"
         ),
         "signe": (
             f"det(H) / det(C) = {ratio:+.6f}, lu avant toute correction (attendu : ±1 ; "

@@ -28,7 +28,11 @@ templates:
     hydrogens: implicit_from_format
     aromaticity: none_expected
     added_hydrogen_names:
-      N: ["H1", "H2"]
+      # `H` et non `H1` : l'azote d'amide porte un seul hydrogène en chaîne, `H2` étant
+      # l'atome partant du côté N, et tout résidu α de la même structure l'appelle `H`
+      # (revue de code n° 36 de M11B.1 : `H1` était un écart de convention non déclaré, et
+      # `H1` est par ailleurs le nom d'un hydrogène d'ammonium N-terminal).
+      N: ["H", "H2"]
       CB: ["HB1", "HB2", "HB3"]
       CA: ["HA1", "HA2"]
       OXT: ["HXT"]

@@ -123,10 +123,11 @@ NAMED_REFUSALS: tuple[str, ...] = (
     "substitution_at_terminal_position",
     "aza_side_chain_not_built",
     "aza_invertomer_impossible",
+    "aza_direction_undefined",
 )
 """Tous les motifs de refus que `BuildRefusedError` peut porter, déclarés en un seul endroit.
 
-Les onze premiers existaient avant l'étape 11B ; les quatre derniers sont les siens. Un test
+Les onze premiers existaient avant l'étape 11B ; les cinq derniers sont les siens. Un test
 relit le code source et refuse un `BuildRefusedError` dont le motif n'est pas dans cette liste :
 un refus ajouté sans être déclaré ici ne passerait pas, et c'est ce qui garantit que « aucun
 défaut n'est arrêté par une exception Python non nommée » reste vrai.

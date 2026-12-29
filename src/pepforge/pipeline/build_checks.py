@@ -260,6 +260,22 @@ class BuildStage:
             built = standard.construct(reference_peptide, Journal())
         except PepForgeError as error:
             motif = f"{type(error).__name__} : {error}"
+            # Impasse connue, nommée au lieu d'être laissée à deviner (revue n° 36 de M11B.1) :
+            # une décision par résidu (rotamère déclaré, pucker) ne peut être portée ni par la
+            # configuration du peptide substitué — le résidu remplacé n'y est plus, et le garde
+            # de `BuildSpec` refuse une étiquette orpheline — ni par la référence, qui le
+            # restaure et n'a alors aucune décision pour lui. Les trois parties du critère 2
+            # sont donc hors d'atteinte pour une substitution qui retire un résidu à rotamère ou
+            # une proline. Lever l'impasse demande une déclaration propre à la construction de
+            # référence : décision de périmètre, elle revient à Firas.
+            spec = context.config.build
+            if spec.declared_rotamers or spec.proline_puckers:
+                motif += (
+                    " ; cause connue : le résidu restauré par la référence n'a aucune décision "
+                    "par résidu (rotamère déclaré ou pucker), et il ne peut pas en avoir, "
+                    "puisque la configuration du peptide substitué refuse une étiquette qui ne "
+                    "nomme aucun de ses résidus — limitation déclarée de M11B.1"
+                )
             context.journal.record(
                 "aza_reference_refused",
                 "construction de référence refusée : les trois parties du critère 2 n'ont aucun "
@@ -397,8 +413,19 @@ def build_checks_for(spec: BuildSpec) -> tuple[Check[BuildOutput], ...]:
     """
     if not spec.aza_substitutions:
         return BUILD_CHECKS
+    # Reconstruit champ par champ, le typage n'autorisant pas `dataclasses.replace` à changer
+    # le paramètre de type du `Check`. Le risque relevé à la revue n° 36 de M11B.1 — un champ
+    # ajouté à `Check` serait perdu ici en silence — est fermé par
+    # `test_k_the_check_contract_has_exactly_the_fields_this_module_copies`, qui échoue dès que
+    # `Check` en gagne un.
     aza: tuple[Check[BuildOutput], ...] = tuple(
-        Check(check.check_id, check.description, _as_aza(check.function)) for check in AZA_CHECKS
+        Check(
+            check.check_id,
+            check.description,
+            _as_aza(check.function),
+            checklist_item=check.checklist_item,
+        )
+        for check in AZA_CHECKS
     )
     return BUILD_CHECKS + aza
 

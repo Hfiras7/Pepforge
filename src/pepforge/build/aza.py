@@ -70,6 +70,12 @@ NO_INVERTOMER_REFUSAL = "aza_invertomer_impossible"
 """Les trois angles déclarés en NX ne décrivent aucune pyramide : aucune position de chaîne
 latérale ne les satisfait. Refus nommé, jamais une position approchée."""
 
+AZA_DIRECTION_REFUSAL = "aza_direction_undefined"
+"""Une direction du résidu aza est dégénérée alors qu'elle ne dit rien de l'invertomère : deux
+voisins confondus ou alignés autour d'un carbone sp³, bissectrice d'un angle plat. Motif
+distinct de `aza_invertomer_impossible` (revue n° 36 de M11B.1), pour qu'un lecteur du catalogue
+ne classe pas une géométrie de CH₂ en refus d'invertomère."""
+
 AZA_SIDE_CHAIN_REFUSAL = "aza_side_chain_not_built"
 """Chaîne latérale de plus d'un atome lourd : sa conformation demanderait un χ, qu'aucune
 source ne donne et que l'étape 11B ne déclare pas. Aucun template versionné n'est dans ce cas
@@ -310,8 +316,8 @@ def place_side_chain_root(
     length = geometry.internal_value("nx_cb").value
     alpha = math.radians(geometry.internal_value("n_nx_cb").value)
     beta = math.radians(geometry.internal_value("ca_nx_cb").value)
-    u = _unit(_sub(n, nx), f"{label} : NX–N")
-    v = _unit(_sub(ca, nx), f"{label} : NX–CA")
+    u = _unit(_sub(n, nx), f"{label} : NX–N", NO_INVERTOMER_REFUSAL)
+    v = _unit(_sub(ca, nx), f"{label} : NX–CA", NO_INVERTOMER_REFUSAL)
     p = _dot(u, v)
     denominator = 1.0 - p * p
     if denominator <= 0.0:
@@ -331,10 +337,12 @@ def place_side_chain_root(
             "aucune position de chaîne latérale ne les satisfait",
             NO_INVERTOMER_REFUSAL,
         )
-    normal = _unit(_cross(u, v), f"{label} : normale au plan N–NX–CA")
+    normal = _unit(_cross(u, v), f"{label} : normale au plan N–NX–CA", NO_INVERTOMER_REFUSAL)
     sign = 1.0 if invertomer == INVERTOMER_POSITIVE else -1.0
     direction = _add(_add(_scale(u, a), _scale(v, b)), _scale(normal, sign * math.sqrt(square)))
-    return _add(nx, _scale(_unit(direction, f"{label} : direction NX–CB"), length))
+    return _add(
+        nx, _scale(_unit(direction, f"{label} : direction NX–CB", NO_INVERTOMER_REFUSAL), length)
+    )
 
 
 def oriented_volume(n: Vec, ca: Vec, nx: Vec, cb: Vec) -> float:
@@ -346,10 +354,12 @@ def sp3_pair_directions(
     first: Vec, centre: Vec, second: Vec, angle: float, label: str
 ) -> tuple[Vec, Vec]:
     """Directions des deux H d'un CH₂, de part et d'autre du plan des deux voisins lourds."""
-    u1 = _unit(_sub(first, centre), f"{label} : voisin amont")
-    u2 = _unit(_sub(second, centre), f"{label} : voisin aval")
-    bisector = _unit(_scale(_add(u1, u2), -1.0), f"{label} : bissectrice (angle plat)")
-    normal = _unit(_cross(u1, u2), f"{label} : normale (atomes alignés)")
+    u1 = _unit(_sub(first, centre), f"{label} : voisin amont", AZA_DIRECTION_REFUSAL)
+    u2 = _unit(_sub(second, centre), f"{label} : voisin aval", AZA_DIRECTION_REFUSAL)
+    bisector = _unit(
+        _scale(_add(u1, u2), -1.0), f"{label} : bissectrice (angle plat)", AZA_DIRECTION_REFUSAL
+    )
+    normal = _unit(_cross(u1, u2), f"{label} : normale (atomes alignés)", AZA_DIRECTION_REFUSAL)
     half = math.radians(angle) / 2.0
     along, across = math.cos(half), math.sin(half)
     return (
@@ -394,12 +404,17 @@ def _cross(a: Vec, b: Vec) -> Vec:
     )
 
 
-def _unit(a: Vec, what: str) -> Vec:
+def _unit(a: Vec, what: str, refusal: str) -> Vec:
+    """Direction unitaire, ou refus **nommé par ce que l'appelant calculait**.
+
+    Revue n° 36 de M11B.1 : le motif `aza_invertomer_impossible` était posé sur **toutes** les
+    directions dégénérées, y compris celles des hydrogènes du CH₂ et de la bissectrice de
+    l'amide, qui ne disent rien de l'invertomère de l'azote. Un lecteur du catalogue des refus
+    aurait classé une géométrie de CH₂ en refus d'invertomère.
+    """
     norm = math.sqrt(_dot(a, a))
     if norm <= 0.0:
-        raise BuildRefusedError(
-            f"{what} : vecteur nul, direction non définie", NO_INVERTOMER_REFUSAL
-        )
+        raise BuildRefusedError(f"{what} : vecteur nul, direction non définie", refusal)
     return (a[0] / norm, a[1] / norm, a[2] / norm)
 
 

@@ -876,14 +876,16 @@ def run_preparation(
         if output.files is not None:
             notes.extend(output.files.notes)
 
-    if config.build.aza_substitutions:
-        # Section 11 écrite AVANT la construction, et seulement quand une substitution est
-        # déclarée (sur une préparation standard, une section vide laisserait croire que la
-        # question se pose) : un rapport partiel, après un refus de construction, doit porter
-        # ce qui a été demandé et les valeurs de construction, pas une section absente.
-        sections["11_substitution_aza"] = _aza_section(None, config)
-
     try:
+        if config.build.aza_substitutions:
+            # Section 11 écrite AVANT la construction, et seulement quand une substitution est
+            # déclarée (sur une préparation standard, une section vide laisserait croire que la
+            # question se pose) : un rapport partiel, après un refus de construction, doit
+            # porter ce qui a été demandé et les valeurs de construction, pas une section
+            # absente. **Dans le `try`** : elle lit `aza_geometry.yaml`, dont une
+            # `ReferenceDataError` s'échappait sinon de `run_preparation` sans rapport partiel
+            # ni erreur nommée (revue de code n° 36 de M11B.1).
+            sections["11_substitution_aza"] = _aza_section(None, config)
         peptide: Peptide = step(
             "séquence",
             lambda: run_stage(

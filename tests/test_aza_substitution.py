@@ -276,6 +276,7 @@ def test_k_every_build_refusal_of_the_source_is_declared() -> None:
     ce qui tient la règle « aucun défaut arrêté par une exception Python non nommée ».
     """
     raised: set[str] = set()
+    passed_by_callers: set[str] = set()
     constants: dict[str, str] = {}
     trees: dict[str, ast.Module] = {}
     for name in ("peptide_builder", "aza", "rotamers"):
@@ -305,23 +306,48 @@ def test_k_every_build_refusal_of_the_source_is_declared() -> None:
             motif = node.args[1]
             if isinstance(motif, ast.Constant):
                 raised.add(str(motif.value))
-            elif isinstance(motif, ast.Name):
-                assert motif.id in constants, f"{name}.py:{node.lineno} : {motif.id} introuvable"
+            elif isinstance(motif, ast.Name) and motif.id in constants:
                 raised.add(constants[motif.id])
+            elif isinstance(motif, ast.Name):
+                # Un motif reçu en paramètre (`_unit(..., refusal)`) : il n'est pas nommé ici
+                # mais chez ses appelants, dont chacun est vérifié ci-dessous. Sans cette
+                # branche, rendre le motif obligatoire au lieu d'un défaut aurait fait échouer
+                # le balayage (revue n° 36 de M11B.1).
+                passed_by_callers.add(f"{name}.py:{node.lineno}:{motif.id}")
             else:  # pragma: no cover - une expression ne serait pas un motif nommé
                 pytest.fail(f"{name}.py:{node.lineno} : motif de refus calculé, non nommé")
+    # Chaque appel qui transmet un motif reçu en paramètre est vérifié chez son appelant : le
+    # motif passé à `_unit` doit être l'une des constantes déclarées.
+    # `aza.py` seul : `peptide_builder` et `rotamers` ont leur propre `_unit`, à deux arguments,
+    # qui ne lève aucun refus.
+    for node in ast.walk(trees["aza"]):
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_unit":
+            assert len(node.args) == 3, f"aza.py:{node.lineno} : _unit sans motif nommé"
+            motif_argument = node.args[2]
+            assert isinstance(motif_argument, ast.Name), f"aza.py:{node.lineno}"
+            assert motif_argument.id in constants, f"aza.py:{node.lineno}"
+            raised.add(constants[motif_argument.id])
+    assert passed_by_callers, "le balayage ne voit plus le motif transmis en paramètre"
     assert raised == set(NAMED_REFUSALS)
-    assert len(NAMED_REFUSALS) == 15
+    assert len(NAMED_REFUSALS) == 16
     assert len(set(NAMED_REFUSALS)) == len(NAMED_REFUSALS)
 
 
-def test_k_the_four_aza_refusals_are_the_ones_of_step_11b() -> None:
-    assert set(NAMED_REFUSALS[-4:]) == {
+def test_k_the_five_aza_refusals_are_the_ones_of_step_11b() -> None:
+    """Les cinq motifs de l'étape 11B, et chacun dit une chose différente.
+
+    `aza_direction_undefined` est venu de la revue n° 36 : `aza_invertomer_impossible` était
+    posé sur **toutes** les directions dégénérées, y compris celles des hydrogènes du CH₂, qui
+    ne disent rien de l'invertomère de l'azote.
+    """
+    assert set(NAMED_REFUSALS[-5:]) == {
         MULTIPLE_SUBSTITUTION_REFUSAL,
         TERMINAL_SUBSTITUTION_REFUSAL,
         AZA_SIDE_CHAIN_REFUSAL,
         "aza_invertomer_impossible",
+        "aza_direction_undefined",
     }
+    assert len(set(NAMED_REFUSALS)) == len(NAMED_REFUSALS), "un motif est déclaré deux fois"
 
 
 def test_k_the_four_controls_are_out_of_the_module_four_catalogue() -> None:
@@ -702,3 +728,24 @@ def test_u_torsions_of_the_wrong_count_are_refused_by_name_from_code_too() -> No
     with pytest.raises(ConfigurationError) as refused:
         declared_aza_residues(spec)
     assert "2 torsion(s) déclarée(s), trois attendues" in str(refused.value)
+
+
+def test_k_the_check_contract_has_exactly_the_fields_this_module_copies() -> None:
+    """`build_checks_for` recopie un `Check` champ par champ : ce test fige la liste.
+
+    Revue de code n° 36 de M11B.1 : la reconstruction laissait tomber **en silence** le
+    quatrième champ, `checklist_item` — que les quatre contrôles aza laissent à `None`, étant
+    hors catalogue, de sorte que rien ne se voyait —, et elle aurait laissé tomber de même tout
+    champ ajouté ensuite. Il est désormais recopié, et le typage n'autorisant pas
+    `dataclasses.replace` à changer le paramètre de type du `Check`, la garde est ici : si
+    `Check` gagne un champ, ce test échoue et quelqu'un doit décider ce que la copie en fait.
+    """
+    import dataclasses
+
+    from pepforge.checks.base import Check
+
+    names = tuple(field.name for field in dataclasses.fields(Check))
+    assert names == ("check_id", "description", "function", "checklist_item"), (
+        "`Check` a gagné un champ : `build_checks_for` le perdrait en recopiant les contrôles "
+        f"aza (champs actuels : {names})"
+    )

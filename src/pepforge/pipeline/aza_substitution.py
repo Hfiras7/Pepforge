@@ -101,7 +101,18 @@ def substitute_aza_residues(peptide: Peptide, spec: BuildSpec, journal: Journal)
     if not spec.aza_substitutions:
         return peptide
     out = peptide
-    by_position = {parse_label(key, KEY)[1]: key for key in spec.aza_substitutions}
+    by_position: dict[int, str] = {}
+    for key in spec.aza_substitutions:
+        position = parse_label(key, KEY)[1]
+        earlier = by_position.get(position)
+        if earlier is not None:
+            # Deux étiquettes pour une position : la seconde écrasait la première en silence,
+            # et le doublon n'était relevé que plus loin, par un autre message (revue n° 36).
+            raise ConfigurationError(
+                f"{LABEL} : les étiquettes {earlier!r} et {key!r} nomment toutes deux la "
+                f"position {position} ; une position ne porte qu'une substitution"
+            )
+        by_position[position] = key
     for residue in declared_aza_residues(spec):
         label = by_position[residue.position]
         declared_code, position = parse_label(label, KEY)
