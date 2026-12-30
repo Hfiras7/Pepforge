@@ -109,7 +109,7 @@ def substitute_aza_residues(peptide: Peptide, spec: BuildSpec, journal: Journal)
             # Deux étiquettes pour une position : la seconde écrasait la première en silence,
             # et le doublon n'était relevé que plus loin, par un autre message (revue n° 36).
             raise ConfigurationError(
-                f"{LABEL} : les étiquettes {earlier!r} et {key!r} nomment toutes deux la "
+                f"build.{KEY} : les étiquettes {earlier!r} et {key!r} nomment toutes deux la "
                 f"position {position} ; une position ne porte qu'une substitution"
             )
         by_position[position] = key

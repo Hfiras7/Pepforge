@@ -1199,11 +1199,14 @@ class PeptideBuilder:
         geometry: AzaGeometry | None,
         exit_dihedral: float,
         oxygen: float,
+        omega: float,
     ) -> dict[str, Vec]:
         """Place les quatre atomes de squelette d'un résidu aza et l'oxygène qui le précède.
 
         `reference` donne les trois atomes de squelette du résidu précédent, dans l'ordre N (ou
-        NX) – CA – C ; `exit_dihedral` est son ψ, ou son θ₃ s'il est lui-même aza.
+        NX) – CA – C ; `exit_dihedral` est son ψ, ou son θ₃ s'il est lui-même aza. `omega` est
+        celui de la **conformation**, passé par l'appelant comme pour toute autre jonction du
+        projet : `aza_geometry.yaml` n'en porte aucune valeur (revue de code n° 37).
         """
         geometry = _require_aza_geometry(geometry, residue)
         before, ca_before, c_before = reference
@@ -1222,7 +1225,9 @@ class PeptideBuilder:
             n_next,
             geometry.internal_value("n_nx").value,
             geometry.internal_value("c_n_nx").value,
-            geometry.junction_value("omega").value,
+            # ω vient de la CONFORMATION, comme pour toute autre jonction du projet, et jamais
+            # de `aza_geometry.yaml` : une même grandeur n'a qu'une source (revue n° 37).
+            omega,
         )
         ca_next = _place(
             c_before,
@@ -1368,7 +1373,14 @@ class PeptideBuilder:
                     # le branchement de la précision 2 de Firas (29 décembre 2026) : aucun terme
                     # n'est pris deux fois, et aucune fausse classe n'est routée.
                     positions[index + 1] = self._place_aza(
-                        nxt.aza, (n_i, ca_i, c_i), here, ca_c, aza, exit_dihedral(unit), oxygen
+                        nxt.aza,
+                        (n_i, ca_i, c_i),
+                        here,
+                        ca_c,
+                        aza,
+                        exit_dihedral(unit),
+                        oxygen,
+                        conformation.omega,
                     )
                     continue
                 nclass = nxt.class_name

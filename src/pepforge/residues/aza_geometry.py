@@ -51,11 +51,16 @@ TOLERANCE_TERMS: tuple[str, ...] = (
     "angle",
     "rigid_body_determinant_safety",
 )
-"""Les trois tolérances de relecture, déduites du format `.pdb` (M11B.0, section 4).
+"""Les quatre tolérances, chacune avec sa dérivation écrite dans le fichier.
 
-Elles ne sont ni publiées ni mesurées sur un composé : elles se **déduisent** du pas du
-format, et portent chacune sa dérivation dans le fichier. Elles ne sont donc pas classées
-comme les termes de géométrie — une tolérance n'est pas une valeur de construction.
+Elles ne sont pas classées comme les termes de géométrie — une tolérance n'est pas une valeur
+de construction — et **elles ne sont pas toutes de même nature** (revue de code n° 37) :
+
+- `coordinate`, `distance` et `angle` sont des tolérances **de relecture**, qui ne sont ni
+  publiées ni mesurées sur un composé mais se **déduisent** du pas du format `.pdb` (M11B.0,
+  section 4) ;
+- `rigid_body_determinant_safety` n'en est pas une : c'est une marge sur un plancher de bruit
+  numérique, et sa propre dérivation finit par « Règle de construction du projet, à sourcer ».
 """
 
 PUBLISHED_ANALOGY = "publiee_analogie"
@@ -71,11 +76,16 @@ CLASSES: tuple[str, ...] = (
 )
 """Les quatre classes de la table de M11B.0, dans l'ordre du document."""
 
-JUNCTION_TERMS: tuple[str, ...] = ("c_n", "ca_c_n", "o_c_n", "ca_c_o", "c_o", "omega")
+JUNCTION_TERMS: tuple[str, ...] = ("c_n", "ca_c_n", "o_c_n", "ca_c_o", "c_o")
 """Carbonyle de C(i−1) et jonction C(i−1)–N, lus quand le résidu *i* est aza.
 
 Mêmes noms de mesure que `structure_geometry.yaml` et `backbone_geometry.yaml` : le
 branchement du constructeur remplace terme à terme et ne mélange aucune classe.
+
+**ω n'en fait pas partie** : l'amide C(i−1)–N est tenu plan et trans par la *conformation*,
+dont ω est un champ, et le constructeur comme le contrôle le lisent là. Une valeur écrite dans
+`aza_geometry.yaml` aurait donné à une même grandeur deux sources, que rien n'aurait tenues en
+accord (revue de code n° 37 de M11B.1, même écart que celui de `planarity_guard()`).
 """
 
 INTERNAL_TERMS: tuple[str, ...] = (
@@ -231,7 +241,7 @@ class AzaGeometry:
     """
 
     def tolerance(self, term: str) -> AzaTolerance:
-        """Tolérance de relecture nommée ; absente : `ReferenceDataError` qui la nomme.
+        """Tolérance nommée ; absente : `ReferenceDataError` qui la nomme.
 
         Les contrôles de la substitution (étape 11B) lisent leurs bornes ici et nulle part
         ailleurs : aucune borne n'est écrite dans leur code (règle de code 3).
@@ -353,7 +363,7 @@ def _section(data: Mapping[str, Any], name: str, expected: tuple[str, ...]) -> d
 
 
 def _tolerances(data: Mapping[str, Any]) -> dict[str, AzaTolerance]:
-    """Les trois tolérances de relecture, chacune avec son unité et sa dérivation."""
+    """Les quatre tolérances, chacune avec son unité et sa dérivation (trois de relecture)."""
     raw = data.get("tolerances")
     if not isinstance(raw, dict):
         raise ReferenceDataError(f"{AZA_GEOMETRY} : section « tolerances » absente")

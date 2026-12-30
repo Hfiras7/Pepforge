@@ -483,7 +483,12 @@ class _Term:
     """`distance`, `angle` ou `dihedral` : décide de la mesure et de la tolérance appliquée."""
 
 
-def _terms(geometry: AzaGeometry, aza: AzaResidue, following_class: str | None) -> list[_Term]:
+def _terms(
+    geometry: AzaGeometry,
+    aza: AzaResidue,
+    following_class: str | None,
+    omega: tuple[float, str],
+) -> list[_Term]:
     """Les termes que la partie 2 mesure, chacun avec l'origine écrite de sa valeur attendue.
 
     Chaque valeur attendue est **relue** dans `aza_geometry.yaml` ou dans la déclaration de
@@ -529,7 +534,6 @@ def _terms(geometry: AzaGeometry, aza: AzaResidue, following_class: str | None) 
         ("o_c_n(i−1)", (((-1), "O"), ((-1), "C"), (0, "N")), "angle", junction),
         ("ca_c_n(i−1)", (((-1), "CA"), ((-1), "C"), (0, "N")), "angle", junction),
         ("c_n(i−1→i)", (((-1), "C"), (0, "N")), "distance", junction),
-        ("omega", (((-1), "CA"), ((-1), "C"), (0, "N"), (0, "NX")), "dihedral", junction),
         ("c_n_nx", (((-1), "C"), (0, "N"), (0, "NX")), "angle", internal),
         ("n_nx", ((0, "N"), (0, "NX")), "distance", internal),
         ("nx_ca", ((0, "NX"), (0, "CA")), "distance", internal),
@@ -552,6 +556,20 @@ def _terms(geometry: AzaGeometry, aza: AzaResidue, following_class: str | None) 
         # nom sans son suffixe.
         expected, origin = read(name.split("(")[0])
         terms.append(_Term(name, atoms, expected, origin, kind))
+    # ω de la jonction C(i−1)–N : lu dans la CONFORMATION, la même source que le constructeur
+    # et que toutes les autres jonctions du projet. `aza_geometry.yaml` n'en porte aucune
+    # valeur, faute de quoi la mesure serait comparée à une constante dupliquée et une
+    # conformation dont ω différerait laisserait cette seule jonction en trans sans qu'aucun
+    # contrôle puisse le voir (revue de code n° 37 de M11B.1).
+    terms.append(
+        _Term(
+            "omega",
+            (((-1), "CA"), ((-1), "C"), (0, "N"), (0, "NX")),
+            omega[0],
+            omega[1],
+            "dihedral",
+        )
+    )
     root = aza.side_chain_root
     if root is not None:
         for name, atoms, kind in (
@@ -653,7 +671,12 @@ def substituted_residue_as_declared(subject: AzaSubject) -> CheckResult:
     }
     measured: dict[str, str] = {}
     off: list[str] = []
-    for term in _terms(geometry, aza, following_class):
+    conformation = subject.built.conformation
+    omega = (
+        conformation.omega,
+        f"backbone_geometry.yaml conformations.{conformation.key}.omega",
+    )
+    for term in _terms(geometry, aza, following_class, omega):
         points: list[Vec] = []
         for offset, name in term.atoms:
             point = atoms.get(position + offset, {}).get(name)

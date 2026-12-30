@@ -233,17 +233,19 @@ junction:
       carbonyle de C(i−1), que la règle `carbonyl: following` prend dans la classe du résidu
       i+1 — ici le résidu aza, dont la classe n'existe pas chez Engh et Huber : c'est pourquoi
       elle figure ici, et nulle part ailleurs pour ce carbonyle.
-  omega:
-    value: 180.0
-    sigma: null
-    class: convention_projet
-    source: >-
-      Amide C(i−1)–N tenu plan et trans, convention appliquée depuis M5.2.1 à toutes les
-      jonctions peptidiques du projet. Elle vaut pour la PREMIÈRE liaison du squelette aza,
-      qui reste un amide. Elle NE S'ÉTEND PAS à la liaison N–NX, qui est un hydrazide,
-      liaison simple : aucune règle de planéité ne s'y applique et aucune source lue n'en
-      donne (M11B.0, section 1.2 (5)). Le dièdre autour de N–NX est θ₁, déclaré dans
-      BuildSpec, jamais une donnée.
+# ω de la jonction C(i−1)–N NE FIGURE PAS DANS CE FICHIER, et c'est délibéré (revue de code
+# n° 37 de M11B.1). L'amide C(i−1)–N est tenu plan et trans par la CONFORMATION, dont ω est un
+# champ (`conformations.<clé>.omega` de backbone_geometry.yaml, avec sa source) : le
+# constructeur et le contrôle le lisent là, comme pour toutes les autres jonctions du projet.
+# Une valeur écrite ici aurait donné à une même grandeur deux sources, que rien n'aurait tenues
+# en accord — les deux valant 180,0° aujourd'hui, une conformation future dont ω différerait
+# aurait laissé la seule jonction qui précède un résidu aza en trans, sans qu'aucun contrôle
+# puisse le voir, puisque le contrôle aurait comparé la mesure à la même constante dupliquée.
+# C'est l'écart que `planarity_guard()` ferme pour la garde de planéité.
+#
+# La convention ne s'étend PAS à la liaison N–NX, qui est un hydrazide, liaison simple : aucune
+# règle de planéité ne s'y applique et aucune source lue n'en donne (M11B.0, section 1.2 (5)).
+# Le dièdre autour de N–NX est θ₁, déclaré dans BuildSpec, jamais une donnée.
 
 # ---------------------------------------------------------------------------------------
 # (b) Termes internes au résidu aza-β³.

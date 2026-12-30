@@ -42,6 +42,7 @@ from pepforge.pipeline.aza_checks import (
     DOWNSTREAM_RIGID_BODY,
     SUBSTITUTED_RESIDUE,
     UPSTREAM_UNCHANGED,
+    _terms,
     cross_covariance_determinant,
     pairwise_deviation,
     rigid_motion,
@@ -49,9 +50,11 @@ from pepforge.pipeline.aza_checks import (
 from pepforge.pipeline.build_checks import BuildInput, BuildStage, build_checks_for
 from pepforge.pipeline.stage import StageContext
 from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+from pepforge.residues import aza_geometry as aza_module
 from pepforge.residues.aza_geometry import (
     FIRST_HAND,
     HANDS,
+    JUNCTION_TERMS,
     REFERENCE_MEASURES,
     TOLERANCE_TERMS,
     WITHOUT_SOURCE,
@@ -145,7 +148,13 @@ def test_u_carbonyl_sum_is_three_hundred_and_sixty_degrees() -> None:
 
 
 def test_u_tolerances_are_derived_from_the_format() -> None:
-    """Les trois tolérances sont lues, positives, et portent leur dérivation écrite."""
+    """Les quatre tolérances sont lues, positives, et portent leur dérivation écrite.
+
+    Trois sont déduites du pas du format `.pdb` ; la quatrième, la marge du déterminant du
+    corps rigide, est une règle de construction du projet, à sourcer, et sa dérivation le dit
+    (revue de code n° 37 : le nom du groupe ne doit pas faire passer la quatrième pour une
+    tolérance de relecture).
+    """
     geometry = aza_geometry()
     for term in TOLERANCE_TERMS:
         tolerance = geometry.tolerance(term)
@@ -841,3 +850,38 @@ def test_k_the_report_says_that_no_control_tells_the_invertomers_apart() -> None
     assert written == INVERTOMER_UNDISTINGUISHED
     assert "AUCUN contrôle de PepForge ne distingue" in written
     assert "11D" in written and "11C dérive toute la bibliothèque" in written
+
+
+def test_k_omega_has_a_single_source_and_it_is_the_conformation() -> None:
+    """ω de la jonction C(i−1)–N n'est pas dans `aza_geometry.yaml` : il vient de la conformation.
+
+    Les deux valeurs étaient à 180,0°, donc rien ne se voyait ; mais une conformation dont ω
+    différerait aurait laissé la seule jonction qui précède un résidu aza en trans, et
+    `structure.substituted_residue_as_declared` aurait rendu `PASS` quand même, puisqu'il
+    comparait la mesure à la même constante dupliquée. C'est l'écart que `planarity_guard()`
+    ferme pour la garde de planéité (revue de code n° 37 de M11B.1).
+    """
+    assert "omega" not in JUNCTION_TERMS
+    with pytest.raises(ReferenceDataError) as absent:
+        aza_geometry().junction_value("omega")
+    assert "« omega » absent" in str(absent.value)
+    # Le fichier n'en porte aucune valeur : une clé réintroduite ferait échouer ce test.
+    text = (pathlib.Path(aza_module.__file__).parent / "data" / "aza_geometry.yaml").read_text(
+        encoding="utf-8"
+    )
+    assert "\n  omega:" not in text
+
+
+def test_u_the_judged_omega_is_the_one_the_caller_passes() -> None:
+    """Le terme ω jugé est celui que l'appelant passe, avec sa provenance, jamais une constante.
+
+    Le contrôle lit ω dans `built.conformation`, la même source que le constructeur. Ce test
+    le vérifie sur une valeur qu'aucun fichier du dépôt ne porte, pour qu'un retour à une
+    constante le fasse échouer.
+    """
+    output, _ = _build(_config("Ac-GGG-NH2", "GLY2"))
+    aza = output.aza[2]
+    terms = _terms(aza_geometry(), aza, "general", (170.0, "source de test"))
+    omega = next(term for term in terms if term.name == "omega")
+    assert (omega.expected, omega.origin) == (170.0, "source de test")
+    assert omega.kind == "dihedral"
