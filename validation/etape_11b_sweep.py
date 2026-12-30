@@ -181,8 +181,12 @@ CASES: tuple[Case, ...] = (
             "mesure conservée, et c'est elle qui impose la conformation de P6 : zéro triplet sur "
             "46 656 dégage, pour les deux invertomères. La paire bloquante est "
             "A:AZAL3:O–A:SER4:OG à 0,710 Å, INVARIANTE sur tout le balayage (une seule valeur "
-            "distincte sur les 46 656 triplets) parce que l'oxygène du carbonyle tourne avec "
-            "N(i+1) autour de CA–C, donc θ₃ ne change pas leur géométrie relative ; et c'est "
+            "distincte sur les 46 656 triplets) parce que AUCUNE DES TROIS TORSIONS ne change "
+            "leur géométrie relative : l'aval entier, l'oxygène du carbonyle compris, se déplace "
+            "RIGIDEMENT sous chacune des trois, ce que mesure `structure.downstream_rigid_body` "
+            "(correction de Firas du 30 décembre 2026 : nommer θ₃ seule n'expliquait qu'un tiers "
+            "de l'invariance constatée, et une seule valeur distincte sur tout le balayage est "
+            "exactement ce que prédit la rigidité de l'aval) ; et c'est "
             "EXACTEMENT la paire et la valeur du peptide TOUT STANDARD en forme étendue "
             "(A:ASP3:O–A:SER4:OG : 0,71 Å, d 2,09 Å). La cause est la limitation du module 5 "
             "(chaîne latérale de la sérine tirée du CCD idéal, sans rotamère), pas la "
@@ -389,23 +393,189 @@ def _summarise(case: Case, invertomer: str, rows: list[Measured]) -> dict[str, A
         # rendait « hors de la grille balayée » pour les huit balayages, c'est-à-dire qu'il
         # cachait précisément le verdict que Firas a demandé de mettre à côté du retenu (revue
         # n° 38, constat 5).
-        "tout_anti": _row_summary(rows, (-180.0, -180.0, -180.0)),
+        "tout_anti": _row_summary(rows, (-180.0, -180.0, -180.0), case, invertomer),
+        "mesure_fine_du_triplet_retenu": (
+            _precise(case, invertomer, chosen.torsions, chosen) if chosen else None
+        ),
         "sans_valeur_de_preuve": NO_PROOF,
     }
 
 
-def _row_summary(rows: list[Measured], torsions: tuple[float, float, float]) -> dict[str, Any]:
-    """Le verdict d'un triplet nommé, pour le mettre à côté du retenu dans le rapport."""
+def _row_summary(
+    rows: list[Measured],
+    torsions: tuple[float, float, float],
+    case: Case | None = None,
+    invertomer: str | None = None,
+) -> dict[str, Any]:
+    """Le verdict d'un triplet nommé, pour le mettre à côté du retenu dans le rapport.
+
+    `case` et `invertomer` déclenchent la mesure fine de `_precise` : sans eux, seule la valeur
+    au centième du contrôle est rendue, comme pour tout autre triplet du balayage.
+    """
     found = next((r for r in rows if r.torsions == torsions), None)
     if found is None:
         return {"torsions": list(torsions), "statut": "hors de la grille balayée"}
-    return {
+    summary: dict[str, Any] = {
         "torsions": list(found.torsions),
         "statut": found.status,
         "pire_chevauchement": found.worst_overlap,
         "pire_paire": found.worst_pair,
         "refus": found.refusal or "aucun",
     }
+    if case is not None and invertomer is not None:
+        summary.update(_precise(case, invertomer, torsions, found))
+    return summary
+
+
+def _precise(
+    case: Case, invertomer: str, torsions: tuple[float, float, float], row: Measured
+) -> dict[str, Any]:
+    """La pire paire d'un triplet nommé, au millième et non au centième (exigence de Firas du
+    30 décembre 2026 : « au centième, un écart de cet ordre est illisible »).
+
+    Pourquoi seulement les triplets nommés. `describe()` de `build.overlaps` écrit au centième,
+    et c'est de cette description que `_overlap_of` tire la valeur de chacun des 46 656 triplets.
+    Élargir la précision partout demanderait soit de toucher `describe()` — donc le texte de
+    **tous** les messages du dépôt, y compris les tables attendues des modules 4, 5 et 10 — soit
+    de refaire les huit balayages. Ni l'un ni l'autre n'est nécessaire : seuls le triplet retenu
+    et le triplet tout anti sont lus comme des nombres dans le rapport, et ce sont eux que
+    cette fonction remesure, un par un.
+
+    **La règle de choix ne change pas**, et c'est à dire explicitement : elle départage sur la
+    valeur imprimée au centième, telle qu'elle est déclarée et telle qu'elle a été mesurée. Une
+    précision supplémentaire ici ne réordonne aucun candidat, puisqu'elle ne sert qu'à afficher.
+
+    Ce n'est pas une seconde implémentation : la mesure appelle `steric_overlaps` avec
+    exactement les arguments que `clashes_intrachain` lui passe, et une garde compare l'arrondi
+    au centième de la valeur recalculée à celle que le contrôle a écrite. Un désaccord est dit,
+    jamais tu.
+    """
+    from pepforge.build.overlaps import steric_overlaps
+
+    built = _build_one(case, invertomer, torsions)
+    if built is None:
+        return {"mesure_fine": "aucune : la construction de ce triplet est refusée"}
+    output = built.hydrogen_output()
+    labels = {site.label for site in output.sites}
+    atoms = [a for a in output.structure.atoms if a.residue_id.label() in labels]
+    report = steric_overlaps(atoms, output.sites, output.protonation)
+    if report.worst is None:
+        return {"mesure_fine": "aucune paire jugée : le contrôle ne nomme aucune pire paire"}
+    fine = {
+        "pire_chevauchement_au_millième": round(report.worst.overlap, 3),
+        "distance_au_millième": round(report.worst.distance, 3),
+        "pire_paire_remesurée": report.worst.label,
+    }
+    if row.worst_overlap is not None and round(report.worst.overlap, 2) != row.worst_overlap:
+        fine["désaccord"] = (
+            f"la valeur remesurée arrondie au centième ({round(report.worst.overlap, 2)}) "
+            f"diffère de celle qu'a écrite le contrôle ({row.worst_overlap})"
+        )
+    return fine
+
+
+REFINED_NOTE = (
+    " ; mesure fine des deux triplets nommés de chaque balayage ajoutée par `--refine`, qui ne "
+    "change aucun compte, aucun triplet retenu ni la règle de choix (celle-ci départage sur la "
+    "valeur imprimée au centième, comme elle est déclarée) ; les déclarations du script "
+    "(critère, règle de choix, raison de la conformation) y sont rafraîchies, puisqu'elles ne "
+    "sont pas des mesures"
+)
+"""Ajouté une seule fois : `--refine` est idempotent sur ce champ."""
+
+
+def _refine(path: pathlib.Path) -> int:
+    """Ajoute la mesure fine des triplets nommés à une table de résumé déjà écrite.
+
+    Pourquoi une entrée séparée (exigence de Firas du 30 décembre 2026, décimale supplémentaire).
+    Les huit balayages coûtent 8 × 46 656 constructions, et les relevés par triplet du lancement
+    de M11B.2 n'ont pas été conservés dans le dépôt : `--from-listings` ne peut donc pas les
+    reprendre. Mais la décimale demandée ne concerne que **deux triplets par balayage**, le
+    retenu et le tout anti, et ceux-là se remesurent un par un. Cette entrée **ne touche à rien
+    de mesuré** : elle ne change aucun compte, aucun triplet retenu, aucune règle de choix ;
+    elle n'ajoute que les clés de `_precise`, et le dit dans la table.
+    """
+    document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    by_name = {case.name: case for case in CASES}
+    patched = _install_cache()
+    print(f"lectures de residues/data/ mémorisées dans {patched} module(s)")
+    for sweep in document["balayages"]:
+        case = by_name[sweep["cas"]]
+        invertomer = sweep["invertomère"]
+        anti = sweep.get("tout_anti", {})
+        if "torsions" in anti and anti.get("statut") != "hors de la grille balayée":
+            row = Measured(
+                tuple(anti["torsions"]),
+                str(anti["statut"]),
+                anti.get("pire_chevauchement"),
+                str(anti.get("pire_paire") or ""),
+                "" if anti.get("refus") == "aucun" else str(anti.get("refus") or ""),
+            )
+            anti.update(_precise(case, invertomer, row.torsions, row))
+        chosen = sweep.get("triplet_retenu")
+        if chosen:
+            row = Measured(
+                tuple(chosen),
+                "pass",
+                sweep.get("pire_chevauchement_du_triplet_retenu"),
+                str(sweep.get("pire_paire_du_triplet_retenu") or ""),
+                "",
+            )
+            sweep["mesure_fine_du_triplet_retenu"] = _precise(case, invertomer, row.torsions, row)
+        print(
+            f"{case.name} / {invertomer} : retenu "
+            f"{sweep.get('mesure_fine_du_triplet_retenu')} ; tout anti "
+            f"{ {k: v for k, v in anti.items() if 'millième' in k} }"
+        )
+    # Déclarations rafraîchies depuis le script : ce ne sont pas des mesures, et les laisser
+    # périmées ferait dire à la table autre chose que ce que le script déclare aujourd'hui.
+    document["critère"] = CRITERION
+    document["règle_de_choix"] = CHOICE_RULE
+    document["sans_valeur_de_preuve"] = NO_PROOF
+    for sweep in document["balayages"]:
+        sweep["raison_de_la_conformation"] = by_name[sweep["cas"]].reason
+        sweep["sans_valeur_de_preuve"] = NO_PROOF
+    origin = str(document.get("origine_des_résumés", ""))
+    if REFINED_NOTE not in origin:
+        document["origine_des_résumés"] = origin + REFINED_NOTE
+    path.write_text(yaml.safe_dump(document, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    print(f"table complétée : {path}")
+    return 0
+
+
+def _build_one(case: Case, invertomer: str, torsions: tuple[float, float, float]) -> Any:
+    """Reconstruit un seul triplet et rend la sortie de l'étape ; `None` si la construction est
+    refusée. Même chemin que `_measure_case`, un triplet à la fois."""
+    from pepforge.config import BuildSpec, PrepConfig
+    from pepforge.exceptions import BuildRefusedError
+    from pepforge.io.sequence import SequenceNotation
+    from pepforge.pipeline.build_checks import BuildInput, BuildStage
+    from pepforge.pipeline.stage import StageContext
+    from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+
+    config = PrepConfig(
+        engine="namd",
+        forcefield="charmm36m",
+        water_model="charmm_modified_tip3p",
+        goal="free_peptide",
+        ph=7.4,
+        sequence=case.sequence,
+        sequence_notation="one_letter",
+        build=BuildSpec(
+            conformation=case.conformation,
+            rotamers=case.rotamers,
+            aza_substitutions={case.label: case.code},
+            aza_torsions={case.label: list(torsions)},
+            aza_invertomers={case.label: invertomer},
+        ),
+    )
+    context = StageContext(config=config, workdir=pathlib.Path(tempfile.mkdtemp()))
+    peptide = SequenceInputStage(SequenceNotation("one_letter")).run(case.sequence, context)
+    protonated = ProtonationStage().run(peptide, context)
+    try:
+        return BuildStage().run(BuildInput(peptide, protonated), context)
+    except BuildRefusedError:
+        return None
 
 
 def _full_listing(case: Case, invertomer: str, rows: list[Measured]) -> str:
@@ -516,10 +686,20 @@ def main() -> int:
         metavar="DOSSIER",
         help="régénérer les résumés depuis des balayages déjà déposés, sans rien mesurer",
     )
+    parser.add_argument(
+        "--refine",
+        type=pathlib.Path,
+        default=None,
+        metavar="TABLE",
+        help="ajouter la mesure fine des triplets nommés à une table déjà écrite",
+    )
     args = parser.parse_args()
 
     if args.verify_cache:
         return _verify_cache(args.verify_cache)
+
+    if args.refine is not None:
+        return _refine(args.refine)
 
     if args.from_listings is None:
         patched = _install_cache()

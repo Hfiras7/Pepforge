@@ -50,6 +50,7 @@ from pepforge.pipeline.aza_checks import (
     UPSTREAM_UNCHANGED,
     _terms,
     cross_covariance_determinant,
+    downstream_rigid_body,
     pairwise_deviation,
     rigid_motion,
 )
@@ -369,6 +370,44 @@ def test_k_the_five_aza_refusals_are_the_ones_of_step_11b() -> None:
     assert len(set(NAMED_REFUSALS)) == len(NAMED_REFUSALS), "un motif est déclaré deux fois"
 
 
+def test_k_the_chirality_extension_leaves_every_existing_caller_unchanged() -> None:
+    """Première garde de la décision 2 de Firas : l'argument vaut « aucun template ».
+
+    `structure.chirality` sert à **toutes** les préparations, pas aux seules substitutions. La
+    garde demandée est que l'argument soit optionnel et vaille « aucun template », de sorte que
+    tout comportement existant soit inchangé. Ce test le fige sur les trois formes d'appel : sans
+    l'argument, avec `None` et avec un dictionnaire vide, les trois résultats sont identiques, et
+    un résidu hors du CCD qu'aucun template ne couvre retombe bien en `NOT_VERIFIED`.
+
+    La seconde garde — zéro écart sur les validations des modules 4, 5 et 10 — ne peut pas être un
+    test unitaire : elle est rapportée au bilan, avec ce que ce conteneur a pu rejouer et ce qu'il
+    n'a pas pu.
+    """
+    from pepforge.pipeline.structure_checks import chirality
+
+    output, _ = _build(_config("Ac-GGG-NH2", "GLY2"))
+    residues = output.residues()
+    bare = chirality(residues)
+    none = chirality(residues, templates=None)
+    empty = chirality(residues, templates={})
+    for other in (none, empty):
+        assert other.status is bare.status
+        assert other.message == bare.message
+        assert other.details == bare.details
+    # Sans template, le résidu aza est hors du CCD versionné et le contrôle le dit comme avant.
+    assert bare.status is Status.NOT_VERIFIED
+    assert "hors CCD versionné" in bare.message
+    assert "AZAL" in bare.details["hors_ccd_versionné"]
+    assert bare.details["azote_pyramidal"] == "aucun template déclaré"
+    # Avec le template, la deuxième branche : rien à juger, et la garantie de 11A est nommée.
+    covered = chirality(residues, templates=output.templates())
+    assert covered.status is Status.PASS
+    assert "aucun carbone stéréogène déclaré" in covered.details["couverts_par_un_template"]
+    assert "read_fragment" in covered.details["couverts_par_un_template"]
+    assert covered.details["hors_ccd_versionné"] == ""  # la clé reste ce qu'elle était : vide
+    assert "barrière d'inversion" in covered.details["azote_pyramidal"]
+
+
 def test_k_the_four_controls_are_out_of_the_module_four_catalogue() -> None:
     """Hors catalogue jusqu'à 11C : aucun `checklist_item`, et la portée le dit à chaque fois."""
     from pepforge.checks.levels import CONTROLS
@@ -544,6 +583,56 @@ def test_i_a_reference_that_builds_gives_the_three_parts() -> None:
         assert _result(results, check_id).status is Status.PASS, check_id
     downstream = _result(results, DOWNSTREAM_RIGID_BODY)
     assert "translation" in downstream.message and "det(H)" in downstream.message
+
+
+def test_i_a_reflected_downstream_fails_with_its_named_reason() -> None:
+    """La branche `FAIL` de l'aval réfléchi, exercée **dans** le contrôle (décision 1 de Firas
+    du 30 décembre 2026).
+
+    Pourquoi ce test existe. La logique de signe de cette branche a été fausse deux fois — la
+    revue n° 35 comparait `det(H)` à zéro exact, la n° 36 n'avait pas le plancher de bruit — et
+    c'est Firas qui a exigé que le signe soit lu à part. Avant M11B.3, aucun test n'entrait dans
+    la branche : les deux tests désignés n'exerçaient que les aides
+    (`cross_covariance_determinant`, `pairwise_deviation`, `rigid_motion`), donc le statut, le
+    message et les `details` de la seule branche qui distingue une réflexion d'un déplacement
+    propre n'étaient vérifiés par rien. C'est le défaut D8 de la campagne de M11B.2.
+
+    Le matériel est celui de la docstring de `rigid_motion` : un bloc aval réfléchi. Il est pris
+    sur une construction **réelle**, dont l'aval compte bien plus de trois atomes non coplanaires,
+    pour que le plancher de bruit de `det(C)` ne l'intercepte pas et que la branche soit atteinte
+    par le signe seul.
+    """
+    import dataclasses
+
+    output, results = _build(
+        _config("Ac-RGDS-NH2", "ASP3", conformation="alpha_helix", rotamers="rule")
+    )
+    assert _result(results, DOWNSTREAM_RIGID_BODY).status is Status.PASS
+
+    position = next(iter(output.aza))
+    reflected = tuple(
+        dataclasses.replace(atom, z=-atom.z) if atom.residue_id.number > position else atom
+        for atom in output.built.structure.atoms
+    )
+    subject = dataclasses.replace(
+        output,
+        built=dataclasses.replace(
+            output.built,
+            structure=dataclasses.replace(output.built.structure, atoms=reflected),
+        ),
+    )
+    result = downstream_rigid_body(subject)
+
+    assert result.status is Status.FAIL
+    assert "aval réfléchi et non déplacé" in result.message
+    assert "est négatif" in result.message
+    # Le signe est lu sur le rapport, et le `details` le porte : la mesure de rigidité, elle,
+    # reste aveugle, et le message le dit en toutes lettres.
+    assert "les distances internes sont pourtant conservées" in result.message
+    assert result.details["signe"].startswith("det(H) / det(C) = -")
+    assert "lu avant toute correction" in result.details["signe"]
+    # Ni translation ni rotation : elles n'ont de sens qu'après la rigidité ET le signe.
+    assert "déplacement" not in result.details
 
 
 def test_i_removing_an_aspartate_changes_the_net_charge() -> None:

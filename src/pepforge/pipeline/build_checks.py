@@ -38,6 +38,7 @@ from pepforge.checks.base import Check, CheckResult
 from pepforge.config import BuildSpec
 from pepforge.core.peptide import Peptide, Residue
 from pepforge.core.protonation import ProtonationResult
+from pepforge.core.residue_template import ResidueTemplate
 from pepforge.core.structure import Atom, ResidueId
 from pepforge.exceptions import ConfigurationError, PepForgeError
 from pepforge.io.peptide_extraction import Junction, junction_between
@@ -134,6 +135,16 @@ class BuildOutput:
     def residues(self) -> list[ObservedResidue]:
         """Résidus avec leurs atomes, dans l'ordre, comme les attendent les contrôles purs."""
         return observed_residues(self.built.structure.atoms, self.residue_labels())
+
+    def templates(self) -> dict[str, ResidueTemplate]:
+        """Templates déclarés, par code de résidu, pour `structure.chirality` (décision 2 de
+        Firas du 30 décembre 2026).
+
+        Vide sans substitution, ce qui vaut « aucun template » : le contrôle se comporte alors
+        exactement comme avant. Le code est celui que portent les atomes de la structure, donc
+        la clé du dictionnaire est bien celle que le contrôle cherche.
+        """
+        return {residue.template.code: residue.template for residue in self.aza.values()}
 
 
 def _policy(spec: BuildSpec) -> RotamerPolicy:
@@ -378,7 +389,7 @@ BUILD_CHECKS: tuple[Check[BuildOutput], ...] = (
     Check(
         CHIRALITY,
         "centres R/S conformes au CCD (signe du volume orienté)",
-        lambda output: chirality(output.residues()),
+        lambda output: chirality(output.residues(), templates=output.templates()),
         checklist_item="structure.stereochemistry",
     ),
     Check(

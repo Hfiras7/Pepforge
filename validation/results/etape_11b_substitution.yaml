@@ -1,5 +1,5 @@
 table_attendue: validation/data/etape_11b_expected.yaml
-empreinte_de_la_table: 34959a2ca9a65906eb502b988e978cb2e5c9f8e5f348a22b5c2c35faf60d8667
+empreinte_de_la_table: 9f997ae2e2afbd3ddeecfdddd8d041766190e69cf3d19403ddadc2961293d726
 contrôles: 87
 écarts: 0
 cas:
@@ -16,7 +16,7 @@ cas:
   verdicts_au_triplet_retenu:
     structure.missing_heavy_atoms: not_verified
     structure.terminal_caps: pass
-    structure.chirality: not_verified
+    structure.chirality: pass
     structure.hydrogens: pass
     structure.clashes_intrachain: pass
     structure.upstream_unchanged: pass
@@ -26,7 +26,7 @@ cas:
   verdicts_tout_anti:
     structure.missing_heavy_atoms: not_verified
     structure.terminal_caps: pass
-    structure.chirality: not_verified
+    structure.chirality: pass
     structure.hydrogens: pass
     structure.clashes_intrachain: fail
     structure.upstream_unchanged: pass
@@ -108,7 +108,7 @@ cas:
   verdicts_au_triplet_retenu:
     structure.missing_heavy_atoms: not_verified
     structure.terminal_caps: pass
-    structure.chirality: not_verified
+    structure.chirality: pass
     structure.hydrogens: pass
     structure.clashes_intrachain: pass
     structure.upstream_unchanged: pass
@@ -118,7 +118,7 @@ cas:
   verdicts_tout_anti:
     structure.missing_heavy_atoms: not_verified
     structure.terminal_caps: pass
-    structure.chirality: not_verified
+    structure.chirality: pass
     structure.hydrogens: pass
     structure.clashes_intrachain: fail
     structure.upstream_unchanged: pass
@@ -200,7 +200,7 @@ cas:
   verdicts_au_triplet_retenu:
     structure.missing_heavy_atoms: not_verified
     structure.terminal_caps: pass
-    structure.chirality: not_verified
+    structure.chirality: pass
     structure.hydrogens: pass
     structure.clashes_intrachain: pass
     structure.upstream_unchanged: pass
@@ -210,7 +210,7 @@ cas:
   verdicts_tout_anti:
     structure.missing_heavy_atoms: not_verified
     structure.terminal_caps: pass
-    structure.chirality: not_verified
+    structure.chirality: pass
     structure.hydrogens: pass
     structure.clashes_intrachain: fail
     structure.upstream_unchanged: pass

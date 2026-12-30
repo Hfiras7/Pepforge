@@ -17,6 +17,17 @@
 #
 # La conformation de chaque cas est déclarée dans `validation/etape_11b_sweep.py`, avec la mesure
 # qui l'impose ou la laisse libre.
+#
+# CHANGEMENT DE M11B.3, et sa raison. `structure.chirality` était déclaré `not_verified` dans les
+# six blocs de verdicts : le résidu aza, absent du CCD versionné, faisait retomber le contrôle
+# en « non vérifié » par défaut, et le contrôle ne disait donc RIEN du résidu pour lequel 11B
+# existe. La décision 2 de Firas du 30 décembre 2026 applique Q-M11B-5 (a), qui n'avait pas été
+# appliquée en M11B.1 : un résidu couvert par un template déclaré n'est plus rangé dans
+# `hors_ccd_versionné`, et comme `AZAL` ne déclare AUCUN carbone stéréogène, il n'y a rien à
+# juger. Les six verdicts deviennent donc `pass`, et la portée du contrôle nomme la garantie qui
+# soutient cette absence : `read_fragment` refuse un centre perçu et non déclaré (étape 11A).
+# Ce n'était pas une borne de l'étape, c'était du travail inachevé : le critère 5 du plan est
+# coché depuis.
 
 cas:
   - cas: P2
@@ -31,7 +42,7 @@ cas:
     verdicts_au_triplet_retenu:
       structure.missing_heavy_atoms: not_verified
       structure.terminal_caps: pass
-      structure.chirality: not_verified
+      structure.chirality: pass
       structure.hydrogens: pass
       structure.clashes_intrachain: pass
       structure.upstream_unchanged: pass
@@ -41,7 +52,7 @@ cas:
     verdicts_tout_anti:
       structure.missing_heavy_atoms: not_verified
       structure.terminal_caps: pass
-      structure.chirality: not_verified
+      structure.chirality: pass
       structure.hydrogens: pass
       structure.clashes_intrachain: fail
       structure.upstream_unchanged: pass
@@ -59,7 +70,7 @@ cas:
     verdicts_au_triplet_retenu:
       structure.missing_heavy_atoms: not_verified
       structure.terminal_caps: pass
-      structure.chirality: not_verified
+      structure.chirality: pass
       structure.hydrogens: pass
       structure.clashes_intrachain: pass
       structure.upstream_unchanged: pass
@@ -69,7 +80,7 @@ cas:
     verdicts_tout_anti:
       structure.missing_heavy_atoms: not_verified
       structure.terminal_caps: pass
-      structure.chirality: not_verified
+      structure.chirality: pass
       structure.hydrogens: pass
       structure.clashes_intrachain: fail
       structure.upstream_unchanged: pass
@@ -91,7 +102,7 @@ cas:
     verdicts_au_triplet_retenu:
       structure.missing_heavy_atoms: not_verified
       structure.terminal_caps: pass
-      structure.chirality: not_verified
+      structure.chirality: pass
       structure.hydrogens: pass
       structure.clashes_intrachain: pass
       structure.upstream_unchanged: pass
@@ -101,7 +112,7 @@ cas:
     verdicts_tout_anti:
       structure.missing_heavy_atoms: not_verified
       structure.terminal_caps: pass
-      structure.chirality: not_verified
+      structure.chirality: pass
       structure.hydrogens: pass
       structure.clashes_intrachain: fail
       structure.upstream_unchanged: pass
