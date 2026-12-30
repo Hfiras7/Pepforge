@@ -347,10 +347,22 @@ internal:
 # Les hydrogènes portés par un carbone sp³ en demandent, eux : le module 5 prend leur
 # DIRECTION dans les coordonnées idéales du CCD, qui ne décrira jamais un résidu aza. Ces
 # trois entrées sont donc, comme les cinq termes lourds, des valeurs de construction posées
-# et non des références. Travail qui les retirerait, nommé pour que l'idée ne se perde pas :
-# les dériver des coordonnées idéales du CCD du résidu α correspondant (le CH2 de GLY pour
-# CA, le méthyle d'ALA pour CB), par une table dérivée régénérée et recomparée, sur le modèle
-# de ccd_hydrogens.yaml. Ce n'est pas fait en M11B.1 et c'est écrit au rapport.
+# et non des références. Mais elles NE SONT PAS DE MÊME NATURE, et les confondre ferait
+# annoncer pour la troisième un travail qui n'existe pas (décision 5 de Firas, 30 décembre
+# 2026) :
+#
+#   - `h_ca_h` et `side_chain_root_h` sont des ANGLES à des carbones sp³, et ils sont bien
+#     dérivables des coordonnées idéales du CCD du résidu α correspondant (le CH2 de GLY
+#     pour CA, le méthyle d'ALA pour CB), par une table dérivée régénérée et recomparée, sur
+#     le modèle de ccd_hydrogens.yaml. Ce travail est nommé pour que l'idée ne se perde pas,
+#     et il se fait là où les tables dérivées se régénèrent, pas en 11B.
+#
+#   - `side_chain_root_h_dihedral` ne l'est PAS : le dièdre idéal du méthyle d'ALA est
+#     référencé à N–CA–CB–H, un méthyle porté par un CARBONE et non par un azote d'amine.
+#     Il n'y a rien à transférer. C'est de plus un GROUPE TOURNANT, et le module 5 porte
+#     déjà la limitation écrite que les groupes tournants restent au dièdre idéal sans
+#     optimisation (étape 5, M5.1 ; 5R, Q-M5R.2-1). Ce terme reste donc une valeur déclarée,
+#     rattachée à cette limitation existante, et le rapport dit le contact qu'elle produit.
 # ---------------------------------------------------------------------------------------
 hydrogen_geometry:
   h_ca_h:
@@ -383,5 +395,9 @@ hydrogen_geometry:
       latérale ; les suivants s'en déduisent par la symétrie du groupe tournant (±120° pour
       trois hydrogènes), qui n'est pas un paramètre. 180° place cet hydrogène à l'opposé de
       N à travers NX–CB. Aucune optimisation n'est faite, comme au module 5 pour les groupes
-      tournants (limitation écrite).
+      tournants (limitation écrite). À LA DIFFÉRENCE des deux angles ci-dessus, ce terme
+      n'est PAS dérivable du CCD : le dièdre idéal du méthyle d'ALA est référencé à
+      N–CA–CB–H, un méthyle porté par un carbone et non par un azote d'amine, donc il n'y a
+      rien à transférer (décision 5 de Firas, 30 décembre 2026). C'est ce terme, et non les
+      angles, qui porte le pire chevauchement mesuré sur le résidu construit.
     source: "Aucune. Valeur de construction posée en M11B.1 ; jugement en 11C."

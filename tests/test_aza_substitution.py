@@ -17,9 +17,11 @@ from typing import Any
 import pytest
 
 from pepforge.build.aza import (
+    AZA_LIMITATION,
     AZA_SIDE_CHAIN_REFUSAL,
     INVERTOMER_NEGATIVE,
     INVERTOMER_POSITIVE,
+    INVERTOMER_UNDISTINGUISHED,
     TORSION_DEFINITIONS,
     TORSION_NAMES,
     oriented_volume,
@@ -749,3 +751,93 @@ def test_k_the_check_contract_has_exactly_the_fields_this_module_copies() -> Non
         "`Check` a gagné un champ : `build_checks_for` le perdrait en recopiant les contrôles "
         f"aza (champs actuels : {names})"
     )
+
+
+# Les cinq paires que la décision 1 (b) de Firas du 30 décembre 2026 désigne : le carbone de la
+# chaîne latérale, ses trois hydrogènes et les deux hydrogènes du CH2 du squelette, jugés contre
+# l'oxygène du carbonyle du résidu aza et celui du résidu précédent.
+_JUDGED_PAIRS = ("CB", "HB1", "HB2", "HB3", "HA1", "HA2")
+
+
+def _distances_to_the_two_oxygens(conformation: str) -> dict[tuple[str, str], float]:
+    """Les douze distances des cinq paires jugées, dans la conformation donnée."""
+    output, _ = _build(_config("Ac-GAG-NH2", "ALA2", conformation=conformation))
+    atoms = {(a.residue_number, a.name): a for a in output.built.structure.atoms}
+    oxygens = {"O(i)": atoms[(2, "O")], "O(i−1)": atoms[(1, "O")]}
+    return {
+        (name, label): math.dist(
+            (atoms[(2, name)].x, atoms[(2, name)].y, atoms[(2, name)].z),
+            (oxygen.x, oxygen.y, oxygen.z),
+        )
+        for name in _JUDGED_PAIRS
+        for label, oxygen in oxygens.items()
+    }
+
+
+def test_i_the_judged_pairs_do_not_depend_on_the_neighbours_conformation() -> None:
+    """Décision 1 (b) : le contact est indépendant du contexte, et ce n'est pas deux mesures.
+
+    Les positions relatives des cinq paires jugées sont entièrement fixées par ω, tenu à 180°
+    par convention, par les trois torsions déclarées et par la pyramide de l'azote. La forme
+    étendue et l'hélice α éprouvent donc **la même géométrie aza deux fois**, ce qui est un
+    fait plus fort que deux mesures concordantes. Ce test le fige : si une évolution du
+    constructeur faisait dépendre la géométrie du résidu aza de la conformation des résidus α
+    voisins, il échouerait ici et non sur un verdict de chevauchement.
+    """
+    extended = _distances_to_the_two_oxygens("extended")
+    helix = _distances_to_the_two_oxygens("alpha_helix")
+    assert set(extended) == set(helix)
+    # Égalité au bruit du calcul en virgule flottante près, jamais octet pour octet : les deux
+    # constructions n'enchaînent pas les mêmes opérations pour arriver au même point.
+    worst = max(abs(extended[key] - helix[key]) for key in extended)
+    assert worst < 1e-12, worst
+
+
+def test_i_the_worst_overlap_is_a_hydrogen_and_the_carbon_stays_under_the_bound() -> None:
+    """Décision 1 (a) : l'atome en cause est un hydrogène du méthyle, jamais « le méthyle ».
+
+    `CB` lui-même reste sous le seuil de 0,4 Å, ce qui est cohérent avec la topologie :
+    `CB···C` est à trois liaisons donc exclu, `CB···O` à quatre donc jugé, `HB···O` à cinq
+    donc jugé aussi. Un rapport qui nommerait « le méthyle » enverrait le lecteur chercher le
+    carbone, où il ne trouverait rien d'anormal.
+    """
+    _, results = _build(_config("Ac-GAG-NH2", "ALA2"))
+    overlaps = _result(results, "structure.clashes_intrachain")
+    assert overlaps.status is Status.FAIL
+    pairs = overlaps.details["paires"]
+    assert "AZAL2:HB1" in pairs and "AZAL2:HB2" in pairs
+    # Le carbone n'est nommé dans aucune paire sérieuse.
+    assert "AZAL2:CB" not in pairs
+
+
+def test_k_the_three_hydrogen_terms_are_not_lumped_together() -> None:
+    """Décision 5 : deux angles sp³ dérivables du CCD, un dièdre qui ne l'est pas.
+
+    Le dièdre idéal du méthyle d'ALA est référencé à N–CA–CB–H, un méthyle porté par un
+    carbone et non par un azote d'amine : il n'y a rien à transférer. Annoncer pour les trois
+    termes le même travail de dérivation serait annoncer un travail qui n'existe pas.
+    """
+    assert "side_chain_root_h_dihedral" in AZA_LIMITATION
+    assert "n'en est PAS dérivable" in AZA_LIMITATION
+    assert "groupes tournants" in AZA_LIMITATION
+    terms = aza_geometry()
+    dihedral = terms.hydrogen_value("side_chain_root_h_dihedral")
+    assert "PAS dérivable du CCD" in dihedral.reasoning
+    for angle in ("h_ca_h", "side_chain_root_h"):
+        assert "PAS dérivable du CCD" not in terms.hydrogen_value(angle).reasoning
+
+
+def test_k_the_report_says_that_no_control_tells_the_invertomers_apart() -> None:
+    """Décision 3, première condition : les deux invertomères sont images exacts l'un de l'autre.
+
+    Toute grandeur interne au résidu leur est donc identique, chevauchements compris, et
+    aucun contrôle de PepForge ne peut les distinguer. La seconde condition, que 11C dérive
+    toute la bibliothèque sur le même invertomère, est écrite dans le même texte.
+    """
+    from pepforge.pipeline.preparation import _aza_section
+
+    section = _aza_section(None, _config("Ac-GGG-NH2", "GLY2"))
+    written = section["déclaré"]["invertomère_non_distingué"]
+    assert written == INVERTOMER_UNDISTINGUISHED
+    assert "AUCUN contrôle de PepForge ne distingue" in written
+    assert "11D" in written and "11C dérive toute la bibliothèque" in written

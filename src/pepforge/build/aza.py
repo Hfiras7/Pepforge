@@ -84,9 +84,24 @@ aujourd'hui (AZAL porte un méthyle) : la garde protège l'ajout d'un template f
 AZA_LIMITATION = (
     "Résidu aza-β³ : dix des termes géométriques employés sont des valeurs de construction "
     "posées, non des références — deux reposent sur une mesure cristallographique unique de "
-    "première main (N–NX, C(i−1)–N–NX), huit sur aucune valeur lue (NX–CA, les trois angles en "
-    "NX, NX–CB, et les trois termes de direction des hydrogènes portés par un carbone sp³). "
+    "première main (N–NX, C(i−1)–N–NX), huit sur aucune valeur lue : cinq termes lourds "
+    "(NX–CA, les trois angles en NX, NX–CB), deux ANGLES à des carbones sp³ (H–CA–H, "
+    "NX–CB–H), dérivables des coordonnées idéales du CCD de GLY et d'ALA par une table "
+    "dérivée, travail nommé et non fait, et un DIÈDRE de groupe tournant "
+    "(side_chain_root_h_dihedral), qui n'en est PAS dérivable — le dièdre idéal du méthyle "
+    "d'ALA est référencé à N–CA–CB–H, un méthyle porté par un carbone et non par un azote "
+    "d'amine — et qui reste une valeur déclarée rattachée à la limitation du module 5 sur "
+    "les groupes tournants, laissés au dièdre idéal sans optimisation. "
     "Aucun contrôle de PepForge ne juge ces valeurs avant l'étape 11C."
+)
+
+INVERTOMER_UNDISTINGUISHED = (
+    "AUCUN contrôle de PepForge ne distingue les deux invertomères : ils sont images exacts "
+    "l'un de l'autre par le plan N–NX–CA, donc toute grandeur interne au résidu, "
+    "chevauchements compris, leur est identique. La stabilité configurationnelle de l'azote "
+    "substitué est la barrière d'inversion, mesurée à l'étape 11D et nulle part avant. "
+    "L'étape 11C dérive toute la bibliothèque sur le MÊME invertomère, dont la valeur est "
+    "recopiée dans chaque profil produit, comme le niveau de théorie."
 )
 
 

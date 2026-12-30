@@ -783,7 +783,13 @@ ne porte pas deux structures, et `MutateResidue` reste à l'étape 5R-b.
   torsions θ₁, θ₂, θ₃ et l'**invertomère** sont **déclarés** dans `BuildSpec`, sans défaut, sur
   le modèle du pucker de la proline : les trois angles en NX étant donnés et CA posé par θ₁, CB
   n'a que **deux positions, miroir l'une de l'autre** par le plan N–NX–CA, et la valeur retenue
-  est le signe du volume orienté, jamais une lettre R ou S.
+  est le signe du volume orienté, jamais une lettre R ou S. *Accordé par Firas le 30 décembre
+  2026 (décision 3), sous deux conditions écrites dans le rapport* (`INVERTOMER_UNDISTINGUISHED`)
+  *: **aucun contrôle de PepForge ne distingue les deux invertomères**, puisqu'ils sont images
+  exacts l'un de l'autre, de sorte que toute grandeur interne au résidu — chevauchements compris
+  — leur est identique, la stabilité configurationnelle de l'azote étant la barrière d'inversion
+  mesurée en **11D** ; et **11C dérive toute la bibliothèque sur le même invertomère**, dont la
+  valeur est recopiée dans chaque profil produit, comme le niveau de théorie.*
 - **`pipeline/aza_substitution.py`** : la substitution est appliquée **avant la protonation**,
   parce que retirer une chaîne latérale ionisable change la charge nette, que le module 2 doit
   **recalculer** et non recopier (`Ac-RGDS-NH2` position 3 : +1, mesuré).

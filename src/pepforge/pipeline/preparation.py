@@ -43,6 +43,7 @@ import yaml
 from pepforge.build.aza import (
     AZA_LIMITATION,
     INVERTOMER_DEFINITION,
+    INVERTOMER_UNDISTINGUISHED,
     TORSION_DEFINITIONS,
     TORSION_NAMES,
 )
@@ -585,6 +586,7 @@ def _aza_section(output: BuildOutput | None, config: PrepConfig) -> dict[str, An
                 for name, definition in zip(TORSION_NAMES, TORSION_DEFINITIONS, strict=True)
             ),
             "invertomère": INVERTOMER_DEFINITION,
+            "invertomère_non_distingué": INVERTOMER_UNDISTINGUISHED,
         },
         "avertissement": AZA_LIMITATION,
     }
