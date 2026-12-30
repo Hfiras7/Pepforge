@@ -38,6 +38,8 @@ Liste à parcourir pour chaque système préparé. Un point non vérifié est un
 
 ## Conversion entre moteurs
 
+> Sans objet en version 1.0, qui ne livre qu'un moteur ([ARCHITECTURE.md, section 12.6](ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026)) ; s'applique à toute conversion faite par ailleurs, et à la version 2.0.
+
 - [ ] Conversion traitée comme une étape à part, jamais implicite.
 - [ ] Après conversion : nombre d'atomes, charge nette et énergie en point unique comparés entre les deux formats.
 

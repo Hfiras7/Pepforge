@@ -42,6 +42,8 @@ Mode destiné aux résidus et aux modifications absents des champs de force stan
 
 ## 3. Sorties attendues
 
+> Le tableau décrit la cible de PepForge, toutes versions confondues. Couple livré en version 1.0 : [ARCHITECTURE.md, section 12.6](ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026).
+
 | Famille | Fichiers | Moteur |
 |---|---|---|
 | Structure | `.pdb`, `.mmcif` | tous |
@@ -67,6 +69,8 @@ Mode destiné aux résidus et aux modifications absents des champs de force stan
 10. Rapport de préparation reproductible.
 
 ## 5. Champs de force et moteurs à prendre en charge
+
+> Cible de PepForge, toutes versions confondues. Couple livré en version 1.0 : [ARCHITECTURE.md, section 12.6](ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026).
 
 - **AMBER** : ff14SB, ff19SB, GAFF2 pour les fragments non standards. Modèles d'eau TIP3P, OPC.
 - **CHARMM** : CHARMM36m, CGenFF. Modèle d'eau TIP3P modifié CHARMM.

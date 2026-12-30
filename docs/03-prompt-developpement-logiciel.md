@@ -1,6 +1,8 @@
 # Prompt — Développement du logiciel PepForge
 
 > Prompt réutilisable pour toute tâche de code sur PepForge.
+>
+> Champs de force et moteurs livrés par version : [ARCHITECTURE.md, section 12.6](ARCHITECTURE.md#126-périmètre-de-la-version-10-décision-de-firas-27-décembre-2026).
 
 ---
 
