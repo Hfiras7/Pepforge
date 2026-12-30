@@ -913,7 +913,7 @@ def _distances_to_the_two_oxygens(conformation: str) -> dict[tuple[str, str], fl
 
 
 def test_i_the_judged_pairs_do_not_depend_on_the_neighbours_conformation() -> None:
-    """Décision 1 (b) : le contact est indépendant du contexte, et ce n'est pas deux mesures.
+    """Décision 1 (b) : le contact est indépendant de la CONFORMATION DU SQUELETTE.
 
     Les positions relatives des cinq paires jugées sont entièrement fixées par ω, tenu à 180°
     par convention, par les trois torsions déclarées et par la pyramide de l'azote. La forme
@@ -921,6 +921,13 @@ def test_i_the_judged_pairs_do_not_depend_on_the_neighbours_conformation() -> No
     fait plus fort que deux mesures concordantes. Ce test le fige : si une évolution du
     constructeur faisait dépendre la géométrie du résidu aza de la conformation des résidus α
     voisins, il échouerait ici et non sur un verdict de chevauchement.
+
+    **Ce que ce test n'établit PAS, et qu'il ne faut pas lui faire dire** (M11B.3) : le contact
+    n'est pas indépendant de l'**identité du résidu suivant**. L'oxygène du carbonyle propre de
+    l'aza prend la classe du résidu i+1 (`carbonyl: following`), donc `HB1···O` mesure 1,98617 Å
+    quand le suivant est une glycine et 1,97824 Å quand il est de classe « général » — c'est la
+    cause de l'écart 0,58 / 0,59 entre P2 et P4/P6. Ce test ne fait varier que la
+    **conformation**, à résidu suivant constant.
     """
     extended = _distances_to_the_two_oxygens("extended")
     helix = _distances_to_the_two_oxygens("alpha_helix")
