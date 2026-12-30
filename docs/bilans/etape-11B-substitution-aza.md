@@ -68,8 +68,12 @@ contrôles propres, hors catalogue du module 4 jusqu'à 11C : `structure.upstrea
 
 ## 3. Critères d'acceptation du plan
 
-Six critères. **Quatre sont remplis, deux ne le sont pas**, et aucun ne l'est au motif que le code
-s'exécute (règle 5 de la méthode).
+Six critères. **Cinq sont remplis, un ne l'est pas**, et aucun ne l'est au motif que le code
+s'exécute (règle 5 de la méthode). *Les documents de cette livraison ont d'abord annoncé « quatre
+sur six » : relevé par le vérificateur, c'était faux de deux façons. Le compte est de cinq cases
+cochées contre une, et le « second » critère que j'avais compté comme non rempli — l'absence du
+contrôle `structure.backbone_continuity` — relève du critère 1, qui est bel et bien rempli,
+établi autrement et plus fortement. Le seul critère non rempli est le 5.*
 
 | # | Critère | État | Ce qui l'établit, mesuré |
 |---|---|---|---|
@@ -207,8 +211,10 @@ M11B.1, plus celui du journal et les deux du critère 4 en M11B.2).
 
 **Campagne de défauts injectés** (copie isolée, dépôt réel jamais écrit) : témoin sans défaut,
 code 0 ; **10 défauts tués sur 11**, aucun arrêté par une garde, aucun tué par une trace Python.
-Sept sont tués par un **écart nommé** de la validation (V3, V5, ou un verdict qui diffère de la
-table) et trois par un **test désigné**.
+**Six** sont tués par un **écart nommé** de la validation (D1, D2, D4, D5, D6 et D7 : V3, V5, ou un
+verdict qui diffère de la table) et **quatre** par un **test désigné** (D3, D9, D10 et D11).
+*Répartition corrigée d'après le journal de la campagne, après un relevé du vérificateur ; le
+total de dix sur onze, lui, était juste.*
 
 **D8 n'est pas tué, et il est présenté à Firas sans test écrit ni équivalence déclarée.** Le
 défaut remplace `if ratio < 0.0:` par `if abs(ratio) < 0.0:` dans

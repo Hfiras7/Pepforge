@@ -838,11 +838,11 @@ torsions de chaque cas est la **sortie d'un balayage** dont le critère, la gril
 46 656 triplets), l'ordre de parcours et la règle de choix sont déclarés **avant** de balayer, le
 critère portant sur **toutes les paires jugées du peptide** ; le rapport porte les **deux**
 verdicts, celui du triplet retenu et celui du triplet tout anti, et dit que choisir la
-conformation pour passer le contrôle prive ce contrôle de toute valeur de preuve. Deux critères du
-plan ne sont pas remplis : `structure.chirality` **ne dit rien du résidu aza** (il rend
-`NOT_VERIFIED` « hors CCD versionné », le défaut relevé au cadrage n'ayant pas été corrigé), et le
-contrôle `structure.backbone_continuity` annoncé au cadrage **n'existe pas**, la continuité étant
-établie autrement et plus fortement. Un défaut injecté sur onze n'est pas tué (branche morte de la
+conformation pour passer le contrôle prive ce contrôle de toute valeur de preuve. **Un** critère du plan sur six n'est pas rempli, le
+cinquième : `structure.chirality` **ne dit rien du résidu aza** (il rend `NOT_VERIFIED` « hors CCD
+versionné », le défaut relevé au cadrage n'ayant pas été corrigé). Le contrôle
+`structure.backbone_continuity` annoncé au cadrage **n'existe pas**, mais cela ne fait pas un
+second critère non rempli : la continuité est établie autrement et plus fortement. Un défaut injecté sur onze n'est pas tué (branche morte de la
 réflexion de l'aval : trou de couverture, non erreur de calcul), présenté à Firas sans test écrit.
 **Aucun `.pdb` ne peut être produit par `engines` à cette étape**, donc les fichiers du paquet
 d'inspection sont écrits par le script de validation et VMD y devine les liaisons par la distance.
