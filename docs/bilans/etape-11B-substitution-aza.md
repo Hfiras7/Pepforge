@@ -206,9 +206,12 @@ déclarer.
 
 `validation/etape_11b_substitution.py`, table attendue déclarée avant de comparer
 (`validation/data/etape_11b_expected.yaml`, empreinte
-`34959a2ca9a65906eb502b988e978cb2e5c9f8e5f348a22b5c2c35faf60d8667`), résultat
+`9f997ae2e2afbd3ddeecfdddd8d041766190e69cf3d19403ddadc2961293d726`), résultat
 `validation/results/etape_11b_substitution.yaml`, empreinte
-`05552a78d291f2a9eabebab091b8f370f6b27c9db608e77afe6ccc8efc9db6f4`. **87 contrôles, 0 écart.**
+`3c741c2955b10dc1a8191b858241feb33cf8bbcdc7e296d7a9caa74c99733b46`. **87 contrôles, 0 écart.**
+Les deux empreintes sont celles de **M11B.3** : en M11B.2 elles étaient
+`34959a2c…` et `05552a78…`, et M11B.3 a changé les deux fichiers (les six
+`structure.chirality` de la table attendue passent de `not_verified` à `pass`, voir la section 8).
 
 - **V1** — coordonnées hors du résidu substitué contre la construction **toute standard** du même
   peptide : égalité **exacte** en amont (`O(i−1)` exclu nommément), chimie déclarée pour le résidu
@@ -250,9 +253,12 @@ jonction précédant un résidu aza serait restée en trans sans qu'aucun contr�
 
 ## 6. Tests, défauts injectés et revues de code
 
-Suite complète : **3 152 réussis, 32 sautés** (`external`, exclus par défaut). `ruff check`,
-`ruff format --check` et `mypy` propres. **50 tests** dans `tests/test_aza_substitution.py` (46 en
-M11B.1, plus celui du journal et les deux du critère 4 en M11B.2, plus celui de D8 en M11B.3).
+Suite complète : **3 154 réussis, 32 sautés** (`external`, exclus par défaut). `ruff check`,
+`ruff format --check` et `mypy` propres. **52 cas exécutés** dans `tests/test_aza_substitution.py`,
+pour **50 fonctions** `def test_` (deux sont paramétrées) : 46 en M11B.1, plus celui du journal et
+les deux du critère 4 en M11B.2, plus **trois** en M11B.3 — celui de D8, celui qui fige
+l'inchangement des appelants de `chirality` sur ses trois formes d'appel, et celui qui fige la
+**portée** écrite au rapport pour un résidu couvert par un template (constat de la revue).
 
 **Campagne de défauts injectés** (copie isolée, dépôt réel jamais écrit) : témoin sans défaut,
 code 0 ; **11 défauts tués sur 11**, aucun arrêté par une garde, aucun survivant, aucun tué par
@@ -332,6 +338,49 @@ régénérés depuis les relevés déjà produits, par une entrée `--from-listi
 l'opération soit reproductible et non faite à la main. La validation, elle, a été **relancée
 entièrement** : 87 contrôles, 0 écart.
 
+## 6 ter. Revue de code n° 39 (niveau high, M11B.3) : six constats, tous réels, tous corrigés
+
+Revue lancée sur la PR 66 après les deux décisions de code de M11B.3, comme l'exige la règle du
+projet. **Aucun constat ne met en cause un résultat de mesure** : les 87 contrôles, les huit
+balayages et la campagne sont inchangés. Deux constats portaient sur ce que le bilan **affirme**,
+quatre sur du code de validation ou de rapport.
+
+1. **Les deux SHA-256 de la section 4.4 étaient périmés** (*medium*). Ils citaient encore les
+   versions d'avant M11B.3 (`34959a2c…` et `05552a78…`) alors que M11B.3 a changé les deux
+   fichiers — la section 8 le disait, la section 4.4 non. Quiconque vérifiait le bilan par
+   empreinte, ce que la règle de traçabilité demande, tombait sur un désaccord **sur les deux
+   artefacts qui portent toute la validation**. Corrigé : `9f997ae2…` et `3c741c29…`, avec les
+   anciennes empreintes nommées comme telles.
+2. **Comptes de tests périmés** : la suite est à 3 154 et non 3 152, et le fichier aza compte
+   52 cas pour 50 fonctions, la ventilation omettant les tests ajoutés par M11B.3. Corrigé.
+3. **Une trace Python possible dans un script dont le contrat est « un écart nommé, jamais une
+   trace »** : `_rigid_ratio` rend `None` pour un aval coplanaire ou de moins de quatre atomes, et
+   le résumé le formatait en `%+.9f` (`TypeError`) ; un aval vide faisait lever `max` sur une
+   suite vide (`ValueError`). Latent, puisque tous les cas actuels ont un aval large, mais le
+   libellé de `_v1` existait déjà pour cette condition exacte. Corrigé : les deux cas sont dits
+   nommément, avec le même libellé que `_v1`.
+4. **V5 : `ca_c` est auto-référentiel, contrairement à ce que le commentaire affirmait.** La
+   valeur lue est celle que `PeptideBuilder` lit pour poser CA–C, donc une entrée abîmée de
+   `backbone_geometry.yaml` déplacerait les **deux** côtés sans qu'aucun écart paraisse — le mode
+   de défaillance même dont le commentaire se disait la garde. Seul `c_n` est un contrôle croisé
+   réel (posé d'après `aza_geometry.yaml`, comparé à `backbone_geometry.yaml`). Le commentaire
+   est corrigé et dit ce que `ca_c` établit vraiment : que la **règle** Q-M5.2.0-7 a été
+   appliquée, non que la valeur est juste.
+5. **V2 jugeait les charges formelles des atomes partants**, qui ne sont jamais posés dans la
+   chaîne et dont `expected` les écarte déjà : un template dont le groupe partant porte une charge
+   (l'OXT d'un acide déprotoné) aurait fait paraître un écart pour une charge que la structure
+   n'a jamais eu à représenter. Corrigé par le même filtre qu'`expected`.
+6. **Le nouveau `PASS` était invisible à la portée écrite au rapport.** `verdict_scope` tirait la
+   clé `portée` du seul compte `centres_jugés` ; un résidu couvert par un template ne compte pour
+   aucun centre, donc la portée aurait dit « aucun centre chiral à juger » sans nommer le résidu
+   aza, alors que la décision 2 exige que **la portée** nomme la garantie qui la soutient, et que
+   la règle du projet veut que le rapport soit jugé sur cette clé et **jamais sur le texte du
+   message**. Latent tant que `pepforge prepare` refuse l'aza (11C), mais c'est la clé même sur
+   laquelle le rapport se juge. Corrigé : la portée nomme le résidu couvert, l'absence de carbone
+   stéréogène déclaré, l'absence de signe de référence le cas échéant, et l'azote pyramidal non
+   jugé jusqu'à 11D ; les trois mentions sont lues dans les **détails** calculés par le contrôle.
+   Un test fige la portée dans les deux cas, avec et sans template.
+
 ## 7. Le paquet d'inspection (hors dépôt)
 
 `/mnt/project-files/etape-11/m11b/paquet-inspection/` : les `.pdb` des trois cas au **triplet
@@ -374,11 +423,19 @@ affiché retrouve celui que PepForge a mesuré, avant de s'en servir sur les deu
 **M11B.3**, dans une pull request séparée : `src/pepforge/pipeline/structure_checks.py`
 (extension de `structure.chirality`, argument `templates` optionnel),
 `src/pepforge/pipeline/build_checks.py` (`BuildOutput.templates()`, qui le lui passe),
-`tests/test_aza_substitution.py` (le test de D8 et celui de la garde d'inchangement),
-`validation/etape_11b_sweep.py` (mesure fine au millième et entrée `--refine`),
+`tests/test_aza_substitution.py` (le test de D8, celui de la garde d'inchangement et celui de la
+portée), `validation/etape_11b_sweep.py` (mesure fine au millième et entrée `--refine`),
 `validation/data/etape_11b_sweep.yaml`, `validation/data/etape_11b_expected.yaml` et
 `validation/results/etape_11b_substitution.yaml` (six verdicts de `structure.chirality` passés de
-`not_verified` à `pass`), plus les documents.
+`not_verified` à `pass`), plus les documents. La revue n° 39 y ajoute
+`src/pepforge/pipeline/preparation.py` (la portée écrite au rapport nomme le résidu couvert par un
+template) et `validation/etape_11b_substitution.py` (deux traces Python possibles remplacées par
+des écarts nommés, charges formelles des atomes partants écartées, commentaire de V5 corrigé).
+
+**Le périmètre de `src/` que M11B.3 touche**, pour qu'il ne soit pas sous-estimé : trois fichiers,
+`structure_checks.py`, `build_checks.py` et `preparation.py`. C'est du **code partagé** — c'est la
+raison même pour laquelle Firas a demandé que ce travail aille dans une pull request de code
+distincte de celle du bilan.
 
 **Les deux gardes de la décision 2, et ce que chacune établit vraiment.** La première — l'argument
 optionnel valant « aucun template », de sorte que tout comportement existant soit inchangé — est
@@ -395,7 +452,7 @@ dictionnaire vide) sur le même peptide et exige des résultats identiques, stat
   la boîte d'eau figée, qui sont hors dépôt. C'est un **sauté nommé**, jamais compté comme une
   preuve, et il reste dû le jour où ces trois éléments sont disponibles.
 
-Ce que la suite complète couvre à la place, et qui n'équivaut pas au module 10 : les **3 152**
+Ce que la suite complète couvre à la place, et qui n'équivaut pas au module 10 : les **3 154**
 tests réussis comprennent les tests de préparation de l'étape 10 qui passent par `BuildStage`, et
 donc par le même appel à `structure.chirality`. Les deux fichiers de résultat rejoués ont été
 remis dans leur état versionné, puisque la seule différence était leur provenance.
