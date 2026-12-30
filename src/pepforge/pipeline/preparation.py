@@ -377,7 +377,22 @@ def verdict_scope(result: CheckResult) -> str | None:
     if result.check_id == CHIRALITY and "centres_jugés" in details:
         centres = int(details["centres_jugés"])
         judged = NO_CENTRE_TO_JUDGE if centres == 0 else f"{centres} centre(s) jugé(s)"
-        return f"{judged} ; borne de planéité : {details['borne_de_planéité']}"
+        scope = f"{judged} ; borne de planéité : {details['borne_de_planéité']}"
+        # Depuis M11B.3, `chirality` peut juger un résidu couvert par un template déclaré, hors
+        # du CCD versionné. Ces résidus ne comptent pour aucun centre jugé, donc sans les lignes
+        # qui suivent la portée les passerait sous silence, alors que c'est elle, et non le texte
+        # du message, que le rapport donne à juger (revue de code de M11B.3). Les deux comptes
+        # sont lus dans les détails calculés par le contrôle, jamais dans son message.
+        covered = details.get("couverts_par_un_template", "aucun")
+        if covered != "aucun":
+            scope = f"{scope} ; {covered}"
+        without_reference = details.get("sans_signe_de_référence", "aucun")
+        if without_reference != "aucun":
+            scope = f"{scope} ; {without_reference}"
+        pyramidal = details.get("azote_pyramidal", "aucun template déclaré")
+        if pyramidal != "aucun template déclaré":
+            scope = f"{scope} ; {pyramidal}"
+        return scope
     return None
 
 

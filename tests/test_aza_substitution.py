@@ -408,6 +408,38 @@ def test_k_the_chirality_extension_leaves_every_existing_caller_unchanged() -> N
     assert "barrière d'inversion" in covered.details["azote_pyramidal"]
 
 
+def test_k_the_scope_names_the_template_covered_residue_not_only_the_message() -> None:
+    """La portée écrite au rapport nomme le résidu couvert par un template, et l'azote pyramidal.
+
+    Le rapport donne à juger la clé `portée`, jamais le texte du message (consigne de Firas du
+    23 décembre 2026). Or un résidu couvert par un template ne compte pour aucun centre jugé :
+    sans les lignes ajoutées en M11B.3, `verdict_scope` l'aurait passé sous silence et le `PASS`
+    se serait lu comme un `PASS` ordinaire. Constat de la revue de code de M11B.3.
+    """
+    from pepforge.pipeline.preparation import verdict_scope
+    from pepforge.pipeline.structure_checks import chirality
+
+    output, _ = _build(_config("Ac-GGG-NH2", "GLY2"))
+    residues = output.residues()
+
+    covered = chirality(residues, templates=output.templates())
+    scope = verdict_scope(covered)
+    assert scope is not None
+    # Ce que la portée doit dire : qu'un résidu est couvert, sans carbone stéréogène déclaré, et
+    # que l'azote pyramidal reste non jugé jusqu'à 11D.
+    assert "AZAL" in scope
+    assert "aucun carbone stéréogène déclaré" in scope
+    assert "barrière d'inversion" in scope
+    assert "borne de planéité" in scope
+
+    # Sans template, la portée est exactement celle d'avant M11B.3 : aucune de ces mentions.
+    bare_scope = verdict_scope(chirality(residues))
+    assert bare_scope is not None
+    assert "AZAL" not in bare_scope
+    assert "carbone stéréogène" not in bare_scope
+    assert "borne de planéité" in bare_scope
+
+
 def test_k_the_four_controls_are_out_of_the_module_four_catalogue() -> None:
     """Hors catalogue jusqu'à 11C : aucun `checklist_item`, et la portée le dit à chaque fois."""
     from pepforge.checks.levels import CONTROLS

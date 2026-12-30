@@ -413,7 +413,11 @@ def _v2(case: Case, position: int, built: Built) -> list[Gap]:
         gaps.append(
             Gap("V2 atomes partants", case.name, f"atome(s) partant(s) posé(s) : {sorted(present)}")
         )
-    charges = {atom.name: atom.formal_charge for atom in template.atoms}
+    # Les atomes partants sont exclus, comme ils le sont d'`expected` : ils ne sont jamais posés
+    # dans la chaîne, donc une charge formelle portée par un groupe partant (l'OXT d'un acide
+    # déprotoné, par exemple) ferait paraître un écart pour une charge que la structure n'a
+    # jamais eu à représenter (revue de code de M11B.3).
+    charges = {atom.name: atom.formal_charge for atom in template.atoms if atom.name not in leaving}
     non_zero = {name: value for name, value in charges.items() if value}
     if non_zero:
         gaps.append(
@@ -561,8 +565,17 @@ def _v5(case: Case, measured: dict[str, Any]) -> tuple[list[Gap], dict[str, Any]
     # Les deux valeurs publiées sont lues **hors de `aza_geometry.yaml`**, dans les fichiers de
     # données que l'étape 11B ne possède pas : sinon V5 comparerait la valeur posée à la copie
     # que la construction a elle-même employée, et une valeur abîmée dans le fichier de 11B
-    # déplacerait les deux côtés de la comparaison sans qu'aucun écart paraisse. C'est la seule
-    # comparaison de l'étape qui ait une référence extérieure, et elle doit la lire là.
+    # déplacerait les deux côtés de la comparaison sans qu'aucun écart paraisse.
+    #
+    # Les deux termes n'ont pas la même force, et il faut le dire (revue de code de M11B.3) :
+    #   — `c_n` est le SEUL contrôle croisé réel de l'étape. Il est posé d'après
+    #     `aza_geometry.yaml` et comparé à `backbone_geometry.yaml`, donc une valeur abîmée dans
+    #     l'un des deux fichiers fait paraître un écart.
+    #   — `ca_c` est **auto-référentiel** : la valeur lue ici est exactement celle que
+    #     `PeptideBuilder` lit pour poser CA–C (`build/peptide_builder.py`), donc une entrée
+    #     abîmée de `backbone_geometry.yaml` déplacerait les deux côtés sans écart. Il n'établit
+    #     pas la valeur ; il établit seulement que la **règle** Q-M5.2.0-7 a bien été appliquée au
+    #     résidu aza, c'est-à-dire que la colonne employée est celle qui est déclarée.
     backbone = load_backbone_geometry()
     c_n = backbone.junction_value("c_n", backbone.rules["terminal_cap_junction_class"])
     ca_c = backbone.internal_value("ca_c", backbone.rules["ca_c"])
@@ -816,6 +829,14 @@ def _inspection_lines(
             for a in reference.output.built.structure.atoms
         }
         downstream = sorted(key for key in ref_atoms if key[0] > position and key in points)
+        if not downstream:
+            # Aucun atome en aval : il n'y a rien à comparer. Dit nommément, jamais par une
+            # ValueError de `max` sur une suite vide (le script ne rend que des écarts nommés).
+            lines.append(
+                "   4. aval contre la construction de référence : aucun atome en aval du résidu "
+                "substitué, aucune comparaison possible — non vérifié, jamais réussi"
+            )
+            return lines
         shifts = [_distance(points[key], ref_atoms[key]) for key in downstream]
         worst = max(zip(shifts, downstream, strict=True))
         rmsd = math.sqrt(sum(s * s for s in shifts) / len(shifts))
@@ -827,10 +848,19 @@ def _inspection_lines(
             f"déplacement maximal {worst[0]:.3f} Å sur {worst[1][0]}:{worst[1][1]}, "
             f"RMSD {rmsd:.3f} Å, sans superposition"
         )
-        lines.append(
-            f"      det(H)/det(C) = {ratio:+.9f} (attendu +1 à {floor:.2e} près) : déplacement "
-            "rigide PROPRE, aucune réflexion"
-        )
+        if ratio is None:
+            # Même condition que `_v1` (aval coplanaire ou moins de quatre atomes), et même
+            # libellé : `_rigid_ratio` rend `None`, qu'aucun format `%f` ne saurait écrire.
+            lines.append(
+                "      det(H)/det(C) : aval coplanaire ou de moins de quatre atomes — les deux "
+                "déterminants s'annulent et aucun signe ne distingue une réflexion d'un "
+                "déplacement propre ; non vérifié, jamais réussi"
+            )
+        else:
+            lines.append(
+                f"      det(H)/det(C) = {ratio:+.9f} (attendu +1 à {floor:.2e} près) : déplacement "
+                "rigide PROPRE, aucune réflexion"
+            )
     else:
         lines.append(
             f"   4. aval : construction de référence REFUSÉE ({reference.refusal}), aucune "
