@@ -7,9 +7,22 @@ compris.
 
 *Ce bilan est écrit contre l'état final de l'étape, M11B.3 comprise, sur l'ordre de Firas du
 30 décembre 2026 : « le bilan sera ainsi écrit UNE fois, contre l'état final, au lieu d'être
-périmé le lendemain. » Les deux changements de code de M11B.3 — l'extension de
-`structure.chirality` et le test de D8 — sont dans une **pull request séparée** de celle de ce
-bilan, parce qu'ils touchent du code partagé.*
+périmé le lendemain. »*
+
+> **La pull request de code séparée n'a PAS pu être ouverte, et il faut le dire avant tout le
+> reste.** Firas a demandé que les deux changements de code de M11B.3 — l'extension de
+> `structure.chirality` et le test de D8 — aillent dans une pull request distincte de celle du
+> bilan, parce qu'ils touchent du code partagé. **Ce n'est pas faisable ici**, pour une raison
+> mesurée et non supposée : le code de M11B.3 modifie `validation/etape_11b_sweep.py` et
+> `validation/etape_11b_substitution.py`, qui **n'existent pas sur `main`** — ils sont introduits
+> par M11B.2, dans la PR #66, encore non fusionnée (`git cat-file -e origin/main:validation/etape_11b_sweep.py`
+> échoue). Une pull request de code ouverte contre `main` ne tiendrait donc pas debout toute
+> seule, et la branche de travail autorisée est unique. **Ce qui a été fait à la place** : les
+> commits sont séparés, le code d'un côté et le bilan de l'autre (`5febf1b` et `1a5aff8` pour le
+> code, `a3cf54e` et `ba6abd9` pour les documents), de sorte que le code se relise seul, dans la
+> même PR #66. Le choix revient à Firas : si la PR de code séparée lui importe davantage que le
+> fait qu'elle soit autoportante, il lui suffit de fusionner la PR #66 d'abord, ou de dire quelle
+> branche ouvrir.
 
 ## Portée exacte de ce que l'étape établit
 
@@ -59,8 +72,10 @@ de l'étape 11A. Cinq phrases, chacune une borne :
 dépôt, PR #64), M11B.1 (code, PR #65, fusionnée le 30 décembre 2026 → `main`
 `b2655981e66fef1ff0470cfed6aac8671277d31c`), M11B.2 (validation, campagne, paquet d'inspection,
 ce bilan), M11B.3 (extension de `structure.chirality`, test de D8, cause de l'écart
-0,58 / 0,59 — **PR de code à part**, sur l'ordre de Firas du 30 décembre 2026 : « ces deux
-changements touchent du code partagé, donc ils ne vont pas dans une PR de bilan »).
+0,58 / 0,59). Firas avait demandé pour M11B.3 une **PR de code à part** (« ces deux changements
+touchent du code partagé, donc ils ne vont pas dans une PR de bilan ») : elle n'a pas pu être
+ouverte, le code de M11B.3 modifiant des fichiers que M11B.2 introduit et qui ne sont pas encore
+sur `main` ; ce sont des **commits** séparés dans la PR #66. Voir l'encadré en tête de ce bilan.
 
 ## 2. Fonctionnalités
 
@@ -420,7 +435,8 @@ affiché retrouve celui que PepForge a mesuré, avant de s'en servir sur les deu
 (exigence 6) : nouvelle empreinte
 `9183407bf0519750c14966702d7e3b6f899763cc5e3e256a08f474624f2fbda2`.
 
-**M11B.3**, dans une pull request séparée : `src/pepforge/pipeline/structure_checks.py`
+**M11B.3**, dans des commits séparés de ceux du bilan (la PR de code à part n'a pas pu être
+ouverte, voir l'encadré en tête) : `src/pepforge/pipeline/structure_checks.py`
 (extension de `structure.chirality`, argument `templates` optionnel),
 `src/pepforge/pipeline/build_checks.py` (`BuildOutput.templates()`, qui le lui passe),
 `tests/test_aza_substitution.py` (le test de D8, celui de la garde d'inchangement et celui de la
