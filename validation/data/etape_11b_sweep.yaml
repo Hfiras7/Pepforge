@@ -1,0 +1,294 @@
+critère: 'un triplet dégage quand structure.clashes_intrachain rend PASS sur le peptide
+  entier : aucun chevauchement sérieux (≥ 0,4 Å) sur toutes les paires jugées du peptide,
+  et non sur les seules cinq paires du résidu aza ; une construction refusée ne dégage
+  pas'
+pas_de_la_grille_deg: 10.0
+domaine: '[-180, 180)'
+valeurs_par_torsion: 36
+ordre_de_parcours: θ₁ externe, puis θ₂, puis θ₃ ; chacune croissante depuis −180°
+règle_de_choix: parmi les triplets qui dégagent, celui dont le pire chevauchement
+  jugé est le plus petit (plus grande marge sous 0,4 Å) ; à égalité exacte, le premier
+  dans l'ordre de parcours
+sans_valeur_de_preuve: 'choisir le triplet pour que structure.clashes_intrachain rende
+  PASS prive ce contrôle de toute valeur de preuve sur le résidu : il n''établit plus
+  que la cohérence interne de la déclaration. La préférence conformationnelle de l''aza-β³
+  se mesure à l''étape 11D.'
+balayages:
+- cas: P2
+  séquence: Ac-GGG-NH2
+  substitution: GLY2 → AZAL
+  conformation: extended
+  rotamères: ccd_ideal
+  raison_de_la_conformation: 'aucune chaîne latérale α : la forme étendue se construit'
+  invertomère: negative
+  triplets_balayés: 46656
+  triplets_qui_dégagent: 5500
+  triplets_en_chevauchement_sérieux: 29647
+  triplets_refusés_avant_tout_jugement: 11509
+  motifs_de_refus:
+    covalent_contact_possible: 11509
+  autres_statuts: aucun
+  triplet_retenu:
+  - 90.0
+  - -120.0
+  - -180.0
+  pire_chevauchement_du_triplet_retenu: 0.05
+  pire_paire_du_triplet_retenu: 'A:GLY3:O–A:GLY3:H : 0.05 Å (d 2.35 Å, 4 liaisons,
+    liaison H jugée au-delà de 0.6 Å)'
+  marge_sous_la_borne: 0.35
+  tout_anti:
+    torsions:
+    - 180.0
+    - 180.0
+    - 180.0
+    statut: hors de la grille balayée
+  sans_valeur_de_preuve: 'choisir le triplet pour que structure.clashes_intrachain
+    rende PASS prive ce contrôle de toute valeur de preuve sur le résidu : il n''établit
+    plus que la cohérence interne de la déclaration. La préférence conformationnelle
+    de l''aza-β³ se mesure à l''étape 11D.'
+  durée_s: 230.8
+- cas: P2
+  séquence: Ac-GGG-NH2
+  substitution: GLY2 → AZAL
+  conformation: extended
+  rotamères: ccd_ideal
+  raison_de_la_conformation: 'aucune chaîne latérale α : la forme étendue se construit'
+  invertomère: positive
+  triplets_balayés: 46656
+  triplets_qui_dégagent: 5500
+  triplets_en_chevauchement_sérieux: 29647
+  triplets_refusés_avant_tout_jugement: 11509
+  motifs_de_refus:
+    covalent_contact_possible: 11509
+  autres_statuts: aucun
+  triplet_retenu:
+  - -160.0
+  - 50.0
+  - -150.0
+  pire_chevauchement_du_triplet_retenu: 0.05
+  pire_paire_du_triplet_retenu: 'A:GLY1:C–A:AZAL2:HB2 : 0.05 Å (d 2.82 Å, 4 liaisons)'
+  marge_sous_la_borne: 0.35
+  tout_anti:
+    torsions:
+    - 180.0
+    - 180.0
+    - 180.0
+    statut: hors de la grille balayée
+  sans_valeur_de_preuve: 'choisir le triplet pour que structure.clashes_intrachain
+    rende PASS prive ce contrôle de toute valeur de preuve sur le résidu : il n''établit
+    plus que la cohérence interne de la déclaration. La préférence conformationnelle
+    de l''aza-β³ se mesure à l''étape 11D.'
+  durée_s: 211.1
+- cas: P4
+  séquence: Ac-RGDS-NH2
+  substitution: GLY2 → AZAL
+  conformation: alpha_helix
+  rotamères: ccd_ideal
+  raison_de_la_conformation: 'la forme étendue est hors d''atteinte, et la substitution
+    n''y est pour rien : le peptide TOUT STANDARD est refusé de la même façon (exigence
+    2, mesurée)'
+  invertomère: negative
+  triplets_balayés: 46656
+  triplets_qui_dégagent: 3187
+  triplets_en_chevauchement_sérieux: 21682
+  triplets_refusés_avant_tout_jugement: 21787
+  motifs_de_refus:
+    covalent_contact_possible: 21787
+  autres_statuts: aucun
+  triplet_retenu:
+  - 70.0
+  - -170.0
+  - -120.0
+  pire_chevauchement_du_triplet_retenu: 0.26
+  pire_paire_du_triplet_retenu: 'A:ARG1:HG2–A:AZAL2:N : 0.26 Å (d 2.46 Å, > 4 liaisons)'
+  marge_sous_la_borne: 0.14
+  tout_anti:
+    torsions:
+    - 180.0
+    - 180.0
+    - 180.0
+    statut: hors de la grille balayée
+  sans_valeur_de_preuve: 'choisir le triplet pour que structure.clashes_intrachain
+    rende PASS prive ce contrôle de toute valeur de preuve sur le résidu : il n''établit
+    plus que la cohérence interne de la déclaration. La préférence conformationnelle
+    de l''aza-β³ se mesure à l''étape 11D.'
+  durée_s: 491.2
+- cas: P4
+  séquence: Ac-RGDS-NH2
+  substitution: GLY2 → AZAL
+  conformation: alpha_helix
+  rotamères: ccd_ideal
+  raison_de_la_conformation: 'la forme étendue est hors d''atteinte, et la substitution
+    n''y est pour rien : le peptide TOUT STANDARD est refusé de la même façon (exigence
+    2, mesurée)'
+  invertomère: positive
+  triplets_balayés: 46656
+  triplets_qui_dégagent: 3274
+  triplets_en_chevauchement_sérieux: 21961
+  triplets_refusés_avant_tout_jugement: 21421
+  motifs_de_refus:
+    covalent_contact_possible: 21421
+  autres_statuts: aucun
+  triplet_retenu:
+  - -170.0
+  - 50.0
+  - 70.0
+  pire_chevauchement_du_triplet_retenu: 0.26
+  pire_paire_du_triplet_retenu: 'A:ARG1:HG2–A:AZAL2:N : 0.26 Å (d 2.46 Å, > 4 liaisons)'
+  marge_sous_la_borne: 0.14
+  tout_anti:
+    torsions:
+    - 180.0
+    - 180.0
+    - 180.0
+    statut: hors de la grille balayée
+  sans_valeur_de_preuve: 'choisir le triplet pour que structure.clashes_intrachain
+    rende PASS prive ce contrôle de toute valeur de preuve sur le résidu : il n''établit
+    plus que la cohérence interne de la déclaration. La préférence conformationnelle
+    de l''aza-β³ se mesure à l''étape 11D.'
+  durée_s: 512.3
+- cas: P6
+  séquence: Ac-RGDS-NH2
+  substitution: ASP3 → AZAL
+  conformation: alpha_helix
+  rotamères: ccd_ideal
+  raison_de_la_conformation: 'la forme étendue se construit (la substitution retire
+    l''Asp, donc l''OD1 du contact qui refuse le peptide tout standard), mais AUCUN
+    de ses 46 656 triplets ne dégage, et la cause n''est pas la substitution : voir
+    P6E'
+  invertomère: negative
+  triplets_balayés: 46656
+  triplets_qui_dégagent: 4881
+  triplets_en_chevauchement_sérieux: 23384
+  triplets_refusés_avant_tout_jugement: 18391
+  motifs_de_refus:
+    covalent_contact_possible: 18391
+  autres_statuts: aucun
+  triplet_retenu:
+  - 60.0
+  - -110.0
+  - -180.0
+  pire_chevauchement_du_triplet_retenu: 0.27
+  pire_paire_du_triplet_retenu: 'A:GLY2:C–A:AZAL3:HA2 : 0.27 Å (d 2.60 Å, 4 liaisons)'
+  marge_sous_la_borne: 0.13
+  tout_anti:
+    torsions:
+    - 180.0
+    - 180.0
+    - 180.0
+    statut: hors de la grille balayée
+  sans_valeur_de_preuve: 'choisir le triplet pour que structure.clashes_intrachain
+    rende PASS prive ce contrôle de toute valeur de preuve sur le résidu : il n''établit
+    plus que la cohérence interne de la déclaration. La préférence conformationnelle
+    de l''aza-β³ se mesure à l''étape 11D.'
+  durée_s: 467.0
+- cas: P6
+  séquence: Ac-RGDS-NH2
+  substitution: ASP3 → AZAL
+  conformation: alpha_helix
+  rotamères: ccd_ideal
+  raison_de_la_conformation: 'la forme étendue se construit (la substitution retire
+    l''Asp, donc l''OD1 du contact qui refuse le peptide tout standard), mais AUCUN
+    de ses 46 656 triplets ne dégage, et la cause n''est pas la substitution : voir
+    P6E'
+  invertomère: positive
+  triplets_balayés: 46656
+  triplets_qui_dégagent: 3144
+  triplets_en_chevauchement_sérieux: 25283
+  triplets_refusés_avant_tout_jugement: 18229
+  motifs_de_refus:
+    covalent_contact_possible: 18229
+  autres_statuts: aucun
+  triplet_retenu:
+  - -170.0
+  - 90.0
+  - 20.0
+  pire_chevauchement_du_triplet_retenu: 0.27
+  pire_paire_du_triplet_retenu: 'A:ARG1:HG2–A:GLY2:N : 0.27 Å (d 2.45 Å, > 4 liaisons)'
+  marge_sous_la_borne: 0.13
+  tout_anti:
+    torsions:
+    - 180.0
+    - 180.0
+    - 180.0
+    statut: hors de la grille balayée
+  sans_valeur_de_preuve: 'choisir le triplet pour que structure.clashes_intrachain
+    rende PASS prive ce contrôle de toute valeur de preuve sur le résidu : il n''établit
+    plus que la cohérence interne de la déclaration. La préférence conformationnelle
+    de l''aza-β³ se mesure à l''étape 11D.'
+  durée_s: 428.0
+- cas: P6E
+  séquence: Ac-RGDS-NH2
+  substitution: ASP3 → AZAL
+  conformation: extended
+  rotamères: ccd_ideal
+  raison_de_la_conformation: 'la substitution retire l''Asp, donc l''OD1 du contact
+    qui refuse le peptide tout standard en forme étendue : ce cas-là se construit'
+  invertomère: negative
+  triplets_balayés: 46656
+  triplets_qui_dégagent: 0
+  triplets_en_chevauchement_sérieux: 35105
+  triplets_refusés_avant_tout_jugement: 11551
+  motifs_de_refus:
+    covalent_contact_possible: 11551
+  autres_statuts: aucun
+  triplet_retenu: null
+  pire_chevauchement_du_triplet_retenu: null
+  pire_paire_du_triplet_retenu: ''
+  marge_sous_la_borne: null
+  tout_anti:
+    torsions:
+    - 180.0
+    - 180.0
+    - 180.0
+    statut: hors de la grille balayée
+  sans_valeur_de_preuve: 'choisir le triplet pour que structure.clashes_intrachain
+    rende PASS prive ce contrôle de toute valeur de preuve sur le résidu : il n''établit
+    plus que la cohérence interne de la déclaration. La préférence conformationnelle
+    de l''aza-β³ se mesure à l''étape 11D.'
+  durée_s: 573.7
+  renommage: 'Mesure du 30 décembre 2026, conservée telle quelle. Le cas a été RENOMMÉ
+    P6E après la mesure, P6 passant en hélice α : les fichiers de balayage et l''en-tête
+    qu''ils portent disent encore « P6 », et ils n''ont pas été réécrits pour que
+    la mesure reste celle qui a été faite.'
+- cas: P6E
+  séquence: Ac-RGDS-NH2
+  substitution: ASP3 → AZAL
+  conformation: extended
+  rotamères: ccd_ideal
+  raison_de_la_conformation: 'la substitution retire l''Asp, donc l''OD1 du contact
+    qui refuse le peptide tout standard en forme étendue : ce cas-là se construit'
+  invertomère: positive
+  triplets_balayés: 46656
+  triplets_qui_dégagent: 0
+  triplets_en_chevauchement_sérieux: 35105
+  triplets_refusés_avant_tout_jugement: 11551
+  motifs_de_refus:
+    covalent_contact_possible: 11551
+  autres_statuts: aucun
+  triplet_retenu: null
+  pire_chevauchement_du_triplet_retenu: null
+  pire_paire_du_triplet_retenu: ''
+  marge_sous_la_borne: null
+  tout_anti:
+    torsions:
+    - 180.0
+    - 180.0
+    - 180.0
+    statut: hors de la grille balayée
+  sans_valeur_de_preuve: 'choisir le triplet pour que structure.clashes_intrachain
+    rende PASS prive ce contrôle de toute valeur de preuve sur le résidu : il n''établit
+    plus que la cohérence interne de la déclaration. La préférence conformationnelle
+    de l''aza-β³ se mesure à l''étape 11D.'
+  durée_s: 667.9
+  renommage: 'Mesure du 30 décembre 2026, conservée telle quelle. Le cas a été RENOMMÉ
+    P6E après la mesure, P6 passant en hélice α : les fichiers de balayage et l''en-tête
+    qu''ils portent disent encore « P6 », et ils n''ont pas été réécrits pour que
+    la mesure reste celle qui a été faite.'
+invertomère_déclaré: 'positive pour les trois cas : c''est la première valeur d''INVERTOMERS,
+  et aucun contrôle de PepForge ne distingue les deux invertomères (décision 3 du
+  30 décembre 2026 : ils sont images exacts l''un de l''autre par le plan N–NX–CA,
+  donc toute grandeur interne au résidu leur est identique). Les deux sont balayés
+  et rapportés parce que le reste du peptide, lui, n''est pas symétrique de ce plan
+  : les comptes diffèrent (P6 en hélice : 3 144 contre 4 881), et c''est la mesure
+  qui le montre.'

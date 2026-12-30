@@ -1,0 +1,281 @@
+table_attendue: validation/data/etape_11b_expected.yaml
+empreinte_de_la_table: 34959a2ca9a65906eb502b988e978cb2e5c9f8e5f348a22b5c2c35faf60d8667
+contrôles: 87
+écarts: 0
+cas:
+- cas: P2
+  séquence: Ac-GGG-NH2
+  substitution: GLY2 → AZAL
+  conformation: extended
+  rotamères: ccd_ideal
+  invertomère: positive
+  triplet_retenu:
+  - -160.0
+  - 50.0
+  - -150.0
+  verdicts_au_triplet_retenu:
+    structure.missing_heavy_atoms: not_verified
+    structure.terminal_caps: pass
+    structure.chirality: not_verified
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+    structure.upstream_unchanged: pass
+    structure.substituted_residue_as_declared: pass
+    structure.downstream_rigid_body: pass
+    geometry.aza_junction: not_verified
+  verdicts_tout_anti:
+    structure.missing_heavy_atoms: not_verified
+    structure.terminal_caps: pass
+    structure.chirality: not_verified
+    structure.hydrogens: pass
+    structure.clashes_intrachain: fail
+    structure.upstream_unchanged: pass
+    structure.substituted_residue_as_declared: pass
+    structure.downstream_rigid_body: pass
+    geometry.aza_junction: not_verified
+  V3_grandeurs:
+    c_n:
+      déclaré: 1.336
+      posé: 1.336
+      relu: 1.336009
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 9.356e-06
+      tolérance: 0.0017320508075688772
+    n_nx:
+      déclaré: 1.413
+      posé: 1.413
+      relu: 1.413232
+      écart_posé_déclaré: -0.0
+      écart_relu_posé: 0.000231757
+      tolérance: 0.0017320508075688772
+    ca_c:
+      déclaré: 1.525
+      posé: 1.525
+      relu: 1.525402
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.000402242
+      tolérance: 0.0017320508075688772
+    θ₁:
+      déclaré: -160.0
+      posé: -160.0
+      relu: -160.014598
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: -0.014597803
+      tolérance: 0.15
+    θ₂:
+      déclaré: 50.0
+      posé: 50.0
+      relu: 50.011833
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.011833266
+      tolérance: 0.15
+    θ₃:
+      déclaré: -150.0
+      posé: -150.0
+      relu: -150.033555
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: -0.033555415
+      tolérance: 0.15
+  V5_jonctions:
+    c_n:
+      publié: 1.336
+      σ: 0.023
+      posé: 1.336
+      écart: 0.0
+      écart_en_σ: 0.0
+      source: Engh et Huber 2001, Tableau 18.3.2.3, colonne « Peptide » (1 165 fragments),
+        International Tables for Crystallography Vol. F, ch. 18.3 (éd. 2006, p. 384).
+    ca_c:
+      publié: 1.525
+      σ: 0.026
+      posé: 1.525
+      écart: 0.0
+      écart_en_σ: 0.0
+      source: 'Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Peptide (1165) ». (règle
+        Q-M5.2.0-7 : la même colonne pour tous les résidus, aza compris ; classe «
+        general » de backbone_geometry.yaml)'
+  écarts: aucun
+- cas: P4
+  séquence: Ac-RGDS-NH2
+  substitution: GLY2 → AZAL
+  conformation: alpha_helix
+  rotamères: ccd_ideal
+  invertomère: positive
+  triplet_retenu:
+  - -170.0
+  - 50.0
+  - 70.0
+  verdicts_au_triplet_retenu:
+    structure.missing_heavy_atoms: not_verified
+    structure.terminal_caps: pass
+    structure.chirality: not_verified
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+    structure.upstream_unchanged: pass
+    structure.substituted_residue_as_declared: pass
+    structure.downstream_rigid_body: pass
+    geometry.aza_junction: not_verified
+  verdicts_tout_anti:
+    structure.missing_heavy_atoms: not_verified
+    structure.terminal_caps: pass
+    structure.chirality: not_verified
+    structure.hydrogens: pass
+    structure.clashes_intrachain: fail
+    structure.upstream_unchanged: pass
+    structure.substituted_residue_as_declared: pass
+    structure.downstream_rigid_body: pass
+    geometry.aza_junction: not_verified
+  V3_grandeurs:
+    c_n:
+      déclaré: 1.336
+      posé: 1.336
+      relu: 1.336149
+      écart_posé_déclaré: -0.0
+      écart_relu_posé: 0.000148944
+      tolérance: 0.0017320508075688772
+    n_nx:
+      déclaré: 1.413
+      posé: 1.413
+      relu: 1.41363
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.000629725
+      tolérance: 0.0017320508075688772
+    ca_c:
+      déclaré: 1.525
+      posé: 1.525
+      relu: 1.525176
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.000175728
+      tolérance: 0.0017320508075688772
+    θ₁:
+      déclaré: -170.0
+      posé: -170.0
+      relu: -169.986641
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.013359355
+      tolérance: 0.15
+    θ₂:
+      déclaré: 50.0
+      posé: 50.0
+      relu: 50.007417
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.00741705
+      tolérance: 0.15
+    θ₃:
+      déclaré: 70.0
+      posé: 70.0
+      relu: 70.054983
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.05498317
+      tolérance: 0.15
+  V5_jonctions:
+    c_n:
+      publié: 1.336
+      σ: 0.023
+      posé: 1.336
+      écart: 0.0
+      écart_en_σ: 0.0
+      source: Engh et Huber 2001, Tableau 18.3.2.3, colonne « Peptide » (1 165 fragments),
+        International Tables for Crystallography Vol. F, ch. 18.3 (éd. 2006, p. 384).
+    ca_c:
+      publié: 1.525
+      σ: 0.026
+      posé: 1.525
+      écart: 0.0
+      écart_en_σ: 0.0
+      source: 'Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Peptide (1165) ». (règle
+        Q-M5.2.0-7 : la même colonne pour tous les résidus, aza compris ; classe «
+        general » de backbone_geometry.yaml)'
+  écarts: aucun
+- cas: P6
+  séquence: Ac-RGDS-NH2
+  substitution: ASP3 → AZAL
+  conformation: alpha_helix
+  rotamères: ccd_ideal
+  invertomère: positive
+  triplet_retenu:
+  - -170.0
+  - 90.0
+  - 20.0
+  verdicts_au_triplet_retenu:
+    structure.missing_heavy_atoms: not_verified
+    structure.terminal_caps: pass
+    structure.chirality: not_verified
+    structure.hydrogens: pass
+    structure.clashes_intrachain: pass
+    structure.upstream_unchanged: pass
+    structure.substituted_residue_as_declared: pass
+    structure.downstream_rigid_body: pass
+    geometry.aza_junction: not_verified
+  verdicts_tout_anti:
+    structure.missing_heavy_atoms: not_verified
+    structure.terminal_caps: pass
+    structure.chirality: not_verified
+    structure.hydrogens: pass
+    structure.clashes_intrachain: fail
+    structure.upstream_unchanged: pass
+    structure.substituted_residue_as_declared: pass
+    structure.downstream_rigid_body: pass
+    geometry.aza_junction: not_verified
+  V3_grandeurs:
+    c_n:
+      déclaré: 1.336
+      posé: 1.336
+      relu: 1.336158
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.000157551
+      tolérance: 0.0017320508075688772
+    n_nx:
+      déclaré: 1.413
+      posé: 1.413
+      relu: 1.412982
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: -1.8047e-05
+      tolérance: 0.0017320508075688772
+    ca_c:
+      déclaré: 1.525
+      posé: 1.525
+      relu: 1.525645
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.000644782
+      tolérance: 0.0017320508075688772
+    θ₁:
+      déclaré: -170.0
+      posé: -170.0
+      relu: -169.992607
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.007392743
+      tolérance: 0.15
+    θ₂:
+      déclaré: 90.0
+      posé: 90.0
+      relu: 90.021273
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: 0.021272572
+      tolérance: 0.15
+    θ₃:
+      déclaré: 20.0
+      posé: 20.0
+      relu: 19.982015
+      écart_posé_déclaré: 0.0
+      écart_relu_posé: -0.017985174
+      tolérance: 0.15
+  V5_jonctions:
+    c_n:
+      publié: 1.336
+      σ: 0.023
+      posé: 1.336
+      écart: 0.0
+      écart_en_σ: 0.0
+      source: Engh et Huber 2001, Tableau 18.3.2.3, colonne « Peptide » (1 165 fragments),
+        International Tables for Crystallography Vol. F, ch. 18.3 (éd. 2006, p. 384).
+    ca_c:
+      publié: 1.525
+      σ: 0.026
+      posé: 1.525
+      écart: 0.0
+      écart_en_σ: 0.0
+      source: 'Tableau 18.3.2.3 (éd. 2012, p. 482), colonne « Peptide (1165) ». (règle
+        Q-M5.2.0-7 : la même colonne pour tous les résidus, aza compris ; classe «
+        general » de backbone_geometry.yaml)'
+  écarts: aucun

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 
-from pepforge.build.aza import AzaResidue, three_torsions
+from pepforge.build.aza import TORSION_NAMES, AzaResidue, three_torsions
 from pepforge.config import BuildSpec
 from pepforge.core.peptide import Peptide, Residue
 from pepforge.exceptions import ConfigurationError
@@ -141,5 +141,13 @@ def substitute_aza_residues(peptide: Peptide, spec: BuildSpec, journal: Journal)
             template_label=residue.template.label,
             net_charge_of_template=residue.template.net_charge,
             grafted_charge=residue.template.grafted_charge,
+            # Les paramètres de l'opération, et non seulement son objet (règle de code 4 :
+            # « quoi, pourquoi, avec quels paramètres »). Sans eux, un lecteur du journal ne
+            # peut pas voir quelle conformation du résidu aza a été construite, alors que c'est
+            # elle qui décide du verdict stérique (décision de Firas du 30 décembre 2026,
+            # exigence 1). La configuration les porte déjà, donc la relance par le seul
+            # fichier de configuration n'était pas en cause : c'est la lisibilité du journal.
+            **{name: value for name, value in zip(TORSION_NAMES, residue.torsions, strict=True)},
+            invertomer=residue.invertomer,
         )
     return out

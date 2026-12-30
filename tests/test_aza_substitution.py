@@ -33,9 +33,15 @@ from pepforge.build.peptide_builder import (
 )
 from pepforge.checks.base import Status, run_checks
 from pepforge.config import BuildSpec, PrepConfig
-from pepforge.exceptions import BuildRefusedError, ConfigurationError, ReferenceDataError
+from pepforge.core.peptide import Link, LinkKind, Modification
+from pepforge.exceptions import (
+    BuildRefusedError,
+    ConfigurationError,
+    PeptideModelError,
+    ReferenceDataError,
+)
 from pepforge.io.aza_templates import available_aza_codes, aza_template
-from pepforge.io.sequence import SequenceNotation
+from pepforge.io.sequence import SequenceNotation, parse_sequence
 from pepforge.pipeline.aza_checks import (
     AZA_CHECKS,
     AZA_JUNCTION,
@@ -47,9 +53,11 @@ from pepforge.pipeline.aza_checks import (
     pairwise_deviation,
     rigid_motion,
 )
+from pepforge.pipeline.aza_substitution import substitute_aza_residues
 from pepforge.pipeline.build_checks import BuildInput, BuildStage, build_checks_for
 from pepforge.pipeline.stage import StageContext
 from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+from pepforge.report import Journal
 from pepforge.residues import aza_geometry as aza_module
 from pepforge.residues.aza_geometry import (
     FIRST_HAND,
@@ -885,3 +893,64 @@ def test_u_the_judged_omega_is_the_one_the_caller_passes() -> None:
     omega = next(term for term in terms if term.name == "omega")
     assert (omega.expected, omega.origin) == (170.0, "source de test")
     assert omega.kind == "dihedral"
+
+
+# --- U : le journal de la substitution ----------------------------------------
+
+
+def test_u_the_journal_records_the_three_torsions_and_the_invertomer() -> None:
+    """Les paramètres de l'opération sont au journal, pas seulement son objet.
+
+    Exigence 1 de Firas du 30 décembre 2026 : l'entrée `substitute_residue` n'enregistrait ni
+    les trois torsions ni l'invertomère, alors que ce sont eux qui décident de la conformation
+    construite et donc du verdict stérique. Ce test échoue si l'un d'eux manque.
+    """
+    torsions = (-150.0, 70.0, 175.0)
+    config = _config("Ac-GAG-NH2", "ALA2", torsions=torsions, invertomer=INVERTOMER_NEGATIVE)
+    notation = SequenceNotation(config.sequence_notation or "")
+    context = StageContext(config=config, workdir=pathlib.Path(tempfile.mkdtemp()))
+    SequenceInputStage(notation).run(config.sequence or "", context)
+    entry = next(e for e in context.journal.entries if e.action == "substitute_residue")
+    for name, value in zip(TORSION_NAMES, torsions, strict=True):
+        assert name in entry.parameters, f"torsion {name} absente du journal"
+        assert entry.parameters[name] == value
+    assert entry.parameters["invertomer"] == INVERTOMER_NEGATIVE
+
+
+# --- U : la contrainte héritée de Peptide.mutate -------------------------------
+
+
+@pytest.mark.parametrize(
+    ("declare", "motif"),
+    [
+        (
+            lambda peptide: peptide.with_modification(Modification("phosphorylation", 2)),
+            "phosphorylation",
+        ),
+        (
+            lambda peptide: peptide.with_link(Link(LinkKind.DISULFIDE, 2, 5)),
+            "disulfure",
+        ),
+    ],
+    ids=["modification", "pont_disulfure"],
+)
+def test_u_the_substitution_inherits_the_refusal_of_peptide_mutate(
+    declare: Any, motif: str
+) -> None:
+    """La substitution hérite du refus de `Peptide.mutate`, et par le chemin de 11B.
+
+    Critère 4 du plan. `substitute_aza_residues` passe par `Peptide.mutate`, qui refuse déjà une
+    position portant une modification ou un pont disulfure. Les deux tests existants
+    (`tests/test_peptide.py`) figent ce refus au niveau de `Peptide` ; ceux-ci le figent au
+    niveau de l'étape, pour que l'héritage soit désigné là où il est revendiqué.
+    """
+    peptide = declare(parse_sequence("Ac-CCGDC-NH2", notation="one_letter"))
+    spec = BuildSpec(
+        conformation="extended",
+        rotamers="ccd_ideal",
+        aza_substitutions={"CYS2": "AZAL"},
+        aza_torsions={"CYS2": [-160.0, 50.0, -150.0]},
+        aza_invertomers={"CYS2": INVERTOMER_POSITIVE},
+    )
+    with pytest.raises(PeptideModelError, match=motif):
+        substitute_aza_residues(peptide, spec, Journal())
