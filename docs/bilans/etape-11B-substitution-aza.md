@@ -5,6 +5,12 @@ section 9, laissée vide jusqu'à son inspection visuelle du paquet déposé. Au
 prêt pour une dynamique moléculaire, et aucun niveau de vérification n'est atteint, niveau 0
 compris.
 
+*Ce bilan est écrit contre l'état final de l'étape, M11B.3 comprise, sur l'ordre de Firas du
+30 décembre 2026 : « le bilan sera ainsi écrit UNE fois, contre l'état final, au lieu d'être
+périmé le lendemain. » Les deux changements de code de M11B.3 — l'extension de
+`structure.chirality` et le test de D8 — sont dans une **pull request séparée** de celle de ce
+bilan, parce qu'ils touchent du code partagé.*
+
 ## Portée exacte de ce que l'étape établit
 
 À écrire avant tout statut (exigence 5 de Firas du 30 décembre 2026), sur le modèle de la portée
@@ -37,21 +43,24 @@ de l'étape 11A. Cinq phrases, chacune une borne :
 | 3 | `side_chain_root_h_dihedral` est une valeur déclarée rattachée à la limitation du module 5 sur les groupes tournants (aucune optimisation), et c'est **lui** qui porte le pire chevauchement au triplet tout anti. |
 | 4 | **Les deux invertomères sont images exactes l'un de l'autre, donc aucun contrôle ne distingue laquelle des deux déclarations décrit la molécule.** PepForge vérifie seulement que la structure construite porte l'invertomère déclaré. La stabilité configurationnelle de l'azote est la barrière d'inversion, mesurée en 11D ; 11C dérive toute la bibliothèque sur le même invertomère. |
 | 5 | **Aucun `.pdb` n'est produit par `engines` à l'étape 11B** : l'adaptateur CHARMM36m lève `MissingParameterError` sur un résidu hors toppar, donc aucun `ParameterSet` n'existe et `engines` n'a rien à sérialiser (règle de code 2). Les `.pdb` du paquet d'inspection sont écrits par le script de validation, et V3 relit ce que ce script a écrit : la chaîne d'écriture du projet n'est donc pas éprouvée ici, seulement la pose et la relecture au format à trois décimales. |
-| 6 | **Le critère 5 n'est pas rempli, et la moitié qui manque est nommée.** `structure.chirality` affirme bien les centres α (P4 : 3 jugés, 3 conformes ; P6 : 2 et 2 ; P2 : aucun, ses résidus α étant des glycines), mais il **ne dit rien du résidu aza** : il rend `NOT_VERIFIED` avec « A:AZAL*n* (AZAL) hors CCD versionné ». C'est exactement le défaut relevé au cadrage, et il n'a pas été corrigé : « aucun carbone stéréogène sur le résidu aza » reste une affirmation du template, qu'aucun contrôle ne porte. |
+| 6 | **Pour un centre stéréogène déclaré dans un template, il n'existe aucun signe de référence.** `structure.chirality` compare le signe du volume orienté au signe des **coordonnées idéales** du CCD, et un `ResidueTemplate` ne porte aucune coordonnée (chimie seule, étape 11A) : un tel centre est donc rendu `NOT_VERIFIED` en nommant cette absence, que l'étape 11C comblera avec la géométrie MP2 du fragment coiffé. Aucun template de 11B n'est dans ce cas (`AZAL` ne déclare aucun centre). *Cette ligne remplace, depuis M11B.3, la limitation « le critère 5 n'est pas rempli » : c'était du travail inachevé, pas une borne de l'étape, et la décision 2 de Firas du 30 décembre 2026 l'a fait écrire.* |
 | 7 | **Le critère 2 est hors d'atteinte pour une substitution qui retire un résidu dont la forme de rotamères exige une conformation déclarée** (rotamère déclaré, ou proline quelle que soit la forme), parce que la construction de référence est alors refusée et qu'il n'y a plus de quoi mesurer l'empreinte. La limitation est étroite : les trois cas construits emploient `ccd_ideal` sans proline. Aucun champ n'est ajouté à `BuildSpec` (la référence est une préoccupation de validation) ; le point se rouvre en 5R-b ou 11E. |
 | 8 | Aucun rotamère n'est posé sur un résidu aza ; sa chaîne latérale est celle du template, sans rotamère. |
 | 9 | Une seule substitution par peptide, et jamais en première ni en dernière position (refus nommés). |
-| 10 | **Un défaut injecté n'est pas tué** (D8, section 6), et aucun test n'a été écrit pour lui : la règle des défauts injectés veut qu'il soit présenté à Firas avant tout test et toute équivalence déclarée. |
+| 10 | **La paire `HB1···O` du résidu aza, bien qu'intra-résidu, dépend de l'identité du résidu suivant**, parce que son oxygène est posé avec la classe de ce voisin (`carbonyl: following`). Mesuré en M11B.3 : 1,98617 Å derrière une glycine, 1,97824 Å derrière un résidu de classe « général », soit 0,00793 Å, c'est-à-dire 0,584 Å et 0,592 Å de chevauchement au triplet tout anti. C'est le **second endroit** où cette règle mord, à côté d'`O(i−1)`. *Cette ligne remplace, depuis M11B.3, la limitation « un défaut injecté n'est pas tué » : D8 est tué par le test écrit sur la décision 1 de Firas du 30 décembre 2026, et la campagne rend 11 sur 11.* |
 | 11 | Le contrôle annoncé au cadrage sous le nom `structure.backbone_continuity` **n'existe pas**. La continuité est établie autrement, et plus fortement (section 3, critère 1) : les deux liaisons de jonction sont mesurées contre leur valeur déclarée, à 0,000000 Å près, là où le cadrage proposait un seuil de 1,8 Å. Le nom du cadrage ne doit pas être cherché dans le code. |
 | 12 | Les verdicts portent sur **trois** cas construits, pas sur une famille : P2 (`Ac-GGG-NH2`), P4 et P6 (`Ac-RGDS-NH2`). Un quatrième cas, P6E, est balayé mais **absent de la table attendue**, pour la raison mesurée de la section 4.3. |
-| 13 | L'aide VMD du paquet d'inspection **n'a pas pu être exécutée** : le conteneur où elle a été écrite n'a ni VMD ni `tclsh`. Chaque nombre qu'elle demande est mesuré côté PepForge et déposé à côté d'elle. |
+| 13 | L'aide VMD du paquet d'inspection **n'a pas pu être exécutée** : le conteneur où elle a été écrite n'a ni VMD ni `tclsh`. Chaque nombre qu'elle demande est mesuré côté PepForge et déposé à côté d'elle, et le LISEZ-MOI demande de la lancer d'abord sur **un seul cas** et de confirmer la concordance avant de s'en servir sur les autres (décision de Firas du 30 décembre 2026 : « une aide Tcl non exécutée n'est pas une aide validée »). |
+| 14 | **Aucun `.psf` n'étant possible à cette étape, VMD devine les liaisons par la distance**, et la conséquence touche le point central de l'inspection : un **contact court est affiché comme une liaison**, donc au triplet tout anti l'hydrogène du méthyle paraîtra lié à l'oxygène du carbonyle à 1,986 Å. Écrit dans le LISEZ-MOI et non dans ce seul bilan (précision de Firas du 30 décembre 2026, même piège que le `pbc wrap` de M8.2). |
 
 ## 1. Nom et numéro
 
 Étape 11B, « Substitution d'un résidu aza-β³ dans le peptide ». M11B.0 (table attendue, hors
 dépôt, PR #64), M11B.1 (code, PR #65, fusionnée le 30 décembre 2026 → `main`
 `b2655981e66fef1ff0470cfed6aac8671277d31c`), M11B.2 (validation, campagne, paquet d'inspection,
-ce bilan).
+ce bilan), M11B.3 (extension de `structure.chirality`, test de D8, cause de l'écart
+0,58 / 0,59 — **PR de code à part**, sur l'ordre de Firas du 30 décembre 2026 : « ces deux
+changements touchent du code partagé, donc ils ne vont pas dans une PR de bilan »).
 
 ## 2. Fonctionnalités
 
@@ -68,12 +77,16 @@ contrôles propres, hors catalogue du module 4 jusqu'à 11C : `structure.upstrea
 
 ## 3. Critères d'acceptation du plan
 
-Six critères. **Cinq sont remplis, un ne l'est pas**, et aucun ne l'est au motif que le code
-s'exécute (règle 5 de la méthode). *Les documents de cette livraison ont d'abord annoncé « quatre
-sur six » : relevé par le vérificateur, c'était faux de deux façons. Le compte est de cinq cases
-cochées contre une, et le « second » critère que j'avais compté comme non rempli — l'absence du
-contrôle `structure.backbone_continuity` — relève du critère 1, qui est bel et bien rempli,
-établi autrement et plus fortement. Le seul critère non rempli est le 5.*
+Six critères. **Les six sont remplis depuis M11B.3**, et aucun ne l'est au motif que le code
+s'exécute (règle 5 de la méthode). *En M11B.2, cinq l'étaient et le critère 5 ne l'était pas, et
+c'est lui qui portait le statut proposé. Les documents de cette livraison avaient d'abord annoncé
+« quatre sur six » : relevé par le vérificateur, c'était faux de deux façons. Le compte était de
+cinq cases cochées contre une, et le « second » critère que j'avais compté comme non rempli —
+l'absence du contrôle `structure.backbone_continuity` — relève du critère 1, qui est bel et bien
+rempli, établi autrement et plus fortement.* **Le critère 5 a été rempli en M11B.3, sur la
+décision 2 de Firas du 30 décembre 2026** : « un critère décoché pour une décision déjà prise est
+du travail inachevé, pas une limitation, et il ne faut pas le porter au bilan comme si c'était une
+borne de l'étape. »
 
 | # | Critère | État | Ce qui l'établit, mesuré |
 |---|---|---|---|
@@ -81,7 +94,7 @@ contrôle `structure.backbone_continuity` — relève du critère 1, qui est bel
 | 2 | Portée en trois parties | **rempli**, avec la limitation 7 | V1 : (a) égalité **exacte** des coordonnées en amont, `O(i−1)` exclu nommément parce qu'il est posé avec la classe du résidu suivant ; (b) V2, la chimie déclarée du template ; (c) déplacement **propre** par `det(H)/det(C) = +1,000000000` sur les trois cas. |
 | 3 | N–N mesurée et rapportée, `NOT_VERIFIED` | **rempli** | `geometry.aza_junction` rend `NOT_VERIFIED` sur les trois cas et rapporte N–NX 1,4130 Å et C(i−1)–N–NX 121,340°, avec les quatre valeurs de référence marquées première ou seconde main. Jugement en 11C. |
 | 4 | Contrainte héritée de `Peptide.mutate` | **rempli** | `substitute_aza_residues` passe par `Peptide.mutate` (`pipeline/aza_substitution.py:131`), et deux tests paramétrés ajoutés en M11B.2 figent le refus **au niveau de l'étape** : modification déclarée et pont disulfure, chacun refusé par `PeptideModelError` nommée. |
-| 5 | Stéréochimie | **NON rempli** | Les centres α sont affirmés, le résidu aza ne l'est pas : `structure.chirality` rend `NOT_VERIFIED` « hors CCD versionné » (limitation 6). |
+| 5 | Stéréochimie | **rempli en M11B.3** | `structure.chirality` affirme les centres α (P4 : 3 jugés, 3 conformes ; P6 : 2 et 2 ; P2 : aucun, ses résidus α étant des glycines) **et** le résidu aza : étendu par un argument `templates` optionnel valant « aucun template », il ne range plus un résidu couvert par un template dans `hors_ccd_versionné`, et comme `AZAL` ne déclare **aucun carbone stéréogène**, il n'y a rien à juger — la portée nomme la garantie qui le soutient, `read_fragment` refusant un centre perçu et non déclaré (étape 11A). Les trois cas rendent `PASS`. En M11B.2 le contrôle rendait `NOT_VERIFIED` « hors CCD versionné » et ne disait rien du résidu aza. |
 | 6 | Journalisation | **rempli** | L'entrée `substitute_residue` porte depuis M11B.2 la position, le résidu retiré, le template, **les trois torsions et l'invertomère**, avec un test qui échoue si l'un d'eux manque (exigence 1). Le verdict stérique du triplet déclaré est celui de `structure.clashes_intrachain`, porté par les contrôles de l'étape et par le rapport. |
 
 ## 4. Validation scientifique (M11B.2)
@@ -116,6 +129,35 @@ triplet à (180, 180, 180), qui **n'est pas dans la grille** — le domaine déc
 et rendait donc « hors de la grille balayée » pour les huit balayages, c'est-à-dire qu'il cachait
 exactement ce qui avait été demandé. Le point de grille est (−180, −180, −180). La valeur de P2,
 0,58 Å, est celle du diagnostic de Firas (0,584 Å), mesurée ici par le constructeur.
+
+**L'écart entre 0,58 et 0,59, et sa cause, mesurée en M11B.3.** Firas l'a trouvé dans
+`validation/data/etape_11b_sweep.yaml` et il touche la plus forte affirmation de l'étape : la
+paire `A:AZAL*n*:O–A:AZAL*n*:HB1` est **intra-résidu**, et le bilan comme le plan écrivaient que
+le contact est « indépendant du contexte ». Deux valeurs égales à quinze décimales ne peuvent pas
+s'afficher 0,58 et 0,59 : ce n'était donc pas un arrondi. **La cause est `carbonyl: following`**,
+la règle qui a déjà coûté `O(i−1)` : le carbonyle **propre** du résidu aza prend la classe du
+résidu **suivant**, qui est une glycine pour P2 (GLY3) et de classe « général » pour P4 (ASP3) et
+P6 (SER4). Mesuré par une construction, toutes choses égales par ailleurs — `Ac-GGG-NH2` contre
+`Ac-GGA-NH2`, même position substituée, même conformation, même triplet tout anti, même
+invertomère :
+
+| Classe du résidu suivant | C–O | CA–C–O | `HB1···O` | Chevauchement |
+|---|---|---|---|---|
+| glycine (`Ac-GGG-NH2`) | 1,232 Å | 120,6° | **1,98617 Å** | **0,584 Å** |
+| général (`Ac-GGA-NH2`) | 1,229 Å | 120,1° | **1,97824 Å** | **0,592 Å** |
+
+Écart **0,00793 Å**. **Deux termes y concourent et non un seul** : l'angle CA–C–O *et* la longueur
+C–O, puisque `carbonyl: following` prend les quatre valeurs du carbonyle dans la classe du
+suivant. **L'énoncé est donc corrigé** : le contact est indépendant de **la conformation du
+squelette** — la mesure à 1,3 × 10⁻¹⁵ Å l'établit et elle reste vraie — mais **non** de l'identité
+du résidu suivant. C'est le **second endroit** où `carbonyl: following` mord : là elle déplace un
+atome du résidu *précédent*, ici elle fait dépendre une paire intra-résidu du résidu *suivant*.
+Depuis M11B.3, le résumé du balayage porte le **millième** pour les deux triplets nommés de chaque
+balayage (0,584 à d 1,986 Å ; 0,592 à d 1,978 Å ; 0,713 à d 2,087 Å pour P6E), parce qu'au
+centième un écart de cet ordre est illisible. La règle de choix, elle, ne change pas : elle
+départage sur la valeur imprimée au centième, telle qu'elle est déclarée et telle qu'elle a été
+mesurée. *Le diagnostic de Firas donnait 0,592 Å à d = 1,978 Å sur cette paire : c'est le même
+nombre que le mien sur la même paire, et non « autre chose ».*
 **Aucun triplet qui dégage ne le fait sans paire jugée** (compte mesuré : 0 sur les huit
 balayages), donc la clause correspondante de la règle de choix n'a jamais eu à jouer.
 
@@ -151,8 +193,11 @@ P6E est `Ac-RGDS-NH2` substitué en position 3, en forme **étendue**. Contraire
 M11B.1 avait annoncé, il **se construit** (la substitution retire l'OD1 fautif), mais **aucun de
 ses 46 656 triplets ne dégage**, pour les deux invertomères. Cause mesurée : la paire
 `A:AZAL3:O–A:SER4:OG` chevauche de **0,710 Å**, et c'est **une seule valeur distincte sur tout le
-balayage** — invariante, parce que l'oxygène du carbonyle tourne avec N(i+1) autour de CA–C, de
-sorte que θ₃ ne change pas leur géométrie relative. C'est **exactement** la paire et la valeur du
+balayage** — invariante, parce qu'**aucune des trois torsions** ne change leur géométrie
+relative : l'aval entier, l'oxygène du carbonyle compris, se déplace **rigidement** sous chacune
+des trois, ce que mesure `structure.downstream_rigid_body`, et une seule valeur distincte sur
+46 656 triplets est exactement ce que cette rigidité prédit. *Précision de Firas du 30 décembre
+2026 : nommer θ₃ seule n'expliquait qu'un tiers de l'invariance constatée.* C'est **exactement** la paire et la valeur du
 peptide tout standard (`A:ASP3:O–A:SER4:OG`, 0,710 Å) : même cause, même limitation du module 5.
 P6E est donc balayé et rapporté, mais **absent de la table attendue**, faute de triplet à y
 déclarer.
@@ -205,28 +250,40 @@ jonction précédant un résidu aza serait restée en trans sans qu'aucun contr�
 
 ## 6. Tests, défauts injectés et revues de code
 
-Suite complète : **3 151 réussis, 32 sautés** (`external`, exclus par défaut). `ruff check`,
-`ruff format --check` et `mypy` propres. **49 tests** dans `tests/test_aza_substitution.py` (46 en
-M11B.1, plus celui du journal et les deux du critère 4 en M11B.2).
+Suite complète : **3 152 réussis, 32 sautés** (`external`, exclus par défaut). `ruff check`,
+`ruff format --check` et `mypy` propres. **50 tests** dans `tests/test_aza_substitution.py` (46 en
+M11B.1, plus celui du journal et les deux du critère 4 en M11B.2, plus celui de D8 en M11B.3).
 
 **Campagne de défauts injectés** (copie isolée, dépôt réel jamais écrit) : témoin sans défaut,
-code 0 ; **10 défauts tués sur 11**, aucun arrêté par une garde, aucun tué par une trace Python.
-**Six** sont tués par un **écart nommé** de la validation (D1, D2, D4, D5, D6 et D7 : V3, V5, ou un
-verdict qui diffère de la table) et **quatre** par un **test désigné** (D3, D9, D10 et D11).
-*Répartition corrigée d'après le journal de la campagne, après un relevé du vérificateur ; le
-total de dix sur onze, lui, était juste.*
+code 0 ; **11 défauts tués sur 11**, aucun arrêté par une garde, aucun survivant, aucun tué par
+une trace Python. **Six** sont tués par un **écart nommé** de la validation (D1, D2, D4, D5, D6 et
+D7 : V3, V5, ou un verdict qui diffère de la table) et **cinq** par un **test désigné** (D3, D8,
+D9, D10 et D11). *Répartition corrigée d'après le journal de la campagne, après un relevé du
+vérificateur.*
 
-**D8 n'est pas tué, et il est présenté à Firas sans test écrit ni équivalence déclarée.** Le
-défaut remplace `if ratio < 0.0:` par `if abs(ratio) < 0.0:` dans
+**D8 a d'abord survécu, et son test a été écrit en M11B.3, sur la décision 1 de Firas du
+30 décembre 2026.** Le défaut remplace `if ratio < 0.0:` par `if abs(ratio) < 0.0:` dans
 `src/pepforge/pipeline/aza_checks.py`, ce qui rend **morte** la branche qui signale une réflexion
-de l'aval. Aucun test ne l'attrape : les deux tests désignés de la réflexion
+de l'aval. En M11B.2, aucun test ne l'attrapait : les deux tests désignés de la réflexion
 (`test_u_a_reflection_is_seen_only_by_the_sign_read_before_correction` et
-`test_u_a_coplanar_downstream_cannot_be_judged_by_any_sign`) n'exercent que les **aides**
+`test_u_a_coplanar_downstream_cannot_be_judged_by_any_sign`) n'exerçaient que les **aides**
 (`cross_covariance_determinant`, `pairwise_deviation`, `rigid_motion`) et jamais la branche du
 contrôle lui-même ; et la validation ne l'exerce pas non plus, puisque aucun des trois cas ne
-porte de réflexion. C'est un trou de **couverture**, pas une erreur de calcul : le contrôle rend
-le bon verdict sur tout ce qui a été mesuré. Un test de la branche serait d'une ligne, mais la
-règle veut qu'il soit décidé par Firas et non par moi.
+porte de réflexion. C'était un trou de **couverture**, pas une erreur de calcul : le contrôle
+rendait le bon verdict sur tout ce qui avait été mesuré.
+
+**La raison écrite par Firas, qui est l'histoire de cette branche et non la comptabilité de la
+campagne** : la logique de signe de ce `FAIL` a été **fausse deux fois** — la revue n° 35
+comparait `det(H)` à zéro exact, la n° 36 n'avait pas le plancher de bruit — et c'est lui qui
+avait exigé que le signe soit lu à part. « Une branche dans laquelle aucun test n'entre est une
+branche dont le statut, le message et les `details` ne sont vérifiés par rien, et c'est la seule
+du contrôle qui distingue une réflexion d'un déplacement propre. » Le test écrit
+(`test_i_a_reflected_downstream_fails_with_its_named_reason`) part d'une construction **réelle**
+dont les trois contrôles passent, réfléchit l'aval — le matériel de la docstring de
+`rigid_motion` — sur un aval **non coplanaire**, pour que le plancher de bruit ne l'intercepte
+pas, puis vérifie le statut `FAIL`, le motif nommé, le `details["signe"]` négatif lu avant toute
+correction, et l'**absence** de la clé `déplacement`, translation et rotation n'ayant de sens
+qu'après la rigidité *et* le signe. Campagne relancée : **11 sur 11**.
 
 **Une attente déclarée était fausse, et sa correction est gardée écrite.** J'avais déclaré D5
 (signe d'invertomère inversé) comme `survived`, en lisant trop largement la décision 3 du
@@ -287,20 +344,61 @@ tombe la chaîne latérale, la position du méthyle par rapport aux deux carbony
 triplets**, et le déplacement de l'aval par rapport à la construction de référence.
 
 Le point central est le troisième. Pour P2, `HB1···O(2)` passe de **1,986 Å** au triplet tout anti
-(chevauchement sérieux de 0,58 Å) à **4,639 Å** au triplet retenu, et `HB2···O(1)` de 2,129 Å
-(0,44 Å) à 2,605 Å. Un point à ne pas lire comme un défaut : pour P2, la jonction aval vaut
-1,326 Å et non 1,336 Å, parce que le résidu suivant est une glycine et que la jonction prend la
-classe du résidu *i+1*, comme pour tout résidu du projet.
+(chevauchement sérieux de **0,584 Å**) à **4,639 Å** au triplet retenu, et `HB2···O(1)` de 2,129 Å
+(0,44 Å) à 2,605 Å. **Et il faut le dire dans la même phrase** (exigence de Firas du 30 décembre
+2026, reprise dans le LISEZ-MOI) : **les 4,639 Å ne sont pas une propriété du résidu**, le triplet
+retenu a été **choisi pour cela**. Sans cette phrase, un lecteur prendrait 4,639 Å pour un fait du
+résidu aza, alors que c'est le critère du balayage. Un point à ne pas lire comme un défaut : pour
+P2, la jonction aval vaut 1,326 Å et non 1,336 Å, parce que le résidu suivant est une glycine et
+que la jonction prend la classe du résidu *i+1*, comme pour tout résidu du projet.
+
+**Deux réserves, reprises à son compte par Firas le 30 décembre 2026.** D'abord, **aucun `.psf`
+n'étant possible à cette étape, VMD devine les liaisons par la distance** : un contact court y est
+affiché **comme une liaison**, et le méthyle du triplet tout anti *est* exactement un contact
+court, donc à 1,986 Å l'hydrogène paraîtra lié à l'oxygène. Ce trait est le chevauchement
+lui-même, et c'est précisément ce qu'il y a à voir : le LISEZ-MOI le dit, et pas seulement ce
+bilan. Ensuite, **une aide Tcl non exécutée n'est pas une aide validée** : le LISEZ-MOI demande de
+lancer `verifier` sur **un seul cas** — P2, le plus simple — et de confirmer que chaque nombre
+affiché retrouve celui que PepForge a mesuré, avant de s'en servir sur les deux autres.
 
 ## 8. Fichiers touchés
 
-`src/pepforge/pipeline/aza_substitution.py` (journal), `tests/test_aza_substitution.py`
+**M11B.2** : `src/pepforge/pipeline/aza_substitution.py` (journal), `tests/test_aza_substitution.py`
 (trois tests), `validation/etape_11b_sweep.py` et `validation/etape_11b_substitution.py`
 (nouveaux), `validation/data/etape_11b_sweep.yaml` et `validation/data/etape_11b_expected.yaml`
 (nouveaux), `validation/results/etape_11b_substitution.yaml`, `docs/PLAN-CONSTRUCTION.md`,
 `docs/ARCHITECTURE.md`, `CLAUDE.md`, ce bilan. La table attendue M11B.0 a été corrigée hors dépôt
 (exigence 6) : nouvelle empreinte
 `9183407bf0519750c14966702d7e3b6f899763cc5e3e256a08f474624f2fbda2`.
+
+**M11B.3**, dans une pull request séparée : `src/pepforge/pipeline/structure_checks.py`
+(extension de `structure.chirality`, argument `templates` optionnel),
+`src/pepforge/pipeline/build_checks.py` (`BuildOutput.templates()`, qui le lui passe),
+`tests/test_aza_substitution.py` (le test de D8 et celui de la garde d'inchangement),
+`validation/etape_11b_sweep.py` (mesure fine au millième et entrée `--refine`),
+`validation/data/etape_11b_sweep.yaml`, `validation/data/etape_11b_expected.yaml` et
+`validation/results/etape_11b_substitution.yaml` (six verdicts de `structure.chirality` passés de
+`not_verified` à `pass`), plus les documents.
+
+**Les deux gardes de la décision 2, et ce que chacune établit vraiment.** La première — l'argument
+optionnel valant « aucun template », de sorte que tout comportement existant soit inchangé — est
+figée par un test qui compare les trois formes d'appel (sans l'argument, avec `None`, avec un
+dictionnaire vide) sur le même peptide et exige des résultats identiques, statut, message et
+`details` compris. La seconde — **le prouver en rejouant les validations et en montrant zéro
+écart, pas en l'affirmant** — est **partiellement tenue, et il faut dire où** :
+
+- **module 4** rejoué : **248 contrôles, 0 en échec, 0 sauté**, verdicts **identiques** à ceux du
+  fichier de résultat versionné ; seule la provenance diffère (commit et arbre de travail) ;
+- **module 5** rejoué : fichier de résultat **identique** hors provenance ;
+- **module 10 : NON rejoué, et ce n'est pas un réussi.** Le script rend « sauté : `--psfgen`,
+  `--namd3`, `--water-box` et `--platform` sont requis ». Ce conteneur n'a ni psfgen, ni NAMD, ni
+  la boîte d'eau figée, qui sont hors dépôt. C'est un **sauté nommé**, jamais compté comme une
+  preuve, et il reste dû le jour où ces trois éléments sont disponibles.
+
+Ce que la suite complète couvre à la place, et qui n'équivaut pas au module 10 : les **3 152**
+tests réussis comprennent les tests de préparation de l'étape 10 qui passent par `BuildStage`, et
+donc par le même appel à `structure.chirality`. Les deux fichiers de résultat rejoués ont été
+remis dans leur état versionné, puisque la seule différence était leur provenance.
 
 Les deux scripts de validation ne portent **aucune assertion** : ils sont donc hors du périmètre
 de la garde `require_assertions`, pour la même raison que `module05_pro_figure2a.py`, et ils le

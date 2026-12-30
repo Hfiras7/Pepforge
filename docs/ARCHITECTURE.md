@@ -751,7 +751,7 @@ Premier code de l'étape 11, écrit après l'arbitrage de M11.0 (26 décembre 20
 
 ---
 
-### 7.21 Substitution aza-β³ en voie séquence (étape 11B, M11B.1 et M11B.2)
+### 7.21 Substitution aza-β³ en voie séquence (étape 11B, M11B.1 à M11B.3)
 
 **Aucun paramètre de champ de force n'est produit par cette étape** : les types d'atomes, les
 charges et les patches restent à 11C. 11B pose des **coordonnées**, et rien d'autre.
@@ -830,7 +830,7 @@ résidu.
 **Ce que 11B ne démontre pas** : rien de chimique, rien d'énergétique, aucun `.psf`, donc aucun
 cas prêt pour une dynamique moléculaire et **aucun niveau atteint, le niveau 0 compris**.
 
-**Validé en M11B.2, et avec quelle portée** ([bilan](bilans/etape-11B-substitution-aza.md),
+**Validé en M11B.2 et M11B.3, et avec quelle portée** ([bilan](bilans/etape-11B-substitution-aza.md),
 statut proposé `TERMINÉ MAIS NON VALIDÉ`) : V1, V2, V3 et V5 rendent **87 contrôles, 0 écart** sur
 trois cas construits, l'aval étant un déplacement **propre** (`det(H)/det(C) = +1,000000000`) et
 les deux liaisons de jonction posées **exactement** aux valeurs d'Engh et Huber. Le triplet de
@@ -838,14 +838,25 @@ torsions de chaque cas est la **sortie d'un balayage** dont le critère, la gril
 46 656 triplets), l'ordre de parcours et la règle de choix sont déclarés **avant** de balayer, le
 critère portant sur **toutes les paires jugées du peptide** ; le rapport porte les **deux**
 verdicts, celui du triplet retenu et celui du triplet tout anti, et dit que choisir la
-conformation pour passer le contrôle prive ce contrôle de toute valeur de preuve. **Un** critère du plan sur six n'est pas rempli, le
-cinquième : `structure.chirality` **ne dit rien du résidu aza** (il rend `NOT_VERIFIED` « hors CCD
-versionné », le défaut relevé au cadrage n'ayant pas été corrigé). Le contrôle
+conformation pour passer le contrôle prive ce contrôle de toute valeur de preuve. **Les six critères
+du plan sont remplis depuis M11B.3** : le cinquième l'est par l'extension de `structure.chirality`,
+qui reçoit un argument `templates` **optionnel valant « aucun template »** et, sur un résidu couvert
+par un template sans **carbone** stéréogène déclaré — le cas d'`AZAL` — rend `PASS` en nommant dans
+sa portée la garantie qui le soutient (`read_fragment` refuse un centre perçu non déclaré, étape
+11A) ; avec un carbone déclaré il rendrait `NOT_VERIFIED` faute de signe de référence (un
+`ResidueTemplate` ne porte aucune coordonnée, 11C le fournira). Le contrôle
 `structure.backbone_continuity` annoncé au cadrage **n'existe pas**, mais cela ne fait pas un
-second critère non rempli : la continuité est établie autrement et plus fortement. Un défaut injecté sur onze n'est pas tué (branche morte de la
-réflexion de l'aval : trou de couverture, non erreur de calcul), présenté à Firas sans test écrit.
-**Aucun `.pdb` ne peut être produit par `engines` à cette étape**, donc les fichiers du paquet
-d'inspection sont écrits par le script de validation et VMD y devine les liaisons par la distance.
+second critère non rempli : la continuité est établie autrement et plus fortement. **Les onze défauts
+injectés sont tués**, D8 compris depuis que son test exerce, **dans** `downstream_rigid_body`, la
+branche du `FAIL` de l'aval réfléchi sur un aval réel non coplanaire. L'écart **0,58 / 0,59** du
+triplet tout anti, relevé par Firas dans `etape_11b_sweep.yaml`, a pour cause `carbonyl: following`
+(l'oxygène du carbonyle propre de l'aza prend la classe du résidu suivant), **mesuré par une
+construction** toutes choses égales par ailleurs (`Ac-GGG-NH2` contre `Ac-GGA-NH2` : `HB1···O`
+1,98617 contre 1,97824 Å) : l'énoncé est donc « indépendant de **la conformation du squelette**,
+non de l'identité du résidu suivant », second endroit où `carbonyl: following` mord, à côté
+d'`O(i−1)`. **Aucun `.pdb` ne peut être produit par `engines` à cette étape**, donc les fichiers du
+paquet d'inspection sont écrits par le script de validation et VMD y devine les liaisons par la
+distance.
 
 ## 8. Modifier un module isolément
 
