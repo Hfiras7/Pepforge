@@ -25,6 +25,7 @@ from pepforge.exceptions import (
     ReferenceDataError,
     UnsupportedFeatureError,
 )
+from pepforge.io.aza_templates import available_aza_codes
 from pepforge.io.sequence import parse_sequence
 from pepforge.residues import (
     acid_fraction,
@@ -61,11 +62,19 @@ def test_data_file_loads_and_declares_its_sources() -> None:
 
 
 def test_every_standard_residue_and_terminus_is_classified() -> None:
-    """Aucun résidu ni extrémité n'est supposé neutre faute d'être cité."""
+    """Aucun résidu ni extrémité n'est supposé neutre faute d'être cité.
+
+    Depuis l'étape 11B la table classe aussi les résidus aza-β³, qui ne sont pas
+    des résidus de la bibliothèque standard : l'égalité devient une inclusion
+    du côté de la bibliothèque, et le reste est contrôlé terme à terme contre
+    les codes déclarés dans `aza_templates.yaml` (aucun code supplémentaire
+    n'entre dans la table sans que ce test le voie).
+    """
     table = load_ionizable_groups()
     library = load_default_library()
     residues = set(table.by_residue) | table.non_ionizable_residues
-    assert residues == set(library.residues)
+    assert set(library.residues) <= residues
+    assert residues - set(library.residues) == set(available_aza_codes())
     termini = set(table.by_terminus) | table.non_ionizable_termini
     assert termini == set(library.n_termini) | set(library.c_termini)
 

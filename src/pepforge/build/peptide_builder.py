@@ -35,6 +35,14 @@ from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from typing import NoReturn
 
+from pepforge.build.aza import (
+    AZA_LIMITATION,
+    INVERTOMER_DEFINITION,
+    TORSION_NAMES,
+    AzaResidue,
+    check_side_chain,
+    place_side_chain_root,
+)
 from pepforge.build.hydrogens import HydrogenPlacement, HydrogenPlacer, ResidueSite
 from pepforge.build.hydrogens import place_by_internal as _place
 from pepforge.build.overlaps import OverlapJudge, steric_overlaps
@@ -60,6 +68,7 @@ from pepforge.exceptions import (
     StructureError,
 )
 from pepforge.report.journal import Journal
+from pepforge.residues.aza_geometry import AzaGeometry, aza_geometry
 from pepforge.residues.backbone import (
     BACKBONE_GEOMETRY,
     PUCKERS,
@@ -86,8 +95,56 @@ from pepforge.residues.structure_components import CovalentCriteria, load_covale
 
 Vec = tuple[float, float, float]
 
-BACKBONE_ATOMS = frozenset({"N", "CA", "C", "O", "OXT"})
-"""Atomes placés par les règles du squelette ; les autres atomes lourds viennent du CCD."""
+BACKBONE_ATOMS = frozenset({"N", "NX", "CA", "C", "O", "OXT"})
+"""Atomes placés par les règles du squelette ; les autres atomes lourds viennent du CCD.
+
+NX, l'azote substitué d'un résidu aza-β³, y figure depuis l'étape 11B : le squelette d'un tel
+résidu a quatre atomes, et son NX est placé par les règles, comme N, CA et C.
+"""
+
+AZA_BONDED_PAIR = ("C", "NX")
+"""C(k)–NX(k+1) quand k+1 est un résidu aza : deux liaisons à travers N (C–N–NX), distance
+imposée par la construction elle-même ; non évaluée par la garde, comme C(k)–Cδ(k+1) avant une
+proline."""
+
+NAMED_REFUSALS: tuple[str, ...] = (
+    "cyclic_not_built",
+    "disulfide_not_built",
+    "link_not_built",
+    "modification_not_built",
+    "terminus_not_built",
+    "no_backbone_reference",
+    "covalent_contact_possible",
+    "no_rotamer_without_overlap",
+    "proline_ring_no_closure",
+    "proline_pucker_mismatch",
+    "proline_n_terminal_no_phi",
+    "multiple_substitutions_not_built",
+    "substitution_at_terminal_position",
+    "aza_side_chain_not_built",
+    "aza_invertomer_impossible",
+    "aza_direction_undefined",
+)
+"""Tous les motifs de refus que `BuildRefusedError` peut porter, déclarés en un seul endroit.
+
+Les onze premiers existaient avant l'étape 11B ; les cinq derniers sont les siens. Un test
+relit le code source et refuse un `BuildRefusedError` dont le motif n'est pas dans cette liste :
+un refus ajouté sans être déclaré ici ne passerait pas, et c'est ce qui garantit que « aucun
+défaut n'est arrêté par une exception Python non nommée » reste vrai.
+
+Les refus nommés de 11B qui ne sont **pas** des `BuildRefusedError` n'y sont pas, parce qu'ils
+portent un autre type : deux `ReferenceDataError` (longueur N–H d'amine non sourcée, composant
+absent du CCD alors que ses hydrogènes ont été établis) et les `ConfigurationError` de la
+déclaration (torsions absentes ou mal formées, invertomère absent ou déclaré sans chaîne
+latérale, étiquette invalide, substitution orpheline).
+"""
+
+TERMINAL_SUBSTITUTION_REFUSAL = "substitution_at_terminal_position"
+"""Substitution en première ou dernière position : l'extrémité du peptide y est portée par le
+résidu lui-même, et aucun patch terminal aza n'est dérivé avant l'étape 11C."""
+
+MULTIPLE_SUBSTITUTION_REFUSAL = "multiple_substitutions_not_built"
+"""Plus d'une substitution dans un même peptide : l'étape 11B en construit une seule."""
 
 PROLINE = "PRO"
 CHI5_ATOMS = "CD-N-CA-CB"
@@ -163,7 +220,27 @@ HYDROGEN_GUARD_LIMITATION = (
     "(O'Boyle 2011) (Q-M5R.0-6)"
 )
 CHAIN_BACKBONE_NAMES = frozenset(
-    {"N", "CA", "C", "O", "OXT", "H", "H1", "H2", "H3", "HA", "HA2", "HA3", "HXT"}
+    {
+        "N",
+        "CA",
+        "C",
+        "O",
+        "OXT",
+        "H",
+        "H1",
+        "H2",
+        "H3",
+        "HA",
+        "HA1",
+        "HA2",
+        "HA3",
+        "HXT",
+        # `NX` et `HA1` : squelette d'un résidu aza-β³ (étape 11B, exigence du plan § 11B).
+        # Sans eux, l'omission ne se voit pas aujourd'hui — un résidu aza n'ayant aucune entrée
+        # de bibliothèque de rotamères, `_rule` le range entier dans le contexte fixe — mais
+        # elle deviendrait vivante dès qu'un template aza en aurait une (revue n° 35 de M11B.1).
+        "NX",
+    }
 )
 """Atomes de squelette et d'extrémité d'un acide aminé : ceux des résidus suivants sont jugés
 pendant le choix d'un rotamère (Q-M5R.0-3) ; s'y ajoutent, dans `_rule`, tous les atomes des
@@ -268,6 +345,13 @@ class _Unit:
     number: int
     cap: bool
     class_name: str | None
+    aza: AzaResidue | None = None
+    """Résidu aza-β³ déclaré à cette position ; `None` pour un acide aminé α ordinaire.
+
+    Un résidu aza n'a pas de classe d'Engh et Huber (`class_name` reste `None`) : sa géométrie
+    vient d'`aza_geometry.yaml`, et le constructeur branche explicitement sur ce champ plutôt
+    que de router une fausse classe.
+    """
 
 
 def _labels(peptide: Peptide) -> list[str]:
@@ -280,8 +364,34 @@ def _labels(peptide: Peptide) -> list[str]:
     return labels
 
 
-def check_buildable(peptide: Peptide, geometry: BackboneGeometry, ccd: CcdGeometry) -> None:
-    """Refus nommés, avant tout calcul : rien n'est construit de façon approchée."""
+def _require_aza_geometry(geometry: AzaGeometry | None, residue: AzaResidue) -> AzaGeometry:
+    """La géométrie aza est chargée dès qu'une substitution est déclarée ; sinon, erreur nommée.
+
+    Un peptide tout standard ne lit pas `aza_geometry.yaml` : le paramètre vaut alors `None`, et
+    aucun des chemins qui l'emploient n'est atteint.
+    """
+    if geometry is None:  # pragma: no cover - chargée dès qu'un résidu aza est déclaré
+        raise ConfigurationError(
+            f"{residue.label} : géométrie aza non chargée alors qu'une substitution est "
+            "déclarée ; aucune coordonnée n'est devinée"
+        )
+    return geometry
+
+
+def check_buildable(
+    peptide: Peptide,
+    geometry: BackboneGeometry,
+    ccd: CcdGeometry,
+    aza_residues: Mapping[int, AzaResidue] | None = None,
+) -> None:
+    """Refus nommés, avant tout calcul : rien n'est construit de façon approchée.
+
+    `aza_residues` donne les résidus aza-β³ déclarés par position (étape 11B) ; vide ou absent,
+    le peptide est tout standard. Les deux contrôles qui lisent une référence — classe de
+    squelette et présence au CCD — ne s'appliquent pas à une position substituée, dont la
+    chimie vient du template et la géométrie d'`aza_geometry.yaml` ; ils sont remplacés, pour
+    elle, par des contrôles qui lui sont propres.
+    """
     if peptide.is_cyclic:
         raise BuildRefusedError(
             "cyclisation tête-queue : construction non prise en charge", "cyclic_not_built"
@@ -314,7 +424,43 @@ def check_buildable(peptide: Peptide, geometry: BackboneGeometry, ccd: CcdGeomet
                 "(extrémité non chimique ou inconnue)",
                 "terminus_not_built",
             )
+    declared = dict(aza_residues or {})
+    if len(declared) > 1:
+        labels = ", ".join(f"{a.code}{p}" for p, a in sorted(declared.items()))
+        raise BuildRefusedError(
+            f"{len(declared)} substitutions aza-β³ déclarées ({labels}) : l'étape 11B en "
+            "construit une seule par peptide",
+            MULTIPLE_SUBSTITUTION_REFUSAL,
+        )
+    for position, aza in sorted(declared.items()):
+        if position in (1, len(peptide.residues)):
+            raise BuildRefusedError(
+                f"substitution aza-β³ déclarée en position {position} "
+                f"({aza.code}) : l'étape 11B ne substitue ni la première ni la dernière "
+                "position, dont le résidu porte l'extrémité du peptide ; aucun patch terminal "
+                "aza n'est dérivé avant l'étape 11C",
+                TERMINAL_SUBSTITUTION_REFUSAL,
+            )
+        if not 1 <= position <= len(peptide.residues):
+            # Garde nommée : `substitute_aza_residues` la tient en voie séquence, mais le
+            # constructeur est l'API documentée et un index Python nu donnerait soit un
+            # `IndexError` sans nom, soit — pour une position négative — un résidu lu depuis la
+            # fin et un message faux (revue de code n° 34 de M11B.1).
+            raise ConfigurationError(
+                f"substitution aza-β³ déclarée en position {position}, hors du peptide "
+                f"({len(peptide.residues)} résidu(s)) ; la position est celle du résidu remplacé"
+            )
+        found = peptide.residues[position - 1].code
+        if found != aza.code:
+            raise ConfigurationError(
+                f"substitution aza-β³ : le résidu en position {position} est {found}, et le "
+                f"template déclaré est {aza.code} ; le peptide doit porter le résidu substitué"
+            )
+        check_side_chain(aza)
+        _check_aza_hydrogen_sources(aza)
     for position, residue in enumerate(peptide.residues, start=1):
+        if position in declared:
+            continue
         if residue.code == PROLINE and position == 1 and peptide.n_terminus.key == FREE_AMINE:
             raise BuildRefusedError(
                 f"Pro N-terminal libre : {residue.code}{position} non construit, φ n'est pas "
@@ -331,6 +477,29 @@ def check_buildable(peptide: Peptide, geometry: BackboneGeometry, ccd: CcdGeomet
             raise ReferenceDataError(
                 f"{residue.code}{position} : composant absent du CCD versionné"
             )
+
+
+def _check_aza_hydrogen_sources(aza: AzaResidue) -> None:
+    """Refuse un template aza dont un hydrogène n'a pas de longueur X–H sourcée.
+
+    `hydrogens.yaml` ne porte que deux classes d'azote : `nitrogen` (1,02 Å, NH **plan**, dont
+    l'exemple est l'hydrogène d'amide du squelette) et `nitrogen_ammonium` (1,04 Å, NH3
+    **tétraédrique**). L'azote substitué NX d'un résidu aza est une amine secondaire
+    **pyramidale** : ni l'une ni l'autre ne le décrit. Un hydrogène porté par un azote autre que
+    l'azote d'amide du squelette est donc refusé par une erreur nommée, jamais replacé sur
+    1,02 Å par défaut (décision de Firas du 29 décembre 2026).
+    """
+    template = aza.template
+    for parent, names in sorted(aza.hydrogens_by_parent().items()):
+        if template.atom(parent).element != "N" or parent == "N":
+            continue
+        raise ReferenceDataError(
+            f"{aza.label} : {', '.join(names)} porté(s) par l'azote {parent}, dont la longueur "
+            "X–H n'est pas sourcée — hydrogens.yaml ne décrit qu'un NH plan (1,02 Å, hydrogène "
+            "d'amide) et un NH3 tétraédrique (1,04 Å), et NX est une amine secondaire "
+            "pyramidale. Aucun repli sur 1,02 Å : le résidu n'est pas construit tant qu'une "
+            "longueur N–H d'amine n'est pas lue ou mesurée (étape 11D)"
+        )
 
 
 JUNCTION_BONDED_PAIRS = frozenset({("C", "N"), ("O", "N"), ("CA", "N"), ("CH3", "N"), ("C", "CA")})
@@ -369,6 +538,7 @@ def contact_pairs(
     junctions: frozenset[tuple[int, int]],
     criteria: CovalentCriteria,
     closest: int | None = None,
+    aza_numbers: frozenset[int] = frozenset(),
 ) -> list[ContactPair]:
     """Toutes les paires évaluées par la garde, de la plus proche de sa borne à la plus loin.
 
@@ -380,6 +550,12 @@ def contact_pairs(
 
     Avec `closest`, seules les paires à la borne ou en deçà et les `closest` plus proches de
     leur borne sont rendues (étiquettes construites pour elles seules) ; sans, toutes.
+
+    `aza_numbers` porte les **positions** des résidus aza-β³ déclarés, et c'est à elles seules
+    que la paire C(i−1)–NX est exemptée comme paire 1-3 de jonction. Elles sont passées plutôt
+    que lues sur le nom du résidu : un résidu futur qui réutiliserait le nom d'atome `NX` serait
+    sinon exempté de la garde sans que rien ne le signale (revue de code n° 34 de M11B.1), et
+    `build` ne peut pas lire la liste des templates, qui est dans `io`.
     """
     heavy = [a for a in atoms if a.element != "H"]
     found: list[tuple[float, float, float, Atom, Atom]] = []
@@ -392,6 +568,7 @@ def contact_pairs(
                 (low.name, high.name) in JUNCTION_BONDED_PAIRS
                 or ((low.name, high.name) == NME_BONDED_PAIR and high.residue_name == "NME")
                 or ((low.name, high.name) == PROLINE_BONDED_PAIR and high.residue_name == PROLINE)
+                or ((low.name, high.name) == AZA_BONDED_PAIR and high.residue_number in aza_numbers)
             ):
                 continue
             if criteria.is_metal(first.element) or criteria.is_metal(second.element):
@@ -524,6 +701,17 @@ class PeptideBuilder:
     rotamer_library: RotamerLibrary | None = field(default=None, kw_only=True)
     """Bibliothèque injectée (tests) ; par défaut, Top8000 versionnée, SHA-256 vérifiés."""
 
+    aza_residues: Mapping[int, AzaResidue] = field(default_factory=dict, kw_only=True)
+    """Résidus aza-β³ substitués, par position (étape 11B). Vide : peptide tout standard.
+
+    Le template vient de l'appelant (`io.aza_templates`), `build` ne pouvant pas importer `io`
+    où RDKit est confiné. Les torsions et l'invertomère sont déclarés par l'utilisateur dans
+    `BuildSpec`, sans défaut.
+    """
+
+    aza_geometry_data: AzaGeometry | None = field(default=None, kw_only=True)
+    """Géométrie aza injectée (tests) ; par défaut, `aza_geometry.yaml` versionné."""
+
     def build(self, peptide: Peptide, journal: Journal) -> Structure:
         return self.construct(peptide, journal).structure
 
@@ -577,21 +765,28 @@ class PeptideBuilder:
                 "extrémités, liaisons, modifications ou états de protonation déjà fixés "
                 "différents)"
             )
-        check_buildable(peptide, geometry, ccd)
+        # Géométrie aza chargée dès qu'une substitution est déclarée, jamais sinon : un peptide
+        # tout standard ne lit pas ce fichier.
+        aza = self.aza_geometry_data or (aza_geometry() if self.aza_residues else None)
+        check_buildable(peptide, geometry, ccd, self.aza_residues)
         puckers = self._puckers(peptide)
         units = self._units(peptide, geometry)
         reported: list[dict[str, object]] = []
         positions, deviations = self._backbone(
-            units, peptide, geometry, ccd, conformation, reported
+            units, peptide, geometry, ccd, conformation, reported, aza
         )
         rings = self._rings(units, positions, puckers, geometry, conformation, deviations, reported)
-        atoms = self._atoms(units, positions, ccd)
+        atoms = self._atoms(units, positions, ccd, aza)
         criteria = self.covalent or load_covalent_criteria()
         policy = self._policy()
         excluded = geometry.hydrogen_guard_excluded_bonds
         choices, atoms = self._apply_rotamers(policy, peptide, units, atoms, criteria, excluded)
         pairs = contact_pairs(
-            atoms, frozenset(pairwise(u.number for u in units)), criteria, closest=3
+            atoms,
+            frozenset(pairwise(u.number for u in units)),
+            criteria,
+            closest=3,
+            aza_numbers=frozenset(self.aza_residues),
         )
         contacts = [p for p in pairs if p.distance <= p.bound]
         structure = Structure(
@@ -609,6 +804,8 @@ class PeptideBuilder:
         )
         if peptide.c_terminus.key == FREE_ACID:
             limitations.append(FREE_ACID_LIMITATION)
+        if self.aza_residues:
+            limitations.append(AZA_LIMITATION)
         if rings:
             limitations.append(geometry.proline_ring.figure_2a_limitation)
             if any(r.pucker == "DOWN" for r in rings):
@@ -632,7 +829,7 @@ class PeptideBuilder:
         # Les hydrogènes sont journalisés à part, puis recopiés après `build_peptide` : un
         # échec du placement ne laisse jamais une entrée « construit » sans « refusé ».
         hydrogen_journal = Journal()
-        placement = HydrogenPlacer(sites).place(structure, hydrogen_journal)
+        placement = HydrogenPlacer(sites, aza_geometry_data=aza).place(structure, hydrogen_journal)
         self._hydrogen_guard(
             placement.structure,
             sites,
@@ -670,6 +867,8 @@ class PeptideBuilder:
             hydrogen_guard_excluded_bonds=excluded,
             hydrogen_guard_excluded_bonds_source=geometry.hydrogen_guard_excluded_bonds_source,
         )
+        if self.aza_residues:
+            self._record_aza(journal, aza)
         journal.entries.extend(hydrogen_journal.entries)
         return BuiltPeptide(
             placement.structure,
@@ -912,7 +1111,7 @@ class PeptideBuilder:
                 f"construction : {len(roles)} rôles de protonation pour {len(units)} résidus"
             )
         return tuple(
-            ResidueSite(label, role, labels[i - 1] if i > 0 else None)
+            ResidueSite(label, role, labels[i - 1] if i > 0 else None, aza=units[i].aza)
             for i, (label, role) in enumerate(zip(labels, roles, strict=True))
         )
 
@@ -976,18 +1175,85 @@ class PeptideBuilder:
             overlaps_error=failure,
         )
 
-    @staticmethod
-    def _units(peptide: Peptide, geometry: BackboneGeometry) -> list[_Unit]:
+    def _units(self, peptide: Peptide, geometry: BackboneGeometry) -> list[_Unit]:
         units: list[_Unit] = []
         if peptide.n_terminus.key in CAP_COMPONENTS:
             units.append(_Unit(CAP_COMPONENTS[peptide.n_terminus.key], 0, True, None))
         for position, residue in enumerate(peptide.residues, start=1):
-            units.append(_Unit(residue.code, position, False, geometry.residue_class(residue.code)))
+            aza = self.aza_residues.get(position)
+            units.append(
+                _Unit(residue.code, position, False, geometry.residue_class(residue.code), aza)
+            )
         if peptide.c_terminus.key in CAP_COMPONENTS:
             units.append(
                 _Unit(CAP_COMPONENTS[peptide.c_terminus.key], len(peptide) + 1, True, None)
             )
         return units
+
+    def _place_aza(
+        self,
+        residue: AzaResidue,
+        reference: tuple[Vec, Vec, Vec],
+        previous: dict[str, Vec],
+        ca_c: BuildValue,
+        geometry: AzaGeometry | None,
+        exit_dihedral: float,
+        oxygen: float,
+        omega: float,
+    ) -> dict[str, Vec]:
+        """Place les quatre atomes de squelette d'un résidu aza et l'oxygène qui le précède.
+
+        `reference` donne les trois atomes de squelette du résidu précédent, dans l'ordre N (ou
+        NX) – CA – C ; `exit_dihedral` est son ψ, ou son θ₃ s'il est lui-même aza. `omega` est
+        celui de la **conformation**, passé par l'appelant comme pour toute autre jonction du
+        projet : `aza_geometry.yaml` n'en porte aucune valeur (revue de code n° 37).
+        """
+        geometry = _require_aza_geometry(geometry, residue)
+        before, ca_before, c_before = reference
+        theta1, theta2, _ = residue.torsions
+        n_next = _place(
+            before,
+            ca_before,
+            c_before,
+            geometry.junction_value("c_n").value,
+            geometry.junction_value("ca_c_n").value,
+            exit_dihedral,
+        )
+        nx_next = _place(
+            ca_before,
+            c_before,
+            n_next,
+            geometry.internal_value("n_nx").value,
+            geometry.internal_value("c_n_nx").value,
+            # ω vient de la CONFORMATION, comme pour toute autre jonction du projet, et jamais
+            # de `aza_geometry.yaml` : une même grandeur n'a qu'une source (revue n° 37).
+            omega,
+        )
+        ca_next = _place(
+            c_before,
+            n_next,
+            nx_next,
+            geometry.internal_value("nx_ca").value,
+            geometry.internal_value("n_nx_ca").value,
+            theta1,
+        )
+        c_next = _place(
+            n_next,
+            nx_next,
+            ca_next,
+            ca_c.value,
+            geometry.internal_value("nx_ca_c").value,
+            theta2,
+        )
+        previous["O"] = _place(
+            n_next,
+            ca_before,
+            c_before,
+            geometry.junction_value("c_o").value,
+            geometry.junction_value("ca_c_o").value,
+            oxygen,
+        )
+        return {"N": n_next, "NX": nx_next, "CA": ca_next, "C": c_next}
 
     def _backbone(
         self,
@@ -997,6 +1263,7 @@ class PeptideBuilder:
         ccd: CcdGeometry,
         conformation: Conformation,
         reported: list[dict[str, object]],
+        aza: AzaGeometry | None,
     ) -> tuple[list[dict[str, Vec]], list[str]]:
         """Positions du squelette (et des atomes de groupes terminaux), unité par unité."""
         phi, psi, omega = conformation.phi, conformation.psi, conformation.omega
@@ -1015,7 +1282,25 @@ class PeptideBuilder:
         def junction(measure: str, class_name: str) -> float:
             return geometry.junction_value(measure, class_name).value
 
+        def tail(unit: _Unit, placed: Mapping[str, Vec]) -> tuple[Vec, Vec, Vec]:
+            """Les trois atomes de squelette depuis lesquels le résidu suivant est placé.
+
+            Pour un résidu aza, ce sont NX, CA et C : son squelette a quatre atomes, et c'est
+            NX, et non N, qui précède CA.
+            """
+            head = placed["NX"] if unit.aza is not None else placed["N"]
+            return head, placed["CA"], placed["C"]
+
+        def exit_dihedral(unit: _Unit) -> float:
+            """ψ d'un résidu α, θ₃ d'un résidu aza (NX–CA–C–N(i+1))."""
+            return psi if unit.aza is None else unit.aza.torsions[2]
+
         for unit in residues:
+            if unit.aza is not None:
+                # Aucune colonne d'Engh et Huber ne décrit un résidu aza : il n'y a pas d'écart
+                # à rapporter. Son CA–C suit la même règle que tous les autres (Q-M5.2.0-7,
+                # colonne Peptide), et `aza_geometry.yaml` ne le redonne pas.
+                continue
             if unit.class_name != ca_c_class:
                 column = geometry.internal_value("ca_c", unit.class_name or "")
                 if column.value != ca_c.value:
@@ -1078,14 +1363,36 @@ class PeptideBuilder:
         for k, unit in enumerate(residues):
             index = index0 + k
             here = positions[index]
-            n_i, ca_i, c_i = here["N"], here["CA"], here["C"]
+            n_i, ca_i, c_i = tail(unit, here)
             if k + 1 < len(residues):
                 nxt = residues[k + 1]
+                if nxt.aza is not None:
+                    # Résidu i+1 aza : le carbonyle de i et la jonction C(i)–N viennent
+                    # d'`aza_geometry.yaml` (la classe du résidu i+1 n'existe pas chez Engh et
+                    # Huber), et quatre atomes de squelette sont placés au lieu de trois. C'est
+                    # le branchement de la précision 2 de Firas (29 décembre 2026) : aucun terme
+                    # n'est pris deux fois, et aucune fausse classe n'est routée.
+                    positions[index + 1] = self._place_aza(
+                        nxt.aza,
+                        (n_i, ca_i, c_i),
+                        here,
+                        ca_c,
+                        aza,
+                        exit_dihedral(unit),
+                        oxygen,
+                        conformation.omega,
+                    )
+                    continue
                 nclass = nxt.class_name
                 assert nclass is not None
                 carbonyl = geometry.carbonyl(nclass)
                 n_next = _place(
-                    n_i, ca_i, c_i, junction("c_n", nclass), carbonyl["ca_c_n"].value, psi
+                    n_i,
+                    ca_i,
+                    c_i,
+                    junction("c_n", nclass),
+                    carbonyl["ca_c_n"].value,
+                    exit_dihedral(unit),
                 )
                 ca_next = _place(
                     ca_i, c_i, n_next, own("n_ca", nxt).value, junction("c_n_ca", nclass), omega
@@ -1110,7 +1417,7 @@ class PeptideBuilder:
                     c_i,
                     _distance(ideal["C"], ideal["OXT"]),
                     _angle(ideal["CA"], ideal["C"], ideal["OXT"]),
-                    psi,
+                    exit_dihedral(unit),
                 )
                 here["O"] = _place(
                     n_i,
@@ -1118,13 +1425,18 @@ class PeptideBuilder:
                     c_i,
                     _distance(ideal["C"], ideal["O"]),
                     _angle(ideal["CA"], ideal["C"], ideal["O"]),
-                    psi + offset,
+                    exit_dihedral(unit) + offset,
                 )
                 continue
             cap = units[index + 1]
             carbonyl = geometry.carbonyl(cap_class)
             n_cap = _place(
-                n_i, ca_i, c_i, junction("c_n", cap_class), carbonyl["ca_c_n"].value, psi
+                n_i,
+                ca_i,
+                c_i,
+                junction("c_n", cap_class),
+                carbonyl["ca_c_n"].value,
+                exit_dihedral(unit),
             )
             here["O"] = _place(
                 n_cap, ca_i, c_i, carbonyl["c_o"].value, carbonyl["ca_c_o"].value, oxygen
@@ -1148,6 +1460,11 @@ class PeptideBuilder:
                 if peptide.c_terminus.key == FREE_ACID:
                     continue
                 following_class = cap_class
+            elif following.aza is not None:
+                # Le carbonyle qui précède un résidu aza prend les trois angles de
+                # `aza_geometry.yaml`, dont la somme vaut 360,0° par la colonne elle-même :
+                # aucune valeur n'y est déduite de la planéité, donc aucun écart à rapporter.
+                continue
             else:
                 assert following.class_name is not None
                 following_class = following.class_name
@@ -1169,10 +1486,17 @@ class PeptideBuilder:
         return positions, deviations
 
     def _atoms(
-        self, units: Sequence[_Unit], positions: Sequence[Mapping[str, Vec]], ccd: CcdGeometry
+        self,
+        units: Sequence[_Unit],
+        positions: Sequence[Mapping[str, Vec]],
+        ccd: CcdGeometry,
+        aza: AzaGeometry | None,
     ) -> tuple[Atom, ...]:
         atoms: list[Atom] = []
         for unit, placed in zip(units, positions, strict=True):
+            if unit.aza is not None:
+                atoms.extend(self._aza_atoms(unit.aza, placed, aza, len(atoms)))
+                continue
             comp = ccd.get(unit.comp_id)
             if comp is None:
                 raise ReferenceDataError(f"{unit.comp_id} : composant absent du CCD versionné")
@@ -1209,6 +1533,102 @@ class PeptideBuilder:
                     f"attendus {sorted(expected)}"
                 )
         return tuple(atoms)
+
+    def _record_aza(self, journal: Journal, geometry: AzaGeometry | None) -> None:
+        """Journalise chaque substitution aza : ce qui vient du template, ce que PepForge décide.
+
+        Les deux listes `ACCEPTED_FROM_RDKIT` et `DECIDED_BY_PEPFORGE` sont celles de la lecture
+        du fragment (étape 11A) ; elles sont recopiées ici telles quelles pour que le rapport
+        dise, sans les reconstruire, ce qui est accepté de la bibliothèque et ce que PepForge
+        décide. La géométrie est journalisée terme par terme, avec la classe de chacun : c'est
+        ce qui permet au rapport d'annoncer une valeur de construction avant de la donner.
+        """
+        for position, residue in sorted(self.aza_residues.items()):
+            journal.record(
+                "substitute_aza_residue",
+                "résidu aza-β³ construit à partir de son template versionné, squelette de "
+                "quatre atomes (N–NX–CA–C) et trois torsions déclarées",
+                position=position,
+                code=residue.code,
+                label=residue.label,
+                template_label=residue.template.label,
+                template_source=residue.source,
+                template_provenance=dict(residue.template.provenance),
+                heavy_atoms=list(residue.heavy_atoms()),
+                bonds=[f"{first}–{second}" for first, second in residue.bonds()],
+                side_chain_root=residue.side_chain_root or "",
+                torsions={
+                    name: value for name, value in zip(TORSION_NAMES, residue.torsions, strict=True)
+                },
+                invertomer=residue.invertomer,
+                invertomer_definition=INVERTOMER_DEFINITION,
+                geometry_terms=(
+                    [value.describe() for value in geometry.terms_judged_later()]
+                    if geometry is not None
+                    else []
+                ),
+                geometry_without_source=(
+                    [value.measure for value in geometry.without_source()]
+                    if geometry is not None
+                    else []
+                ),
+                analogy_statement=geometry.analogy_statement if geometry is not None else "",
+                no_published_range=geometry.no_published_range if geometry is not None else "",
+                accepted_from_library=list(residue.accepted_from_library),
+                decided_by_pepforge=list(residue.decided_by_pepforge),
+                perceptions=list(residue.perceptions),
+                limitation=AZA_LIMITATION,
+            )
+
+    def _aza_atoms(
+        self,
+        residue: AzaResidue,
+        placed: Mapping[str, Vec],
+        geometry: AzaGeometry | None,
+        offset: int,
+    ) -> list[Atom]:
+        """Atomes lourds d'un résidu aza : éléments et inventaire lus dans le TEMPLATE.
+
+        Le CCD n'est pas consulté : il ne décrira jamais un résidu aza-β³. L'inventaire attendu
+        est celui du template en chaîne (atomes partants exclus), comparé terme à terme à ce qui
+        est construit, comme pour un résidu standard.
+        """
+        geometry = _require_aza_geometry(geometry, residue)
+        coords = dict(placed)
+        root = residue.side_chain_root
+        if root is not None:
+            coords[root] = place_side_chain_root(
+                coords["N"], coords["CA"], coords["NX"], geometry, residue.invertomer, residue.label
+            )
+        atoms: list[Atom] = []
+        for name in residue.heavy_atoms():
+            if name not in coords:
+                raise ReferenceDataError(
+                    f"{residue.label} : atome lourd {name} du template non placé ; "
+                    "le constructeur ne devine aucune coordonnée"
+                )
+            x, y, z = coords[name]
+            atoms.append(
+                Atom(
+                    serial=offset + len(atoms) + 1,
+                    name=name,
+                    element=residue.template.atom(name).element,
+                    residue_name=residue.code,
+                    residue_number=residue.position,
+                    chain_id=self.chain_id,
+                    x=x,
+                    y=y,
+                    z=z,
+                )
+            )
+        expected = set(residue.heavy_atoms())
+        built = {atom.name for atom in atoms}
+        if expected != built:  # pragma: no cover - garde d'inventaire, comme pour un standard
+            raise ReferenceDataError(
+                f"{residue.label} : atomes lourds construits {sorted(built)}, "
+                f"attendus {sorted(expected)}"
+            )
+        return atoms
 
     def _puckers(self, peptide: Peptide) -> dict[int, str]:
         """Pucker déclaré de chaque Pro ; absent, inconnu ou sans Pro : `ConfigurationError`."""

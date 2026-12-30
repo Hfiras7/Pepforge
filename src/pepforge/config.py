@@ -245,15 +245,46 @@ class BuildSpec:
     sans pucker déclaré est refusé par le constructeur, qui nomme le résidu en cause.
     """
 
+    aza_substitutions: dict[str, str] = field(default_factory=dict)
+    """Résidu aza-β³ substitué à un résidu standard, par étiquette `<CODE><position>` du
+    résidu REMPLACÉ (`{"GLY2": "AZAL"}`), étape 11B.
+
+    L'étiquette porte le code du résidu remplacé pour que le constructeur vérifie qu'elle
+    désigne bien le résidu attendu de la séquence : une position seule laisserait passer un
+    décalage. Vide veut dire « aucune substitution déclarée », jamais « aucune possible ».
+    """
+
+    aza_torsions: dict[str, list[float]] = field(default_factory=dict)
+    """Les trois torsions du squelette aza, par la même étiquette
+    (`{"GLY2": [180.0, 180.0, 180.0]}`) : θ₁ autour de N–NX, θ₂ autour de NX–CA, θ₃ autour de
+    CA–C, en degrés, dans cet ordre.
+
+    Sans défaut : aucune source lue ne donne une valeur d'équilibre de ces torsions (M11.0,
+    M11B.0), et une conformation nommée du squelette α n'en dit rien. Un résidu substitué dont
+    les torsions ne sont pas déclarées est refusé par le constructeur, qui le nomme.
+    """
+
+    aza_invertomers: dict[str, str] = field(default_factory=dict)
+    """Invertomère de l'azote substitué, par la même étiquette (`{"GLY2": "positive"}`).
+
+    L'azote NX est pyramidal : ses trois angles étant donnés et CA posé par θ₁, la chaîne
+    latérale n'a que deux positions, images l'une de l'autre par le plan N–NX–CA. La valeur
+    déclare le SIGNE du volume orienté det(N−NX, CA−NX, CB−NX) : `positive` ou `negative`.
+    Aucune lettre R ou S n'est employée (11A), et rien n'est déduit : c'est le même usage que
+    le pucker d'une proline, déclaré par résidu et jamais deviné (M5.2.2).
+    """
+
     LABELS: ClassVar[dict[str, str]] = {
         "conformation": "conformation de départ",
         "rotamers": "politique de rotamères",
     }
     """Décisions sans lesquelles aucune construction ne peut commencer.
 
-    `declared_rotamers` et `proline_puckers` n'y figurent pas : ce sont des déclarations par
-    résidu, dont l'absence est jugée par la politique de rotamères et par le constructeur, qui
-    nomment le résidu en cause.
+    `declared_rotamers`, `proline_puckers`, `aza_substitutions`, `aza_torsions` et
+    `aza_invertomers` n'y figurent pas : ce sont des déclarations par résidu, dont l'absence
+    est jugée par la politique de rotamères et par le constructeur, qui nomment le résidu en
+    cause. Une substitution aza n'est pas une décision manquante : ne pas en déclarer est le
+    cas ordinaire d'un peptide standard.
     """
 
     def missing_decisions(self) -> list[str]:
@@ -265,6 +296,9 @@ class BuildSpec:
             "rotamers": self.rotamers,
             "declared_rotamers": dict(self.declared_rotamers),
             "proline_puckers": dict(self.proline_puckers),
+            "aza_substitutions": dict(self.aza_substitutions),
+            "aza_torsions": {key: list(value) for key, value in self.aza_torsions.items()},
+            "aza_invertomers": dict(self.aza_invertomers),
         }
 
     @classmethod
@@ -281,7 +315,7 @@ class BuildSpec:
         # Revue de code n° 4 de M10.1 : une conformation donnée comme liste arrivait jusqu'au
         # constructeur (`TypeError`) ; le nom lui-même est vérifié par l'étape de construction.
         _check_scalar_types(cls, values, "build.", checked_elsewhere=frozenset())
-        for key in ("declared_rotamers", "proline_puckers"):
+        for key in ("declared_rotamers", "proline_puckers", "aza_substitutions", "aza_invertomers"):
             raw = values.get(key)
             if raw is None:
                 values[key] = {}
@@ -294,6 +328,17 @@ class BuildSpec:
                 f"`build.rotamers` inconnue : {values['rotamers']!r} "
                 f"(politiques admises : {', '.join(ROTAMER_POLICIES)})"
             )
+        values["aza_torsions"] = _aza_torsions_from_yaml(values.get("aza_torsions"))
+        labels = set(values["aza_substitutions"])
+        for key in ("aza_torsions", "aza_invertomers"):
+            orphan = sorted(set(values[key]) - labels)
+            if orphan:
+                # Des torsions ou un invertomère déclarés pour un résidu qu'aucune
+                # substitution ne nomme ne seraient jamais appliqués : refusé, jamais ignoré.
+                raise ConfigurationError(
+                    f"`build.{key}` : déclaration pour {', '.join(orphan)}, "
+                    "qu'aucune entrée de `build.aza_substitutions` ne nomme"
+                )
         if values["declared_rotamers"] and values.get("rotamers") != "declared":
             # Un rotamère déclaré sous une autre politique ne serait jamais appliqué : refusé,
             # jamais ignoré en silence (revue de M10.1 ; même garde que `RotamerPolicy`).
@@ -303,6 +348,36 @@ class BuildSpec:
                 "politique `declared`"
             )
         return cls(**values)
+
+
+def _aza_torsions_from_yaml(raw: object) -> dict[str, list[float]]:
+    """Bloc `build.aza_torsions` lu dans un YAML : trois angles par résidu substitué.
+
+    Les trois valeurs sont exigées ici, et leur nombre nommé : une liste plus courte
+    arriverait sinon au constructeur sous la forme d'une `IndexError` (règle 5).
+    """
+    if raw is None:
+        return {}
+    if not isinstance(raw, Mapping):
+        raise ConfigurationError("`build.aza_torsions` doit être un dictionnaire")
+    out: dict[str, list[float]] = {}
+    for key, value in raw.items():
+        label = str(key)
+        if not isinstance(value, (list, tuple)) or len(value) != 3:
+            raise ConfigurationError(
+                f"`build.aza_torsions.{label}` doit donner les trois torsions du squelette aza "
+                "(θ₁, θ₂, θ₃), en degrés, dans cet ordre"
+            )
+        angles: list[float] = []
+        for position, angle in enumerate(value, start=1):
+            if isinstance(angle, bool) or not isinstance(angle, (int, float)):
+                raise ConfigurationError(
+                    f"`build.aza_torsions.{label}` : θ{position} doit être un nombre "
+                    f"(valeur lue : {angle!r})"
+                )
+            angles.append(float(angle))
+        out[label] = angles
+    return out
 
 
 @dataclass(frozen=True)
@@ -859,6 +934,18 @@ class PrepConfig:
                 # Choix par résidu, comme les puckers : le rotamère vient de la bibliothèque
                 # versionnée, son choix pour ce résidu non (revue de code de M10.1).
                 expected.append(("build.declared_rotamers", "les rotamères déclarés"))
+            # Étape 11B : la substitution elle-même, ses trois torsions et l'invertomère de son
+            # azote sont des choix de l'utilisateur qu'aucune source ne justifie — aucune
+            # valeur d'équilibre des torsions d'un squelette aza n'est publiée dans une source
+            # lue (M11.0), et l'invertomère est déclaré comme un pucker de proline.
+            if self.build.aza_substitutions:
+                expected.append(("build.aza_substitutions", "les substitutions aza-β³ déclarées"))
+            if self.build.aza_torsions:
+                expected.append(("build.aza_torsions", "les torsions du squelette aza déclarées"))
+            if self.build.aza_invertomers:
+                expected.append(
+                    ("build.aza_invertomers", "les invertomères de l'azote substitué déclarés")
+                )
         for key, label in SOLVATION_NOTE_LABELS.items():
             if getattr(self.solvation, key) is not None:
                 expected.append((f"solvation.{key}", label))

@@ -9,6 +9,7 @@ from pepforge.pipeline.build_checks import (
     BuildInput,
     BuildOutput,
     BuildStage,
+    build_checks_for,
 )
 from pepforge.pipeline.solvation_checks import (
     SOLVATION_CHECKS,
@@ -73,6 +74,7 @@ __all__ = [
     "TopologyOutput",
     "TopologyStage",
     "assess_junctions",
+    "build_checks_for",
     "hydrogen_sites",
     "retrieve_input_structure",
     "run_stage",

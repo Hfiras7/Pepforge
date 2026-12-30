@@ -1,0 +1,75 @@
+# Templates de résidus aza-β³ déclarés pour l'étape 11B (M11B.1).
+#
+# Ce fichier porte la CHIMIE d'un fragment, jamais sa géométrie ni un paramètre de champ de
+# force : éléments et liaisons viennent de la chaîne SMILES, relue par `io/aza_templates.py`
+# avec `read_fragment` (RDKit confiné à `io/fragment.py`, étape 11A). Tout ce qui n'est pas
+# dans la chaîne — noms d'atomes, ancrages, atomes partants, charge nette, politiques,
+# hydrogènes ajoutés — est déclaré ici et vérifié à la lecture.
+#
+# CONVENTION DE NOMMAGE DU SQUELETTE AZA, vérifiée à la lecture : les quatre atomes de
+# squelette s'appellent N (azote d'amide), NX (azote substitué), CA (le CH2) et C (carbonyle),
+# l'oxygène du carbonyle O et l'atome partant de l'acide libre OXT. Le premier carbone de la
+# chaîne latérale est l'unique voisin lourd de NX qui n'est ni N ni CA : il est DÉDUIT des
+# liaisons lues, jamais déclaré une seconde fois.
+version: 1
+
+naming_source: >-
+  Noms N, CA, C, O, OXT : convention du CCD, employée partout dans PepForge. Nom NX pour
+  l'azote substitué et nom HX pour son hydrogène : décisions de nommage de l'étape 11B,
+  sans source (aucun résidu aza n'est au CCD). Les noms de chaîne latérale (CB, HB…) suivent
+  la convention du résidu α correspondant.
+
+templates:
+  AZAL:
+    label: "aza-β³-alanine"
+    smiles: "NN(C)CC(=O)O"
+    atom_names: ["N", "NX", "CB", "CA", "C", "O", "OXT"]
+    net_charge: 0
+    hydrogens: implicit_from_format
+    aromaticity: none_expected
+    added_hydrogen_names:
+      # `H` et non `H1` : l'azote d'amide porte un seul hydrogène en chaîne, `H2` étant
+      # l'atome partant du côté N, et tout résidu α de la même structure l'appelle `H`
+      # (revue de code n° 36 de M11B.1 : `H1` était un écart de convention non déclaré, et
+      # `H1` est par ailleurs le nom d'un hydrogène d'ammonium N-terminal).
+      N: ["H", "H2"]
+      CB: ["HB1", "HB2", "HB3"]
+      CA: ["HA1", "HA2"]
+      OXT: ["HXT"]
+    anchors:
+      N: {atom: "N", leaving: ["H2"]}
+      C: {atom: "C", leaving: ["OXT", "HXT"]}
+    source: >-
+      Chaîne SMILES reprise telle quelle du fragment d'essai de l'étape 11A
+      (`tests/test_fragment.py`, lu en M11B.0) : la mécanique de lecture a été validée sur
+      elle. Seul le `label` change, « (fragment d'essai) » étant retiré maintenant que le
+      template est employé par le constructeur. Aucun centre stéréogène n'est déclarable : NX
+      est pyramidal, donc formellement stéréogène, mais une déclaration de centre que RDKit
+      ne perçoit pas refuse la lecture (limitation 2 du bilan de 11A) ; sa stabilité
+      configurationnelle est la barrière d'inversion mesurée en 11D.
+
+  AZGL:
+    label: "aza-β³-glycine"
+    smiles: "NNCC(=O)O"
+    atom_names: ["N", "NX", "CA", "C", "O", "OXT"]
+    net_charge: 0
+    hydrogens: implicit_from_format
+    aromaticity: none_expected
+    added_hydrogen_names:
+      N: ["H1", "H2"]
+      NX: ["HX"]
+      CA: ["HA1", "HA2"]
+      OXT: ["HXT"]
+    anchors:
+      N: {atom: "N", leaving: ["H2"]}
+      C: {atom: "C", leaving: ["OXT", "HXT"]}
+    source: >-
+      Analogue sans chaîne latérale : l'azote NX porte un hydrogène, nommé HX (décision de
+      nommage de 11B, sans source). DÉCLARÉ ET VERSIONNÉ MAIS NON EMPLOYÉ : la construction
+      d'un résidu AZGL est refusée par une erreur nommée, parce qu'aucune longueur NX–HX
+      n'est sourcée — `hydrogens.yaml` ne porte que `nitrogen` (1,02 Å, NH plan, exemple
+      l'hydrogène d'amide) et `nitrogen_ammonium` (1,04 Å, NH3 tétraédrique, HZ de la Lys),
+      et une amine secondaire pyramidale n'est décrite par ni l'une ni l'autre. Décision de
+      Firas du 29 décembre 2026 : refus nommé, 11B conduite sur AZAL seul, AZGL gardé ici
+      jusqu'à ce qu'une longueur N–H d'amine soit lue ou mesurée (11D). Jamais de repli
+      silencieux sur 1,02 Å.

@@ -27,20 +27,24 @@ déclaration des extrémités du **nom** du résidu, la voie séquence du `Pepti
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from pepforge.build.aza import AzaResidue, aza_by_position
 from pepforge.build.peptide_builder import BuiltPeptide, PeptideBuilder
 from pepforge.build.rotamers import CCD_IDEAL, DECLARED, RULE, RotamerPolicy
 from pepforge.checks.base import Check, CheckResult
 from pepforge.config import BuildSpec
-from pepforge.core.peptide import Peptide
+from pepforge.core.peptide import Peptide, Residue
 from pepforge.core.protonation import ProtonationResult
 from pepforge.core.structure import Atom, ResidueId
 from pepforge.exceptions import ConfigurationError, PepForgeError
 from pepforge.io.peptide_extraction import Junction, junction_between
+from pepforge.pipeline.aza_checks import AZA_CHECKS, AzaSubject
+from pepforge.pipeline.aza_substitution import declared_aza_residues, parse_label
 from pepforge.pipeline.stage import StageContext
-from pepforge.pipeline.stages import HydrogenOutput
+from pepforge.pipeline.stages import HydrogenOutput, impose_protonation_states
 from pepforge.pipeline.structure_checks import (
     C_SIDE,
     CHIRALITY,
@@ -58,6 +62,8 @@ from pepforge.pipeline.structure_checks import (
     missing_heavy_atoms,
     observed_residues,
 )
+from pepforge.report.journal import Journal
+from pepforge.residues.protonation import assign_protonation, load_ionizable_groups
 
 ROTAMERS_ABSENT = (
     "politique de rotamères demandée sans décision : `build.rotamers` absente de la "
@@ -94,6 +100,27 @@ class BuildOutput:
 
     built: BuiltPeptide
     peptide: Peptide
+    aza: Mapping[int, AzaResidue] = field(default_factory=dict)
+    """Résidus aza-β³ déclarés, par position ; vide sans substitution (étape 11B)."""
+
+    reference: BuiltPeptide | None = None
+    """Construction de référence : le **peptide tout standard**, mêmes décisions de construction.
+
+    Ce n'est pas une seconde structure livrée — rien ne l'écrit, et la correction de fond du
+    28 décembre 2026 visait un couple avant/après greffage du *même* peptide, qui n'existe pas
+    puisqu'il n'y a pas de greffage. C'est un autre peptide, construit pour que les trois parties
+    du critère 2 aient un point de comparaison : sans lui, « amont inchangé » et « aval déplacé
+    rigidement » n'ont aucun sens. `None` sans substitution, ou quand sa construction a été
+    refusée, et `reference_refusal` dit alors pourquoi.
+    """
+
+    reference_refusal: str | None = None
+    """Motif du refus de la construction de référence, nommé ; `None` si elle a réussi.
+
+    Les trois contrôles rendent alors `FAIL` « non exécuté » en le citant : un refus de la
+    référence n'est jamais pris pour un refus de la construction substituée, ni passé sous
+    silence.
+    """
 
     def hydrogen_output(self) -> HydrogenOutput:
         return HydrogenOutput(
@@ -160,6 +187,7 @@ class BuildStage:
             data.protonation,
             proline_puckers=dict(spec.proline_puckers) or None,
             rotamers=_policy(spec),
+            aza_residues=aza_by_position(declared_aza_residues(spec)),
         )
         try:
             built = builder.construct(data.peptide, context.journal)
@@ -174,9 +202,98 @@ class BuildStage:
                 conformation=str(spec.conformation),
                 rotamers=str(spec.rotamers),
                 proline_puckers=dict(spec.proline_puckers),
+                aza_substitutions=dict(spec.aza_substitutions),
+                aza_torsions={k: list(v) for k, v in spec.aza_torsions.items()},
+                aza_invertomers=dict(spec.aza_invertomers),
             )
             raise
-        return BuildOutput(built, data.peptide)
+        aza = aza_by_position(declared_aza_residues(spec))
+        if not aza:
+            return BuildOutput(built, data.peptide)
+        reference, refusal = self._reference(data, context, builder, aza)
+        return BuildOutput(built, data.peptide, aza, reference, refusal)
+
+    @staticmethod
+    def _reference(
+        data: BuildInput,
+        context: StageContext,
+        builder: PeptideBuilder,
+        aza: Mapping[int, AzaResidue],
+    ) -> tuple[BuiltPeptide | None, str | None]:
+        """Construction de référence : le peptide tout standard, mêmes décisions.
+
+        Le peptide de référence est obtenu en **dé-substituant** : l'étiquette déclarée dans
+        `build.aza_substitutions` porte le code du résidu remplacé, et c'est la seule source de
+        ce code — le constructeur a déjà vérifié qu'il est bien celui que la séquence portait à
+        cette position. Sa protonation est recalculée au même pH, avec les mêmes états imposés et
+        par la même fonction que le pipeline (`impose_protonation_states`), sans journaliser :
+        une seconde règle de protonation ferait de l'écart entre les deux constructions un écart
+        de protonation, que les contrôles attribueraient au résidu aza.
+
+        Un refus de la référence est **rendu, jamais levé** : il n'est pas un refus de la
+        construction demandée, qui a réussi. Les trois contrôles le citent dans leur `FAIL`
+        « non exécuté ».
+        """
+        ph = context.config.ph
+        if ph is None:  # Déjà refusé par l'étape de protonation ; garde nommée, pas un `assert`.
+            raise ConfigurationError(
+                "construction de référence impossible : pH absent de la configuration (`ph`)"
+            )
+        reference_peptide = data.peptide
+        for label, _code in sorted(context.config.build.aza_substitutions.items()):
+            replaced, position = parse_label(label, "aza_substitutions")
+            reference_peptide = reference_peptide.mutate(position, Residue(code=replaced))
+        try:
+            protonation = assign_protonation(
+                impose_protonation_states(
+                    reference_peptide, context.config.protonation, journal=None
+                ),
+                ph,
+                load_ionizable_groups(),
+            )
+            standard = PeptideBuilder(
+                builder.conformation,
+                protonation,
+                proline_puckers=dict(context.config.build.proline_puckers) or None,
+                rotamers=_policy(context.config.build),
+            )
+            built = standard.construct(reference_peptide, Journal())
+        except PepForgeError as error:
+            motif = f"{type(error).__name__} : {error}"
+            # Impasse connue, nommée au lieu d'être laissée à deviner (revue n° 36 de M11B.1) :
+            # une décision par résidu (rotamère déclaré, pucker) ne peut être portée ni par la
+            # configuration du peptide substitué — le résidu remplacé n'y est plus, et le garde
+            # de `BuildSpec` refuse une étiquette orpheline — ni par la référence, qui le
+            # restaure et n'a alors aucune décision pour lui. Les trois parties du critère 2
+            # sont donc hors d'atteinte pour une substitution qui retire un résidu à rotamère ou
+            # une proline. Lever l'impasse demande une déclaration propre à la construction de
+            # référence : décision de périmètre, elle revient à Firas.
+            spec = context.config.build
+            if spec.declared_rotamers or spec.proline_puckers:
+                motif += (
+                    " ; cause connue : le résidu restauré par la référence n'a aucune décision "
+                    "par résidu (rotamère déclaré ou pucker), et il ne peut pas en avoir, "
+                    "puisque la configuration du peptide substitué refuse une étiquette qui ne "
+                    "nomme aucun de ses résidus — limitation déclarée de M11B.1"
+                )
+            context.journal.record(
+                "aza_reference_refused",
+                "construction de référence refusée : les trois parties du critère 2 n'ont aucun "
+                "point de comparaison et sont rapportées « non exécutées »",
+                error_type=type(error).__name__,
+                cause=str(error),
+                reference_sequence=reference_peptide.three_letter_sequence,
+            )
+            return None, motif
+        context.journal.record(
+            "aza_reference_built",
+            "construction de référence du peptide tout standard, pour mesurer l'empreinte de la "
+            "substitution ; aucun fichier n'en est écrit",
+            reference_sequence=reference_peptide.three_letter_sequence,
+            net_charge=protonation.net_charge,
+            atoms=len(built.structure.atoms),
+        )
+        return built, None
 
 
 def _residue_atoms(output: BuildOutput) -> dict[str, tuple[ResidueId, list[Atom]]]:
@@ -284,3 +401,37 @@ contrôles de structure n'y sont pas, et l'audit les rend « non applicable » e
 `structure.junction_assessment` et `structure.altlocs_resolved` jugent ce qu'un fichier déclare,
 qu'une séquence ne porte pas.
 """
+
+
+def build_checks_for(spec: BuildSpec) -> tuple[Check[BuildOutput], ...]:
+    """Contrôles de l'étape de construction, selon qu'une substitution aza-β³ est déclarée.
+
+    Les quatre contrôles de 11B ne sont joints que lorsqu'il y a une substitution : un contrôle
+    d'étape ne peut pas rendre « non applicable » (`run_stage` le refuse), et les rendre sur une
+    préparation sans substitution exigerait d'inventer un état. Sans substitution, la liste est
+    exactement celle de M10.1, inchangée.
+    """
+    if not spec.aza_substitutions:
+        return BUILD_CHECKS
+    # Reconstruit champ par champ, le typage n'autorisant pas `dataclasses.replace` à changer
+    # le paramètre de type du `Check`. Le risque relevé à la revue n° 36 de M11B.1 — un champ
+    # ajouté à `Check` serait perdu ici en silence — est fermé par
+    # `test_k_the_check_contract_has_exactly_the_fields_this_module_copies`, qui échoue dès que
+    # `Check` en gagne un.
+    aza: tuple[Check[BuildOutput], ...] = tuple(
+        Check(
+            check.check_id,
+            check.description,
+            _as_aza(check.function),
+            checklist_item=check.checklist_item,
+        )
+        for check in AZA_CHECKS
+    )
+    return BUILD_CHECKS + aza
+
+
+def _as_aza(
+    function: Callable[[AzaSubject], CheckResult],
+) -> Callable[[BuildOutput], CheckResult]:
+    """`BuildOutput` satisfait `AzaSubject` ; cette fonction ne fait que le dire au typage."""
+    return function

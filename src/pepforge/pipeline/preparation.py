@@ -40,6 +40,13 @@ from typing import Any, Generic
 
 import yaml
 
+from pepforge.build.aza import (
+    AZA_LIMITATION,
+    INVERTOMER_DEFINITION,
+    INVERTOMER_UNDISTINGUISHED,
+    TORSION_DEFINITIONS,
+    TORSION_NAMES,
+)
 from pepforge.checks import PEPTIDE_CHECKS, PROTONATION_CHECKS
 from pepforge.checks.base import CheckResult, Status
 from pepforge.checks.levels import audit, level_verdict
@@ -62,7 +69,12 @@ from pepforge.exceptions import (
 )
 from pepforge.forcefields.charmm36m import Charmm36mAdapter
 from pepforge.io.sequence import SequenceNotation
-from pepforge.pipeline.build_checks import BUILD_CHECKS, BuildInput, BuildOutput, BuildStage
+from pepforge.pipeline.build_checks import (
+    BuildInput,
+    BuildOutput,
+    BuildStage,
+    build_checks_for,
+)
 from pepforge.pipeline.protocol_checks import ProtocolStage, protocol_stage_checks
 from pepforge.pipeline.solvation_checks import SOLVATION_CHECKS, SolvationOutput, SolvationStage
 from pepforge.pipeline.stage import In, Out, Stage, StageContext, run_stage
@@ -76,6 +88,7 @@ from pepforge.pipeline.topology_checks import (
 )
 from pepforge.report.journal import Journal
 from pepforge.report.preparation import PARTIAL_SUFFIX, REPORT_FILES, write_report
+from pepforge.residues.aza_geometry import aza_geometry
 from pepforge.residues.solvation_rules import SOLVATION, solvation_rules_bytes
 
 STRUCTURE_ROUTE_REFUSED = (
@@ -548,6 +561,80 @@ def _solvation_section(output: SolvationOutput | None, config: PrepConfig) -> di
     return section
 
 
+def _aza_section(output: BuildOutput | None, config: PrepConfig) -> dict[str, Any]:
+    """Section 11 : la substitution aza-β³ déclarée, ce qui est accepté et ce qui est décidé.
+
+    La formulation est celle que Firas a arrêtée au cadrage (section C) et redite dans la
+    précision 5 du 29 décembre 2026 : chaque nombre est **annoncé comme une valeur de
+    construction avant d'être donné**, jamais appelé une référence, et « aucun contrôle de
+    PepForge ne juge cette valeur avant l'étape 11C » est écrit **en toutes lettres**. Les
+    quatre valeurs de référence de la jonction N–N sont affichées à côté, chacune marquée
+    première ou seconde main, pour que le lecteur puisse juger là où l'outil s'abstient.
+
+    Les deux listes `ACCEPTED_FROM_RDKIT` et `DECIDED_BY_PEPFORGE` de la lecture du fragment
+    (étape 11A) sont recopiées telles quelles : elles disent ce que PepForge accepte de RDKit
+    et ce qu'il décide lui-même. Aucun client ne les consommait avant cette section.
+    """
+    spec = config.build
+    section: dict[str, Any] = {
+        "déclaré": {
+            "substitutions": dict(spec.aza_substitutions),
+            "torsions": {k: list(v) for k, v in spec.aza_torsions.items()},
+            "invertomères": dict(spec.aza_invertomers),
+            "convention_des_torsions": ", ".join(
+                f"{name} = {definition}"
+                for name, definition in zip(TORSION_NAMES, TORSION_DEFINITIONS, strict=True)
+            ),
+            "invertomère": INVERTOMER_DEFINITION,
+            "invertomère_non_distingué": INVERTOMER_UNDISTINGUISHED,
+        },
+        "avertissement": AZA_LIMITATION,
+    }
+    geometry = aza_geometry()
+    section["valeurs_de_construction"] = {
+        "annonce": (
+            "Les valeurs ci-dessous sont des VALEURS DE CONSTRUCTION, pas des références. "
+            "Aucun contrôle de PepForge ne juge ces valeurs avant l'étape 11C."
+        ),
+        "termes": [value.describe() for value in geometry.terms_judged_later()],
+        "sans_source": [value.measure for value in geometry.without_source()],
+        "analogie": geometry.analogy_statement,
+        "aucune_plage_publiée": geometry.no_published_range,
+    }
+    section["références_de_la_jonction"] = {
+        measure: {
+            "unité": reference.unit,
+            "note": reference.note,
+            "valeurs": [value.describe(reference.unit) for value in reference.values],
+        }
+        for measure, reference in geometry.reference_values.items()
+    }
+    if output is None or not output.aza:
+        section["construit"] = "non exécuté"
+        return section
+    section["construit"] = {
+        residue.label: {
+            "template": residue.template.label,
+            "source": residue.source,
+            "atomes_greffés": list(residue.heavy_atoms())
+            + [n for names in residue.hydrogens_by_parent().values() for n in names],
+            "racine_de_chaîne_latérale": residue.side_chain_root or "aucune",
+            "accepté_de_rdkit": list(residue.accepted_from_library),
+            "décidé_par_pepforge": list(residue.decided_by_pepforge),
+            "perceptions_relevées": list(residue.perceptions),
+        }
+        for _, residue in sorted(output.aza.items())
+    }
+    section["construction_de_référence"] = (
+        "peptide tout standard construit avec les mêmes décisions, uniquement pour mesurer "
+        "l'empreinte de la substitution ; aucun fichier n'en est écrit"
+        if output.reference is not None
+        else f"refusée : {output.reference_refusal} ; les trois parties du critère 2 sont "
+        "rapportées « non exécutées », jamais réussies"
+    )
+    return section
+
+
 def _notes_section(config: PrepConfig) -> dict[str, Any]:
     """Les notes obligatoires et ce qu'elles justifient (Q-M10-7 (a), Q-M10.0-6).
 
@@ -779,11 +866,28 @@ def run_preparation(
         notes.extend(_added_notes(output.files.notes, received.notes))
         sections["7_solvatation"] = _solvation_section(output, config)
 
+    def record_build(output: BuildOutput) -> None:
+        if config.build.aza_substitutions:
+            # Versée dès que l'étape a produit, avant ses contrôles : sans cela, le rapport
+            # écrit pour une construction réussie portait encore « construit : non exécuté »
+            # (revue de code n° 34 de M11B.1), et un rapport partiel après l'échec d'un contrôle
+            # aurait perdu ce que l'étape avait pourtant construit.
+            sections["11_substitution_aza"] = _aza_section(output, config)
+
     def record_protocol(output: Any) -> None:
         if output.files is not None:
             notes.extend(output.files.notes)
 
     try:
+        if config.build.aza_substitutions:
+            # Section 11 écrite AVANT la construction, et seulement quand une substitution est
+            # déclarée (sur une préparation standard, une section vide laisserait croire que la
+            # question se pose) : un rapport partiel, après un refus de construction, doit
+            # porter ce qui a été demandé et les valeurs de construction, pas une section
+            # absente. **Dans le `try`** : elle lit `aza_geometry.yaml`, dont une
+            # `ReferenceDataError` s'échappait sinon de `run_preparation` sans rapport partiel
+            # ni erreur nommée (revue de code n° 36 de M11B.1).
+            sections["11_substitution_aza"] = _aza_section(None, config)
         peptide: Peptide = step(
             "séquence",
             lambda: run_stage(
@@ -799,7 +903,12 @@ def run_preparation(
         )
         built: BuildOutput = step(
             "construction 3D",
-            lambda: run_stage(BuildStage(), BuildInput(peptide, protonated), context, BUILD_CHECKS),
+            lambda: run_stage(
+                _RecordedStage(BuildStage(), record_build),
+                BuildInput(peptide, protonated),
+                context,
+                build_checks_for(config.build),
+            ),
         )
         parameters = step("adaptateur CHARMM36m", lambda: adapter.parametrize(protonated))
         topology: TopologyOutput = step(
