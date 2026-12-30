@@ -91,9 +91,20 @@ GRID_ORDER = "θ₁ externe, puis θ₂, puis θ₃ ; chacune croissante depuis 
 
 CHOICE_RULE = (
     "parmi les triplets qui dégagent, celui dont le pire chevauchement jugé est le plus petit "
-    "(plus grande marge sous 0,4 Å) ; à égalité exacte, le premier dans l'ordre de parcours"
+    "(plus grande marge sous 0,4 Å), la valeur étant celle que le contrôle IMPRIME, arrondie au "
+    "centième d'ångström ; à égalité sur cette valeur imprimée, le premier dans l'ordre de "
+    "parcours ; un triplet qui dégage sans aucune paire jugée serait rangé en tête et compté à "
+    "part, mais il n'en existe aucun dans les huit balayages mesurés"
 )
-"""Règle de choix, écrite avant de mesurer."""
+"""Règle de choix, écrite avant de mesurer.
+
+La précision est celle du contrôle, pas celle d'un second calcul : le chevauchement est lu dans
+la description que `structure.clashes_intrachain` écrit de sa pire paire, donc au centième
+d'ångström. Le départage ne porte donc pas sur une égalité exacte des valeurs réelles, et la
+règle le dit, pour que la règle écrite soit exactement la règle codée (correction de la revue de
+code n° 38, constat 8). Recalculer la valeur avec plus de chiffres demanderait une seconde
+implémentation du chevauchement, et ce n'est alors plus ce que le contrôle a jugé.
+"""
 
 CRITERION = (
     "un triplet dégage quand structure.clashes_intrachain rend PASS sur le peptide entier : "
@@ -317,6 +328,15 @@ def _overlap_of(pair: str) -> float | None:
         return None
 
 
+def _counted(values: Any) -> dict[str, int]:
+    """Compte les occurrences de chaque valeur, là où un dictionnaire en compréhension les
+    écrasait toutes à 1 (revue n° 38, constat 7)."""
+    counts: dict[str, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return counts
+
+
 def _summarise(case: Case, invertomer: str, rows: list[Measured]) -> dict[str, Any]:
     """Résumé d'un balayage : comptes, triplet retenu, meilleur et pire, distribution."""
     clearing = [r for r in rows if r.status == "pass"]
@@ -327,9 +347,14 @@ def _summarise(case: Case, invertomer: str, rows: list[Measured]) -> dict[str, A
     if clearing:
         # Règle de choix déclarée. `min` garde le premier des ex æquo, et `rows` est dans
         # l'ordre de parcours déclaré : le départage est donc celui qui est écrit.
+        # Un triplet qui dégage et dont le contrôle ne nomme aucune paire n'a aucun
+        # chevauchement du tout : il est le MEILLEUR candidat, jamais le pire. Le ranger à
+        # `+inf` le plaçait en queue, c'est-à-dire l'inverse de la règle (revue n° 38,
+        # constat 8). Le compte de ces triplets est rapporté à côté, pour que le cas ne passe
+        # pas en silence s'il se présente un jour.
         chosen = min(
             clearing,
-            key=lambda r: float("inf") if r.worst_overlap is None else r.worst_overlap,
+            key=lambda r: float("-inf") if r.worst_overlap is None else r.worst_overlap,
         )
     motives: dict[str, int] = {}
     for row in refused:
@@ -347,7 +372,10 @@ def _summarise(case: Case, invertomer: str, rows: list[Measured]) -> dict[str, A
         "triplets_en_chevauchement_sérieux": len(clashing),
         "triplets_refusés_avant_tout_jugement": len(refused),
         "motifs_de_refus": motives or "aucun",
-        "autres_statuts": {r.status: 1 for r in other} or "aucun",
+        "autres_statuts": _counted(r.status for r in other) or "aucun",
+        "triplets_qui_dégagent_sans_paire_jugée": sum(
+            1 for r in clearing if r.worst_overlap is None
+        ),
         "triplet_retenu": list(chosen.torsions) if chosen else None,
         "pire_chevauchement_du_triplet_retenu": chosen.worst_overlap if chosen else None,
         "pire_paire_du_triplet_retenu": chosen.worst_pair if chosen else "",
@@ -356,7 +384,12 @@ def _summarise(case: Case, invertomer: str, rows: list[Measured]) -> dict[str, A
             if chosen is None or chosen.worst_overlap is None
             else round(0.4 - chosen.worst_overlap, 6)
         ),
-        "tout_anti": _row_summary(rows, (180.0, 180.0, 180.0)),
+        # Le domaine déclaré est [−180, 180), donc le point tout anti de la grille est
+        # (−180, −180, −180) et non (180, 180, 180), qui n'y figure pas : écrit ainsi, le résumé
+        # rendait « hors de la grille balayée » pour les huit balayages, c'est-à-dire qu'il
+        # cachait précisément le verdict que Firas a demandé de mettre à côté du retenu (revue
+        # n° 38, constat 5).
+        "tout_anti": _row_summary(rows, (-180.0, -180.0, -180.0)),
         "sans_valeur_de_preuve": NO_PROOF,
     }
 
@@ -392,6 +425,43 @@ def _full_listing(case: Case, invertomer: str, rows: list[Measured]) -> str:
             f"{row.status}\t{value}\t{row.worst_pair or row.refusal}"
         )
     return "\n".join(lines) + "\n"
+
+
+def _rows_from_listing(path: pathlib.Path) -> list[Measured]:
+    """Relit un balayage entier déposé, une ligne par triplet, tel que `_full_listing` l'écrit.
+
+    Pourquoi cette entrée existe (revue de code n° 38). Les corrections de la revue ne touchent
+    que le **résumé** d'un balayage — le point tout anti cherché dans la grille, le comptage des
+    statuts et le rang d'un triplet sans paire jugée — et **aucune mesure** : `_measure_case`,
+    `_triplets` et `_overlap_of` sont inchangés, ce que le `git diff` montre. Mesuré : les
+    relevés de P2, dans les deux invertomères, sont **identiques octet pour octet** avant et
+    après les corrections. Les huit résumés sont donc régénérés depuis les relevés déjà produits
+    plutôt que par 70 minutes de nouvelles constructions, et cette fonction rend l'opération
+    reproductible par quiconque a les relevés, au lieu d'un calcul fait à la main une fois.
+
+    La colonne unique de fin porte la pire paire **ou** le motif de refus : c'est le statut qui
+    les départage, comme à l'écriture.
+    """
+    rows: list[Measured] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        fields = line.split("\t")
+        if len(fields) != 6:
+            raise ValueError(f"{path} : ligne à {len(fields)} colonne(s), six attendues : {line}")
+        first, second, third, status, value, tail = fields
+        rows.append(
+            Measured(
+                (float(first), float(second), float(third)),
+                status,
+                None if not value else float(value),
+                "" if status == "refused" else tail,
+                tail if status == "refused" else "",
+            )
+        )
+    if len(rows) != GRID_SIZE**3:
+        raise ValueError(f"{path} : {len(rows)} triplet(s), {GRID_SIZE**3} attendus")
+    return rows
 
 
 def _verify_cache(sample: int) -> int:
@@ -439,22 +509,39 @@ def main() -> int:
         help="recalcule N triplets sans mémorisation et compare terme à terme",
     )
     parser.add_argument("--case", default=None, help="ne balayer que ce cas (P2, P4, P6)")
+    parser.add_argument(
+        "--from-listings",
+        type=pathlib.Path,
+        default=None,
+        metavar="DOSSIER",
+        help="régénérer les résumés depuis des balayages déjà déposés, sans rien mesurer",
+    )
     args = parser.parse_args()
 
     if args.verify_cache:
         return _verify_cache(args.verify_cache)
 
-    patched = _install_cache()
-    print(f"lectures de residues/data/ mémorisées dans {patched} module(s)")
+    if args.from_listings is None:
+        patched = _install_cache()
+        print(f"lectures de residues/data/ mémorisées dans {patched} module(s)")
+    else:
+        print(f"résumés régénérés depuis les relevés de {args.from_listings}, sans rien mesurer")
     summaries: list[dict[str, Any]] = []
     for case in CASES:
         if args.case and case.name != args.case:
             continue
         for invertomer in INVERTOMERS:
             start = time.time()
-            rows = _measure_case(case, invertomer)
+            if args.from_listings is None:
+                rows = _measure_case(case, invertomer)
+            else:
+                rows = _rows_from_listing(
+                    args.from_listings / f"balayage-{case.name}-{invertomer}.tsv"
+                )
             summary = _summarise(case, invertomer, rows)
             summary["durée_s"] = round(time.time() - start, 1)
+            if args.from_listings is not None:
+                summary["durée_s"] = "non mesurée (résumé régénéré depuis un relevé déposé)"
             summaries.append(summary)
             print(
                 f"{case.name} / {invertomer} : {summary['triplets_qui_dégagent']} triplet(s) "
@@ -476,6 +563,13 @@ def main() -> int:
         "ordre_de_parcours": GRID_ORDER,
         "règle_de_choix": CHOICE_RULE,
         "sans_valeur_de_preuve": NO_PROOF,
+        "origine_des_résumés": (
+            "régénérés depuis les relevés par triplet produits par ce même script, dont les "
+            "mesures sont inchangées par la revue de code n° 38 (relevés de P2 identiques octet "
+            "pour octet avant et après) : voir `_rows_from_listing`"
+            if args.from_listings is not None
+            else "mesurés par ce lancement"
+        ),
         "balayages": summaries,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

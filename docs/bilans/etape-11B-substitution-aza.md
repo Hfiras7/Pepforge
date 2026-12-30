@@ -95,16 +95,25 @@ triplet retenu, et il est mesuré **avec le constructeur de PepForge**.
 
 Huit balayages, un par cas et par invertomère :
 
-| Cas | Conformation | Invertomère | Triplets qui dégagent | Refusés avant jugement | Triplet retenu | Pire chevauchement |
-|---|---|---|---|---|---|---|
-| P2 | étendue | positive | 5 500 / 46 656 | 11 509 | −160 / 50 / −150 | 0,05 Å |
-| P2 | étendue | negative | 5 500 / 46 656 | 11 509 | 90 / −120 / −180 | 0,05 Å |
-| P4 | hélice α | positive | 3 274 / 46 656 | 21 421 | −170 / 50 / 70 | 0,26 Å |
-| P4 | hélice α | negative | 3 187 / 46 656 | 21 421 | 70 / −170 / −120 | 0,26 Å |
-| P6 | hélice α | positive | 3 144 / 46 656 | 18 229 | −170 / 90 / 20 | 0,27 Å |
-| P6 | hélice α | negative | 4 881 / 46 656 | 18 229 | 60 / −110 / −180 | 0,27 Å |
-| P6E | étendue | positive | **0 / 46 656** | — | aucun | — |
-| P6E | étendue | negative | **0 / 46 656** | — | aucun | — |
+| Cas | Conformation | Invertomère | Triplets qui dégagent | Refusés avant jugement | Triplet retenu | Pire chevauchement | Tout anti |
+|---|---|---|---|---|---|---|---|
+| P2 | étendue | positive | 5 500 / 46 656 | 11 509 | −160 / 50 / −150 | 0,05 Å | `FAIL`, 0,58 Å |
+| P2 | étendue | negative | 5 500 / 46 656 | 11 509 | 90 / −120 / −180 | 0,05 Å | `FAIL`, 0,58 Å |
+| P4 | hélice α | positive | 3 274 / 46 656 | 21 421 | −170 / 50 / 70 | 0,26 Å | `FAIL`, 0,59 Å |
+| P4 | hélice α | negative | 3 187 / 46 656 | 21 787 | 70 / −170 / −120 | 0,26 Å | `FAIL`, 0,59 Å |
+| P6 | hélice α | positive | 3 144 / 46 656 | 18 229 | −170 / 90 / 20 | 0,27 Å | `FAIL`, 0,59 Å |
+| P6 | hélice α | negative | 4 881 / 46 656 | 18 391 | 60 / −110 / −180 | 0,27 Å | `FAIL`, 0,59 Å |
+| P6E | étendue | positive | **0 / 46 656** | 11 551 | aucun | — | `FAIL`, 0,71 Å |
+| P6E | étendue | negative | **0 / 46 656** | 11 551 | aucun | — | `FAIL`, 0,71 Å |
+
+La colonne « tout anti » est le verdict du triplet 180 / 180 / 180, que Firas a demandé de mettre
+à côté du retenu. Elle n'est juste que depuis la revue de code n° 38 : le résumé cherchait ce
+triplet à (180, 180, 180), qui **n'est pas dans la grille** — le domaine déclaré est [−180, 180) —
+et rendait donc « hors de la grille balayée » pour les huit balayages, c'est-à-dire qu'il cachait
+exactement ce qui avait été demandé. Le point de grille est (−180, −180, −180). La valeur de P2,
+0,58 Å, est celle du diagnostic de Firas (0,584 Å), mesurée ici par le constructeur.
+**Aucun triplet qui dégage ne le fait sans paire jugée** (compte mesuré : 0 sur les huit
+balayages), donc la clause correspondante de la règle de choix n'a jamais eu à jouer.
 
 Les triplets retenus des cas déclarés sont ceux de l'invertomère `positive`, déclaré pour les
 trois. Les comptes diffèrent entre invertomères : les deux formes ne sont images l'une de l'autre
@@ -157,12 +166,22 @@ déclarer.
   *i*, et pour l'aval un déplacement **propre**, `det(H)/det(C) = +1,000000000` sur les trois cas,
   le signe étant lu **sans correction** ; un aval coplanaire, que nul signe ne distingue, rendrait
   « non vérifié », jamais réussi.
-- **V2** — atomes, éléments, charges formelles et liaisons de Kekulé du résidu greffé contre le
-  `ResidueTemplate` déclaré : 12 atomes du template, atomes partants absents de la chaîne.
-- **V3** — N–N, les deux liaisons de jonction et les trois torsions relues sur le fichier produit.
-  **Posé = déclaré à 0,000000** sur les 23 termes mesurés ; **relu − posé** de 9,4 × 10⁻⁶ à
-  4,0 × 10⁻⁴ Å et de 0,012 à 0,034°, soit au plus **23 %** des bornes déduites du format
-  (1,732 × 10⁻³ Å et 0,15°, M11B.0 section 4).
+- **V2** — **atomes et éléments** du résidu greffé contre le `ResidueTemplate` déclaré : 12 atomes
+  du template, atomes partants absents de la chaîne. *Ce que V2 ne compare pas, relevé à la revue
+  n° 38 et corrigé partout : une `Structure` construite ne porte **aucune liste de liaisons** ni
+  aucune charge formelle, donc les liaisons, leurs ordres de Kekulé et les charges formelles ne
+  peuvent pas être comparés à ce qui a été posé. Les deux vérifications qui les touchent portent
+  sur la **déclaration** du template et sont nommées ainsi. La topologie des liaisons du template
+  est, elle, éprouvée là où elle sert : la pose des hydrogènes et le calcul des chevauchements la
+  lisent.*
+- **V3** — N–N, les deux liaisons de jonction et les trois torsions relues sur le fichier produit :
+  **18 termes** (trois distances et trois torsions par cas, sur trois cas). **Posé = déclaré à
+  0,000000** sur les dix-huit ; **relu − posé** de 9,36 × 10⁻⁶ à **6,448 × 10⁻⁴ Å** (P6, `ca_c`)
+  et de 0,0074 à **0,0550°** (P4, θ₃), soit au plus **37 %** des bornes déduites du format
+  (1,732 × 10⁻³ Å et 0,15°, M11B.0 section 4). *Les chiffres annoncés d'abord — 23 termes,
+  4,0 × 10⁻⁴ Å, 0,034°, 23 % — étaient ceux de la **seule ligne de P2**, et « 23 termes » était le
+  compte de `structure.substituted_residue_as_declared`, non celui de V3 : trois erreurs relevées
+  à la revue n° 38 et corrigées d'après le fichier de résultat.*
 - **V5** — les deux liaisons de jonction contre Engh et Huber : `c_n` et `ca_c` sont posées
   **exactement** aux valeurs publiées (écart 0,0 Å, soit 0,0 σ). C'est le seul terme du résidu
   comparable à une référence publiée. Les deux valeurs publiées sont lues **hors**
@@ -209,6 +228,46 @@ règle veut qu'il soit décidé par Firas et non par moi.
 l'invertomère **construit** est celui qui a été **déclaré**, au signe du volume orienté. Ce
 qu'aucun contrôle n'établit, c'est **laquelle des deux déclarations** décrit la molécule
 (limitation 4) — ce n'est pas la même chose, et la confusion était mienne.
+
+## 6 bis. Revue de code n° 38 (niveau high) : neuf constats, tous réels, tous corrigés
+
+Aucun ne touche la seule ligne de `src/` de M11B.2, que la revue a vérifiée. Les neuf portent sur
+les deux scripts de validation et sur la prose de ce bilan, et quatre d'entre eux auraient faussé
+ce qui est rapporté à Firas :
+
+1. Le résumé du balayage cherchait le triplet tout anti à **(180, 180, 180)**, absent de la grille
+   déclarée : les huit balayages rendaient « hors de la grille balayée » au lieu du verdict que
+   Firas avait demandé de mettre à côté du retenu. Point de grille corrigé en (−180, −180, −180).
+2. **Trois chiffres faux dans ce bilan** : V3 porte sur **18** termes et non 23 (ce dernier est le
+   compte d'un autre contrôle), et les écarts cités étaient ceux de la seule ligne de P2.
+3. Les comptes de refus des invertomères `negative` recopiaient ceux de `positive` (P4 : 21 787 et
+   non 21 421 ; P6 : 18 391 et non 18 229) et P6E affichait « — » là où 11 551 refus sont mesurés.
+4. **V2 annonçait plus qu'elle ne compare** : les liaisons, les ordres de Kekulé et les charges
+   formelles ne peuvent pas être comparés à une `Structure` construite, qui n'en porte aucun. Un
+   des 87 contrôles passait donc sans vérifier ce qu'il annonçait. La portée réelle est désormais
+   écrite dans le module, dans les écarts et ici.
+5. Un `.pdb` tout anti était écrit sans vérifier que sa construction avait réussi : une
+   construction refusée finissait en **trace Python**, ce que la méthode de ces scripts interdit.
+6. L'écriture du `.pdb` omettait la colonne de chaîne, donc décalait d'un caractère le numéro de
+   résidu et les coordonnées par rapport aux colonnes relues : la relecture ne retombait juste que
+   tant que les coordonnées restaient sous 100 Å. Colonnes rendues standard, et le fichier est du
+   même coup lisible par VMD comme un `.pdb` ordinaire.
+7. Un triplet qui dégage sans aucune paire jugée était rangé **en queue** au lieu d'être le
+   meilleur candidat (compte mesuré : 0, donc sans effet sur les résultats, mais la règle codée
+   était l'inverse de la règle écrite).
+8. La règle de choix écrite disait « à égalité exacte » là où le code départage sur la valeur
+   **imprimée par le contrôle**, arrondie au centième d'ångström. La règle écrite dit désormais ce
+   que le code fait, puisque recalculer avec plus de chiffres demanderait une seconde
+   implémentation du chevauchement, qui ne serait plus ce que le contrôle a jugé.
+9. « contrôles − écarts » n'a pas de sens, V2 émettant un écart par atome et V3 deux par terme :
+   les deux comptes sont donnés tels quels.
+
+**Les mesures n'ont pas changé.** Les corrections ne touchent que les résumés : `_measure_case`,
+`_triplets` et `_overlap_of` sont inchangés, et les relevés par triplet de P2 sont **identiques
+octet pour octet** avant et après, dans les deux invertomères. Les huit résumés ont donc été
+régénérés depuis les relevés déjà produits, par une entrée `--from-listings` ajoutée pour que
+l'opération soit reproductible et non faite à la main. La validation, elle, a été **relancée
+entièrement** : 87 contrôles, 0 écart.
 
 ## 7. Le paquet d'inspection (hors dépôt)
 

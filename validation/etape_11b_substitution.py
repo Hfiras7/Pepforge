@@ -24,9 +24,14 @@ Les quatre comparaisons du cadrage (section 8.2), telles qu'elles sont réelleme
   les trois cas emploient `ccd_ideal` et aucun ne porte de proline. Aucun champ n'est ajouté à
   `BuildSpec` pour y remédier : la référence est un artefact de validation, pas une préoccupation
   de la configuration de l'utilisateur. Le point se rouvre en 5R-b ou en 11E.*
-- **V2 — la chimie du résidu posé**, atome par atome et liaison par liaison, contre le
-  `ResidueTemplate` déclaré : éléments, liaisons, ordres de Kekulé, charges formelles, et les
-  atomes partants des deux ancrages, qui ne doivent **pas** être dans la chaîne.
+- **V2 — la chimie du résidu posé**, atome par atome, contre le `ResidueTemplate` déclaré : les
+  atomes, leurs éléments, les comptes, et les atomes partants des deux ancrages, qui ne doivent
+  **pas** être dans la chaîne. *Ce que V2 ne compare pas, et pourquoi : une `Structure` construite
+  ne porte **aucune liste de liaisons** ni aucune charge formelle, donc les liaisons, leurs
+  ordres de Kekulé et les charges formelles ne peuvent pas être comparés à ce qui a été posé. Les
+  deux vérifications qui les touchent portent sur la **déclaration** du template, et elles sont
+  nommées ainsi dans les écarts. La topologie des liaisons du template est, elle, ce que lisent
+  la pose des hydrogènes et le calcul des chevauchements, donc elle est éprouvée là.*
 - **V3 — la relecture ne déforme pas ce qui a été posé.** La liaison N–NX, les deux liaisons de
   jonction et les trois torsions, relues sur le `.pdb` **écrit par ce script**, comparées aux
   valeurs de construction, dans la tolérance **déduite du format** (section 4 de M11B.0 :
@@ -173,11 +178,18 @@ def _write_pdb(structure: Any, path: pathlib.Path) -> None:
     lines = []
     for serial, atom in enumerate(structure.atoms, start=1):
         name = atom.name if len(atom.name) == 4 else f" {atom.name}"
+        # Colonnes du format : ATOM (1-6), numéro (7-11), nom (13-16), altLoc (17), résidu
+        # (18-21, quatre caractères pour AZAL), chaîne (22), numéro de résidu (23-26), code
+        # d'insertion (27), coordonnées (31-38, 39-46, 47-54), occupation et facteur (55-66),
+        # élément (77-78). L'écriture précédente omettait la colonne de chaîne, ce qui décalait
+        # le numéro de résidu et les coordonnées d'un caractère par rapport aux colonnes que
+        # `_read_pdb` relit : la relecture ne retombait juste que tant que les numéros de résidu
+        # tenaient en trois chiffres et les coordonnées sous 100 Å (revue n° 38, constat 6).
         lines.append(
             f"ATOM  {serial:5d} {name:<4s} {atom.residue_id.name:<4s}"
-            f"{atom.residue_id.number:4d}    "
-            f"{atom.x:8.3f}{atom.y:8.3f}{atom.z:8.3f}  1.00  0.00      "
-            f"PEP {atom.element:>2s}"
+            f"{atom.residue_id.chain_id:1s}{atom.residue_id.number:4d}    "
+            f"{atom.x:8.3f}{atom.y:8.3f}{atom.z:8.3f}  1.00  0.00          "
+            f"{atom.element:>2s}"
         )
     path.write_text("\n".join(lines) + "\nEND\n", encoding="ascii")
 
@@ -359,7 +371,19 @@ def _det3(m: list[list[float]]) -> float:
 
 
 def _v2(case: Case, position: int, built: Built) -> list[Gap]:
-    """V2 : le résidu posé porte exactement la chimie déclarée du template, et rien de plus."""
+    """V2 : le résidu posé porte exactement la chimie déclarée du template, et rien de plus.
+
+    **Ce que V2 compare réellement, et ce qu'elle ne compare pas.** Du côté de la structure
+    construite, elle compare les **atomes**, leurs **éléments**, l'**absence des atomes
+    partants** et les comptes. Elle ne compare ni les liaisons ni les charges formelles à la
+    structure, et pour une raison de modèle : une `Structure` construite ne porte **aucune liste
+    de liaisons** ni aucune charge formelle (`pipeline/aza_checks.py` le dit déjà en toutes
+    lettres), donc il n'y a rien à comparer de ce côté. Les deux dernières vérifications portent
+    donc sur la **déclaration** du template, et elles sont nommées ainsi : une déclaration vidée
+    de ses liaisons ou portant une charge formelle que la structure ne saurait représenter est un
+    écart, mais ce n'est pas une comparaison avec ce qui a été posé. La prose de ce module et le
+    bilan disaient le contraire : corrigé à la revue de code n° 38 (constat 4).
+    """
     from pepforge.io.aza_templates import aza_template
 
     gaps: list[Gap] = []
@@ -394,9 +418,10 @@ def _v2(case: Case, position: int, built: Built) -> list[Gap]:
     if non_zero:
         gaps.append(
             Gap(
-                "V2 charges formelles",
+                "V2 charges formelles du template",
                 case.name,
-                f"charge formelle non nulle déclarée, non représentable dans la structure : {non_zero}",
+                "charge formelle non nulle déclarée, qu'une Structure construite ne saurait "
+                f"représenter : {non_zero}",
             )
         )
     kekule = {
@@ -405,7 +430,13 @@ def _v2(case: Case, position: int, built: Built) -> list[Gap]:
         if bond.first not in leaving and bond.second not in leaving
     }
     if not kekule:
-        gaps.append(Gap("V2 liaisons", case.name, "aucune liaison déclarée hors atomes partants"))
+        gaps.append(
+            Gap(
+                "V2 liaisons du template",
+                case.name,
+                "aucune liaison déclarée hors atomes partants",
+            )
+        )
     return gaps
 
 
@@ -656,12 +687,22 @@ def main() -> int:
         controls += 3 + len(measured) + len(published)
         gaps.extend(case_gaps)
 
-        _write_pdb(
-            anti.output.built.structure, directory / f"{case.name}-{case.code}-tout-anti.pdb"
-        )
-        inspection.extend(
-            _inspection_lines(case, position, invertomer, built, anti, reference, torsions)
-        )
+        # La construction tout anti peut être refusée : son absence est déjà rapportée comme un
+        # écart ci-dessus, et il ne faut pas qu'elle se termine en trace Python ici (revue n° 38,
+        # constat 1). Le relevé d'inspection dit alors le refus, au lieu de taire le triplet.
+        if anti.output is not None:
+            _write_pdb(
+                anti.output.built.structure, directory / f"{case.name}-{case.code}-tout-anti.pdb"
+            )
+            inspection.extend(
+                _inspection_lines(case, position, invertomer, built, anti, reference, torsions)
+            )
+        else:
+            inspection.append(
+                f"== {case.name} : triplet tout anti refusé à la construction "
+                f"({anti.refusal or 'motif non nommé'}) : aucun .pdb tout anti, "
+                "et rien à comparer au triplet retenu pour ce cas."
+            )
         inspection.append("")
         if reference.output is not None:
             _write_pdb(
@@ -697,7 +738,10 @@ def main() -> int:
     )
     for gap in gaps:
         print(f"ÉCART : {gap}")
-    print(f"{controls - len(gaps)}/{controls} contrôles, {len(gaps)} écart(s)")
+    # Un écart n'est pas un contrôle : V2 en émet un par atome qui diffère et V3 deux par terme,
+    # donc « contrôles − écarts » n'a aucun sens et pouvait devenir négatif (revue n° 38,
+    # constat 9). Les deux comptes sont désormais donnés tels quels.
+    print(f"{controls} contrôle(s), {len(gaps)} écart(s)")
     print(f"résultat : {arguments.out}")
     print(f".pdb écrits dans : {directory}")
     if arguments.inspection:
