@@ -9,20 +9,34 @@ compris.
 30 décembre 2026 : « le bilan sera ainsi écrit UNE fois, contre l'état final, au lieu d'être
 périmé le lendemain. »*
 
-> **La pull request de code séparée n'a PAS pu être ouverte, et il faut le dire avant tout le
-> reste.** Firas a demandé que les deux changements de code de M11B.3 — l'extension de
-> `structure.chirality` et le test de D8 — aillent dans une pull request distincte de celle du
-> bilan, parce qu'ils touchent du code partagé. **Ce n'est pas faisable ici**, pour une raison
-> mesurée et non supposée : le code de M11B.3 modifie `validation/etape_11b_sweep.py` et
-> `validation/etape_11b_substitution.py`, qui **n'existent pas sur `main`** — ils sont introduits
-> par M11B.2, dans la PR #66, encore non fusionnée (`git cat-file -e origin/main:validation/etape_11b_sweep.py`
-> échoue). Une pull request de code ouverte contre `main` ne tiendrait donc pas debout toute
-> seule, et la branche de travail autorisée est unique. **Ce qui a été fait à la place** : les
-> commits sont séparés, le code d'un côté et le bilan de l'autre (`5febf1b` et `1a5aff8` pour le
-> code, `a3cf54e` et `ba6abd9` pour les documents), de sorte que le code se relise seul, dans la
-> même PR #66. Le choix revient à Firas : si la PR de code séparée lui importe davantage que le
-> fait qu'elle soit autoportante, il lui suffit de fusionner la PR #66 d'abord, ou de dire quelle
-> branche ouvrir.
+> **La pull request de code séparée a été ÉCARTÉE, et non rendue impossible : il faut le dire
+> avant tout le reste, et le dire avec exactitude.** Firas a demandé que les deux changements de
+> code de M11B.3 — l'extension de `structure.chirality` et le test de D8 — aillent dans une pull
+> request distincte de celle du bilan, parce qu'ils touchent du code partagé. Ce bilan a d'abord
+> écrit que cette pull request **n'avait pas pu** être ouverte ; **Firas a corrigé cette raison le
+> 30 décembre 2026, et sa correction est reprise ici**, parce que « dans ce dépôt une raison
+> écrite est relue plus tard comme établie ».
+>
+> Le fait est juste pour **M11B.3 prise en bloc** : son code modifie
+> `validation/etape_11b_sweep.py` et `validation/etape_11b_substitution.py`, qui **n'existent pas
+> sur `main`** — ils sont introduits par M11B.2, dans la PR #66, encore non fusionnée
+> (`git cat-file -e origin/main:validation/etape_11b_sweep.py` échoue), de sorte qu'une pull
+> request contre `main` portant **tout** ce code ne tiendrait pas seule.
+>
+> **Mais il ne l'est pas pour la partie qui motivait la consigne.** Le changement de code
+> **partagé** — `src/pepforge/pipeline/structure_checks.py`,
+> `src/pepforge/pipeline/build_checks.py`, `src/pepforge/pipeline/preparation.py` — porte sur des
+> fichiers qui sont **tous sur `main`** (vérifié fichier par fichier), et il **aurait tenu seul**
+> dans une pull request contre `main`. C'est ce changement-là, et non les scripts de validation,
+> que Firas voulait isoler. **Le découpage n'a donc pas été impossible : il a été écarté**, parce
+> que la partie isolable était minoritaire et que la scinder aurait séparé le contrôle de la
+> validation qui l'éprouve.
+>
+> **Ce qui a été fait à la place** : les commits sont séparés, le code d'un côté et le bilan de
+> l'autre (`5febf1b`, `1a5aff8` et `5b48496` pour le code, `a3cf54e`, `ba6abd9` et `8bc30c2` pour
+> les documents), de sorte que le code se relise seul, dans la même PR #66. **Firas a accepté ce
+> découpage sans réserve** le 30 décembre 2026 : « refaire l'histoire maintenant coûterait un
+> rebase pour aucun gain ».
 
 ## Portée exacte de ce que l'étape établit
 
@@ -65,6 +79,7 @@ de l'étape 11A. Cinq phrases, chacune une borne :
 | 12 | Les verdicts portent sur **trois** cas construits, pas sur une famille : P2 (`Ac-GGG-NH2`), P4 et P6 (`Ac-RGDS-NH2`). Un quatrième cas, P6E, est balayé mais **absent de la table attendue**, pour la raison mesurée de la section 4.3. |
 | 13 | L'aide VMD du paquet d'inspection **n'a pas pu être exécutée** : le conteneur où elle a été écrite n'a ni VMD ni `tclsh`. Chaque nombre qu'elle demande est mesuré côté PepForge et déposé à côté d'elle, et le LISEZ-MOI demande de la lancer d'abord sur **un seul cas** et de confirmer la concordance avant de s'en servir sur les autres (décision de Firas du 30 décembre 2026 : « une aide Tcl non exécutée n'est pas une aide validée »). |
 | 14 | **Aucun `.psf` n'étant possible à cette étape, VMD devine les liaisons par la distance**, et la conséquence touche le point central de l'inspection : un **contact court est affiché comme une liaison**, donc au triplet tout anti l'hydrogène du méthyle paraîtra lié à l'oxygène du carbonyle à 1,986 Å. Écrit dans le LISEZ-MOI et non dans ce seul bilan (précision de Firas du 30 décembre 2026, même piège que le `pbc wrap` de M8.2). |
+| 15 | **Le rejeu de la validation du module 10 reste dû** (31 décembre 2026). La garde de non-régression de l'extension de `structure.chirality` a été tenue sur les modules 4 et 5, pas sur le 10 : ce conteneur n'a ni psfgen, ni NAMD, ni la boîte d'eau figée, et le script rend un **sauté nommé**, jamais un réussi. Le risque est **petit et mesuré** : `validation/module10_prepare.py` lit les détails **par clés nommées** (`found.get("details", {}).get(key)`, ligne 192) et jamais le dictionnaire entier, et la comparaison à la projection de M10.0 ne porte que sur `atteint`, `applicables` et les comptes de statuts ; l'extension n'ajoute que trois clés sans toucher aux existantes. **Ce qui la lèvera** : un lancement de `validation/module10_prepare.py` avec les trois outils, inscrit sur la **liste de la séance Windows** à côté des bannières `psfgen` de l'étape 9E et du test V de l'étape 10 (décision de Firas du 30 décembre 2026 : la dette éprouve un contrôle partagé, pas la chimie de l'aza, et ne retient donc pas l'étape 11B). |
 
 ## 1. Nom et numéro
 
@@ -73,9 +88,10 @@ dépôt, PR #64), M11B.1 (code, PR #65, fusionnée le 30 décembre 2026 → `mai
 `b2655981e66fef1ff0470cfed6aac8671277d31c`), M11B.2 (validation, campagne, paquet d'inspection,
 ce bilan), M11B.3 (extension de `structure.chirality`, test de D8, cause de l'écart
 0,58 / 0,59). Firas avait demandé pour M11B.3 une **PR de code à part** (« ces deux changements
-touchent du code partagé, donc ils ne vont pas dans une PR de bilan ») : elle n'a pas pu être
-ouverte, le code de M11B.3 modifiant des fichiers que M11B.2 introduit et qui ne sont pas encore
-sur `main` ; ce sont des **commits** séparés dans la PR #66. Voir l'encadré en tête de ce bilan.
+touchent du code partagé, donc ils ne vont pas dans une PR de bilan ») : elle a été **écartée et
+non rendue impossible** — le code partagé était isolable, les scripts de validation ne l'étaient
+pas — et ce sont des **commits** séparés dans la PR #66, découpage que Firas a accepté sans
+réserve. Voir l'encadré en tête de ce bilan.
 
 ## 2. Fonctionnalités
 
@@ -435,8 +451,8 @@ affiché retrouve celui que PepForge a mesuré, avant de s'en servir sur les deu
 (exigence 6) : nouvelle empreinte
 `9183407bf0519750c14966702d7e3b6f899763cc5e3e256a08f474624f2fbda2`.
 
-**M11B.3**, dans des commits séparés de ceux du bilan (la PR de code à part n'a pas pu être
-ouverte, voir l'encadré en tête) : `src/pepforge/pipeline/structure_checks.py`
+**M11B.3**, dans des commits séparés de ceux du bilan (la PR de code à part a été écartée, non
+rendue impossible, voir l'encadré en tête) : `src/pepforge/pipeline/structure_checks.py`
 (extension de `structure.chirality`, argument `templates` optionnel),
 `src/pepforge/pipeline/build_checks.py` (`BuildOutput.templates()`, qui le lui passe),
 `tests/test_aza_substitution.py` (le test de D8, celui de la garde d'inchangement et celui de la
@@ -466,7 +482,28 @@ dictionnaire vide) sur le même peptide et exige des résultats identiques, stat
 - **module 10 : NON rejoué, et ce n'est pas un réussi.** Le script rend « sauté : `--psfgen`,
   `--namd3`, `--water-box` et `--platform` sont requis ». Ce conteneur n'a ni psfgen, ni NAMD, ni
   la boîte d'eau figée, qui sont hors dépôt. C'est un **sauté nommé**, jamais compté comme une
-  preuve, et il reste dû le jour où ces trois éléments sont disponibles.
+  preuve, et il reste dû le jour où ces trois éléments sont disponibles. **Firas ne l'acquitte
+  pas** (30 décembre 2026) : « une mesure non faite n'est pas une preuve ».
+
+**Ce qui est en jeu dans ce rejeu, mesuré et écrit pour que le lecteur le sache** (Firas,
+30 décembre 2026) : le risque est **petit**, et la raison est lisible dans le script.
+`validation/module10_prepare.py` lit les détails d'un contrôle **par clés nommées** —
+`found.get("details", {}).get(key)` à la ligne 192, pour les trois seules clés de
+`energy.minimization` — et **jamais le dictionnaire entier** ; la comparaison à la projection de
+M10.0 (`judge_projection`) ne porte que sur `atteint`, `applicables` et les **comptes** de
+statuts, jamais sur le texte d'un détail. L'extension de `structure.chirality` n'ajoute que
+**trois clés** (`couverts_par_un_template`, `sans_signe_de_référence`, `azote_pyramidal`) sans
+toucher aux existantes et sans changer aucun statut en voie séquence. **Aucune comparaison de ce
+script ne peut donc bouger** ; la comparaison des deux passages, elle, oppose deux lancements du
+même code, qui portent les trois clés des deux côtés. Ce qui reste dû est la **mesure**, pas la
+levée d'un doute sur le calcul.
+
+**Cette dette ne retient pas l'étape 11B** (décision de Firas du 30 décembre 2026) : elle éprouve
+un **contrôle partagé**, pas la chimie de l'aza, et elle a besoin de psfgen, de NAMD et de la
+boîte d'eau. Elle est donc inscrite sur la **liste de la séance Windows**, à côté des bannières
+`psfgen` rattachées à l'étape 9E et du test V de l'étape 10, plutôt que laissée en suspens dans un
+bilan où elle serait oubliée. Elle figure aussi en **limitation 15** de ce bilan, datée, avec ce
+qui la lèvera.
 
 Ce que la suite complète couvre à la place, et qui n'équivaut pas au module 10 : les **3 154**
 tests réussis comprennent les tests de préparation de l'étape 10 qui passent par `BuildStage`, et
