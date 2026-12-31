@@ -33,9 +33,15 @@ from pepforge.build.peptide_builder import (
 )
 from pepforge.checks.base import Status, run_checks
 from pepforge.config import BuildSpec, PrepConfig
-from pepforge.exceptions import BuildRefusedError, ConfigurationError, ReferenceDataError
+from pepforge.core.peptide import Link, LinkKind, Modification
+from pepforge.exceptions import (
+    BuildRefusedError,
+    ConfigurationError,
+    PeptideModelError,
+    ReferenceDataError,
+)
 from pepforge.io.aza_templates import available_aza_codes, aza_template
-from pepforge.io.sequence import SequenceNotation
+from pepforge.io.sequence import SequenceNotation, parse_sequence
 from pepforge.pipeline.aza_checks import (
     AZA_CHECKS,
     AZA_JUNCTION,
@@ -44,12 +50,15 @@ from pepforge.pipeline.aza_checks import (
     UPSTREAM_UNCHANGED,
     _terms,
     cross_covariance_determinant,
+    downstream_rigid_body,
     pairwise_deviation,
     rigid_motion,
 )
+from pepforge.pipeline.aza_substitution import substitute_aza_residues
 from pepforge.pipeline.build_checks import BuildInput, BuildStage, build_checks_for
 from pepforge.pipeline.stage import StageContext
 from pepforge.pipeline.stages import ProtonationStage, SequenceInputStage
+from pepforge.report import Journal
 from pepforge.residues import aza_geometry as aza_module
 from pepforge.residues.aza_geometry import (
     FIRST_HAND,
@@ -361,6 +370,76 @@ def test_k_the_five_aza_refusals_are_the_ones_of_step_11b() -> None:
     assert len(set(NAMED_REFUSALS)) == len(NAMED_REFUSALS), "un motif est déclaré deux fois"
 
 
+def test_k_the_chirality_extension_leaves_every_existing_caller_unchanged() -> None:
+    """Première garde de la décision 2 de Firas : l'argument vaut « aucun template ».
+
+    `structure.chirality` sert à **toutes** les préparations, pas aux seules substitutions. La
+    garde demandée est que l'argument soit optionnel et vaille « aucun template », de sorte que
+    tout comportement existant soit inchangé. Ce test le fige sur les trois formes d'appel : sans
+    l'argument, avec `None` et avec un dictionnaire vide, les trois résultats sont identiques, et
+    un résidu hors du CCD qu'aucun template ne couvre retombe bien en `NOT_VERIFIED`.
+
+    La seconde garde — zéro écart sur les validations des modules 4, 5 et 10 — ne peut pas être un
+    test unitaire : elle est rapportée au bilan, avec ce que ce conteneur a pu rejouer et ce qu'il
+    n'a pas pu.
+    """
+    from pepforge.pipeline.structure_checks import chirality
+
+    output, _ = _build(_config("Ac-GGG-NH2", "GLY2"))
+    residues = output.residues()
+    bare = chirality(residues)
+    none = chirality(residues, templates=None)
+    empty = chirality(residues, templates={})
+    for other in (none, empty):
+        assert other.status is bare.status
+        assert other.message == bare.message
+        assert other.details == bare.details
+    # Sans template, le résidu aza est hors du CCD versionné et le contrôle le dit comme avant.
+    assert bare.status is Status.NOT_VERIFIED
+    assert "hors CCD versionné" in bare.message
+    assert "AZAL" in bare.details["hors_ccd_versionné"]
+    assert bare.details["azote_pyramidal"] == "aucun template déclaré"
+    # Avec le template, la deuxième branche : rien à juger, et la garantie de 11A est nommée.
+    covered = chirality(residues, templates=output.templates())
+    assert covered.status is Status.PASS
+    assert "aucun carbone stéréogène déclaré" in covered.details["couverts_par_un_template"]
+    assert "read_fragment" in covered.details["couverts_par_un_template"]
+    assert covered.details["hors_ccd_versionné"] == ""  # la clé reste ce qu'elle était : vide
+    assert "barrière d'inversion" in covered.details["azote_pyramidal"]
+
+
+def test_k_the_scope_names_the_template_covered_residue_not_only_the_message() -> None:
+    """La portée écrite au rapport nomme le résidu couvert par un template, et l'azote pyramidal.
+
+    Le rapport donne à juger la clé `portée`, jamais le texte du message (consigne de Firas du
+    23 décembre 2026). Or un résidu couvert par un template ne compte pour aucun centre jugé :
+    sans les lignes ajoutées en M11B.3, `verdict_scope` l'aurait passé sous silence et le `PASS`
+    se serait lu comme un `PASS` ordinaire. Constat de la revue de code de M11B.3.
+    """
+    from pepforge.pipeline.preparation import verdict_scope
+    from pepforge.pipeline.structure_checks import chirality
+
+    output, _ = _build(_config("Ac-GGG-NH2", "GLY2"))
+    residues = output.residues()
+
+    covered = chirality(residues, templates=output.templates())
+    scope = verdict_scope(covered)
+    assert scope is not None
+    # Ce que la portée doit dire : qu'un résidu est couvert, sans carbone stéréogène déclaré, et
+    # que l'azote pyramidal reste non jugé jusqu'à 11D.
+    assert "AZAL" in scope
+    assert "aucun carbone stéréogène déclaré" in scope
+    assert "barrière d'inversion" in scope
+    assert "borne de planéité" in scope
+
+    # Sans template, la portée est exactement celle d'avant M11B.3 : aucune de ces mentions.
+    bare_scope = verdict_scope(chirality(residues))
+    assert bare_scope is not None
+    assert "AZAL" not in bare_scope
+    assert "carbone stéréogène" not in bare_scope
+    assert "borne de planéité" in bare_scope
+
+
 def test_k_the_four_controls_are_out_of_the_module_four_catalogue() -> None:
     """Hors catalogue jusqu'à 11C : aucun `checklist_item`, et la portée le dit à chaque fois."""
     from pepforge.checks.levels import CONTROLS
@@ -536,6 +615,56 @@ def test_i_a_reference_that_builds_gives_the_three_parts() -> None:
         assert _result(results, check_id).status is Status.PASS, check_id
     downstream = _result(results, DOWNSTREAM_RIGID_BODY)
     assert "translation" in downstream.message and "det(H)" in downstream.message
+
+
+def test_i_a_reflected_downstream_fails_with_its_named_reason() -> None:
+    """La branche `FAIL` de l'aval réfléchi, exercée **dans** le contrôle (décision 1 de Firas
+    du 30 décembre 2026).
+
+    Pourquoi ce test existe. La logique de signe de cette branche a été fausse deux fois — la
+    revue n° 35 comparait `det(H)` à zéro exact, la n° 36 n'avait pas le plancher de bruit — et
+    c'est Firas qui a exigé que le signe soit lu à part. Avant M11B.3, aucun test n'entrait dans
+    la branche : les deux tests désignés n'exerçaient que les aides
+    (`cross_covariance_determinant`, `pairwise_deviation`, `rigid_motion`), donc le statut, le
+    message et les `details` de la seule branche qui distingue une réflexion d'un déplacement
+    propre n'étaient vérifiés par rien. C'est le défaut D8 de la campagne de M11B.2.
+
+    Le matériel est celui de la docstring de `rigid_motion` : un bloc aval réfléchi. Il est pris
+    sur une construction **réelle**, dont l'aval compte bien plus de trois atomes non coplanaires,
+    pour que le plancher de bruit de `det(C)` ne l'intercepte pas et que la branche soit atteinte
+    par le signe seul.
+    """
+    import dataclasses
+
+    output, results = _build(
+        _config("Ac-RGDS-NH2", "ASP3", conformation="alpha_helix", rotamers="rule")
+    )
+    assert _result(results, DOWNSTREAM_RIGID_BODY).status is Status.PASS
+
+    position = next(iter(output.aza))
+    reflected = tuple(
+        dataclasses.replace(atom, z=-atom.z) if atom.residue_id.number > position else atom
+        for atom in output.built.structure.atoms
+    )
+    subject = dataclasses.replace(
+        output,
+        built=dataclasses.replace(
+            output.built,
+            structure=dataclasses.replace(output.built.structure, atoms=reflected),
+        ),
+    )
+    result = downstream_rigid_body(subject)
+
+    assert result.status is Status.FAIL
+    assert "aval réfléchi et non déplacé" in result.message
+    assert "est négatif" in result.message
+    # Le signe est lu sur le rapport, et le `details` le porte : la mesure de rigidité, elle,
+    # reste aveugle, et le message le dit en toutes lettres.
+    assert "les distances internes sont pourtant conservées" in result.message
+    assert result.details["signe"].startswith("det(H) / det(C) = -")
+    assert "lu avant toute correction" in result.details["signe"]
+    # Ni translation ni rotation : elles n'ont de sens qu'après la rigidité ET le signe.
+    assert "déplacement" not in result.details
 
 
 def test_i_removing_an_aspartate_changes_the_net_charge() -> None:
@@ -784,7 +913,7 @@ def _distances_to_the_two_oxygens(conformation: str) -> dict[tuple[str, str], fl
 
 
 def test_i_the_judged_pairs_do_not_depend_on_the_neighbours_conformation() -> None:
-    """Décision 1 (b) : le contact est indépendant du contexte, et ce n'est pas deux mesures.
+    """Décision 1 (b) : le contact est indépendant de la CONFORMATION DU SQUELETTE.
 
     Les positions relatives des cinq paires jugées sont entièrement fixées par ω, tenu à 180°
     par convention, par les trois torsions déclarées et par la pyramide de l'azote. La forme
@@ -792,6 +921,13 @@ def test_i_the_judged_pairs_do_not_depend_on_the_neighbours_conformation() -> No
     fait plus fort que deux mesures concordantes. Ce test le fige : si une évolution du
     constructeur faisait dépendre la géométrie du résidu aza de la conformation des résidus α
     voisins, il échouerait ici et non sur un verdict de chevauchement.
+
+    **Ce que ce test n'établit PAS, et qu'il ne faut pas lui faire dire** (M11B.3) : le contact
+    n'est pas indépendant de l'**identité du résidu suivant**. L'oxygène du carbonyle propre de
+    l'aza prend la classe du résidu i+1 (`carbonyl: following`), donc `HB1···O` mesure 1,98617 Å
+    quand le suivant est une glycine et 1,97824 Å quand il est de classe « général » — c'est la
+    cause de l'écart 0,58 / 0,59 entre P2 et P4/P6. Ce test ne fait varier que la
+    **conformation**, à résidu suivant constant.
     """
     extended = _distances_to_the_two_oxygens("extended")
     helix = _distances_to_the_two_oxygens("alpha_helix")
@@ -885,3 +1021,64 @@ def test_u_the_judged_omega_is_the_one_the_caller_passes() -> None:
     omega = next(term for term in terms if term.name == "omega")
     assert (omega.expected, omega.origin) == (170.0, "source de test")
     assert omega.kind == "dihedral"
+
+
+# --- U : le journal de la substitution ----------------------------------------
+
+
+def test_u_the_journal_records_the_three_torsions_and_the_invertomer() -> None:
+    """Les paramètres de l'opération sont au journal, pas seulement son objet.
+
+    Exigence 1 de Firas du 30 décembre 2026 : l'entrée `substitute_residue` n'enregistrait ni
+    les trois torsions ni l'invertomère, alors que ce sont eux qui décident de la conformation
+    construite et donc du verdict stérique. Ce test échoue si l'un d'eux manque.
+    """
+    torsions = (-150.0, 70.0, 175.0)
+    config = _config("Ac-GAG-NH2", "ALA2", torsions=torsions, invertomer=INVERTOMER_NEGATIVE)
+    notation = SequenceNotation(config.sequence_notation or "")
+    context = StageContext(config=config, workdir=pathlib.Path(tempfile.mkdtemp()))
+    SequenceInputStage(notation).run(config.sequence or "", context)
+    entry = next(e for e in context.journal.entries if e.action == "substitute_residue")
+    for name, value in zip(TORSION_NAMES, torsions, strict=True):
+        assert name in entry.parameters, f"torsion {name} absente du journal"
+        assert entry.parameters[name] == value
+    assert entry.parameters["invertomer"] == INVERTOMER_NEGATIVE
+
+
+# --- U : la contrainte héritée de Peptide.mutate -------------------------------
+
+
+@pytest.mark.parametrize(
+    ("declare", "motif"),
+    [
+        (
+            lambda peptide: peptide.with_modification(Modification("phosphorylation", 2)),
+            "phosphorylation",
+        ),
+        (
+            lambda peptide: peptide.with_link(Link(LinkKind.DISULFIDE, 2, 5)),
+            "disulfure",
+        ),
+    ],
+    ids=["modification", "pont_disulfure"],
+)
+def test_u_the_substitution_inherits_the_refusal_of_peptide_mutate(
+    declare: Any, motif: str
+) -> None:
+    """La substitution hérite du refus de `Peptide.mutate`, et par le chemin de 11B.
+
+    Critère 4 du plan. `substitute_aza_residues` passe par `Peptide.mutate`, qui refuse déjà une
+    position portant une modification ou un pont disulfure. Les deux tests existants
+    (`tests/test_peptide.py`) figent ce refus au niveau de `Peptide` ; ceux-ci le figent au
+    niveau de l'étape, pour que l'héritage soit désigné là où il est revendiqué.
+    """
+    peptide = declare(parse_sequence("Ac-CCGDC-NH2", notation="one_letter"))
+    spec = BuildSpec(
+        conformation="extended",
+        rotamers="ccd_ideal",
+        aza_substitutions={"CYS2": "AZAL"},
+        aza_torsions={"CYS2": [-160.0, 50.0, -150.0]},
+        aza_invertomers={"CYS2": INVERTOMER_POSITIVE},
+    )
+    with pytest.raises(PeptideModelError, match=motif):
+        substitute_aza_residues(peptide, spec, Journal())

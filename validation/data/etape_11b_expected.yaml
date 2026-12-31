@@ -1,0 +1,121 @@
+# Table attendue de l'étape 11B, déclarée avant de comparer (M11B.2).
+#
+# Ce que cette table déclare, et d'où chaque partie vient :
+#
+# - Les neuf contrôles de `BuildStage` et leur verdict, repris de la table attendue M11B.0,
+#   section 5.2, telle qu'elle a été corrigée le 30 décembre 2026 (exigence 6 de Firas). Huit
+#   de ces verdicts sont prédits ; `structure.clashes_intrachain` est MESURÉ, jamais prédit
+#   (règle de clôture de l'étape 5 : aucun `FAIL` n'est un succès).
+# - Le triplet retenu de chaque cas, qui est la SORTIE du balayage de
+#   `validation/etape_11b_sweep.py` : le critère, la grille, l'ordre de parcours et la règle de
+#   choix ont été déclarés AVANT de balayer (exigence 3 de Firas), le triplet en est le résultat,
+#   et il devient ici la déclaration du cas. Au triplet retenu, `clashes_intrachain` rend `PASS`
+#   par la règle de choix elle-même : ce `PASS` n'établit donc QUE la cohérence interne de la
+#   déclaration, et la préférence conformationnelle de l'aza-β³ se mesure à l'étape 11D.
+# - Le verdict au triplet TOUT ANTI (180/180/180), porté à côté du retenu parce que Firas l'a
+#   demandé : le rapport montre les deux.
+#
+# La conformation de chaque cas est déclarée dans `validation/etape_11b_sweep.py`, avec la mesure
+# qui l'impose ou la laisse libre.
+#
+# CHANGEMENT DE M11B.3, et sa raison. `structure.chirality` était déclaré `not_verified` dans les
+# six blocs de verdicts : le résidu aza, absent du CCD versionné, faisait retomber le contrôle
+# en « non vérifié » par défaut, et le contrôle ne disait donc RIEN du résidu pour lequel 11B
+# existe. La décision 2 de Firas du 30 décembre 2026 applique Q-M11B-5 (a), qui n'avait pas été
+# appliquée en M11B.1 : un résidu couvert par un template déclaré n'est plus rangé dans
+# `hors_ccd_versionné`, et comme `AZAL` ne déclare AUCUN carbone stéréogène, il n'y a rien à
+# juger. Les six verdicts deviennent donc `pass`, et la portée du contrôle nomme la garantie qui
+# soutient cette absence : `read_fragment` refuse un centre perçu et non déclaré (étape 11A).
+# Ce n'était pas une borne de l'étape, c'était du travail inachevé : le critère 5 du plan est
+# coché depuis.
+
+cas:
+  - cas: P2
+    position: 2
+    invertomère: positive
+    triplet_retenu: [-160.0, 50.0, -150.0]
+    provenance_du_triplet: >-
+      balayage du 30 décembre 2026 : 5 500 triplets dégagent sur 46 656 (11 509 refusés avant
+      tout jugement par la garde de contact covalent), et celui-ci est le premier, dans l'ordre
+      de parcours déclaré, de ceux dont le pire chevauchement jugé est le plus petit (0,05 Å,
+      soit 0,35 Å sous la borne de 0,4 Å).
+    verdicts_au_triplet_retenu:
+      structure.missing_heavy_atoms: not_verified
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: pass
+      structure.upstream_unchanged: pass
+      structure.substituted_residue_as_declared: pass
+      structure.downstream_rigid_body: pass
+      geometry.aza_junction: not_verified
+    verdicts_tout_anti:
+      structure.missing_heavy_atoms: not_verified
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: fail
+      structure.upstream_unchanged: pass
+      structure.substituted_residue_as_declared: pass
+      structure.downstream_rigid_body: pass
+      geometry.aza_junction: not_verified
+
+  - cas: P4
+    position: 2
+    invertomère: positive
+    triplet_retenu: [-170.0, 50.0, 70.0]
+    provenance_du_triplet: >-
+      balayage du 30 décembre 2026 : 3 274 triplets dégagent sur 46 656 (21 421 refusés avant
+      tout jugement), pire chevauchement du retenu 0,26 Å.
+    verdicts_au_triplet_retenu:
+      structure.missing_heavy_atoms: not_verified
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: pass
+      structure.upstream_unchanged: pass
+      structure.substituted_residue_as_declared: pass
+      structure.downstream_rigid_body: pass
+      geometry.aza_junction: not_verified
+    verdicts_tout_anti:
+      structure.missing_heavy_atoms: not_verified
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: fail
+      structure.upstream_unchanged: pass
+      structure.substituted_residue_as_declared: pass
+      structure.downstream_rigid_body: pass
+      geometry.aza_junction: not_verified
+
+  - cas: P6
+    position: 3
+    invertomère: positive
+    triplet_retenu: [-170.0, 90.0, 20.0]
+    provenance_du_triplet: >-
+      balayage du 30 décembre 2026 en hélice α : 3 144 triplets dégagent sur 46 656 (18 229
+      refusés avant tout jugement), pire chevauchement du retenu 0,27 Å. En forme étendue (cas
+      P6E du balayage), AUCUN des 46 656 triplets ne dégage, pour les deux invertomères, et la
+      cause n'est pas la substitution : la paire bloquante A:AZAL3:O–A:SER4:OG vaut 0,710 Å,
+      invariante sur tout le balayage, et c'est exactement la paire et la valeur du peptide tout
+      standard (A:ASP3:O–A:SER4:OG, 0,71 Å, d 2,09 Å).
+    verdicts_au_triplet_retenu:
+      structure.missing_heavy_atoms: not_verified
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: pass
+      structure.upstream_unchanged: pass
+      structure.substituted_residue_as_declared: pass
+      structure.downstream_rigid_body: pass
+      geometry.aza_junction: not_verified
+    verdicts_tout_anti:
+      structure.missing_heavy_atoms: not_verified
+      structure.terminal_caps: pass
+      structure.chirality: pass
+      structure.hydrogens: pass
+      structure.clashes_intrachain: fail
+      structure.upstream_unchanged: pass
+      structure.substituted_residue_as_declared: pass
+      structure.downstream_rigid_body: pass
+      geometry.aza_junction: not_verified

@@ -35,12 +35,14 @@ from pepforge.build.overlaps import steric_overlaps
 from pepforge.checks.base import Check, CheckResult, Status
 from pepforge.checks.levels import AWAITING_STEP_DETAIL, UNDECIDED_DETAIL
 from pepforge.core.peptide import Peptide
+from pepforge.core.residue_template import ResidueTemplate
 from pepforge.core.structure import Atom
 from pepforge.exceptions import (
     PepForgeError,
     ReferenceDataError,
     RefusalCategory,
     SelectionRefusedError,
+    StructureError,
 )
 from pepforge.io.junction_geometry import BackboneKind
 from pepforge.io.peptide_extraction import (
@@ -452,23 +454,98 @@ def signed_volume(
     return sum(u[i] * cross[i] for i in range(3))
 
 
-def chirality(residues: Iterable[ObservedResidue], table: CcdTable | None = None) -> CheckResult:
+def _template_element(template: ResidueTemplate, name: str) -> str:
+    """Élément de l'atome `name` du template, par son nom déclaré.
+
+    L'atome existe forcément : `ResidueTemplate` refuse à la construction un centre stéréogène
+    posé sur un atome inconnu (`PeptideModelError`). La garde nommée est là pour que, si cet
+    invariant changeait, le contrôle le dise au lieu de lever une `StopIteration` nue.
+    """
+    for atom in template.atoms:
+        if atom.name == name:
+            return atom.element
+    raise StructureError(
+        f"ResidueTemplate {template.code} : centre stéréogène sur l'atome {name}, absent de ses "
+        "atomes déclarés"
+    )
+
+
+PYRAMIDAL_NITROGEN_NOTE = (
+    "l'azote substitué d'un résidu aza est pyramidal (trois substituants et un doublet), donc "
+    "formellement stéréogène ; il n'est jamais jugé ici, et sa stabilité configurationnelle est "
+    "la barrière d'inversion, mesurée à l'étape 11D"
+)
+"""Écrit dès qu'un template couvre un résidu, quelle que soit la branche (décision 2 de Firas
+du 30 décembre 2026). Ce n'est pas tiré d'un centre déclaré : l'étape 11A **refuse** de déclarer
+un centre que RDKit ne perçoit pas, donc le template d'un aza n'en déclare aucun sur son azote."""
+
+NO_REFERENCE_SIGN = (
+    "aucun signe de référence : un ResidueTemplate ne porte aucune coordonnée (chimie seule, "
+    "étape 11A), donc le signe du volume orienté n'a rien à quoi se comparer ; l'étape 11C le "
+    "fournira avec la géométrie MP2 du fragment coiffé"
+)
+"""Motif du `NOT_VERIFIED` de la troisième branche : un template qui déclare un carbone
+stéréogène. Aucun template de l'étape 11B n'est dans ce cas."""
+
+NO_STEREOGENIC_CARBON = (
+    "aucun carbone stéréogène déclaré, donc rien à juger ; l'absence est établie en amont et "
+    "non supposée ici : `read_fragment` REFUSE un centre perçu et non déclaré (étape 11A)"
+)
+"""Motif de la deuxième branche, le cas d'`AZAL`. Elle ne fait retomber aucun statut."""
+
+
+def chirality(
+    residues: Iterable[ObservedResidue],
+    table: CcdTable | None = None,
+    templates: Mapping[str, ResidueTemplate] | None = None,
+) -> CheckResult:
     """Signe du volume orienté de chaque centre R/S du CCD, comparé au signe des coordonnées
     idéales (Q-M42b-5 : le signe seul décide ; borne de planéité à déterminer).
 
     `FAIL` si un centre est inversé ; sinon `NOT_VERIFIED` si un centre n'est pas jugeable
     (centre ou voisin absent, volume nul) ou si un résidu est absent du CCD versionné ;
     sinon `PASS`.
+
+    `templates` (Q-M11B-5 (a), appliquée par la décision 2 de Firas du 30 décembre 2026)
+    associe un code de résidu au template déclaré qui le décrit, pour les résidus hors du CCD
+    versionné. **Optionnel et valant « aucun template »** : sans lui, le comportement est
+    exactement celui d'avant, et tous les appelants existants restent inchangés. Trois branches,
+    pour un résidu absent du CCD mais couvert par un template :
+
+    1. il n'est plus rangé dans `hors_ccd_versionné`, donc il ne fait plus retomber le contrôle
+       en `NOT_VERIFIED` par défaut ;
+    2. si le template ne déclare **aucun carbone stéréogène** — le cas d'`AZAL` — il n'y a rien
+       à juger (`NO_STEREOGENIC_CARBON`, qui nomme la garantie de l'étape 11A) ;
+    3. s'il en déclare un, le contrôle rend `NOT_VERIFIED` en nommant l'absence de signe de
+       référence (`NO_REFERENCE_SIGN`).
+
+    Dans les trois cas, la portée dit que l'azote substitué pyramidal reste non jugé
+    (`PYRAMIDAL_NITROGEN_NOTE`).
     """
     table = table or load_ccd_components()
+    declared = dict(templates or {})
     inverted: list[str] = []
     unjudged: list[str] = []
     unknown: list[str] = []
+    covered: list[str] = []
+    without_reference: list[str] = []
     conform = 0
     for residue in residues:
         component = table.get(residue.name)
         if component is None:
-            unknown.append(f"{residue.label} ({residue.name})")
+            template = declared.get(residue.name)
+            if template is None:
+                unknown.append(f"{residue.label} ({residue.name})")
+                continue
+            carbons = [
+                center
+                for center in template.stereo_centers
+                if _template_element(template, center.atom) == "C"
+            ]
+            if carbons:
+                without_reference.extend(f"{residue.label}:{center.atom}" for center in carbons)
+            else:
+                covered.append(f"{residue.label} ({residue.name})")
             continue
         atoms = residue.by_name()
         for center in component.stereo_centers:
@@ -494,6 +571,15 @@ def chirality(residues: Iterable[ObservedResidue], table: CcdTable | None = None
         "centres_inversés": _join(inverted),
         "centres_non_jugés": _join(unjudged),
         "hors_ccd_versionné": _join(unknown),
+        "couverts_par_un_template": (
+            f"{_join(covered)} : {NO_STEREOGENIC_CARBON}" if covered else "aucun"
+        ),
+        "sans_signe_de_référence": (
+            f"{_join(without_reference)} : {NO_REFERENCE_SIGN}" if without_reference else "aucun"
+        ),
+        "azote_pyramidal": (
+            PYRAMIDAL_NITROGEN_NOTE if covered or without_reference else "aucun template déclaré"
+        ),
         "borne_de_planéité": "à déterminer (aucune source vérifiée) : le signe seul décide",
         "source": table.source,
     }
@@ -505,19 +591,26 @@ def chirality(residues: Iterable[ObservedResidue], table: CcdTable | None = None
             checklist_item=_STEREO_ITEM,
             details=details,
         )
-    if unjudged or unknown:
+    if unjudged or unknown or without_reference:
         return CheckResult(
             CHIRALITY,
             Status.NOT_VERIFIED,
             f"{conform} centre(s) conforme(s) ; non vérifiés : "
-            + _join([*unjudged, *(f"{u} hors CCD versionné" for u in unknown)]),
+            + _join(
+                [
+                    *unjudged,
+                    *(f"{u} hors CCD versionné" for u in unknown),
+                    *(f"{c} ({NO_REFERENCE_SIGN})" for c in without_reference),
+                ]
+            ),
             checklist_item=_STEREO_ITEM,
             details=details,
         )
     return CheckResult(
         CHIRALITY,
         Status.PASS,
-        f"{conform} centre(s) chiral(aux) conforme(s) au CCD",
+        f"{conform} centre(s) chiral(aux) conforme(s) au CCD"
+        + (f" ; {_join(covered)} : {NO_STEREOGENIC_CARBON}" if covered else ""),
         checklist_item=_STEREO_ITEM,
         details=details,
     )
