@@ -1,7 +1,7 @@
 # Bilan de l'étape 11B : substitution d'un résidu aza-β³ en voie séquence
 
 **Statut proposé : TERMINÉ MAIS NON VALIDÉ.** Le statut en vigueur est la décision de Firas,
-section 9, laissée vide jusqu'à son inspection visuelle du paquet déposé. Aucun cas n'est déclaré
+section 9, laissée vide jusqu'à l'inspection visuelle du paquet déposé, nommée **Y1** (renommage du 31 décembre 2026 : Y1 est le nom de ce qui manque, pas sa clôture ; le renommage ne vaut pas validation). Aucun cas n'est déclaré
 prêt pour une dynamique moléculaire, et aucun niveau de vérification n'est atteint, niveau 0
 compris.
 
